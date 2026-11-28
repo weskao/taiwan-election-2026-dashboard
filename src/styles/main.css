@@ -237,3 +237,7 @@ html[data-data-motion="off"] .donut-segment { transition:none; }
 .atlas-candidate-secondary { border-top: 1px solid var(--border); padding-top: .5rem; color: var(--muted-foreground); }
 .atlas-candidate-secondary .atlas-vote-track { height: .375rem; }
 .atlas-candidate-secondary .atlas-vote-track > span { opacity: .65; }
+
+/* Shared readable prose, including long CJK strings on narrow displays. */
+.atlas-reading-text { max-width: 68ch; line-height: 1.85; overflow-wrap: anywhere; text-wrap: pretty; }
+.atlas-monitor-note { overflow-wrap: anywhere; }

@@ -34,7 +34,7 @@ function choose(value:unknown){
         <ComboboxContent position="popper" align="start" :side-offset="4" :collision-padding="12" class="atlas-search-select z-50 flex flex-col overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-xl">
           <div class="flex shrink-0 items-center gap-2 border-b px-3">
             <Search class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <ComboboxInput v-model="query" :aria-label="t('common.searchOptions')" :placeholder="t('common.searchOptions')" class="h-11 min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm" />
+            <ComboboxInput v-model="query" :display-value="()=>''" :aria-label="t('common.searchOptions')" :placeholder="t('common.searchOptions')" class="h-11 min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm" />
           </div>
           <ComboboxViewport class="min-h-0 overflow-y-auto overscroll-contain p-1">
             <ComboboxEmpty class="px-3 py-4 text-sm text-muted-foreground">{{ t('common.noOptions') }}</ComboboxEmpty>
