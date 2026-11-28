@@ -249,12 +249,13 @@ test('status pill is a 44px popover button: opens with interval and countdown, E
 
 // Timer-driven refreshes: a fake clock jumps past the 60 s interval, with no click that could dismiss a pinned card.
 async function liveRefreshSetup(page:Page,body:(i:number)=>{status:number;body:string}){
- await page.clock.install()
+ const start=Date.now()
+ await page.clock.install({time:start})
+ // Pause at a known future time before reload, rather than racing a live Date.now() sample.
+ await page.clock.pauseAt(start+60_000)
  await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','60'))
  await mockMayorSnapshots(page,body)
  await page.reload()
- // Freeze the fake clock so CI throttling cannot stall the animation.
- await page.clock.pauseAt(await page.evaluate(()=>Date.now()))
  await expect(page.getByTestId('live-status')).toContainText(/^已更新/)
  await page.clock.runFor(1000)
  await page.clock.resume()
