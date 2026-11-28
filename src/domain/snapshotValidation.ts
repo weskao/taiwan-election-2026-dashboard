@@ -29,3 +29,14 @@ export function validateSnapshot(value:unknown):CecSnapshot{
  !Array.isArray(value.history)||!value.history.every(x=>object(x)&&integer(x.t)&&Array.isArray(x.v)&&x.v.length===5&&x.v.every(integer)))throw Error('error.snapshot')
  return value as unknown as CecSnapshot
 }
+
+export function newestValidSnapshot(candidates:readonly unknown[]):CecSnapshot|undefined{
+ let best:CecSnapshot|undefined
+ for(const candidate of candidates){
+  try{
+   const valid=validateSnapshot(candidate)
+   if(!best||Date.parse(valid.collectedAt??'1970-01-01')>Date.parse(best.collectedAt??'1970-01-01'))best=valid
+  }catch{/* Ignore corrupt fallback candidates. */}
+ }
+ return best
+}

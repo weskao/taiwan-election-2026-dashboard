@@ -47,3 +47,5 @@
 - 僅明確點選／展開時使用共用 reveal 檢查可視範圍，捲至新增候選人或詳情標題；hover、背景更新、已完整可見內容不移動視窗。保留固定導航、safe area、鍵盤焦點及 reduced motion。
 
 - Validate all published snapshot records before applying any state changes; never infer a mayor's elected marker from completion alone.
+
+- Election date and UTC offset are configured in config/sources.json. After the local election day ends, collect once per local day and default browser checks to one hour. Publication failures retain the newest validated cached or bundled snapshot; report failure without clearing data.
