@@ -86,7 +86,9 @@ test('interactive controls use semantic mouse cursors without misleading static 
 
   await page.goto('/#/council')
   await expect(page.getByTestId('map-filters').getByRole('button').first()).toHaveCSS('cursor','pointer')
-  await expect(page.getByRole('button',{name:/^臺北市.*民主進步黨/})).toHaveCSS('cursor','pointer')
+  // Scoped to the rank list: the map path for 臺北市 has a matching accessible name too.
+  const ranks=page.getByRole('heading',{name:'各縣市席次比較'}).locator('..').locator('..')
+  await expect(ranks.getByRole('button',{name:/^臺北市.*民主進步黨/})).toHaveCSS('cursor','pointer')
   await expect(page.getByTestId('seat-column').first()).not.toHaveCSS('cursor','pointer')
   const custom=page.locator('#custom')
   await expect(custom).toHaveCSS('cursor','text')
