@@ -393,7 +393,11 @@
       "belowMinimum": "未達最低當選票數"
     },
     "officialNoMark": "沒有官方當選註記時，不以票數推定當選。",
-    "resultsTitle": "官方候選人名錄"
+    "resultsTitle": "官方候選人名錄",
+    "pagination": "名錄分頁",
+    "previous": "上一頁",
+    "next": "下一頁",
+    "page": "第 {page} / {total} 頁"
   },
   "sources": {
     "title": "資料來源與方法",

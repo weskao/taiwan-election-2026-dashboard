@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import {computed,ref} from 'vue'
+import {computed,ref,watch} from 'vue'
+import {pageWindow} from '@/domain/model'
 import {useRoute} from 'vue-router'
 import {storeToRefs} from 'pinia'
 import {Download,SearchX} from '@lucide/vue'
@@ -22,9 +23,18 @@ const query=ref(''),county=ref(counties.value.includes(initial)?initial:'all'),p
 const countyOptions=computed(()=>[['all',t('filter.allCounties')] as const,...counties.value.map(c=>[c,c] as const)])
 const sortOptions=computed(()=>[['region',t('sort.region')],['vote',t('sort.vote')],['rate',t('sort.rate')]] as const)
 const partyOptions=computed(()=>partyFilterOptions())
-const people=computed(()=>data.value.people
- .filter(p=>(county.value==='all'||p[0]===county.value)&&(party.value==='all'||p[3]===+party.value)&&p.slice(0,3).join(' ').includes(query.value.trim()))
- .sort((a,b)=>sort.value==='vote'?(b[4]??-1)-(a[4]??-1):sort.value==='rate'?(b[5]??-1)-(a[5]??-1):a[0].localeCompare(b[0],currentLocale())||a[1].localeCompare(b[1],currentLocale())))
+const sortedPeople=computed(()=>{
+ const collator=new Intl.Collator(currentLocale())
+ return [...data.value.people].sort((a,b)=>sort.value==='vote'?(b[4]??-1)-(a[4]??-1):sort.value==='rate'?(b[5]??-1)-(a[5]??-1):collator.compare(a[0],b[0])||collator.compare(a[1],b[1]))
+})
+const people=computed(()=>{
+ const search=query.value.trim(),selectedCounty=county.value,selectedParty=party.value
+ return sortedPeople.value.filter(p=>(selectedCounty==='all'||p[0]===selectedCounty)&&(selectedParty==='all'||p[3]===+selectedParty)&&(!search||[p[0],p[1],p[2]].join(' ').includes(search)))
+})
+const page=ref(1)
+const visiblePeople=computed(()=>pageWindow(people.value,page.value,100))
+watch([query,county,party,sort],()=>{page.value=1})
+watch(()=>visiblePeople.value.page,n=>{page.value=n})
 const clear=()=>{query.value='';county.value='all';party.value='all'}
 const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.district'),t('col.name'),t('col.party'),t('col.votes'),t('col.rate'),t('col.status')],...people.value.map(p=>[p[0],p[1],p[2],p[7]??partyName(p[3]),p[4],p[5],p[6]])])
 </script>
@@ -54,13 +64,18 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       <Table role="region" tabindex="0" :aria-label="t('people.tableLabel')" class="min-w-[640px]">
         <TableHeader><TableRow><TableHead>{{ t('col.county') }}</TableHead><TableHead>{{ t('col.district') }}</TableHead><TableHead>{{ t('col.name') }}</TableHead><TableHead>{{ t('col.party') }}</TableHead><TableHead class="text-right">{{ t('col.votes') }}</TableHead><TableHead class="text-right">{{ t('col.rate') }}</TableHead><TableHead>{{ t('col.status') }}</TableHead></TableRow></TableHeader>
         <TableBody>
-          <TableRow v-for="(p,i) in people" :key="i">
+          <TableRow v-for="(p,i) in visiblePeople.items" :key="p[0]+p[1]+p[2]+i">
             <TableCell>{{ p[0] }}</TableCell><TableCell>{{ p[1] }}</TableCell><TableCell class="font-semibold">{{ p[2] }}</TableCell>
             <TableCell :style="{color:PARTY_COLORS[p[3]]}">{{ p[7]??partyName(p[3]) }}</TableCell>
             <TableCell class="text-right tabular-nums">{{ fmt(p[4]) }}</TableCell><TableCell class="text-right tabular-nums">{{ p[5]===null?'—':p[5]+'%' }}</TableCell><TableCell>{{ p[6] }}</TableCell>
           </TableRow>
         </TableBody>
       </Table>
+    </div>
+    <div v-if="visiblePeople.pages>1" class="flex flex-wrap items-center justify-center gap-2" :aria-label="t('people.pagination')">
+      <Button variant="outline" class="h-11" :disabled="visiblePeople.page===1" @click="page=visiblePeople.page-1">{{ t('people.previous') }}</Button>
+      <span class="text-sm tabular-nums" aria-live="polite">{{ t('people.page',{page:visiblePeople.page,total:visiblePeople.pages}) }}</span>
+      <Button variant="outline" class="h-11" :disabled="visiblePeople.page===visiblePeople.pages" @click="page=visiblePeople.page+1">{{ t('people.next') }}</Button>
     </div>
   </Card>
 </template>

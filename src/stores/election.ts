@@ -2,7 +2,7 @@
 import {defineStore} from 'pinia'
 import {computed,ref,shallowRef} from 'vue'
 import initial from '@/snapshot.json'
-import {validInterval,type Lens,type Mode,type Snapshot} from '@/domain/model'
+import {validInterval,shouldAutoRefresh,type Lens,type Mode,type Snapshot} from '@/domain/model'
 import {makePaths,type MapPath} from '@/domain/geo'
 import {now} from '@/domain/format'
 import {loadCecSnapshot} from '@/services/cecSnapshot'
@@ -142,8 +142,12 @@ export const useElectionStore=defineStore('election',()=>{
   let n=config.publication.refreshSeconds
   try{const x=localStorage.getItem(STORAGE_KEY);if(x!==null&&validInterval(+x))n=+x}catch{}
   setIntervalSeconds(n)
-  ticker=setInterval(()=>{clock.value=Date.now();if(interval.value&&next.value<=clock.value&&!busy.value)void refresh()},1000)
-  if(n)void refresh()
+  ticker=setInterval(()=>{
+   if(document.hidden)return
+   clock.value=Date.now()
+   if(shouldAutoRefresh(interval.value,next.value,clock.value,busy.value,document.hidden))void refresh()
+  },1000)
+  if(n){if(document.hidden)next.value=Date.now();else void refresh()}
  }
 
  return {data,mode,selected,lens,councilResults,councilLoading,councilErrors,councilLast,councilRefreshing,councilReceived,councilFailures,councilComplete,districtCount,loadCouncilCounty,ensureCouncilCounty,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,ensureMap,refresh,start}

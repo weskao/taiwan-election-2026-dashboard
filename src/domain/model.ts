@@ -30,3 +30,12 @@ export function majorityParty(seats:readonly number[]):number{const max=Math.max
 // Overview lens shared by the floating card, bottom sheet and county detail; synced to ?lens=.
 export type Lens='all'|'council'|'mayor'
 export const isLens=(v:unknown):v is Lens=>v==='all'||v==='council'||v==='mayor'
+
+export function pageWindow<T>(rows:readonly T[],requested:number,size:number){
+ const pages=Math.max(1,Math.ceil(rows.length/size))
+ const page=Math.min(pages,Math.max(1,requested))
+ return {page,pages,items:rows.slice((page-1)*size,page*size)}
+}
+export function shouldAutoRefresh(interval:number,next:number,clock:number,busy:boolean,hidden:boolean){
+ return interval>0&&next<=clock&&!busy&&!hidden
+}
