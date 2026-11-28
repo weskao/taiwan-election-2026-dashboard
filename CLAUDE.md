@@ -28,5 +28,8 @@
 
 - 選舉資料唯一外部來源為中央選舉委員會。議員選區名額依公告核對；未取得或無官方註記不可推算當選。選區失敗保留上次成功官方結果，不混入舊第三方快照。
 
+- 總覽雙欄地圖與統計區外緣等高，使用 CSS Grid 自然伸展，手機單欄保持內容高度。
+- 下拉選單 hover／鍵盤高亮統一透過共用 select-item / select-trigger 樣式及琥珀棕 token，不個別覆寫、不用紅或粉紅。
+
 - Use English for new code, identifiers, comments, and engineering documentation; localized UI strings and original source data are exceptions.
 - Centralize external source URLs in config/sources.json. Only the daily collector may request CEC results; the browser reads the published static snapshot. Preserve last valid observations and never infer missing results.

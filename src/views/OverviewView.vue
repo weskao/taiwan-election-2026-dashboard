@@ -42,8 +42,8 @@ async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTi
 </script>
 
 <template>
-  <div class="atlas-overview grid gap-5 lg:items-start">
-    <Card class="atlas-map min-w-0 gap-3 p-4 md:p-5 lg:sticky lg:top-20">
+  <div class="atlas-overview grid gap-5 lg:items-stretch">
+    <Card class="atlas-map min-w-0 gap-3 p-4 md:p-5">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 class="font-serif text-2xl leading-tight tracking-tight md:text-3xl">{{ t('map.title.prefix') }}<span class="text-primary">{{ t('map.title.accent') }}</span><sup class="ml-1 text-sm text-muted-foreground tabular-nums">{{ t('app.year') }}</sup></h1>
@@ -66,14 +66,14 @@ async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTi
       </div>
     </Card>
 
-    <div class="grid min-w-0 content-start gap-5">
+    <div class="atlas-overview-stats grid min-w-0 content-start gap-5 lg:grid-rows-[auto_auto_1fr]">
       <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end lg:hidden">
         <LensToggle :model-value="store.lens" @update:model-value="setLens" />
         <AppSelect v-model="colorBy" :caption="t('overview.colorBy')" :label="t('overview.colorBy')" :options="colorOptions" />
       </div>
       <NationalSummary />
       <div class="hidden lg:block"><LensToggle :model-value="store.lens" @update:model-value="setLens" /></div>
-      <Card data-county-detail class="atlas-statistics scroll-mt-20 scroll-mb-24 gap-3 p-4 md:scroll-mb-4 md:p-5">
+      <Card data-county-detail class="atlas-statistics min-w-0 scroll-mt-20 scroll-mb-24 gap-3 p-4 md:scroll-mb-4 md:p-5">
         <AppSelect :model-value="picked===null?'none':String(picked)" :label="t('county.select')" :caption="t('county.select')" :options="countyOptions" @update:model-value="selectFromList" />
         <template v-if="shown!==null">
           <div class="flex items-baseline justify-between gap-2">
@@ -83,7 +83,7 @@ async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTi
           <!-- Remount only on explicit selection, not hover or background refresh. -->
           <CountySections :key="picked ?? 'none'" :index="shown" :lens="store.lens" />
         </template>
-        <div v-else class="grid justify-items-center gap-2 py-6 text-center text-sm text-muted-foreground">
+        <div v-else class="grid justify-items-center gap-2 py-6 text-center text-sm text-muted-foreground lg:flex-1 lg:content-center">
           <MousePointerClick class="size-6 text-primary" aria-hidden="true" />
           <p data-inspector-heading tabindex="-1" class="outline-none">{{ t('overview.empty') }}</p>
         </div>

@@ -24,6 +24,8 @@
   --input: #51443f;
   --ring: #f3c59b;
   --track: #42363a;
+  --select-hover: #4b3e24;
+  --select-hover-foreground: #fff3d2;
   --chart-grid: #55454a;
   --font-data: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", "Noto Sans TC", monospace;
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -139,9 +141,6 @@
 @media (min-width: 1024px) {
   .atlas-overview { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
 }
-@media (min-width: 1024px) and (max-height: 650px) {
-  .atlas-overview > .atlas-map { position: static; }
-}
 @media (prefers-reduced-motion: reduce) {
   .donut-segment.emphasized, .trend-marker.trend-inspecting { animation: none; }
   .donut-value, .series-row { transition: none; }
@@ -241,3 +240,19 @@ html[data-data-motion="off"] .donut-segment { transition:none; }
 /* Shared readable prose, including long CJK strings on narrow displays. */
 .atlas-reading-text { max-width: 68ch; line-height: 1.85; overflow-wrap: anywhere; text-wrap: pretty; }
 .atlas-monitor-note { overflow-wrap: anywhere; }
+
+/* Select and searchable Combobox share the same neutral amber highlight. */
+[data-slot="select-item"]:not([data-disabled]):is(:focus, [data-highlighted]) {
+  background-color: var(--select-hover);
+  color: var(--select-hover-foreground);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-slot="select-item"]:not([data-disabled]):hover,
+  [data-slot="select-trigger"]:not(:disabled):not([data-disabled]):hover {
+    background-color: var(--select-hover);
+    color: var(--select-hover-foreground);
+  }
+}
+[data-slot="select-item"][data-state="checked"]:not(:is(:focus, [data-highlighted], :hover)) {
+  color: var(--primary);
+}

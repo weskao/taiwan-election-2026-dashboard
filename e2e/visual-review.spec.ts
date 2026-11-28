@@ -386,3 +386,53 @@ test('mayor precedes council in navigation, national summary, county detail and 
  }
  await page.keyboard.press('Escape')
 })
+
+test('overview map and statistics share the same outer height in side-by-side layout',async({page})=>{
+ await page.goto('/#/overview')
+ await expect(page.getByTestId('map').locator('path.county')).toHaveCount(22)
+ const map=page.locator('.atlas-overview > .atlas-map')
+ const stats=page.locator('.atlas-overview > .atlas-overview-stats')
+ await expect(stats).toBeVisible()
+ if(page.viewportSize()!.width>=1024){
+   for(const name of ['金門縣','臺中市']){
+     await expect.poll(async()=>{
+       const [a,b]=await Promise.all([map.boundingBox(),stats.boundingBox()])
+       return Math.abs(a!.height-b!.height)
+     }).toBeLessThanOrEqual(1)
+     await page.getByRole('combobox',{name:'選擇縣市',exact:true}).click()
+     await page.getByRole('option',{name,exact:true}).click()
+     await expect(stats.locator('[data-inspector-heading]')).toHaveText(name)
+   }
+   await expect.poll(async()=>Math.abs((await map.boundingBox())!.height-(await stats.boundingBox())!.height)).toBeLessThanOrEqual(1)
+ }else{
+   const [a,b]=await Promise.all([map.boundingBox(),stats.boundingBox()])
+   expect(b!.y).toBeGreaterThanOrEqual(a!.y+a!.height-1)
+ }
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+})
+
+test('searchable dropdown options share ordinary select hover and keyboard highlight styling',async({page})=>{
+ await page.goto('/#/council')
+ await page.getByRole('combobox',{name:'統計模式',exact:true}).click()
+ const normal=page.getByRole('option').first()
+ await normal.focus()
+ const style={bg:'rgb(75, 62, 36)',color:'rgb(255, 243, 210)'}
+ await expect(normal).toHaveCSS('background-color',style.bg)
+ await expect(normal).toHaveCSS('color',style.color)
+ await page.keyboard.press('Escape')
+ await page.getByRole('combobox',{name:'選擇縣市',exact:true}).click()
+ const search=page.getByPlaceholder('搜尋選項')
+ await search.fill('金門')
+ await search.press('ArrowDown')
+ const option=page.getByRole('option',{name:'金門縣',exact:true})
+ await expect(option).toHaveCSS('background-color',style.bg)
+ await expect(option).toHaveCSS('color',style.color)
+ if(await page.evaluate(()=>matchMedia('(hover: hover) and (pointer: fine)').matches)){
+   await search.fill('')
+   const other=page.getByRole('option',{name:'臺中市',exact:true})
+   await other.hover()
+   await expect(other).toHaveCSS('background-color',style.bg)
+   await expect(other).toHaveCSS('color',style.color)
+ }
+ await page.keyboard.press('Escape')
+})
