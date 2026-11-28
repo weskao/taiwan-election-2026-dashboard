@@ -257,6 +257,7 @@ async function liveRefreshSetup(page:Page,body:(i:number)=>{status:number;body:s
  await mockMayorSnapshots(page,body)
  await page.reload()
  await expect(page.getByTestId('live-status')).toContainText(/^已更新/)
+ // Finish the first-mount count-up (650 ms) before resuming the real clock.
  await page.clock.runFor(1000)
  await page.clock.resume()
 }
