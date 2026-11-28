@@ -5,3 +5,7 @@ dist/
 
 playwright-report/
 test-results/
+
+# Cloudflare Wrangler local state and secrets
+.wrangler/
+.dev.vars*
