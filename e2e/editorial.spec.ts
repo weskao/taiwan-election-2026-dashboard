@@ -83,3 +83,18 @@ test('county dropdown filters Taiwan spelling variants and resets after closing'
   await page.keyboard.press('Escape')
   await expect(trigger).toContainText('臺中市')
 })
+
+test('overview returns to all seats after pointer leaves a clicked party',async({page,hasTouch})=>{
+ test.skip(hasTouch,'touch uses explicit selection')
+ await page.goto('/#/overview')
+ const national=page.getByTestId('overview-national')
+ const legend=national.getByTestId('overview-series-0')
+ const chart=national.getByTestId('chart-selection')
+ await legend.hover()
+ await expect(chart).not.toContainText('總席次')
+ await legend.click()
+ await national.getByRole('heading',{name:'全國議員席次',exact:true}).hover()
+ await expect(chart.locator('.count').first()).toHaveText('919')
+ await expect(chart).toContainText('總席次')
+ await expect(legend).toHaveAttribute('aria-pressed','false')
+})
