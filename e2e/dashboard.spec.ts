@@ -11,7 +11,7 @@ async function pick(page:Page,label:string,option:string){
 
 test.beforeEach(async ({page})=>{
  await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
- await page.goto('/')
+ await page.goto('/#/council')
 })
 
 test('map first, 22 county paths, keyboard selection, charts and no horizontal overflow',async({page})=>{
@@ -23,12 +23,14 @@ test('map first, 22 county paths, keyboard selection, charts and no horizontal o
  await county.focus()
  await county.press('Enter')
  await expect(county).toHaveClass(/chosen/)
+ // Touch projects open the bottom sheet on Enter; close it before using the page.
+ await page.keyboard.press('Escape')
  await expect(page.getByTestId('map-inspector')).toBeVisible()
  await expect(page.getByTestId('seat-column')).toHaveCount(5)
  expect(await noOverflow(page)).toBe(true)
  await nav(page,'縣市長')
  await expect(page.getByTestId('race')).toHaveCount(22)
- await nav(page,'當選人名錄')
+ await nav(page,'名錄')
  const search=page.getByRole('textbox',{name:'姓名或選區搜尋'})
  await expect(search).toBeVisible()
  await search.fill('不存在的姓名ABC')
@@ -123,9 +125,9 @@ test('national charts are interactive and mayor pending count matches the map',a
  const pending=page.getByTestId('series-control-4')
  await expect(pending).toBeVisible()
  const pendingPaths=await page.locator('path.county[fill="#a69b90"]').count()
- expect(Number(await pending.locator('.count').first().getAttribute('aria-label'))).toBe(pendingPaths)
+ expect(Number(await pending.locator('.count').first().textContent())).toBe(pendingPaths)
  await pick(page,'統計模式','含領先')
- await expect(pending.locator('.count').first()).toHaveAttribute('aria-label','0')
+ await expect(pending.locator('.count').first()).toHaveText('0')
  expect(await noOverflow(page)).toBe(true)
 })
 
@@ -137,7 +139,7 @@ test('people directory filters by county from the council card and offers CSV',a
  const download=page.waitForEvent('download')
  await page.getByRole('button',{name:'CSV'}).click()
  expect((await download).suggestedFilename()).toBe('election-people.csv')
- await nav(page,'資料來源')
+ await nav(page,'來源')
  await expect(page.getByRole('main')).toContainText('政府資料開放授權條款第 1 版')
  await expect(page.getByRole('link',{name:'中央選舉委員會開票網站'})).toHaveAttribute('href','https://vote.cec.gov.tw/2026-local/zh-TW/index.html')
 })
@@ -149,11 +151,11 @@ test('warm neutral shell and motion settle to the real count',async({page})=>{
  expect(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(21, 18, 20)')
  const total=page.getByTestId('national-total').locator('.count')
  await expect(total).toHaveText('919')
- await expect(total).toHaveAttribute('aria-label','919')
  await page.screenshot({path:test.info().outputPath('dashboard.png'),fullPage:true,animations:'disabled'})
 })
 
-test('floating county card follows hover, pins on click, closes on Esc and outside click',async({page})=>{
+test('floating county card follows hover, pins on click, closes on Esc and outside click',async({page,hasTouch})=>{
+ test.skip(hasTouch,'touch devices get the bottom sheet (overview.spec.ts)')
  const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
  const card=page.getByTestId('county-card')
  await county.hover()
