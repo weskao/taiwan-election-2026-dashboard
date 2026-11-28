@@ -22,3 +22,16 @@ test('daily snapshot has an explicit schema and never invents a collection times
  assert.equal(typeof snapshot.mayors, 'object')
  assert.equal(typeof snapshot.council, 'object')
 })
+
+test('snapshot validation rejects malformed records before changing any reactive state',async()=>{
+ const {validateSnapshot}=await import('../src/domain/snapshotValidation.ts')
+ const valid=JSON.parse(readFileSync(new URL('../public/data/cec.json',import.meta.url)))
+ assert.equal(validateSnapshot(valid),valid)
+ const broken=structuredClone(valid)
+ const district=Object.values(broken.council)[0]
+ district.result.people[0].votes=-1
+ assert.throws(()=>validateSnapshot(broken),/error.snapshot/)
+ const stale=structuredClone(valid)
+ Object.values(stale.mayors)[0].collectedAt='not a date'
+ assert.throws(()=>validateSnapshot(stale),/error.snapshot/)
+})
