@@ -1,3 +1,4 @@
+import {version} from '../package.json'
 import {test,expect} from '@playwright/test'
 
 test.beforeEach(async({page})=>{
@@ -63,6 +64,13 @@ test('all five pages fit and keep the final content accessible',async({page})=>{
     }
     await page.screenshot({path:test.info().outputPath(route+'.png'),animations:'disabled'})
     await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight))
+    const versionLabel=page.getByTestId('app-version')
+    await expect(versionLabel).toBeVisible()
+    await expect(versionLabel).toHaveText('v'+version)
+    const versionBox=(await versionLabel.boundingBox())!
+    expect(versionBox.x).toBeGreaterThanOrEqual(0)
+    expect(versionBox.x+versionBox.width).toBeLessThanOrEqual(viewport.width+1)
+    expect(versionBox.height).toBeLessThanOrEqual(24)
     const footer=(await page.locator('footer').boundingBox())!
     const b=(await nav.boundingBox())!
     const fixed=await nav.evaluate(el=>getComputedStyle(el).position==='fixed')
