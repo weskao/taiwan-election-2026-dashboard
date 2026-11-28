@@ -17,7 +17,7 @@ const max=computed(()=>Math.max(1,...props.values))
         <b class="text-lg tabular-nums"><CountUp :value="n" /></b>
         <small class="text-[.7rem] text-muted-foreground">{{ pct(n,total) }}</small>
         <div class="flex w-full max-w-14 flex-1 items-end overflow-hidden rounded-md bg-track/60">
-          <span class="block w-full rounded-md transition-[height] duration-700" :style="{height:pct(n,max),background:PARTY_COLORS[i]}" :title="PARTY_NAMES[i]+' '+n+'席'" />
+          <span class="block w-full rounded-md" :style="{height:pct(n,max),background:PARTY_COLORS[i]}" :title="PARTY_NAMES[i]+' '+n+'席'" />
         </div>
         <small class="w-full truncate text-[.7rem]">{{ SHORT_LABELS[i] }}</small>
       </div>

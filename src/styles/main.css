@@ -76,7 +76,7 @@
   .county {
     stroke: #f1ddcc; stroke-width: 1.2; stroke-opacity: .85; cursor: pointer;
     vector-effect: non-scaling-stroke; fill-rule: evenodd;
-    transition: fill .25s, fill-opacity .25s, filter .16s;
+    transition: filter .16s; /* fill is never transitioned: refreshed data swaps in place */
   }
   .county:hover, .county:focus-visible, .county.chosen { stroke: #fff0d9; stroke-width: 2.6; filter: brightness(1.13); outline: none; }
   .map-label { pointer-events: none; font-size: 11px; fill: #fff3e7; paint-order: stroke; stroke: #23191e; stroke-width: 2.7px; stroke-linejoin: round; }
@@ -84,11 +84,9 @@
   .map-label circle { fill: #fff3e7; stroke: #23191e; stroke-width: .8px; }
   .map-inset rect { fill: #2b2227; stroke: #9e8272; stroke-dasharray: 3 4; }
   .map-inset text { fill: #e0c9b8; font-size: 11px; }
-  .donut-segment { cursor: pointer; transition: stroke-dasharray .55s var(--ease), stroke-dashoffset .55s var(--ease), opacity .18s, stroke-width .18s; }
+  .donut-segment { cursor: pointer; transition: opacity .18s, stroke-width .18s; }
   .donut-segment.dimmed { opacity: .32; }
   .donut-segment.emphasized, .donut-segment:focus-visible { stroke-width: 29; outline: none; filter: brightness(1.15); }
-  .page-enter-active, .page-leave-active { transition: opacity .18s var(--ease), transform .18s var(--ease); }
-  .page-enter-from, .page-leave-to { opacity: 0; transform: translateY(6px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
