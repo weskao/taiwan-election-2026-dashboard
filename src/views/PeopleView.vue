@@ -8,6 +8,7 @@ import {Card} from '@/components/ui/card'
 import {Input} from '@/components/ui/input'
 import {Table,TableBody,TableCell,TableHead,TableHeader,TableRow} from '@/components/ui/table'
 import AppSelect from '@/components/common/AppSelect.vue'
+import OfficialCouncilResults from '@/components/council/OfficialCouncilResults.vue'
 import {PARTY_COLORS,partyFilterOptions,partyName} from '@/domain/parties'
 import {currentLocale,t} from '@/i18n'
 import {fmt} from '@/domain/format'
@@ -40,6 +41,8 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       <AppSelect v-model="party" :label="t('col.party')" :options="partyOptions" />
       <AppSelect v-model="sort" :label="t('sort.label')" :options="sortOptions" />
     </div>
+    <OfficialCouncilResults :county="county" />
+    <h2 class="atlas-section pt-4 font-semibold">{{ t('people.snapshotTitle') }}</h2>
     <p class="text-sm text-muted-foreground" aria-live="polite">{{ t('people.matched',{n:people.length}) }}</p>
     <div v-if="!people.length" role="status" class="grid justify-items-center gap-2 rounded-xl border border-dashed p-8 text-center">
       <SearchX class="size-8 text-muted-foreground" aria-hidden="true" />

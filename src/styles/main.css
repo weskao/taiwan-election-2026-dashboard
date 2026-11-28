@@ -180,3 +180,11 @@
 @container (min-width: 3.5rem) { .atlas-rank-label { display: block; } }
 .atlas-column-label { min-height: 2.5em; line-height: 1.25; overflow-wrap: anywhere; text-wrap: balance; }
 [data-slot="table-container"]:focus-visible { outline-offset: -2px; }
+
+.atlas-search-select { width: max(12rem, var(--reka-combobox-trigger-width, 12rem)); max-width: calc(100vw - 24px); max-height: min(24rem, var(--reka-combobox-content-available-height, 60dvh)); }
+.atlas-search-select [role="option"], summary { cursor: pointer; }
+.atlas-search-select input { cursor: text; }
+
+.atlas-official-district summary::-webkit-details-marker { display: none; }
+.atlas-disclosure-icon { transform: rotate(-90deg); transition: transform .16s; }
+.atlas-official-district[open] .atlas-disclosure-icon { transform: rotate(0); }

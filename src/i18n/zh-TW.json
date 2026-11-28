@@ -21,7 +21,9 @@
   "common": {
     "all": "全部",
     "close": "關閉",
-    "csv": "CSV"
+    "csv": "CSV",
+    "searchOptions": "搜尋選項",
+    "noOptions": "沒有符合的選項"
   },
   "tab": {
     "overview": "總覽",
@@ -338,7 +340,34 @@
       "hint": "請嘗試其他姓名、選區或政黨。",
       "clear": "清除篩選"
     },
-    "tableLabel": "議員名錄，可水平捲動"
+    "tableLabel": "議員名錄，可水平捲動",
+    "officialTitle": "中選會選區候選人得票",
+    "officialHint": "官方資料逐步接入，目前僅提供已核對網址的部分選區；未覆蓋縣市請查看中選會原站。下列資料不改寫既有席次快照。",
+    "officialChoose": "請先選擇縣市，查看可用的官方選區資料。",
+    "officialUnavailable": "此縣市的官方選區網址尚未完成核對。",
+    "officialLoad": "載入中選會資料",
+    "officialReload": "重新載入中選會資料",
+    "officialLoading": "載入中選會資料中",
+    "officialFailed": "{n} 個選區載入失敗；保留先前成功取得的資料。",
+    "officialReady": "已取得 {n} / {total} 個已接入選區；非全縣市覆蓋率。",
+    "officialSource": "查看中選會原始頁面",
+    "officialDistrict": "第{n}選舉區",
+    "officialSeats": "應選 {n} 席",
+    "officialStations": "投票所 {sent}/{total}",
+    "officialMarked": "官方註記 {n} 人",
+    "officialExpand": "全部展開",
+    "officialCollapse": "全部收合",
+    "officialStatus": {
+      "elected": "中選會註記當選",
+      "reserved": "婦女應當選",
+      "pending": "待確認",
+      "notElected": "未當選",
+      "tie": "同票待抽籤",
+      "displaced": "排擠",
+      "belowMinimum": "未達最低當選票數"
+    },
+    "snapshotTitle": "內建名錄快照",
+    "officialNoMark": "沒有官方當選註記時，不以票數推定當選。"
   },
   "sources": {
     "title": "資料來源與方法",

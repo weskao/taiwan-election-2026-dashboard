@@ -40,3 +40,32 @@ export function parseCecMayor(html:string,county:string):Mayor{
  const complete=total>0&&sent===total&&a.votes>b.votes?1:0
  return [a.name,a.party,a.votes,a.rate,b.name,b.party,b.votes,b.rate,complete]
 }
+
+export type CouncilCandidate=Candidate&{number:number;partyLabel:string;status:'elected'|'reserved'|'pending'|'notElected'|'tie'|'displaced'|'belowMinimum'}
+export type CouncilResult={seats:number;sent:number;total:number;people:CouncilCandidate[];marked:boolean}
+export function parseCecCouncil(html:string,county:string,district:number):CouncilResult{
+ const title=text(/<b>([\s\S]*?)<\/b>/i.exec(html)?.[1]??'').replaceAll('台','臺')
+ if(!title.startsWith(county.replaceAll('台','臺')+' ')||!new RegExp('第\\s*'+district+'\\s*選舉區').test(title)||!title.includes('議員'))throw Error('error.cec.county')
+ const seats=Number(/應選人數:\s*(\d+)/.exec(html)?.[1])
+ const stations=/已送投票所數\/總投票所數:\s*(\d+)\s*\/\s*(\d+)/.exec(html)
+ if(!Number.isSafeInteger(seats)||seats<1||!stations)throw Error('error.cec.stations')
+ const sent=Number(stations[1]),total=Number(stations[2])
+ if(total<1||sent>total)throw Error('error.cec.progress')
+ const body=/<tbody[^>]*>([\s\S]*?)<\/tbody>/i.exec(html)?.[1]
+ if(!body)throw Error('error.cec.table')
+ const rows=[...body.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].map(m=>[...m[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(c=>text(c[1])))
+ const marked=rows.some(c=>c.length===7)
+ const people=rows.map((cells):CouncilCandidate=>{
+  if(cells.length!==6&&cells.length!==7)throw Error('error.cec.cells')
+  const mark=cells.length===7?cells.shift():''
+  const [num,rawName,,rawVotes,rawRate,partyLabel]=cells
+  const number=Number(num),name=safe(rawName),votes=Number(rawVotes.replaceAll(',','')),rate=Number(rawRate)
+  if(!Number.isSafeInteger(number)||number<1||!name||name.length>30)throw Error('error.cec.name')
+  if(!/^\d{1,3}(,\d{3})*$|^\d+$/.test(rawVotes)||!Number.isSafeInteger(votes))throw Error('error.cec.votes')
+  if(!/^\d+(\.\d+)?$/.test(rawRate)||rate>100)throw Error('error.cec.rate')
+  const status=mark==='◎'?'elected':mark==='●'?'reserved':mark==='?'?'tie':mark==='-'?'displaced':mark==='＜'||mark==='<'?'belowMinimum':'pending'
+  return {number,name,party:partyIndex(partyLabel),partyLabel:safe(partyLabel),votes,rate,status}
+ })
+ if(!people.length||new Set(people.map(p=>p.number)).size!==people.length||people.filter(p=>p.status==='elected'||p.status==='reserved').length>seats)throw Error('error.cec.none')
+ return {seats,sent,total,people:people.sort((a,b)=>b.votes-a.votes),marked}
+}

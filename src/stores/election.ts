@@ -7,8 +7,9 @@ import {makePaths,type MapPath} from '@/domain/geo'
 import {now,summarize} from '@/domain/format'
 import {fetchSource} from '@/services/relay'
 import {errorText,t,type Msg} from '@/i18n'
-import {parseCecMayor} from '@/services/cecMayor'
+import {parseCecMayor,parseCecCouncil,type CouncilResult} from '@/services/cecMayor'
 import {loadGeometry} from '@/services/geometry'
+import {councilDistricts} from '../../relay/upstreams'
 
 const STORAGE_KEY='election-refresh-seconds'
 
@@ -22,6 +23,18 @@ export const useElectionStore=defineStore('election',()=>{
  const mapStatus=ref<Msg>({key:'map.status.notLoaded'}),paths=ref<MapPath[]>([])
  const history=ref<{t:number;v:number[]}[]>([])
  const lens=ref<Lens>('all')
+ const councilResults=ref<Record<string,CouncilResult>>({}),councilLoading=ref<Record<number,boolean>>({}),councilErrors=ref<Record<number,number>>({})
+ async function loadCouncilCounty(index:number){
+  if(councilLoading.value[index])return
+  councilLoading.value[index]=true
+  try{
+   const districts=councilDistricts.filter(d=>d.county===index)
+   const results=await Promise.allSettled(districts.map(async d=>{const key='council-'+d.county+'-'+d.district;return {key,result:parseCecCouncil(await fetchSource(key),counties.value[index],d.district)}}))
+   let errors=0
+   for(const r of results){if(r.status==='fulfilled')councilResults.value[r.value.key]=r.value.result;else errors++}
+   councilErrors.value[index]=errors
+  }finally{councilLoading.value[index]=false}
+ }
  const counties=computed(()=>data.value.rows.map(r=>r[0]))
  // Never swaps to a busy label: the countdown only ever changes its own digits.
  const countdown=computed(()=>interval.value===0?t('countdown.paused'):t('countdown.seconds',{n:Math.max(0,Math.ceil((next.value-clock.value)/1000))}))
@@ -73,5 +86,5 @@ export const useElectionStore=defineStore('election',()=>{
   if(n)void refresh()
  }
 
- return {data,mode,selected,lens,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,refresh,start}
+ return {data,mode,selected,lens,councilResults,councilLoading,councilErrors,loadCouncilCounty,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,refresh,start}
 })
