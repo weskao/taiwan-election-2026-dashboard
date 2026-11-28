@@ -19,3 +19,19 @@ test('a changed vote, marker or progress must not reuse stale district data',()=
   assert.equal(council.reconcileCouncilResult(sample,next),next)
  }
 })
+
+test('candidate pagination caps rendered rows and clamps after filtering',async()=>{
+ const {pageWindow}=await import('../src/domain/model.ts')
+ const rows=Array.from({length:1493},(_,i)=>i)
+ assert.deepEqual(pageWindow(rows,1,100),{page:1,pages:15,items:rows.slice(0,100)})
+ assert.deepEqual(pageWindow(rows,99,100),{page:15,pages:15,items:rows.slice(1400)})
+ assert.deepEqual(pageWindow([],15,100),{page:1,pages:1,items:[]})
+})
+test('automatic refresh runs only when visible, due, enabled and idle',async()=>{
+ const {shouldAutoRefresh}=await import('../src/domain/model.ts')
+ assert.equal(shouldAutoRefresh(60,1000,1000,false,false),true)
+ assert.equal(shouldAutoRefresh(60,1000,1000,false,true),false)
+ assert.equal(shouldAutoRefresh(60,1000,1000,true,false),false)
+ assert.equal(shouldAutoRefresh(0,1000,1000,false,false),false)
+ assert.equal(shouldAutoRefresh(60,1001,1000,false,false),false)
+})
