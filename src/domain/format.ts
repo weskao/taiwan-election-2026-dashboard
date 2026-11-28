@@ -1,12 +1,14 @@
+import {currentLocale,t} from '@/i18n'
 export const pct=(v:number,t:number)=>t?(v/t*100).toFixed(1)+'%':'—'
-export const fmt=(n:number|null)=>n===null?'—':n.toLocaleString('zh-TW')
-export const now=()=>new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})
-export const timeOf=(t:number)=>new Date(t).toLocaleTimeString('zh-TW')
-// Errors look like「縣市：原因」; identical reasons collapse into one entry with a（N 項）count.
-export function summarize(errors:string[]){
- const reason=(e:string)=>e.replace(/^[^：]+：(Error: )?/,'')
- return [...new Map(errors.map(e=>[reason(e),e])).entries()].slice(0,4).map(([r,e])=>{const n=errors.filter(x=>reason(x)===r).length;return n>1?r+'（'+n+' 項）':e}).join('；')
+export const fmt=(n:number|null)=>n===null?'—':n.toLocaleString(currentLocale())
+export const now=()=>new Date().toLocaleString(currentLocale(),{timeZone:'Asia/Taipei',hour12:false})
+export const timeOf=(t:number)=>new Date(t).toLocaleTimeString(currentLocale())
+// Identical reasons collapse into one entry with a count; at most 4 entries are shown.
+export function summarize(errors:{county:string;reason:string}[]){
+ const count=new Map<string,number>()
+ for(const e of errors)count.set(e.reason,(count.get(e.reason)??0)+1)
+ return [...count].slice(0,4).map(([reason,n])=>n>1?t('error.summary.many',{reason,n}):t('error.summary.one',{county:errors.find(e=>e.reason===reason)!.county,reason})).join(t('error.summary.separator'))
 }
 export const toCsv=(lines:readonly (readonly (string|number|null)[])[])=>'﻿'+lines.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')
 // CEC has no elected marker while counting; "complete" only means every polling station reported.
-export const mayorStatus=(complete:number)=>complete?'開票完成・最高票':'領先／開票中'
+export const mayorStatus=(complete:number)=>t(complete?'mayor.status.done':'mayor.status.leading')

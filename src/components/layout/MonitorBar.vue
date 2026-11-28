@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {msg,t} from '@/i18n'
 import {computed,ref,watch} from 'vue'
 import {RefreshCw,Timer} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
@@ -9,38 +10,38 @@ import {validInterval} from '@/domain/model'
 import {useElectionStore} from '@/stores/election'
 const store=useElectionStore()
 const custom=ref(60)
-const options=computed(()=>[...new Set([0,30,60,120,300,600,store.interval])].sort((a,b)=>a-b).map(n=>[n,n?n+' 秒':'暫停'] as const))
+const options=computed(()=>[...new Set([0,30,60,120,300,600,store.interval])].sort((a,b)=>a-b).map(n=>[n,n?t('countdown.seconds',{n}):t('monitor.pause')] as const))
 const canApply=computed(()=>validInterval(custom.value)&&custom.value!==0)
 watch(()=>store.interval,n=>{if(n)custom.value=n})
 const apply=(n:number)=>store.setIntervalSeconds(n)
 </script>
 
 <template>
-  <Card id="monitor" aria-label="資料更新設定" role="region" class="gap-4 p-4 md:p-5">
+  <Card id="monitor" :aria-label="t('monitor.region')" role="region" class="gap-4 p-4 md:p-5">
     <div class="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[auto_auto_auto_1fr]">
       <div class="flex items-center gap-3">
         <span class="grid size-11 place-items-center rounded-full bg-accent/40 text-primary"><Timer class="size-5" aria-hidden="true" /></span>
-        <div><p class="text-xs text-muted-foreground">下次抓取倒數</p><b class="text-xl tabular-nums">{{ store.countdown }}</b></div>
+        <div><p class="text-xs text-muted-foreground">{{ t('monitor.countdown') }}</p><b class="text-xl tabular-nums">{{ store.countdown }}</b></div>
       </div>
       <div class="grid gap-1.5">
-        <label for="interval" class="text-xs text-muted-foreground">更新頻率</label>
-        <AppSelect id="interval" label="更新頻率" :model-value="store.interval" :options="options" @update:model-value="apply" />
-        <small class="text-xs text-muted-foreground">預設每 1 分鐘自動更新</small>
+        <label for="interval" class="text-xs text-muted-foreground">{{ t('monitor.interval') }}</label>
+        <AppSelect id="interval" :label="t('monitor.interval')" :model-value="store.interval" :options="options" @update:model-value="apply" />
+        <small class="text-xs text-muted-foreground">{{ t('monitor.default') }}</small>
       </div>
       <div class="grid gap-1.5">
-        <label for="custom" class="text-xs text-muted-foreground">自訂秒數（30–3600）</label>
+        <label for="custom" class="text-xs text-muted-foreground">{{ t('monitor.custom') }}</label>
         <div class="flex gap-2">
           <Input id="custom" v-model.number="custom" type="number" min="30" max="3600" class="h-11 w-28" />
-          <Button variant="outline" class="h-11" :disabled="!canApply" @click="apply(custom)">套用</Button>
+          <Button variant="outline" class="h-11" :disabled="!canApply" @click="apply(custom)">{{ t('monitor.apply') }}</Button>
         </div>
       </div>
       <Button class="h-11 justify-self-start lg:justify-self-end" :disabled="store.busy" @click="store.refresh">
-        <RefreshCw :class="{'animate-spin':store.busy}" aria-hidden="true" />{{ store.busy?'更新中…':'立即更新' }}
+        <RefreshCw :class="{'animate-spin':store.busy}" aria-hidden="true" />{{ store.busy?t('monitor.refreshing'):t('monitor.refreshNow') }}
       </Button>
     </div>
     <div data-testid="monitor-note" aria-live="polite" class="rounded-lg border bg-background/40 px-3 py-2 text-sm">
-      {{ store.message }}
-      <small class="mt-1 block text-xs text-muted-foreground">最近嘗試：{{ store.lastAttempt }} · 縣市長：{{ store.mayorLast }} · 議員：即時資料暫停</small>
+      {{ msg(store.message) }}
+      <small class="mt-1 block text-xs text-muted-foreground">{{ t('monitor.note',{attempt:store.lastAttempt??t('status.neverAttempted'),mayor:store.mayorLast??t('status.neverUpdated')}) }}</small>
     </div>
   </Card>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {t} from '@/i18n'
 import {computed,ref,watch} from 'vue'
 import {Card} from '@/components/ui/card'
 import {PARTY_COLORS} from '@/domain/parties'
@@ -16,7 +17,7 @@ function line(i:number){const a=props.history,t0=a[0]?.t??0,dt=(a.at(-1)?.t??0)-
     <h2 class="font-semibold">{{ title }}</h2>
     <p class="text-sm text-muted-foreground">{{ description }}</p>
     <template v-if="history.length>=2&&point">
-      <svg data-testid="trend" class="w-full" viewBox="0 0 620 240" role="img" :aria-label="title+'時間序列'">
+      <svg data-testid="trend" class="w-full" viewBox="0 0 620 240" role="img" :aria-label="t('trend.aria',{title})">
         <g v-for="n in [0,25,50,75,100]" :key="n">
           <line x1="42" x2="582" :y1="205-175*n/100" :y2="205-175*n/100" stroke="#5c4b46"/>
           <text x="3" :y="209-175*n/100" fill="#d8c7b7" font-size="10">{{ Math.round(total*n/100) }}</text>
@@ -25,12 +26,12 @@ function line(i:number){const a=props.history,t0=a[0]?.t??0,dt=(a.at(-1)?.t??0)-
         <text x="42" y="229" fill="#d8c7b7" font-size="10">{{ timeOf(history[0].t) }}</text>
         <text x="582" y="229" text-anchor="end" fill="#d8c7b7" font-size="10">{{ timeOf(history[history.length-1].t) }}</text>
       </svg>
-      <label for="trend-time" class="text-sm">查看更新紀錄 <strong>{{ timeOf(point.t) }}</strong></label>
+      <label for="trend-time" class="text-sm">{{ t('trend.viewLog') }} <strong>{{ timeOf(point.t) }}</strong></label>
       <input id="trend-time" type="range" min="0" :max="history.length-1" :value="index<0?history.length-1:index" class="h-11 w-full accent-primary" @input="index=Number(($event.target as HTMLInputElement).value)">
       <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
         <span v-for="(n,i) in point.v" :key="i" class="flex items-center gap-1.5"><i class="size-2.5 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ labels[i] }} <b>{{ n }}</b></span>
       </div>
     </template>
-    <p v-else data-testid="trend-empty" class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">等待至少兩次完整成功更新（目前 {{ history.length }} 筆）。</p>
+    <p v-else data-testid="trend-empty" class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">{{ t('trend.empty',{n:history.length}) }}</p>
   </Card>
 </template>

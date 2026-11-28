@@ -40,7 +40,7 @@ test('a tied top vote is never marked complete',()=>{
 })
 
 test('a fragment for a different county is rejected',()=>{
- assert.throws(()=>parseCecMayor(cecFragment({county:'別的縣',candidates}),'測試市'),/縣市不符/)
+ assert.throws(()=>parseCecMayor(cecFragment({county:'別的縣',candidates}),'測試市'),/error\.cec\.county/)
 })
 
 test('a single candidate fills the second slot with a placeholder',()=>{
@@ -51,8 +51,8 @@ test('a single candidate fills the second slot with a placeholder',()=>{
 test('unsafe values are stripped or rejected at the trust boundary',()=>{
  const one=(c)=>parseCecMayor(cecFragment({county:'測試市',candidates:[c]}),'測試市')
  assert.equal(one(['測試&quot;甲',1,'1.00','民主進步黨'])[0],'測試quot;甲')
- assert.throws(()=>one(['測試甲',1,'101.00','民主進步黨']),/得票率/)
- assert.throws(()=>one(['測'.repeat(31),1,'1.00','民主進步黨']),/姓名/)
- assert.throws(()=>parseCecMayor('<b>測試市</b> 已送投票所數/總投票所數: 1/1 <table><tbody><tr><td>1</td><td>測試甲</td><td>男</td><td>1e9</td><td>1</td><td>x</td></tr></tbody></table>','測試市'),/得票數/)
- assert.throws(()=>parseCecMayor('<b>測試市</b> 已送投票所數/總投票所數: 1/1','測試市'),/表格/)
+ assert.throws(()=>one(['測試甲',1,'101.00','民主進步黨']),/error\.cec\.rate/)
+ assert.throws(()=>one(['測'.repeat(31),1,'1.00','民主進步黨']),/error\.cec\.name/)
+ assert.throws(()=>parseCecMayor('<b>測試市</b> 已送投票所數/總投票所數: 1/1 <table><tbody><tr><td>1</td><td>測試甲</td><td>男</td><td>1e9</td><td>1</td><td>x</td></tr></tbody></table>','測試市'),/error\.cec\.votes/)
+ assert.throws(()=>parseCecMayor('<b>測試市</b> 已送投票所數/總投票所數: 1/1','測試市'),/error\.cec\.table/)
 })

@@ -2,12 +2,12 @@ const NAMES=["臺北市","新北市","桃園市","臺中市","臺南市","高雄
 type Point=number[];type Ring=Point[];type Polygon=Ring[];type Geometry={type:'Polygon';coordinates:Polygon}|{type:'MultiPolygon';coordinates:Polygon[]};type Feature={type:'Feature';id?:string|number;properties?:Record<string,unknown>;geometry:Geometry};
 const R=NAMES.map(name=>[name]);
 const CODES=['63000','65000','68000','66000','67000','64000','10002','10004','10005','10007','10008','10009','10010','10013','10014','10015','10016','10017','10018','10020','09020','09007'];
-function mapFeatures(j:unknown){if(!j||typeof j!=='object'||!('type' in j)||j.type!=='FeatureCollection'||!('features' in j)||!Array.isArray(j.features))throw Error('圖資非 GeoJSON FeatureCollection');const out=new Map<number,Feature>();for(const f of j.features as Feature[]){let ps=Object.values(f.properties||{}).map(x=>String(x).replaceAll('台','臺'));let i=R.findIndex(r=>ps.includes(r[0]));if(i<0)i=CODES.findIndex(c=>ps.includes(c)||String(f.id)===c);if(i<0)continue;if(!['Polygon','MultiPolygon'].includes(f.geometry?.type))throw Error('行政區幾何格式錯誤');if(out.has(i))throw Error('縣市界線重複');out.set(i,f)}if(out.size!==22)throw Error('圖資僅辨識 '+out.size+' / 22 縣市');return out}
+function mapFeatures(j:unknown){if(!j||typeof j!=='object'||!('type' in j)||j.type!=='FeatureCollection'||!('features' in j)||!Array.isArray(j.features))throw Error('error.geo.notCollection');const out=new Map<number,Feature>();for(const f of j.features as Feature[]){let ps=Object.values(f.properties||{}).map(x=>String(x).replaceAll('台','臺'));let i=R.findIndex(r=>ps.includes(r[0]));if(i<0)i=CODES.findIndex(c=>ps.includes(c)||String(f.id)===c);if(i<0)continue;if(!['Polygon','MultiPolygon'].includes(f.geometry?.type))throw Error('error.geo.badGeometry');if(out.has(i))throw Error('error.geo.duplicate');out.set(i,f)}if(out.size!==22)throw new Error('error.geo.partial',{cause:{n:out.size}});return out}
 const xy=([lon,lat]:Point)=>[255+(lon-120.85)*158,45+(25.35-lat)*174];
 const inset=(i:number)=>i===20?{x:22,y:430,w:126,h:100,c:[118.32,24.44],scale:245}:i===21?{x:22,y:545,w:126,h:100,c:[119.94,26.16],scale:190}:null;
 function proj(i:number,p:Point){const k=inset(i);return k?[k.x+k.w/2+(p[0]-k.c[0])*k.scale,k.y+k.h/2-(p[1]-k.c[1])*k.scale]:xy(p)}
 function visible(i:number,ring:Ring){let p=ring[0];if(!p)return false;return i===20?Math.abs(p[0]-118.32)<.45&&Math.abs(p[1]-24.44)<.35:i===21?Math.abs(p[0]-119.94)<.5&&Math.abs(p[1]-26.16)<.4:p[0]>=119.1&&p[0]<=122.2&&p[1]>=21.8&&p[1]<=25.5}
-// Even-odd test over all rings, so holes (e.g. 臺北市 inside 新北市) count as outside.
+// Even-odd test over all rings, so holes (e.g. Taipei inside New Taipei) count as outside.
 function inside([x,y]:Point,rings:Ring[]){let c=false;for(const r of rings)for(let a=0,b=r.length-1;a<r.length;b=a++){const xa=r[a][0],ya=r[a][1],xb=r[b][0],yb=r[b][1];if((ya>y)!==(yb>y)&&x<(xb-xa)*(y-ya)/(yb-ya)+xa)c=!c}return c}
 // Stops early once the point cannot beat the current best (floor), which keeps the search cheap.
 function edgeDistance([x,y]:Point,rings:Ring[],floor:number){const f2=floor<0?-1:floor*floor;let m=Infinity;for(const r of rings)for(let a=0,b=r.length-1;a<r.length;b=a++){const xa=r[a][0],ya=r[a][1],dx=r[b][0]-xa,dy=r[b][1]-ya,t=Math.max(0,Math.min(1,((x-xa)*dx+(y-ya)*dy)/(dx*dx+dy*dy||1))),ex=x-xa-t*dx,ey=y-ya-t*dy,d=ex*ex+ey*ey;if(d<m){m=d;if(m<=f2)return Math.sqrt(m)}}return Math.sqrt(m)}
@@ -26,7 +26,7 @@ function labelAnchor(polys:Ring[][]):Point{
 export function makePaths(raw:unknown){return Array.from(mapFeatures(raw),([i,f])=>{
  const polys=(f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates).filter(p=>visible(i,p[0])).map(poly=>poly.map(ring=>ring.map(p=>proj(i,p))))
  const d=polys.flatMap(poly=>poly.map(ring=>ring.map((p,j)=>(j?'L':'M')+p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ')+' Z')).join(' ')
- if(!d)throw Error(R[i][0]+' geometry empty')
+ if(!d)throw new Error('error.geo.empty',{cause:{county:R[i][0]}})
  const [lx,ly]=labelAnchor(polys)
  return {i,d,lx,ly}
 })}

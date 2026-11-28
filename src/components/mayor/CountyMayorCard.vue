@@ -5,7 +5,8 @@ import {Card} from '@/components/ui/card'
 import {Badge} from '@/components/ui/badge'
 import AppSelect from '@/components/common/AppSelect.vue'
 import CountUp from '@/components/common/CountUp.vue'
-import {PARTY_COLORS,PARTY_NAMES} from '@/domain/parties'
+import {PARTY_COLORS,partyName} from '@/domain/parties'
+import {t} from '@/i18n'
 import {fmt,mayorStatus} from '@/domain/format'
 import type {Mayor} from '@/domain/model'
 const props=defineProps<{race:Mayor;county:string;counties:string[]}>()
@@ -15,19 +16,19 @@ const options=computed(()=>props.counties.map((c,i)=>[i,c] as const))
 
 <template>
   <Card class="gap-4 p-4 md:p-5">
-    <h2 class="text-sm font-semibold tracking-wide text-muted-foreground">縣市詳情</h2>
-    <AppSelect v-model="selected" label="選擇縣市" :options="options" />
+    <h2 class="text-sm font-semibold tracking-wide text-muted-foreground">{{ t('county.details') }}</h2>
+    <AppSelect v-model="selected" :label="t('county.select')" :options="options" />
     <div class="flex items-center justify-between gap-2"><h3 class="font-serif text-2xl">{{ county }}</h3><Badge :variant="race[8]?'default':'outline'">{{ mayorStatus(race[8]) }}</Badge></div>
     <div>
       <p class="font-serif text-3xl" :style="{color:PARTY_COLORS[race[1]]}">{{ race[0] }}</p>
-      <p class="text-sm text-muted-foreground">{{ PARTY_NAMES[race[1]] }}</p>
+      <p class="text-sm text-muted-foreground">{{ partyName(race[1]) }}</p>
     </div>
-    <div class="font-serif text-4xl leading-none"><CountUp :value="race[2]" /><small class="ml-1 text-base text-muted-foreground">票</small></div>
+    <div class="font-serif text-4xl leading-none"><CountUp :value="race[2]" /><small class="ml-1 text-base text-muted-foreground">{{ t('unit.vote') }}</small></div>
     <dl class="grid gap-1 text-sm">
-      <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">得票率</dt><dd class="font-semibold">{{ race[3] }}%</dd></div>
-      <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">第二名</dt><dd class="font-semibold">{{ race[4] }} · {{ fmt(race[6]) }} 票</dd></div>
-      <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">票差</dt><dd class="font-semibold">{{ fmt(race[2]-race[6]) }} 票</dd></div>
+      <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('col.rate') }}</dt><dd class="font-semibold">{{ race[3] }}%</dd></div>
+      <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('col.second') }}</dt><dd class="font-semibold">{{ race[4] }} · {{ t('count.votes',{n:fmt(race[6])}) }}</dd></div>
+      <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('col.margin') }}</dt><dd class="font-semibold">{{ t('count.votes',{n:fmt(race[2]-race[6])}) }}</dd></div>
     </dl>
-    <a class="inline-flex min-h-11 items-center gap-1 text-sm text-primary underline-offset-4 hover:underline" href="https://vote.cec.gov.tw/2026-local/zh-TW/index.html" target="_blank" rel="noopener">原始開票頁（中選會）<ExternalLink class="size-3.5" aria-hidden="true" /></a>
+    <a class="inline-flex min-h-11 items-center gap-1 text-sm text-primary underline-offset-4 hover:underline" href="https://vote.cec.gov.tw/2026-local/zh-TW/index.html" target="_blank" rel="noopener">{{ t('mayor.sourceLink') }}<ExternalLink class="size-3.5" aria-hidden="true" /></a>
   </Card>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {t} from '@/i18n'
 import {Download} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
 import {Card} from '@/components/ui/card'
@@ -11,8 +12,8 @@ const emit=defineEmits<{csv:[]}>()
   <Card class="min-w-0 gap-4 p-4 md:p-6">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h1 class="font-serif text-3xl leading-tight tracking-tight md:text-4xl">台灣<span class="text-primary">選舉版圖</span><sup class="ml-1 text-sm text-muted-foreground">2026</sup></h1>
-        <p class="text-sm text-muted-foreground">{{ subtitle }} · 22 縣市 · 非正式快照</p>
+        <h1 class="font-serif text-3xl leading-tight tracking-tight md:text-4xl">{{ t('map.title.prefix') }}<span class="text-primary">{{ t('map.title.accent') }}</span><sup class="ml-1 text-sm text-muted-foreground">2026</sup></h1>
+        <p class="text-sm text-muted-foreground">{{ t('map.header',{subtitle}) }}</p>
         <small class="text-xs text-muted-foreground">{{ freshness }}</small>
       </div>
       <Button variant="outline" class="h-11" @click="emit('csv')"><Download aria-hidden="true" />CSV</Button>
@@ -25,6 +26,6 @@ const emit=defineEmits<{csv:[]}>()
     <slot name="legend" />
     <slot />
     <slot name="inspector" />
-    <small class="text-xs text-muted-foreground">{{ status }} · 金門、連江為插圖；界線為政府開放圖資簡化版。暖灰色表示待確認或並列。</small>
+    <small class="text-xs text-muted-foreground">{{ t('map.footnote',{status}) }}</small>
   </Card>
 </template>

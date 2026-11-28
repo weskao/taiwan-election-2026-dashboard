@@ -3,4 +3,5 @@ import {createPinia} from 'pinia'
 import './styles/main.css'
 import App from './App.vue'
 import {router} from './router'
-createApp(App).use(createPinia()).use(router).mount('#app')
+import {i18n} from './i18n'
+createApp(App).use(createPinia()).use(router).use(i18n).mount('#app')
