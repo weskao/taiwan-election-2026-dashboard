@@ -9,14 +9,14 @@ const emit=defineEmits<{csv:[]}>()
 </script>
 
 <template>
-  <Card class="min-w-0 gap-4 p-4 md:p-6">
+  <Card class="atlas-map min-w-0 gap-4 p-4 md:p-6">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h1 class="font-serif text-3xl leading-tight tracking-tight md:text-4xl">{{ t('map.title.prefix') }}<span class="text-primary">{{ t('map.title.accent') }}</span><sup class="ml-1 text-sm text-muted-foreground">2026</sup></h1>
+        <h1 class="font-serif text-3xl leading-tight tracking-tight md:text-4xl">{{ t('map.title.prefix') }}<span class="text-primary">{{ t('map.title.accent') }}</span><sup class="ml-1 text-sm text-muted-foreground tabular-nums">{{ t('app.year') }}</sup></h1>
         <p class="text-sm text-muted-foreground">{{ t('map.header',{subtitle}) }}</p>
         <small class="text-xs text-muted-foreground">{{ freshness }}</small>
       </div>
-      <Button variant="outline" class="h-11" @click="emit('csv')"><Download aria-hidden="true" />CSV</Button>
+      <Button variant="outline" class="h-11" @click="emit('csv')"><Download aria-hidden="true" />{{ t('common.csv') }}</Button>
     </div>
     <div class="flex h-2 overflow-hidden rounded-full bg-track" aria-hidden="true">
       <i v-for="(n,i) in ribbon" :key="i" :style="{flexGrow:n,background:PARTY_COLORS[i]}" />

@@ -1,0 +1,9 @@
+# Election Atlas engineering rules
+
+- 遵守 DESIGN.md；Vue + TypeScript + Tailwind CSS v4 + shadcn-vue，沿用既有 Pinia、i18n、domain/services 分層。
+- 先寫可失敗的回歸測試，再實作與重構。執行 npm test、npm run build、npm run test:e2e；未觀察到測試結果不可宣稱通過。
+- 所有 UI 文字、提示及無障礙標籤放在 src/i18n/zh-TW.json；不將選舉來源資料當作翻譯鍵。
+- 統一 design tokens、數字字型、圖例與圖表呈現；避免重複元件、非必要相依、等尺寸卡片堆疊、橫向頁面溢位及固定元素遮擋。
+- 支援 320px 至寬螢幕、橫直向、safe area、44px 觸控目標與鍵盤焦點。動畫尊重 prefers-reduced-motion；背景更新數字直接原位替換，保留已選項、焦點、捲動與圖資。
+- 不改動政黨資料色、資料來源或統計定義；不可將領先視為已確認、捏造歷史觀測或隱藏來源狀態。
+- feature branch CI 只驗證，不部署；不要未授權合併 main。

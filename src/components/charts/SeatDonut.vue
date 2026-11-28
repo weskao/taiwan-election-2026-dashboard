@@ -12,7 +12,7 @@ const segments=computed(()=>{
 const activeValue=computed(()=>props.active===null?total.value:props.values[props.active])
 </script>
 <template>
-<div class="relative isolate mx-auto my-2 aspect-square w-[min(232px,76%)]" role="group" :aria-label="t('donut.group')">
+<div class="relative isolate mx-auto my-2 aspect-square w-[min(248px,92%)]" role="group" :aria-label="t('donut.group')">
  <svg viewBox="0 0 220 220" class="block size-full overflow-visible" :aria-label="t('donut.svg')">
   <circle cx="110" cy="110" r="86" fill="none" stroke="var(--track)" stroke-width="23"/>
   <template v-for="s in segments" :key="s.i">
@@ -20,6 +20,6 @@ const activeValue=computed(()=>props.active===null?total.value:props.values[prop
    <circle class="donut-segment" :class="{dimmed:active!==null&&active!==s.i,emphasized:active===s.i}" cx="110" cy="110" r="86" pathLength="100" transform="rotate(-90 110 110)" fill="none" :stroke="colors[s.i]" stroke-width="23" :stroke-dasharray="s.share+' '+(100-s.share)" :stroke-dashoffset="-s.offset" role="button" :tabindex="s.share>0?0:-1" :aria-hidden="s.share>0?undefined:true" :aria-label="t('count.partySeats',{party:labels[s.i],n:values[s.i]})" :aria-pressed="selected===s.i" @mouseenter="emit('preview',s.i)" @mouseleave="emit('preview',null)" @focus="emit('preview',s.i)" @blur="emit('preview',null)" @click="emit('select',s.i)" @keydown.enter.prevent="emit('select',s.i)" @keydown.space.prevent="emit('select',s.i)"><title>{{t('donut.segment',{label:labels[s.i],n:values[s.i],pct:s.share.toFixed(1)})}}</title></circle>
   </template>
  </svg>
- <div class="pointer-events-none absolute inset-[29%] flex min-w-0 flex-col items-center justify-center text-center leading-tight" data-testid="chart-selection"><small class="text-[.7rem] text-muted-foreground">{{active===null?t('donut.total'):labels[active]}}</small><b class="text-[clamp(26px,3vw,38px)] tracking-tight"><span class="count">{{ fmt(activeValue) }}</span></b><span class="text-xs text-muted-foreground">{{active===null?t('unit.seat'):(total?activeValue/total*100:0).toFixed(1)+'%'}}</span></div>
+ <div class="pointer-events-none absolute inset-[29%] flex min-w-0 flex-col items-center justify-center text-center leading-tight" data-testid="chart-selection" :class="{'series-active':active!==null}"><small class="text-[.7rem] text-muted-foreground">{{active===null?t('donut.total'):labels[active]}}</small><b class="text-[clamp(26px,3vw,38px)] tracking-tight"><span class="count">{{ fmt(activeValue) }}</span></b><span class="text-xs text-muted-foreground">{{active===null?t('unit.seat'):(total?activeValue/total*100:0).toFixed(1)+'%'}}</span></div>
 </div>
 </template>

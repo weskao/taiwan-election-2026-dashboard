@@ -32,7 +32,7 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
   <Card class="min-w-0 gap-4 p-4 md:p-6">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div><h1 class="font-serif text-3xl">{{ t('people.title') }}</h1><p class="text-sm text-muted-foreground">{{ t('people.count',{n:data.people.length}) }}</p></div>
-      <Button variant="outline" class="h-11" @click="csv"><Download aria-hidden="true" />CSV</Button>
+      <Button variant="outline" class="h-11" @click="csv"><Download aria-hidden="true" />{{ t('common.csv') }}</Button>
     </div>
     <div class="flex flex-wrap items-end gap-2">
       <Input v-model="query" :aria-label="t('people.searchLabel')" :placeholder="t('people.searchPlaceholder')" class="h-11 min-w-0 flex-1 basis-56" />
