@@ -15,3 +15,70 @@
 @media(max-width:600px){.atlas{padding-inline:12px}.mast{min-height:64px;gap:8px}.brand{letter-spacing:.035em;gap:7px}.brand-mark{width:28px;height:28px}.brand small{font-size:.57rem}.mast-actions{gap:4px}.status{font-size:.65rem;max-width:100px}.monitor-link{display:none}.quick-refresh{padding:5px 8px}.quick-refresh span{display:none}.tabs{margin-bottom:10px}.tabs button{padding:7px 13px}.map-panel,.panel{padding:14px;border-radius:12px}.map-heading h1{font-size:clamp(29px,7.8vw,40px)}.map-heading{gap:6px}.map-toolbar{gap:6px;margin:12px 0 8px}.map-filters{gap:5px;margin:8px 0}.map-filters button{padding-inline:7px;font-size:.68rem}.map-canvas svg{height:auto;min-height:0;aspect-ratio:520/690;max-height:65svh}.map-coordinate{display:none}.inspect-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px 8px}.inspect-stats small{min-height:0;font-size:.7rem}.inspect-stats strong{font-size:25px}.inspect-stats span{font-size:.75rem}.insights{grid-template-columns:1fr;gap:12px;padding:0 8px}.focus+.focus{border-left:0;border-top:1px solid var(--line);padding:18px 0 0}.atlas-grid,.analysis-grid{gap:14px}.major{font-size:62px}.national-total{margin:8px 0}.donut{width:min(220px,75%)}.rank{grid-template-columns:60px minmax(0,1fr) 38px;gap:5px;font-size:.76rem;padding-inline:4px}.rank .stack span{font-size:9px}.race{grid-template-columns:1fr;gap:7px}.columns{gap:4px;min-height:175px}.column-track{height:120px}.column{padding:2px}.column small{font-size:.65rem}.monitor{padding:12px}.county-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.section-head{gap:8px}.section-head select{width:100%}}
 @media(max-width:360px){.mast{align-items:flex-start;flex-wrap:wrap}.mast-actions{margin-left:auto}.inspect-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.map-toolbar>*{flex-basis:100%}.map-panel{padding:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+
+/* A paper masthead and a continuous chart surface keep the data in focus. */
+.atlas {max-width:1440px}
+.mast {border-bottom:3px double var(--line)}
+.brand b,.map-heading h1,.rail-heading,.panel h1,.panel h2 {
+  font-family:Georgia,"Songti TC","Noto Serif TC",serif;
+}
+.brand b {letter-spacing:.06em}
+.map-panel,.panel {background:transparent;border:0;border-radius:0;padding-inline:0}
+.panel {border-top:1px solid var(--line)}
+.map-panel {padding-top:0}
+.map-heading {
+  position:relative;isolation:isolate;overflow:hidden;align-items:end;
+  background:#efe5d3;color:#292122;padding:clamp(20px,3.5vw,54px);
+}
+.map-heading::after {
+  content:"";position:absolute;z-index:-1;right:-15%;top:-80%;width:56%;height:260%;
+  transform:rotate(26deg);background:repeating-linear-gradient(90deg,transparent 0 8px,#80684e29 9px 10px);
+}
+.map-heading h1 {font-weight:850;font-size:clamp(2rem,5vw,5rem);letter-spacing:-.065em}
+.map-heading h1 span {color:inherit}
+.map-heading h1 sup {color:#81512f;font:italic .36em Georgia,serif}
+.map-heading .muted,.map-heading .freshness {color:#5c5047}
+.map-heading .outline {background:#efe5d3;color:#312923;border-color:#a4927d;border-radius:99px}
+.seat-ribbon {display:flex;height:7px}
+.seat-ribbon i {flex-basis:0;transition:flex-grow .5s var(--ease)}
+.map-canvas {background-color:#222025;background-image:radial-gradient(#b9a69350 .8px,transparent .9px);background-size:14px 14px;border-radius:2px}
+.map-filters button,.data-mode {border-radius:99px}
+.filter-field>span {display:block;font-size:.78rem;color:var(--muted);margin-bottom:4px}
+.atlas-select {position:relative;min-width:0}
+.atlas-select>button,.atlas-select li {
+  display:flex;gap:.7em;align-items:center;justify-content:space-between;text-align:left;
+  width:100%;min-height:44px;padding:8px 12px;cursor:pointer;
+}
+.atlas-select>button {background:var(--surface);color:var(--text);border:0;border-bottom:1px solid #8c796d}
+.atlas-select>button span,.atlas-select li b {color:var(--accent)}
+.atlas-select ul {
+  position:absolute;z-index:10;inset:auto 0;top:100%;margin:3px 0;padding:5px;
+  list-style:none;background:#292327;border:1px solid #79665e;border-radius:10px;
+  max-height:min(38dvh,280px);overflow:auto;overscroll-behavior:contain;box-shadow:0 10px 32px #0006;
+}
+.atlas-select ul.above {top:auto;bottom:100%}
+.atlas-select li {border-radius:5px}
+.atlas-select li:hover,.atlas-select li.highlighted {background:#49383a}
+.atlas-select li[aria-selected=true] {color:var(--accent-strong)}
+.section-head>.atlas-select {min-width:9rem}
+.monitor {background:transparent}
+@media (hover:hover) and (pointer:fine) {
+  .county {cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg fill='none' stroke='%23312627' stroke-width='4'%3E%3Ccircle cx='14' cy='14' r='7'/%3E%3Cpath d='M14 2v6m0 12v6M2 14h6m12 0h6'/%3E%3C/g%3E%3Cg fill='none' stroke='%23ffdbaf' stroke-width='2'%3E%3Ccircle cx='14' cy='14' r='7'/%3E%3Cpath d='M14 2v6m0 12v6M2 14h6m12 0h6'/%3E%3C/g%3E%3C/svg%3E") 14 14,crosshair}
+}
+@media(max-width:600px){
+  .atlas {padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  .mast {margin-bottom:14px}
+  .tabs {position:fixed;inset:auto 0 0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);
+    gap:0;padding:4px 5px calc(4px + env(safe-area-inset-bottom));margin:0;border-top:1px solid var(--line)}
+  .tabs button {padding:6px 1px;font-size:.85rem;border-radius:0}
+  .map-heading {padding:19px 14px}
+  .map-filters {flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+  .map-filters button {flex:none;font-size:.78rem}
+  .map-toolbar {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .atlas-select button {font-size:.9rem}
+  .insights {padding:0}
+  .table-responsive {scroll-padding-inline-start:4rem}
+  .table tr>:first-child {position:sticky;left:0;background:var(--surface)}
+  .monitor {scroll-margin-bottom:70px}
+  html {scroll-padding-bottom:70px}
+}
