@@ -114,3 +114,10 @@ test('public traffic metrics are validated and visits only increment once per in
  assert.equal(validMetrics({online:-1,totalVisits:123,updatedAt:time}),undefined)
  assert.equal(validMetrics({online:4,totalVisits:3,updatedAt:time}),undefined)
 })
+
+test('edited live settings cannot exceed platform safety caps',()=>{
+ assert.equal(worker.liveBatch(0,999).keys.length,48)
+ assert.equal(worker.liveBatch(0,0).keys.length,22)
+ assert.equal(worker.collectionLimits({batchSize:999,concurrency:99,roundTimeoutSeconds:999}).concurrency,4)
+ assert.equal(worker.collectionLimits({batchSize:999,concurrency:99,roundTimeoutSeconds:999}).roundTimeoutSeconds,45)
+})
