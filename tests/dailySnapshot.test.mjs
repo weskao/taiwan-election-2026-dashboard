@@ -35,3 +35,16 @@ test('snapshot validation rejects malformed records before changing any reactive
  Object.values(stale.mayors)[0].collectedAt='not a date'
  assert.throws(()=>validateSnapshot(stale),/error.snapshot/)
 })
+
+test('Taipei election day ends at midnight UTC+8, not UTC midnight',async()=>{
+ const {defaultRefreshSeconds,isPostElection,shouldCollectScheduled}=await import('../src/domain/updatePolicy.ts')
+ const last=Date.parse('2026-11-28T15:59:59Z'),first=last+1000
+ assert.equal(isPostElection(last),false)
+ assert.equal(isPostElection(first),true)
+ assert.equal(defaultRefreshSeconds(last),60)
+ assert.equal(defaultRefreshSeconds(first),3600)
+ assert.equal(shouldCollectScheduled(Date.parse('2026-11-29T03:23:00+08:00'),'2026-11-28T21:00:00+08:00'),true)
+ assert.equal(shouldCollectScheduled(Date.parse('2026-11-29T04:23:00+08:00'),'2026-11-29T03:23:00+08:00'),false)
+ assert.equal(shouldCollectScheduled(Date.parse('2026-11-29T02:23:00+08:00'),null),false)
+ assert.equal(shouldCollectScheduled(last,null),true)
+})
