@@ -504,3 +504,32 @@ test('official people directory inherits the same table scroll affordance withou
  await expect(wrapper.getByRole('button',{name:'向右瀏覽欄位',exact:true})).toBeDisabled()
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
 })
+
+test('map inspector loads official candidates and previews every party tile',async({page,hasTouch})=>{
+ await page.route('**/api/source/council-*',r=>{
+  const [,county,district]=r.request().url().split('/').pop()!.split('-').map(Number)
+  if(county!==3||district!==2)return r.fulfill({status:503,body:'unavailable'})
+  const candidates=[['◎','甲候選人','民主進步黨','1200','30.00'],['◎','乙候選人','中國國民黨','1000','25.00'],['◎','丙候選人','臺灣民眾黨','800','20.00'],['●','丁候選人','無黨籍','600','15.00'],['','戊候選人','無黨籍','400','10.00']]
+  return r.fulfill({status:200,contentType:'text/html',body:'<b>臺中市 直轄市議員選舉 第2選舉區 候選人得票數</b>應選人數: 5 已送投票所數/總投票所數: 20/20 <table><tbody>'+candidates.map(([mark,name,party,votes,rate],i)=>'<tr><td>'+mark+'</td><td>'+(i+1)+'</td><td>'+name+'</td><td>女</td><td>'+votes+'</td><td>'+rate+'</td><td>'+party+'</td></tr>').join('')+'</tbody></table>'})
+ })
+ await page.goto('/#/council')
+ const map=page.getByTestId('map'),county=map.getByRole('button',{name:/^臺中市/})
+ const inspector=page.getByTestId('map-inspector'),panel=inspector.getByTestId('council-candidate-preview')
+ if(!hasTouch){await county.hover()}else{await county.press('Enter');await page.keyboard.press('Escape')}
+ await expect(panel.getByTestId('council-candidate-row').first()).toBeVisible()
+ await expect(panel).toContainText('1,200')
+ await expect(panel).toContainText('30%')
+ await expect(panel).toContainText('第2選舉區')
+ await expect(panel).toContainText('中選會註記當選')
+ for(const [i,name] of ['甲候選人','乙候選人','丙候選人','丁候選人','戊候選人'].entries()){
+  const tile=panel.getByTestId('council-preview-party-'+i)
+  if(!hasTouch){await tile.hover()}else{await tile.click()}
+  await expect(panel.getByTestId('council-candidate-row').first()).toContainText(name)
+  if(!hasTouch){await tile.click();await panel.getByTestId('council-preview-heading').hover();await expect(tile).toHaveAttribute('aria-pressed','true')}
+ }
+ await panel.getByRole('button',{name:'全部候選人',exact:true}).click()
+ await expect(panel.getByTestId('council-candidate-row')).toHaveCount(4)
+ await panel.getByRole('button',{name:'展開全部候選人',exact:true}).click()
+ await expect(panel.getByTestId('council-candidate-row')).toHaveCount(5)
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+})
