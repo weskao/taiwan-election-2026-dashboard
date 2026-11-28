@@ -19,8 +19,8 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -31,7 +31,7 @@ jobs:
           VITE_DATA_RELAY_URL: ${{ vars.VITE_DATA_RELAY_URL }}
       - run: npx playwright install --with-deps chromium webkit firefox
       - run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: browser-test-report
@@ -39,7 +39,7 @@ jobs:
             playwright-report/
             test-results/
           if-no-files-found: ignore
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'workflow_dispatch' && inputs.deploy_pages
         with:
           path: dist
@@ -56,4 +56,4 @@ jobs:
     steps:
       - name: Deploy verified Vite build
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

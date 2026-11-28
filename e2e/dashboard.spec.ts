@@ -323,3 +323,16 @@ test('trend inspection persists across refresh and can return to latest',async({
  await page.getByRole('button',{name:'回到最新紀錄'}).click()
  await expect(slider).toHaveValue('2')
 })
+
+test('browser favicon and header reuse the same loadable brand icon on the people route',async({page})=>{
+ await nav(page,'名錄')
+ const favicon=page.locator('head link[rel="icon"]')
+ await expect(favicon).toHaveCount(1)
+ const iconUrl=await favicon.evaluate(el=>(el as HTMLLinkElement).href)
+ const logo=page.locator('.atlas-header-inner > a img')
+ await expect(logo).toHaveJSProperty('src',iconUrl)
+ await expect(logo).toHaveJSProperty('naturalWidth',32)
+ const response=await page.request.get(iconUrl)
+ expect(response.ok()).toBe(true)
+ expect(response.headers()['content-type']).toContain('image/svg+xml')
+})
