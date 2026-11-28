@@ -205,3 +205,27 @@ test('overview coloring exposes quantitative indicators and matching legend',asy
  await expect(page.getByTestId('metric-legend')).toContainText('待確認')
  await expect(county).toHaveAccessibleName(/待確認/)
 })
+
+test('mayor preview and details show the runner-up with secondary visual weight',async({page,hasTouch})=>{
+  await page.goto('/#/overview?lens=mayor')
+  const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
+  if(!hasTouch&&await page.evaluate(()=>matchMedia('(hover: hover) and (pointer: fine)').matches)){
+    await county.hover()
+    const tip=page.getByRole('tooltip')
+    await expect(tip.getByTestId('mayor-runner-up')).toContainText('江啟臣')
+    await expect(tip.getByTestId('mayor-runner-up')).toContainText('48.4%')
+    await expect(tip.getByTestId('mayor-runner-up')).toContainText('741,230')
+  }
+  await county.press('Enter')
+  const dialog=page.getByRole('dialog',{name:/^臺中市/})
+  await expect(dialog.getByTestId('mayor-leader')).toContainText('何欣純')
+  const second=dialog.getByTestId('mayor-runner-up')
+  await expect(second).toContainText('江啟臣')
+  await expect(second).toContainText('48.4%')
+  await expect(second).toContainText('741,230')
+  await expect(second).toContainText('第二名')
+  await expect(second).toHaveClass(/atlas-candidate-secondary/)
+  await page.keyboard.press('Escape')
+  await page.goto('/#/mayor')
+  await expect(page.getByTestId('race').nth(3).getByTestId('mayor-runner-up')).toContainText('741,230')
+})
