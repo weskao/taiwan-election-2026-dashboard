@@ -8,6 +8,7 @@ import {Card} from '@/components/ui/card'
 import {Input} from '@/components/ui/input'
 import {Table,TableBody,TableCell,TableHead,TableHeader,TableRow} from '@/components/ui/table'
 import AppSelect from '@/components/common/AppSelect.vue'
+import CandidateName from '@/components/common/CandidateName.vue'
 import OfficialCouncilResults from '@/components/council/OfficialCouncilResults.vue'
 import {PARTY_COLORS,partyFilterOptions,partyName} from '@/domain/parties'
 import {currentLocale,t} from '@/i18n'
@@ -55,7 +56,7 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
         <TableHeader><TableRow><TableHead>{{ t('col.county') }}</TableHead><TableHead>{{ t('col.district') }}</TableHead><TableHead>{{ t('col.name') }}</TableHead><TableHead>{{ t('col.party') }}</TableHead><TableHead class="text-right">{{ t('col.votes') }}</TableHead><TableHead class="text-right">{{ t('col.rate') }}</TableHead><TableHead>{{ t('col.status') }}</TableHead></TableRow></TableHeader>
         <TableBody>
           <TableRow v-for="(p,i) in people" :key="i">
-            <TableCell>{{ p[0] }}</TableCell><TableCell>{{ p[1] }}</TableCell><TableCell class="font-semibold">{{ p[2] }}</TableCell>
+            <TableCell>{{ p[0] }}</TableCell><TableCell>{{ p[1] }}</TableCell><TableCell class="font-semibold"><CandidateName :name="p[2]" :result="p[8]==='elected'||p[8]==='reserved'?p[8]:undefined" /></TableCell>
             <TableCell :style="{color:PARTY_COLORS[p[3]]}">{{ p[7]??partyName(p[3]) }}</TableCell>
             <TableCell class="text-right tabular-nums">{{ fmt(p[4]) }}</TableCell><TableCell class="text-right tabular-nums">{{ p[5]===null?'—':p[5]+'%' }}</TableCell><TableCell>{{ p[6] }}</TableCell>
           </TableRow>

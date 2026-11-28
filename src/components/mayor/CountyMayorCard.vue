@@ -9,7 +9,8 @@ import CandidateVoteRow from '@/components/charts/CandidateVoteRow.vue'
 import {PARTY_COLORS,partyName} from '@/domain/parties'
 import {t} from '@/i18n'
 import {fmt,mayorStatus} from '@/domain/format'
-import type {Mayor} from '@/domain/model'
+import {mayorCandidateResult,type Mayor} from '@/domain/model'
+import CandidateName from '@/components/common/CandidateName.vue'
 const props=defineProps<{race:Mayor;county:string;counties:string[]}>()
 const selected=defineModel<number>({required:true})
 const options=computed(()=>props.counties.map((c,i)=>[i,c] as const))
@@ -21,8 +22,8 @@ const options=computed(()=>props.counties.map((c,i)=>[i,c] as const))
     <AppSelect v-model="selected" :label="t('county.select')" :options="options" />
     <div class="flex items-center justify-between gap-2"><h3 class="font-serif text-2xl">{{ county }}</h3><Badge :variant="race[8]?'default':'outline'">{{ mayorStatus(race[8]) }}</Badge></div>
     <div>
-      <p class="font-serif text-3xl" :style="{color:PARTY_COLORS[race[1]]}">{{ race[0] }}</p>
-      <p class="text-sm text-muted-foreground">{{ partyName(race[1]) }}</p>
+      <div class="font-serif text-3xl"><CandidateName :name="race[0]" :result="mayorCandidateResult(race)" /></div>
+      <p class="mt-1 text-sm" :style="{color:PARTY_COLORS[race[1]]}">{{ partyName(race[1]) }}</p>
     </div>
     <div class="atlas-detail-kpi leading-tight"><CountUp :value="race[2]" :replay-key="county" /><small class="ml-1 text-base text-muted-foreground">{{ t('unit.vote') }}</small></div>
     <dl class="grid gap-1 text-sm">

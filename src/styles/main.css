@@ -293,3 +293,10 @@ html[data-data-motion="off"] .donut-segment { transition:none; }
  html[data-data-motion="on"] .atlas-preview-skeleton { animation: atlas-preview-pulse 1.2s ease-in-out infinite; }
 }
 html[data-data-motion="off"] .atlas-inspector-tile { transition: none; }
+
+/* Candidate result is semantic, not a party color; badges stay attached to the name even on narrow tables. */
+.atlas-candidate-name { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; max-width: 100%; vertical-align: middle; line-height: 1.35; }
+.atlas-candidate-name > strong { min-width: 0; overflow-wrap: anywhere; font-weight: inherit; }
+.atlas-candidate-name[data-elected="true"] > strong { color: #f6d99a; font-weight: 700; }
+.atlas-result-badge { display: inline-flex; align-items: center; flex-shrink: 0; gap: .25rem; border: 1px solid var(--input); border-radius: .375rem; padding: .15rem .4rem; font-family: var(--font-sans); font-size: .75rem; font-weight: 650; line-height: 1.35; white-space: nowrap; color: var(--muted-foreground); }
+.atlas-result-badge.atlas-result-elected { color: #211b10; background: #f0cc83; border-color: #f0cc83; }

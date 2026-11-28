@@ -39,7 +39,7 @@ export const useElectionStore=defineStore('election',()=>{
   const counts=aggregateCouncil(entries.map(x=>x.result),councilSeats[index])
   const row=data.value.rows[index]
   if(counts.some((n,i)=>n!==row[2][i]||n!==row[3][i])){row[2]=counts;row[3]=[...counts]}
-  const people:Snapshot['people']=entries.flatMap(({d,result})=>result.people.map((p):Snapshot['people'][number]=>[row[0],t('people.officialDistrict',{n:d.district}),p.name,p.party,p.votes,p.rate,t('people.officialStatus.'+p.status),p.partyLabel]))
+  const people:Snapshot['people']=entries.flatMap(({d,result})=>result.people.map((p):Snapshot['people'][number]=>[row[0],t('people.officialDistrict',{n:d.district}),p.name,p.party,p.votes,p.rate,t('people.officialStatus.'+p.status),p.partyLabel,p.status]))
   data.value.people=[...data.value.people.filter(p=>p[0]!==row[0]),...people]
  }
 
@@ -123,7 +123,7 @@ export const useElectionStore=defineStore('election',()=>{
    results.forEach((r,i)=>{
     if(r.status==='rejected')return void errors.push({county:counties.value[i],reason:errorText(r.reason)})
     // Swap in only the tuples that changed, so untouched counties re-render nothing.
-    if(r.value.some((v,k)=>v!==mayors[i][k]))mayors[i]=r.value
+    if(r.value.length!==mayors[i].length||r.value.some((v,k)=>v!==mayors[i][k]))mayors[i]=r.value
    })
    // shortcut: the failure detail is translated when set, not when rendered; store raw errors if runtime locale switching is added.
    mayorOk.value=results.length-errors.length;mayorFail.value=errors.length?summarize(errors):''

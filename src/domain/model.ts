@@ -1,6 +1,12 @@
 export type Row = [string,number,number[],number[],string,number,string,number,number]
-export type Mayor = [string,number,number,number,string,number,number,number,number]
-export type Person = [string,string,string,number,number|null,number|null,string,string?]
+// Slot 8 is counting completion; optional slot 9 is the validated CEC elected mark.
+export type Mayor = [string,number,number,number,string,number,number,number,number,1?]
+export type CandidateResult='elected'|'reserved'|'complete'|'leading'
+export function mayorCandidateResult(race:Mayor):CandidateResult|undefined {
+ return race[9]===1?'elected':race[8]===1?'complete':race[2]>race[6]&&race[2]>0?'leading':undefined
+}
+export type CouncilCandidateStatus='elected'|'reserved'|'pending'|'notElected'|'tie'|'displaced'|'belowMinimum'
+export type Person = [string,string,string,number,number|null,number|null,string,string?,CouncilCandidateStatus?]
 export type Snapshot = {rows:Row[];mayors:Mayor[];people:Person[]}
 export type Mode = 2|3
 export const sum=(a:readonly number[])=>a.reduce((x,y)=>x+y,0)
