@@ -222,3 +222,12 @@
  .atlas-county-sheet [data-slot="sheet-title"] { font-size: 1rem; }
  .atlas-county-sheet [data-slot="sheet-description"] { display: none; }
 }
+
+/* Same data motion switch for all chart families; reveal without changing the underlying values. */
+@keyframes atlas-donut-reveal { from { stroke-dashoffset:100; } to { stroke-dashoffset:0; } }
+@media (prefers-reduced-motion: no-preference) {
+ html[data-data-motion="on"] .atlas-donut-reveal { animation: atlas-donut-reveal 650ms var(--ease) backwards; }
+ html[data-data-motion="on"] .atlas-trend-reveal { animation: atlas-bar-grow 650ms var(--ease) backwards; }
+}
+html[data-data-motion="off"] :is(.donut-segment.emphasized,.trend-marker.trend-inspecting) { animation:none; }
+html[data-data-motion="off"] .donut-segment { transition:none; }

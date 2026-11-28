@@ -226,7 +226,17 @@
     "colorBy": "地圖著色",
     "color": {
       "mayor": "縣市長領先政黨",
-      "council": "議會最大黨"
+      "council": "議會最大黨",
+      "mayorRate": "縣市長領先者得票率",
+      "mayorMargin": "縣市長前兩名得票率差",
+      "mayorComplete": "縣市長開票完成狀態",
+      "dppShare": "民進黨議員席次比例",
+      "kmtShare": "國民黨議員席次比例",
+      "tppShare": "民眾黨議員席次比例",
+      "otherShare": "其他及無黨籍議員席次比例",
+      "councilLargest": "議會最大黨席次比例",
+      "councilConfirmed": "議員已確認席次比例",
+      "councilPending": "議員待確認席次比例"
     },
     "describe": {
       "mayor": "{county} · 縣市長領先 {name} {party}",
@@ -238,7 +248,12 @@
     "done": "開票完成 {done} / {total}",
     "mayorAria": "確定 {confirmed}，含領先 {leading}",
     "mayorNote": "確定 / 含領先：實色為開票完成，淡色為目前領先。",
-    "chooseCounty": "尚未選擇縣市"
+    "chooseCounty": "尚未選擇縣市",
+    "metricMissing": "缺少資料",
+    "metricPoints": " 百分點",
+    "metricComplete": "開票完成",
+    "metricIncomplete": "開票未完成",
+    "metricBasis": "議員比例依目前席次口徑；縣市長依現有開票資料。暖灰為缺少資料。"
   },
   "county": {
     "details": "縣市詳情",

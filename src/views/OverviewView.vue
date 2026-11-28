@@ -9,6 +9,7 @@ import TaiwanMap from '@/components/map/TaiwanMap.vue'
 import CountySections from '@/components/county/CountySections.vue'
 import NationalSummary from '@/components/overview/NationalSummary.vue'
 import {isLens,majorityParty,seatCounts,type Lens} from '@/domain/model'
+import {metricKeys,metricValue,metricColor,type Metric} from '@/domain/mapMetrics'
 import {PARTY_COLORS,partyName,partyShort} from '@/domain/parties'
 import {t} from '@/i18n'
 import {reveal} from '@/lib/reveal'
@@ -18,11 +19,16 @@ const store=useElectionStore()
 const route=useRoute(),router=useRouter()
 const picked=ref<number|null>(null),hover=ref<number|null>(null)
 const shown=computed(()=>hover.value??picked.value)
-const colorBy=ref<'mayor'|'council'>('mayor')
-const colorOptions=[['mayor',t('overview.color.mayor')],['council',t('overview.color.council')]] as const
+const colorBy=ref<'mayor'|'council'|Metric>('mayor')
+const colorOptions=computed(()=>['mayor','council',...metricKeys].map(k=>[k,t('overview.color.'+k)] as const))
+const metric=computed(()=>colorBy.value==='mayor'||colorBy.value==='council'?null:colorBy.value)
+const ceiling=computed(()=>metric.value==='mayorMargin'?30:100)
+const palette=computed(()=>{const i=['dppShare','kmtShare','tppShare','otherShare'].indexOf(metric.value??'');return i>=0?PARTY_COLORS[i]:'#e6ae83'})
+const value=(i:number)=>metric.value?metricValue(metric.value,store.data.rows[i],store.data.mayors[i],store.mode):null
+const formatted=(i:number)=>{const n=value(i);return n===null?t('overview.metricMissing'):metric.value==='mayorComplete'?t(n===100?'overview.metricComplete':'overview.metricIncomplete'):n.toFixed(1)+(metric.value==='mayorMargin'?t('overview.metricPoints'):'%')}
 const party=(i:number)=>colorBy.value==='mayor'?store.data.mayors[i][1]:majorityParty(seatCounts(store.data.rows[i],store.mode))
-const fill=(i:number)=>PARTY_COLORS[party(i)]
-const describe=(i:number)=>colorBy.value==='mayor'?t('overview.describe.mayor',{county:store.counties[i],name:store.data.mayors[i][0],party:partyName(store.data.mayors[i][1])}):t('overview.describe.council',{county:store.counties[i],party:party(i)===4?t('overview.describe.tie'):partyName(party(i))})
+const fill=(i:number)=>metric.value?metricColor(value(i),ceiling.value,palette.value):PARTY_COLORS[party(i)]
+const describe=(i:number)=>metric.value?store.counties[i]+' · '+t('overview.color.'+metric.value)+' '+formatted(i):colorBy.value==='mayor'?t('overview.describe.mayor',{county:store.counties[i],name:store.data.mayors[i][0],party:partyName(store.data.mayors[i][1])}):t('overview.describe.council',{county:store.counties[i],party:party(i)===4?t('overview.describe.tie'):partyName(party(i))})
 const detail=()=>document.querySelector<HTMLElement>('[data-county-detail]')
 const countyOptions=computed(()=>[['none',t('overview.chooseCounty')] as const,...store.counties.map((c,i)=>[String(i),c] as const)])
 
@@ -45,9 +51,15 @@ async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTi
         </div>
         <div class="hidden lg:block"><AppSelect v-model="colorBy" :caption="t('overview.colorBy')" :label="t('overview.colorBy')" :options="colorOptions" /></div>
       </div>
-      <ul class="flex flex-wrap gap-x-3 gap-y-0.5 text-xs" :aria-label="t('map.legend')">
+      <ul v-if="!metric" class="flex flex-wrap gap-x-3 gap-y-0.5 text-xs" :aria-label="t('map.legend')">
         <li v-for="i in [0,1,2,3,4]" :key="i" class="flex items-center gap-1.5"><i class="size-2 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ i===4&&colorBy==='council'?t('overview.legendTie'):partyShort(i) }}</li>
       </ul>
+      <div v-else data-testid="metric-legend" class="grid gap-1 text-xs text-muted-foreground" :aria-label="t('map.legend')">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-3"><strong class="text-foreground">{{ t('overview.color.'+metric) }}</strong><span v-if="shown!==null">{{ store.counties[shown] }} · {{ formatted(shown) }}</span></div>
+        <div v-if="metric==='mayorComplete'" class="flex gap-3"><span>{{ t('overview.metricIncomplete') }}</span><span class="text-primary">{{ t('overview.metricComplete') }}</span></div>
+        <template v-else><div class="h-2 rounded-full" :style="{background:'linear-gradient(90deg,#42363a,'+palette+')'}"/><div class="flex justify-between"><span>0{{ metric==='mayorMargin'?t('overview.metricPoints'):'%' }}</span><span>{{ ceiling }}{{ metric==='mayorMargin'?t('overview.metricPoints')+'+':'%' }}</span></div></template>
+        <span>{{ t('overview.metricBasis') }}</span>
+      </div>
       <!-- Phone: the map fits above the tab bar at rest; desktop: the sticky card fits the viewport. -->
       <div class="[&_svg[data-testid=map]]:max-h-[max(18rem,calc(100dvh-16.5rem-env(safe-area-inset-bottom)))] lg:[&_svg[data-testid=map]]:max-h-[calc(100dvh-13rem)]">
         <TaiwanMap v-model:lens="store.lens" lens-control details-target="[data-county-detail]" :paths="store.paths" :fill="fill" :describe="describe" :selected="picked??-1" :counties="store.counties" @select="select" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />

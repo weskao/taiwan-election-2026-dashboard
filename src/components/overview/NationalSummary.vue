@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import CountUp from '@/components/common/CountUp.vue'
 import {computed,ref} from 'vue'
+import {useMediaQuery} from '@vueuse/core'
 import {Card} from '@/components/ui/card'
 import SeatDonut from '@/components/charts/SeatDonut.vue'
 import PartyLegend from '@/components/charts/PartyLegend.vue'
@@ -18,7 +19,10 @@ const confirmed=computed(()=>mayorSeatCounts(store.data.mayors,2))
 const leading=computed(()=>mayorSeatCounts(store.data.mayors,3))
 const done=computed(()=>store.data.mayors.length-confirmed.value[4])
 const hover=ref<number|null>(null),picked=ref<number|null>(null)
-const pick=(i:number)=>{picked.value=picked.value===i?null:i;hover.value=null}
+const finePointer=useMediaQuery('(hover: hover) and (pointer: fine)')
+// Pointer exit always restores the total on desktop. Touch retains a tap-to-toggle preview.
+function preview(i:number|null){hover.value=i;if(i===null&&finePointer.value)picked.value=null}
+function pick(i:number){picked.value=picked.value===i?null:i;if(!finePointer.value)hover.value=null;else if(picked.value===null)hover.value=null}
 const seatTotal=computed(()=>seats.value.reduce((a,b)=>a+b,0))
 </script>
 
@@ -26,13 +30,13 @@ const seatTotal=computed(()=>seats.value.reduce((a,b)=>a+b,0))
   <div data-testid="overview-national" class="atlas-national-grid">
     <Card class="atlas-statistics min-w-0 gap-2 p-4">
       <h2 class="atlas-section-title">{{ t('council.national') }}</h2>
-      <div class="mx-auto w-full max-w-[280px]"><SeatDonut :values="seats" :labels="labels" :colors="PARTY_COLORS" :active="hover??picked" :selected="picked" @preview="hover=$event" @select="pick" /></div>
-      <PartyLegend prefix="overview-series" :show-share="false" :values="seats" :labels="labels" :total="seatTotal" :active="hover??picked" :selected="picked" @preview="hover=$event" @select="pick" />
+      <div class="mx-auto w-full max-w-[280px]"><SeatDonut :values="seats" :labels="labels" :colors="PARTY_COLORS" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" /></div>
+      <PartyLegend prefix="overview-series" :show-share="false" :values="seats" :labels="labels" :total="seatTotal" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" />
     </Card>
     <Card class="atlas-statistics min-w-0 gap-3 p-4">
       <div class="flex items-baseline justify-between gap-2">
         <h2 class="atlas-section-title">{{ t('mayor.national') }}</h2>
-        <I18nT keypath="overview.done" tag="small" class="text-xs text-muted-foreground"><template #done><b class="text-foreground tabular-nums"><CountUp :value="done" /></b></template><template #total>{{ store.data.mayors.length }}</template></I18nT>
+        <I18nT keypath="overview.done" tag="small" class="text-xs text-muted-foreground"><template #done><b class="text-foreground tabular-nums"><CountUp :value="done" /></b></template><template #total><CountUp :value="store.data.mayors.length" /></template></I18nT>
       </div>
       <ul class="grid gap-4 text-sm">
         <li v-for="i in [1,0,2,3]" :key="i" class="grid gap-1">
