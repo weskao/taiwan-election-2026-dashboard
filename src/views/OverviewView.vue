@@ -1,0 +1,77 @@
+<script setup lang="ts">
+import {computed,nextTick,ref,watch} from 'vue'
+import {useRoute,useRouter} from 'vue-router'
+import {MousePointerClick} from '@lucide/vue'
+import {Card} from '@/components/ui/card'
+import AppSelect from '@/components/common/AppSelect.vue'
+import LensToggle from '@/components/common/LensToggle.vue'
+import TaiwanMap from '@/components/map/TaiwanMap.vue'
+import CountySections from '@/components/county/CountySections.vue'
+import NationalSummary from '@/components/overview/NationalSummary.vue'
+import {isLens,majorityParty,seatCounts,type Lens} from '@/domain/model'
+import {PARTY_COLORS,partyName,partyShort} from '@/domain/parties'
+import {t} from '@/i18n'
+import {reveal} from '@/lib/reveal'
+import {useElectionStore} from '@/stores/election'
+
+const store=useElectionStore()
+const route=useRoute(),router=useRouter()
+const picked=ref<number|null>(null),hover=ref<number|null>(null)
+const shown=computed(()=>hover.value??picked.value)
+const colorBy=ref<'mayor'|'council'>('mayor')
+const colorOptions=[['mayor',t('overview.color.mayor')],['council',t('overview.color.council')]] as const
+const party=(i:number)=>colorBy.value==='mayor'?store.data.mayors[i][1]:majorityParty(seatCounts(store.data.rows[i],store.mode))
+const fill=(i:number)=>PARTY_COLORS[party(i)]
+const describe=(i:number)=>colorBy.value==='mayor'?t('overview.describe.mayor',{county:store.counties[i],name:store.data.mayors[i][0],party:partyName(store.data.mayors[i][1])}):t('overview.describe.council',{county:store.counties[i],party:party(i)===4?t('overview.describe.tie'):partyName(party(i))})
+const detail=()=>document.querySelector<HTMLElement>('[data-county-detail]')
+
+// ?lens= is the source of truth on this page; a missing or invalid value is replaced by the current lens.
+watch(()=>route.query.lens,q=>{if(isLens(q))store.lens=q;else router.replace({query:{...route.query,lens:store.lens}})},{immediate:true})
+watch(()=>store.lens,l=>{if(route.query.lens!==l)router.replace({query:{...route.query,lens:l}})})
+function select(i:number){picked.value=i;store.selected=i}
+// Page-level lens switch reveals the detail card without stealing focus from the toggle.
+async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTick();reveal(detail(),false)}}
+</script>
+
+<template>
+  <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] lg:items-start">
+    <Card class="min-w-0 gap-3 p-4 md:p-5 lg:sticky lg:top-20">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 class="font-serif text-2xl leading-tight tracking-tight md:text-3xl">{{ t('map.title.prefix') }}<span class="text-primary">{{ t('map.title.accent') }}</span><sup class="ml-1 text-sm text-muted-foreground">2026</sup></h1>
+          <p class="text-xs text-muted-foreground">{{ t('overview.subtitle') }}</p>
+        </div>
+        <div class="hidden lg:block"><AppSelect v-model="colorBy" :caption="t('overview.colorBy')" :label="t('overview.colorBy')" :options="colorOptions" /></div>
+      </div>
+      <ul class="flex flex-wrap gap-x-3 gap-y-0.5 text-xs" :aria-label="t('map.legend')">
+        <li v-for="i in [0,1,2,3,4]" :key="i" class="flex items-center gap-1.5"><i class="size-2 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ i===4&&colorBy==='council'?t('overview.legendTie'):partyShort(i) }}</li>
+      </ul>
+      <!-- Phone: the map fits above the tab bar at rest; desktop: the sticky card fits the viewport. -->
+      <div class="[&_svg[data-testid=map]]:max-h-[max(18rem,calc(100dvh-16.5rem-env(safe-area-inset-bottom)))] lg:[&_svg[data-testid=map]]:max-h-[calc(100dvh-13rem)]">
+        <TaiwanMap v-model:lens="store.lens" lens-control details-target="[data-county-detail]" :paths="store.paths" :fill="fill" :describe="describe" :selected="picked??-1" :counties="store.counties" @select="select" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
+      </div>
+    </Card>
+
+    <div class="grid min-w-0 content-start gap-4">
+      <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end lg:hidden">
+        <LensToggle :model-value="store.lens" @update:model-value="setLens" />
+        <AppSelect v-model="colorBy" :caption="t('overview.colorBy')" :label="t('overview.colorBy')" :options="colorOptions" />
+      </div>
+      <NationalSummary />
+      <div class="hidden lg:block"><LensToggle :model-value="store.lens" @update:model-value="setLens" /></div>
+      <Card data-county-detail class="scroll-mt-20 scroll-mb-24 gap-3 p-4 md:scroll-mb-4 md:p-5" aria-live="polite">
+        <template v-if="shown!==null">
+          <div class="flex items-baseline justify-between gap-2">
+            <h2 data-inspector-heading tabindex="-1" class="font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ store.counties[shown] }}</h2>
+            <small class="text-xs text-muted-foreground">{{ hover!==null&&hover!==picked?t('map.preview'):t('map.selected') }}</small>
+          </div>
+          <CountySections :index="shown" :lens="store.lens" />
+        </template>
+        <div v-else class="grid justify-items-center gap-2 py-6 text-center text-sm text-muted-foreground">
+          <MousePointerClick class="size-6 text-primary" aria-hidden="true" />
+          <p data-inspector-heading tabindex="-1" class="outline-none">{{ t('overview.empty') }}</p>
+        </div>
+      </Card>
+    </div>
+  </div>
+</template>

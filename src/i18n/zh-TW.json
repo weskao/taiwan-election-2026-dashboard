@@ -1,8 +1,11 @@
 {
   "app": {"footer": "Election Atlas 2026 · 非官方分析工具 · 以中選會公告為準"},
-  "nav": {"label": "分析分類", "council": "議員席次", "mayor": "縣市長", "people": "當選人名錄", "sources": "資料來源"},
+  "nav": {"label": "分析分類", "overview": "總覽", "council": "議員席次", "mayor": "縣市長", "people": "當選人名錄", "sources": "資料來源"},
   "header": {"home": "Election Atlas 首頁", "tagline": "2026 · 台灣地方選舉", "refreshNow": "立即重新抓取", "nextRefresh": "下次更新：{countdown}"},
-  "common": {"all": "全部"},
+  "common": {"all": "全部", "close": "關閉"},
+  "tab": {"overview": "總覽", "council": "議員", "mayor": "縣市長", "people": "名錄", "sources": "來源"},
+  "lens": {"label": "資料視角"},
+  "sheet": {"close": "關閉縣市資訊", "description": "縣市資訊 · 非正式結果"},
   "unit": {"seat": "席", "vote": "票"},
   "count": {"seats": "{n}席", "seatsSpaced": "{n} 席", "votes": "{n} 票", "partySeats": "{party} {n}席"},
   "col": {
@@ -61,7 +64,18 @@
     "missing": {"title": "行政區圖資尚未載入", "hint": "請重試或匯入 GeoJSON，不使用虛構界線。", "retry": "重新載入", "import": "匯入 GeoJSON"},
     "status": {"notLoaded": "尚未載入", "loading": "載入中", "loaded": "22 縣市真實行政區圖資已載入", "failed": "行政區圖資載入失敗：{reason}"}
   },
-  "float": {"council": "議員 {n} 席", "councilLabel": "議員席次", "mayorLead": "縣市長領先", "votesRate": "{n} 票 · {rate}%", "details": "查看詳情"},
+  "float": {"clickHint": "點擊查看完整資訊", "details": "查看詳情"},
+  "section": {
+    "council": "議員", "mayor": "縣市長", "miniCouncil": "議員 · {n} 席", "noLeader": "無單一最大黨", "topSeats": "{party} {n} 席",
+    "seatsLine": "應選 {n} 席 · 過半 {majority}", "aria": "議員席次：{list}", "ariaItem": "{party} 確認 {confirmed} 含領先 {projected}", "ariaSeparator": "、",
+    "footer": "確認 / 含領先 · 待確認 {n} 席{extra} · 快照", "confirmedOnly": "（僅確認口徑 {n} 席）", "rateGap": "得票率差", "points": "{n} 個百分點"
+  },
+  "overview": {
+    "subtitle": "總覽 · 議員與縣市長 · 22 縣市 · 非正式快照", "colorBy": "地圖著色", "color": {"mayor": "縣市長領先政黨", "council": "議會最大黨"},
+    "describe": {"mayor": "{county} · 縣市長領先 {name} {party}", "council": "{county} · 議會最大黨 {party}", "tie": "並列或待確認"},
+    "legendTie": "並列／待確認", "empty": "點選地圖上的縣市，查看議員席次與縣市長開票。",
+    "done": "開票完成 {done} / {total}", "mayorAria": "確定 {confirmed}，含領先 {leading}", "mayorNote": "確定 / 含領先：實色為開票完成，淡色為目前領先。"
+  },
   "county": {"details": "縣市詳情", "select": "選擇縣市", "majority": "過半門檻 {n} 席", "majorityTitle": "過半門檻", "viewPeople": "查看議員名錄", "sourceLink": "快照來源頁（Poliwave）"},
   "national": {"total": "應選總數", "progress": "確認進度", "pending": "尚待確認 {n} 席", "breakdown": "政黨席次明細", "hint": "點選圓環或明細可查看個別分類；非正式結果。"},
   "donut": {"group": "互動席次圓環圖", "svg": "各分類席次比例", "total": "總席次", "segment": "{label}：{n}席（{pct}%）"},

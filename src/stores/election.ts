@@ -2,7 +2,7 @@
 import {defineStore} from 'pinia'
 import {computed,ref} from 'vue'
 import initial from '@/snapshot.json'
-import {mayorSeatCounts,validInterval,type Mode,type Snapshot} from '@/domain/model'
+import {mayorSeatCounts,validInterval,type Lens,type Mode,type Snapshot} from '@/domain/model'
 import {makePaths,type MapPath} from '@/domain/geo'
 import {now,summarize} from '@/domain/format'
 import {fetchSource} from '@/services/relay'
@@ -15,12 +15,13 @@ const STORAGE_KEY='election-refresh-seconds'
 export const useElectionStore=defineStore('election',()=>{
  const data=ref<Snapshot>(structuredClone(initial) as unknown as Snapshot)
  const mode=ref<Mode>(2),selected=ref(3)
-const interval=ref(60),resumeInterval=ref(60),next=ref(0),clock=ref(Date.now()),busy=ref(false)
+ const interval=ref(60),resumeInterval=ref(60),next=ref(0),clock=ref(Date.now()),busy=ref(false)
  const mayorLast=ref<string|null>(null),mayorLastAt=ref(0),mayorOk=ref<number|null>(null),mayorFail=ref(''),lastAttempt=ref<string|null>(null)
  // Text in state is a key (or key+params), compared by key and translated only when rendered.
  const liveState=ref('status.snapshot'),message=ref<Msg>({key:'status.message.snapshot'})
  const mapStatus=ref<Msg>({key:'map.status.notLoaded'}),paths=ref<MapPath[]>([])
  const history=ref<{t:number;v:number[]}[]>([])
+ const lens=ref<Lens>('all')
  const counties=computed(()=>data.value.rows.map(r=>r[0]))
  // Never swaps to a busy label: the countdown only ever changes its own digits.
  const countdown=computed(()=>interval.value===0?t('countdown.paused'):t('countdown.seconds',{n:Math.max(0,Math.ceil((next.value-clock.value)/1000))}))
@@ -40,7 +41,7 @@ const interval=ref(60),resumeInterval=ref(60),next=ref(0),clock=ref(Date.now()),
  // Council live data is paused: Poliwave blocks automated access, so only CEC mayor pages are fetched.
  async function refresh(){
   if(busy.value)return
-busy.value=true;lastAttempt.value=now()
+  busy.value=true;lastAttempt.value=now()
   // Only the very first attempt shows 更新中; later refreshes keep the previous status until the result is in.
   if(liveState.value==='status.snapshot')liveState.value='status.updating'
   try{
@@ -72,5 +73,5 @@ busy.value=true;lastAttempt.value=now()
   if(n)void refresh()
  }
 
- return {data,mode,selected,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,refresh,start}
+ return {data,mode,selected,lens,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,refresh,start}
 })

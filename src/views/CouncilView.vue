@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed,ref} from 'vue'
+import {computed,nextTick,ref} from 'vue'
 import {useRouter} from 'vue-router'
 import {storeToRefs} from 'pinia'
 import {PauseCircle} from '@lucide/vue'
@@ -12,12 +12,13 @@ import NationalPanel from '@/components/charts/NationalPanel.vue'
 import SeatColumns from '@/components/charts/SeatColumns.vue'
 import CountyCouncilCard from '@/components/council/CountyCouncilCard.vue'
 import CountyRanks from '@/components/council/CountyRanks.vue'
-import {seatCounts,sum,totals,type Mode} from '@/domain/model'
+import {majorityParty,seatCounts,sum,totals,type Mode} from '@/domain/model'
 import {PARTY_COLORS,partyName,partyNames} from '@/domain/parties'
 import {msg,t} from '@/i18n'
 import {I18nT} from 'vue-i18n'
 import {pct} from '@/domain/format'
 import {downloadCsv} from '@/lib/csv'
+import {reveal} from '@/lib/reveal'
 import {useElectionStore} from '@/stores/election'
 
 const store=useElectionStore()
@@ -35,7 +36,9 @@ const confirmed=computed(()=>sum(rows.value.map(r=>sum(r[2]))))
 const leader=computed(()=>all.value.slice(0,4).map((n,i)=>({n,i})).sort((a,b)=>b.n-a.n))
 const shown=computed(()=>hover.value??selected.value)
 
-function fill(i:number){const v=seats.value[i],max=Math.max(...v);return PARTY_COLORS[metric.value==='all'?(v.filter(n=>n===max).length>1?4:v.indexOf(max)):+metric.value]}
+const fill=(i:number)=>PARTY_COLORS[metric.value==='all'?majorityParty(seats.value[i]):+metric.value]
+// A rank row selects a county; on narrow layouts the detail card sits far above, so bring it into view.
+async function pickRank(i:number){selected.value=i;await nextTick();reveal(document.querySelector<HTMLElement>('[data-county-detail]'))}
 const opacity=(i:number)=>metric.value==='all'?1:.18+.82*seats.value[i][+metric.value]/rows.value[i][1]
 const describe=(i:number)=>rows.value[i][0]+' · '+seats.value[i].map((n,j)=>t('count.partySeats',{party:partyName(j),n})).join(' / ')
 const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'),...names.value],...rows.value.map((r,i)=>[r[0],r[1],...seats.value[i]])])
@@ -60,7 +63,7 @@ const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'
             </button>
           </div>
         </template>
-        <TaiwanMap :paths="paths" :fill="fill" :opacity="opacity" :describe="describe" :selected="selected" :counties="counties" @select="selected=$event" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
+        <TaiwanMap lens="council" :paths="paths" :fill="fill" :opacity="opacity" :describe="describe" :selected="selected" :counties="counties" @select="selected=$event" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
         <template #inspector>
           <MapInspector v-if="paths.length" :title="rows[shown][0]" :caption="hover!==null?t('map.preview'):t('map.selected')" :badge="t('count.seatsSpaced',{n:rows[shown][1]})" :color="fill(shown)">
             <div class="grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -89,6 +92,6 @@ const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'
         <small class="text-xs text-muted-foreground">{{ t('council.overview.footnote') }}</small>
       </Card>
     </div>
-    <CountyRanks :rows="rows" :seats="seats" :selected="selected" @select="selected=$event" />
+    <CountyRanks :rows="rows" :seats="seats" :selected="selected" @select="pickRank" />
   </div>
 </template>
