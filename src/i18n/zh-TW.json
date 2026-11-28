@@ -25,7 +25,10 @@
     "close": "關閉",
     "csv": "CSV",
     "searchOptions": "搜尋選項",
-    "noOptions": "沒有符合的選項"
+    "noOptions": "沒有符合的選項",
+    "tableScrollHint": "左右滑動，查看更多欄位",
+    "tableScrollLeft": "向左瀏覽欄位",
+    "tableScrollRight": "向右瀏覽欄位"
   },
   "tab": {
     "overview": "總覽",
@@ -421,5 +424,18 @@
     "dataMotion": "數據動態呈現",
     "dataMotionHint": "首次顯示時播放數字跑分與圖表進度動畫；關閉後直接顯示實際數據。",
     "reducedMotion": "系統已啟用減少動態效果，目前暫停數據動畫。"
+  },
+  "inspector": {
+    "all": "全部候選人",
+    "pending": "待確認候選人",
+    "coverage": "中選會資料 · 已取得 {received}/{total} 選區",
+    "order": "優先顯示官方當選註記，依選區及票數排列。不同選區票數不作排名比較。",
+    "pendingNote": "僅顯示已取得的待確認或同票候選人；未取得的席次不推算人名。",
+    "noData": "尚未取得此縣市候選人資料。",
+    "noMatch": "已取得的選區暫無符合此分類的候選人。",
+    "retry": "重新取得",
+    "expand": "展開全部候選人",
+    "collapse": "收合名單",
+    "directory": "查看完整議員名錄"
   }
 }

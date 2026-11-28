@@ -47,6 +47,13 @@ export const useElectionStore=defineStore('election',()=>{
   councilLoading.value[index]=true
   try{await refresh()}finally{councilLoading.value[index]=false}
  }
+ // Preview never requests individual upstream districts. Share the national snapshot and cooldown.
+ let lastPreviewAttempt=-Infinity
+ async function ensureCouncilCounty(index:number){
+  if(!districtsByCounty[index]||districtsByCounty[index].every(d=>councilResults.value[councilKey(d)])||pending||Date.now()-lastPreviewAttempt<60_000)return
+  lastPreviewAttempt=Date.now()
+  await loadCouncilCounty(index)
+ }
  const counties=computed(()=>data.value.rows.map(r=>r[0]))
  // Never swaps to a busy label: the countdown only ever changes its own digits.
  const countdown=computed(()=>interval.value===0?t('countdown.paused'):t('countdown.seconds',{n:Math.max(0,Math.ceil((next.value-clock.value)/1000))}))
@@ -76,7 +83,7 @@ export const useElectionStore=defineStore('election',()=>{
  let pending:Promise<void>|undefined
  function refresh(){
   if(pending)return pending
-  busy.value=true;councilRefreshing.value=true;lastAttempt.value=now()
+  busy.value=true;councilRefreshing.value=true;lastAttempt.value=now();lastPreviewAttempt=Date.now()
   if(liveState.value==='status.snapshot')liveState.value='status.updating'
   pending=(async()=>{
    try{
@@ -139,5 +146,5 @@ export const useElectionStore=defineStore('election',()=>{
   if(n)void refresh()
  }
 
- return {data,mode,selected,lens,councilResults,councilLoading,councilErrors,councilLast,councilRefreshing,councilReceived,councilFailures,councilComplete,districtCount,loadCouncilCounty,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,ensureMap,refresh,start}
+ return {data,mode,selected,lens,councilResults,councilLoading,councilErrors,councilLast,councilRefreshing,councilReceived,councilFailures,councilComplete,districtCount,loadCouncilCounty,ensureCouncilCounty,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,ensureMap,refresh,start}
 })

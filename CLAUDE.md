@@ -35,3 +35,7 @@
 - Centralize external source URLs in config/sources.json. Only the daily collector may request CEC results; the browser reads the published static snapshot. Preserve last valid observations and never infer missing results.
 
 - Keep unchanged official district results referentially stable, batch candidate updates once per snapshot, and load shared map geometry only on map routes. Preserve explicit refresh and imported map behavior; avoid speculative dependencies.
+
+- 寬表格以共用 Table 元件依實際 scrollWidth/clientWidth 判斷橫向溢位，顯示文字提示、44px 左右按鈕及可捲動方向的邊緣漸層；無溢位不增加 UI。保留原生手勢、實際捲動區鍵盤焦點、表格語意及所有資料欄位，不各頁重複實作。
+
+- Map Inspector 每個政黨／待確認席次卡支援 hover、鍵盤、點選固定及手機操作；官方候選人依選區與註記呈現，禁止跨選區票數排名或推算缺少人名。共用 CouncilCandidateRow、全國 JSON 快照與 60 秒全域預覽請求冷卻，快速 hover debounce；禁止額外縣市上游請求；動效遵循共用開關與 reduced motion。

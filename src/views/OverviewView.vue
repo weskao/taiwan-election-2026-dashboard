@@ -7,6 +7,7 @@ import AppSelect from '@/components/common/AppSelect.vue'
 import LensToggle from '@/components/common/LensToggle.vue'
 import TaiwanMap from '@/components/map/TaiwanMap.vue'
 import CountySections from '@/components/county/CountySections.vue'
+import CouncilCandidatePreview from '@/components/council/CouncilCandidatePreview.vue'
 import NationalSummary from '@/components/overview/NationalSummary.vue'
 import {isLens,majorityParty,seatCounts,type Lens} from '@/domain/model'
 import {metricKeys,metricValue,metricColor,type Metric} from '@/domain/mapMetrics'
@@ -82,6 +83,7 @@ async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTi
           </div>
           <!-- Remount only on explicit selection, not hover or background refresh. -->
           <CountySections :key="picked ?? 'none'" :index="shown" :lens="store.lens" />
+          <CouncilCandidatePreview v-if="store.lens!=='mayor'" :index="shown" :seats="seatCounts(store.data.rows[shown],store.mode)" :preview="hover!==null" load-on-mount />
         </template>
         <div v-else class="grid justify-items-center gap-2 py-6 text-center text-sm text-muted-foreground lg:flex-1 lg:content-center">
           <MousePointerClick class="size-6 text-primary" aria-hidden="true" />

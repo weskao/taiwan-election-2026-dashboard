@@ -1,3 +1,5 @@
+import {cecCodes} from '../relay/upstreams'
+import {parseCecCouncil} from '../src/services/cecMayor'
 import {readFileSync} from 'node:fs'
 const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'))
 import {test,expect} from '@playwright/test'
@@ -436,3 +438,100 @@ test('searchable dropdown options share ordinary select hover and keyboard highl
  }
  await page.keyboard.press('Escape')
 })
+
+test('wide tables disclose horizontal scrolling only when columns are hidden',async({page})=>{
+ await page.setViewportSize({width:320,height:740})
+ await page.goto('/#/council')
+ const table=page.getByRole('region',{name:'縣市詳細席次表，可水平捲動'})
+ const wrapper=table.locator('../..')
+ const hint=wrapper.getByTestId('table-scroll-hint')
+ const left=wrapper.getByRole('button',{name:'向左瀏覽欄位',exact:true})
+ const right=wrapper.getByRole('button',{name:'向右瀏覽欄位',exact:true})
+ const leftEdge=wrapper.locator('[data-slot="table-scroll-edge-left"]')
+ const rightEdge=wrapper.locator('[data-slot="table-scroll-edge-right"]')
+ await expect(table).toBeVisible()
+ await expect(hint).toBeVisible()
+ await expect(hint).toContainText('左右滑動，查看更多欄位')
+ await expect(left).toBeDisabled()
+ await expect(right).toBeEnabled()
+ await expect(leftEdge).toHaveCount(0)
+ await expect(rightEdge).toBeVisible()
+ expect((await right.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+ expect((await right.boundingBox())!.width).toBeGreaterThanOrEqual(44)
+ expect(await table.getAttribute('aria-describedby')).toBeTruthy()
+ await right.click()
+ await expect.poll(()=>table.evaluate(e=>e.scrollLeft)).toBeGreaterThan(0)
+ await expect(left).toBeEnabled()
+ await expect(leftEdge).toBeVisible()
+ // Native touch/trackpad scrolling uses the same scroll state as the buttons.
+ await table.evaluate(e=>e.scrollLeft=e.scrollWidth)
+ await expect(right).toBeDisabled()
+ await expect(rightEdge).toHaveCount(0)
+ await expect(leftEdge).toBeVisible()
+ await left.click()
+ await expect(right).toBeEnabled()
+ await table.evaluate(e=>e.scrollLeft=0)
+ await expect(left).toBeDisabled()
+ await expect(rightEdge).toBeVisible()
+ await table.focus()
+ await expect(table).toBeFocused()
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+ await page.setViewportSize({width:1440,height:900})
+ await expect(hint).toHaveCount(0)
+ await expect(leftEdge).toHaveCount(0)
+ await expect(rightEdge).toHaveCount(0)
+ expect(await table.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true)
+ await page.setViewportSize({width:320,height:740})
+ await expect(hint).toBeVisible()
+ await expect(right).toBeEnabled()
+})
+
+test('official people directory inherits the same table scroll affordance without per-page styling',async({page})=>{
+ await page.setViewportSize({width:320,height:740})
+ // The production directory starts empty; supply one validated official district.
+ await page.route('**/data/cec.json',r=>r.fulfill({json:fixtureSnapshot('<b>臺中市 直轄市議員選舉 第2選舉區 候選人得票數</b>應選人數: 5 已送投票所數/總投票所數: 20/20 <table><tbody><tr><td class="electmark">◎</td><td>1</td><td>測試甲</td><td>女</td><td>1,200</td><td>60.00</td><td>中國國民黨</td></tr></tbody></table>')}))
+ await page.goto('/#/people?county=臺中市')
+ await page.getByRole('button',{name:'載入中選會資料',exact:true}).click()
+ const table=page.getByRole('region',{name:'議員名錄，可水平捲動'})
+ await expect(table).toBeVisible()
+ await expect(table.getByText('測試甲',{exact:true})).toBeVisible()
+ const wrapper=table.locator('../..')
+ await expect(wrapper.getByTestId('table-scroll-hint')).toBeVisible()
+ await wrapper.getByRole('button',{name:'向右瀏覽欄位',exact:true}).click()
+ await expect.poll(()=>table.evaluate(e=>e.scrollLeft)).toBeGreaterThan(0)
+ await table.evaluate(e=>e.scrollLeft=e.scrollWidth)
+ await expect(wrapper.getByRole('button',{name:'向右瀏覽欄位',exact:true})).toBeDisabled()
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+})
+
+test('map inspector loads official candidates and previews every party tile',async({page,hasTouch})=>{
+ await page.route('**/data/cec.json',r=>{
+  const candidates=[['◎','甲候選人','民主進步黨','1200','30.00'],['◎','乙候選人','中國國民黨','1000','25.00'],['◎','丙候選人','臺灣民眾黨','800','20.00'],['●','丁候選人','無黨籍','600','15.00'],['','戊候選人','無黨籍','400','10.00']]
+  return r.fulfill({json:fixtureSnapshot('<b>臺中市 直轄市議員選舉 第2選舉區 候選人得票數</b>應選人數: 5 已送投票所數/總投票所數: 20/20 <table><tbody>'+candidates.map(([mark,name,party,votes,rate],i)=>'<tr><td>'+mark+'</td><td>'+(i+1)+'</td><td>'+name+'</td><td>女</td><td>'+votes+'</td><td>'+rate+'</td><td>'+party+'</td></tr>').join('')+'</tbody></table>')})
+ })
+ await page.goto('/#/council')
+ const map=page.getByTestId('map'),county=map.getByRole('button',{name:/^臺中市/})
+ const inspector=page.getByTestId('map-inspector'),panel=inspector.getByTestId('council-candidate-preview')
+ if(!hasTouch){await county.hover()}else{await county.press('Enter');await page.keyboard.press('Escape')}
+ await expect(panel.getByTestId('council-candidate-row').first()).toBeVisible()
+ await expect(panel).toContainText('1,200')
+ await expect(panel).toContainText('30%')
+ await expect(panel).toContainText('第2選舉區')
+ await expect(panel).toContainText('中選會註記當選')
+ for(const [i,name] of ['甲候選人','乙候選人','丙候選人','丁候選人','戊候選人'].entries()){
+  const tile=panel.getByTestId('council-preview-party-'+i)
+  if(!hasTouch){await tile.hover()}else{await tile.click()}
+  await expect(panel.getByTestId('council-candidate-row').first()).toContainText(name)
+  if(!hasTouch){await tile.click();await panel.getByTestId('council-preview-heading').hover();await expect(tile).toHaveAttribute('aria-pressed','true')}
+ }
+ await panel.getByRole('button',{name:'全部候選人',exact:true}).click()
+ await expect(panel.getByTestId('council-candidate-row')).toHaveCount(4)
+ await panel.getByRole('button',{name:'展開全部候選人',exact:true}).click()
+ await expect(panel.getByTestId('council-candidate-row')).toHaveCount(5)
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+})
+
+function fixtureSnapshot(html:string){
+ const collectedAt='2026-11-28T21:00:00Z'
+ return {schemaVersion:1,collectedAt,mayors:{},council:{[cecCodes[3]+'-2']:{collectedAt,result:parseCecCouncil(html,'臺中市',2)}},failedKeys:[],history:[]}
+}
