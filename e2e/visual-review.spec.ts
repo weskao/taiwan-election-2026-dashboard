@@ -316,3 +316,15 @@ test('county dropdown replays shared data motion for every selection and respect
  await page.keyboard.press('Escape')
  for(const name of ['金門縣','臺中市'])await select(name,false)
 })
+
+test('monitor note separates status and timestamps without clipping',async({page})=>{
+ await page.goto('/#/overview')
+ const note=page.getByTestId('monitor-note')
+ await expect(note.locator('p[aria-live="polite"]')).toHaveCount(1)
+ const fields=note.locator('dl > div')
+ await expect(fields).toHaveCount(3)
+ for(const label of ['最近嘗試','縣市長','議員'])await expect(note.locator('dt').filter({hasText:label})).toHaveCount(1)
+ await expect(fields.last().locator('dd')).toContainText('即時資料暫停')
+ for(const field of await fields.all())expect(await field.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true)
+ expect(await note.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true)
+})
