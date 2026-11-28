@@ -7,8 +7,8 @@ const fragment=(mark='◎',county='臺中市',district=2)=>`<b>${county} 直轄�
 test('council relay permits only verified CEC district URLs',()=>{
  assert.equal(upstream('council-3-2'),'https://vote.cec.gov.tw/2026-local/zh-TW/T1/66000020000000000.html')
  assert.equal(upstream('council-17-1'),'https://vote.cec.gov.tw/2026-local/zh-TW/T1/10017010000000000.html')
- assert.equal(upstream('council-0-7'),null)
- assert.equal(upstream('council-1-13'),null)
+ assert.equal(upstream('council-0-7'),'https://vote.cec.gov.tw/2026-local/zh-TW/T2/63000070000000000.html')
+ assert.equal(upstream('council-1-13'),'https://vote.cec.gov.tw/2026-local/zh-TW/T3/65000130000000000.html')
  assert.equal(upstream('council-3-99'),null)
  assert.ok(councilDistricts.length>0)
 })
@@ -24,4 +24,20 @@ test('only official candidate marks count as elected; completed polling alone do
  assert.throws(()=>parseCecCouncil(fragment('◎','臺北市'),'臺中市',2))
  assert.throws(()=>parseCecCouncil(fragment('◎','臺中市',3),'臺中市',2))
  assert.throws(()=>parseCecCouncil(fragment().replace('1,200','bad'),'臺中市',2))
+})
+
+import {aggregateCouncil} from '../src/domain/councilResults.ts'
+test('CEC announcement covers all districts and official seat totals',()=>{
+ assert.equal(councilDistricts.length,221)
+ assert.equal(new Set(councilDistricts.map(d=>d.county)).size,22)
+ assert.equal(councilDistricts.reduce((n,d)=>n+d.seats,0),919)
+ assert.equal(upstream('council-3-17'),'https://vote.cec.gov.tw/2026-local/zh-TW/T3/66000170000000000.html')
+ assert.equal(upstream('council-12-7'),'https://vote.cec.gov.tw/2026-local/zh-TW/T3/10010070000000000.html')
+})
+test('aggregate counts only CEC marks and never extrapolates missing districts',()=>{
+ const result=parseCecCouncil(fragment(),'臺中市',2)
+ const counts=aggregateCouncil([result],65)
+ assert.deepEqual(counts,[0,1,0,0])
+ assert.deepEqual(aggregateCouncil([],65),[0,0,0,0])
+ assert.throws(()=>aggregateCouncil([result],1))
 })
