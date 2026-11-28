@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main, 'feature/**']
+    branches: [main, develop, 'feature/**']
   workflow_dispatch:
     inputs:
       deploy_pages:

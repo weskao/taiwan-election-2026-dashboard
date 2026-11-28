@@ -33,7 +33,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
         <small class="text-xs text-muted-foreground">{{ t('section.miniCouncil',{n:row[1]}) }}</small>
         <span class="flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs"><i class="size-2 rounded-full" :style="{background:PARTY_COLORS[top]}" aria-hidden="true" />{{ top===4?t('section.noLeader'):t('section.topSeats',{party:partyShort(top),n:current[top]}) }}</span>
       </div>
-      <div class="flex h-1.5 overflow-hidden rounded-full bg-track" aria-hidden="true"><i v-for="(n,i) in current" :key="i" class="atlas-bar-fill" :style="{flexGrow:n,background:PARTY_COLORS[i]}" /></div>
+      <div class="flex h-1.5 overflow-hidden rounded-full bg-track" aria-hidden="true"><i v-for="(n,i) in current" :key="i" :style="{flexGrow:n,background:PARTY_COLORS[i]}" /></div>
       <ul data-testid="mini-shares" class="flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
         <li v-for="i in [0,1,2]" :key="i" class="flex items-center gap-1"><i class="size-2 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ partyShort(i) }} <b class="tabular-nums">{{ pct(current[i],row[1]) }}</b></li>
       </ul>

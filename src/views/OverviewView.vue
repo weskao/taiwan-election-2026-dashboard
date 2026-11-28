@@ -80,7 +80,8 @@ async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTi
             <h2 data-inspector-heading tabindex="-1" class="font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ store.counties[shown] }}</h2>
             <small class="text-xs text-muted-foreground">{{ hover!==null&&hover!==picked?t('map.preview'):t('map.selected') }}</small>
           </div>
-          <CountySections :index="shown" :lens="store.lens" />
+          <!-- Remount only on explicit selection, not hover or background refresh. -->
+          <CountySections :key="picked ?? 'none'" :index="shown" :lens="store.lens" />
         </template>
         <div v-else class="grid justify-items-center gap-2 py-6 text-center text-sm text-muted-foreground">
           <MousePointerClick class="size-6 text-primary" aria-hidden="true" />
