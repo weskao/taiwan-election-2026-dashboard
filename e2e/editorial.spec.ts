@@ -39,3 +39,25 @@ test('overview summary reflows at narrow widths without page overflow',async({pa
   expect(first&&second&&second.y>=first.y+first.height-1).toBeTruthy()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
 })
+
+test('phone navigation remains attached to the viewport while scrolling',async({page})=>{
+  await page.setViewportSize({width:390,height:740})
+  await page.goto('/#/overview')
+  const bar=page.getByTestId('tab-bar')
+  await expect(bar).toBeVisible()
+  for(const scroll of [0,400]){
+    await page.evaluate(y=>window.scrollTo(0,y),scroll)
+    await expect.poll(async()=>{
+      const b=await bar.boundingBox()
+      return b?Math.round(b.y+b.height):-1
+    }).toBe(740)
+  }
+})
+
+test('overview county picker selects a county without relying on the map hit area',async({page})=>{
+  await page.goto('/#/overview')
+  await page.getByRole('combobox',{name:'選擇縣市',exact:true}).click()
+  await page.getByRole('option',{name:'連江縣',exact:true}).click()
+  await expect(page.locator('[data-county-detail] [data-inspector-heading]')).toHaveText('連江縣')
+  await expect(page.getByTestId('map').getByRole('button',{name:/^連江縣/})).toHaveAttribute('aria-pressed','true')
+})
