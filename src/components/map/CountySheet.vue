@@ -17,16 +17,16 @@ const store=useElectionStore()
 
 <template>
   <Sheet v-model:open="open">
-    <SheetContent v-if="index!==null" data-testid="county-sheet" :close-label="t('sheet.close')" @close-auto-focus="emit('closeFocus',$event)">
-      <div class="grid gap-1 px-4 pb-3 pt-2 pr-14">
+    <SheetContent v-if="index!==null" data-testid="county-sheet" class="atlas-county-sheet" :close-label="t('sheet.close')" @close-auto-focus="emit('closeFocus',$event)">
+      <div class="grid shrink-0 gap-1 px-4 pb-2 pt-2 pr-14">
         <SheetTitle>{{ store.counties[index] }}</SheetTitle>
         <SheetDescription>{{ t('sheet.description') }}</SheetDescription>
       </div>
-      <div v-if="lensControl" class="px-4 pb-3"><LensToggle v-model="lens" /></div>
-      <div class="min-h-0 overflow-y-auto overscroll-contain border-t px-4 py-4">
+      <div v-if="lensControl" class="shrink-0 px-4 pb-2"><LensToggle v-model="lens" /></div>
+      <div :key="lens" class="atlas-county-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain border-t px-4 py-3">
         <CountySections :index="index" :lens="lens" />
       </div>
-      <div class="border-t px-4 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))]">
+      <div class="shrink-0 border-t px-4 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))]">
         <Button variant="outline" class="h-11 w-full" @click="emit('details')">{{ t('float.details') }}<ArrowRight aria-hidden="true" /></Button>
       </div>
     </SheetContent>

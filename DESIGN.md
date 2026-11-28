@@ -86,3 +86,7 @@ Vue 3.5、TypeScript、Vite、Pinia、Vue Router（hash 路由）、Tailwind CSS
 - 頁首 44px 齒輪 icon button 不顯示文字，提供可存取名稱；設定 Popover 內使用 Reka Switch，預設開啟且存入 localStorage `election-data-motion`。
 - CountUp 統一格式、650ms ease-out、可取消 RAF；表格密集資料、懸停摘要、時間與背景更新保留真實值。長條／堆疊／柱狀圖只做 clip-path 揭露，不動畫化實際統計或影響排版。
 - 關閉設定時即刻顯示最終值並停止相關動畫；系統 prefers-reduced-motion 優先，不改寫使用者偏好。官方名錄收折時不掛載候選人數字，展開時才播放。
+
+## 縣市詳情固定框架
+
+- 點選時依地圖可見區域及縣市與標籤的實際邊界選擇不重疊的最大可用矩形。切換 lens 不重新定位或調整高度；僅中間內容捲動，標頭、tabs、關閉與查看詳情固定。地圖容器 resize 才重新定位，空間不足使用底部 sheet。觸控 sheet 高度不隨 lens 改變，短橫向保留可操作空間與 safe area。

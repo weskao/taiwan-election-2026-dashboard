@@ -213,3 +213,12 @@
   .atlas-header-inner { gap: .375rem; }
   .atlas-nav-link { padding-inline: .375rem; gap: .25rem; }
 }
+
+/* County details: fixed frame, only the middle content scrolls. */
+.atlas-county-scroll { scrollbar-gutter: stable; }
+.atlas-county-sheet { height: min(66dvh, 38rem); max-height: 85dvh; }
+@media (max-height: 500px) {
+ .atlas-county-sheet { height: 85dvh; }
+ .atlas-county-sheet [data-slot="sheet-title"] { font-size: 1rem; }
+ .atlas-county-sheet [data-slot="sheet-description"] { display: none; }
+}

@@ -13,3 +13,5 @@
 - UI review 需以五頁、窄手機／橫向／平板／桌面及 Chromium、WebKit、Firefox 的實際測試為依據，記錄未完成的實機驗收。
 
 - 游標使用 main.css 共用語意規則：可操作按鈕、連結、選項與可點擊 SVG 使用 pointer；停用控制使用 not-allowed 且不可執行操作；文字輸入用 text，時間滑桿用 ew-resize，趨勢圖用 crosshair。不可讓純資訊卡片或非互動圖表假裝可點擊。
+
+- 縣市固定浮窗不得依 lens 內容高度重新 flip/shift；以地圖與縣市標籤邊界決定固定框架、只捲動內容；不足時使用固定高度 sheet。

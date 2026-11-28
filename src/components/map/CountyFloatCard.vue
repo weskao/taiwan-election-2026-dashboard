@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ArrowRight} from '@lucide/vue'
+import {ArrowRight,X} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
 import {t} from '@/i18n'
 import LensToggle from '@/components/common/LensToggle.vue'
@@ -9,18 +9,25 @@ import {useElectionStore} from '@/stores/election'
 // Transient summary over the map (fine pointer only): compact preview on hover, full card with the lens once pinned.
 defineProps<{index:number;pinned:boolean;lensControl?:boolean}>()
 const lens=defineModel<Lens>('lens',{required:true})
-const emit=defineEmits<{details:[]}>()
+const emit=defineEmits<{details:[];close:[]}>()
 const store=useElectionStore()
 </script>
 
 <template>
-  <div class="grid gap-3">
-    <div class="flex items-baseline justify-between gap-3">
-      <strong class="font-serif text-lg leading-tight">{{ store.counties[index] }}</strong>
-      <small v-if="!pinned" class="text-xs text-muted-foreground">{{ t('float.clickHint') }}</small>
+  <div :class="pinned?'flex h-full min-h-0 flex-col':'grid gap-3'">
+    <div :class="pinned?'shrink-0 space-y-2 border-b px-3 pt-2 pb-2':''">
+      <div class="flex items-center justify-between gap-2">
+        <strong class="min-w-0 font-serif text-lg leading-tight">{{ store.counties[index] }}</strong>
+        <button v-if="pinned" type="button" class="grid size-11 shrink-0 place-items-center rounded-full hover:bg-secondary" :aria-label="t('sheet.close')" @click="emit('close')"><X class="size-4" aria-hidden="true" /></button>
+        <small v-else class="text-xs text-muted-foreground">{{ t('float.clickHint') }}</small>
+      </div>
+      <LensToggle v-if="pinned&&lensControl" v-model="lens" />
     </div>
-    <LensToggle v-if="pinned&&lensControl" v-model="lens" />
-    <CountySections :index="index" :lens="lens" :mini="!pinned" />
-    <Button v-if="pinned" variant="outline" class="sticky bottom-0 h-11 bg-card" @click="emit('details')">{{ t('float.details') }}<ArrowRight aria-hidden="true" /></Button>
+    <div :key="pinned?lens:'preview'" :class="pinned?'atlas-county-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3':''">
+      <CountySections :index="index" :lens="lens" :mini="!pinned" />
+    </div>
+    <div v-if="pinned" class="shrink-0 border-t bg-card p-3">
+      <Button variant="outline" class="h-11 w-full" @click="emit('details')">{{ t('float.details') }}<ArrowRight aria-hidden="true" /></Button>
+    </div>
   </div>
 </template>

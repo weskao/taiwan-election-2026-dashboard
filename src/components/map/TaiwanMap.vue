@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import {t} from '@/i18n'
 import {computed,nextTick,ref,shallowRef} from 'vue'
-import {useFloating,offset,flip,shift,size} from '@floating-ui/vue'
-import {onClickOutside,onKeyStroke,useMediaQuery} from '@vueuse/core'
+import {useFloating,offset,flip,shift} from '@floating-ui/vue'
+import {onClickOutside,onKeyStroke,useMediaQuery,useResizeObserver} from '@vueuse/core'
 import {MapPinned,Upload} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
 import {LABEL_OFFSETS,type MapPath} from '@/domain/geo'
 import type {Lens} from '@/domain/model'
 import {reveal} from '@/lib/reveal'
+import {placeCountyCard,type Rect} from '@/domain/countyCardPosition'
 import CountyFloatCard from './CountyFloatCard.vue'
 import CountySheet from './CountySheet.vue'
 // lensControl shows the lens inside the pinned card / sheet (overview); /council and /mayor pass a fixed lens.
@@ -29,14 +30,33 @@ let origin:SVGPathElement|null=null,restoring=false
 const anchor=shallowRef<{getBoundingClientRect:()=>DOMRect}|null>(null)
 const at=(x:number,y:number)=>{anchor.value={getBoundingClientRect:()=>new DOMRect(x,y,0,0)}}
 const centroid=(el:Element)=>{const r=el.getBoundingClientRect();at(r.x+r.width/2,r.y+r.height/2)}
-// Flip/shift against the map box so the card never leaves the map.
-// size caps a tall pinned card (lens 全部) to the room left in the map box; the card scrolls inside.
-const middleware=computed(()=>{const o={boundary:box.value,padding:8};return [offset(12),flip(pinned.value?{...o,fallbackPlacements:['left','top','bottom']}:o),shift(o),size({...o,apply:({availableHeight,elements})=>{elements.floating.style.maxHeight=Math.max(160,availableHeight)+'px'}})]})
-// A pinned card is tall: beside the county (the map box has side margins), falling back to left/top/bottom.
-const placement=computed(()=>pinned.value?'right':'top')
-const {floatingStyles}=useFloating(anchor,card,{placement,strategy:'absolute',middleware})
+// Hover follows the pointer; a pinned card is placed once using the map and county bounds.
+const middleware=computed(()=>{const o={boundary:box.value,padding:8};return [offset(12),flip(o),shift(o)]})
+const {floatingStyles}=useFloating(anchor,card,{placement:'top',strategy:'absolute',middleware})
+const fixed=ref<Rect|null>(null)
+const pinnedStyles=computed(()=>fixed.value?{position:'absolute' as const,left:fixed.value.x+'px',top:fixed.value.y+'px',width:fixed.value.width+'px',height:fixed.value.height+'px'}:{})
+function locate(i:number){
+ if(!box.value||!origin)return null
+ const b=box.value.getBoundingClientRect(),r=origin.getBoundingClientRect()
+ const label=box.value.querySelector('[data-county-label="'+i+'"]')?.getBoundingClientRect()
+ const left=Math.min(r.left,label?.left??r.left),right=Math.max(r.right,label?.right??r.right)
+ const top=Math.min(r.top,label?.top??r.top),bottom=Math.max(r.bottom,label?.bottom??r.bottom)
+ // Reserve visible header and viewport limits; the outer card never depends on tab content.
+ const visibleTop=Math.max(b.top,document.querySelector('header')?.getBoundingClientRect().bottom??0,0)
+ const visibleBottom=Math.min(b.bottom,innerHeight)
+ return placeCountyCard({x:0,y:visibleTop-b.top,width:b.width,height:visibleBottom-visibleTop},{x:left-b.left,y:top-b.top,width:right-left,height:bottom-top})
+}
+function openSheet(i:number){
+ pinned.value=false;active.value=null;fixed.value=null;sheetIndex.value=i;sheetOpen.value=true
+}
+useResizeObserver(box,()=>{
+ if(!pinned.value||active.value===null)return
+ const next=locate(active.value)
+ if(next)fixed.value=next
+ else openSheet(active.value)
+})
 function preview(e:Event,i:number){
- if(pinned.value||sheetMode.value)return
+ if(pinned.value||sheetMode.value||sheetOpen.value)return
  // Focus returned to the path after closing must not reopen the card as a tooltip.
  if(restoring){restoring=false;return}
  active.value=i
@@ -46,15 +66,17 @@ function leave(){if(!pinned.value)active.value=null}
 async function pin(e:Event,i:number){
  emit('select',i)
  origin=e.currentTarget as SVGPathElement
- if(sheetMode.value){sheetIndex.value=i;sheetOpen.value=true;return}
  if(pinned.value&&active.value===i)return close(true)
- active.value=i;pinned.value=true;centroid(origin)
- await nextTick();card.value?.focus()
+ if(sheetMode.value){openSheet(i);return}
+ fixed.value=locate(i)
+ if(!fixed.value){openSheet(i);return}
+ active.value=i;pinned.value=true
+ await nextTick();card.value?.focus({preventScroll:true})
 }
 function close(restore:boolean){
  if(!pinned.value)return
- pinned.value=false;active.value=null
- if(restore&&origin){restoring=true;origin.focus();restoring=false}
+ pinned.value=false;active.value=null;fixed.value=null
+ if(restore&&origin){restoring=true;origin.focus({preventScroll:true});restoring=false}
 }
 onKeyStroke('Escape',()=>close(true))
 onClickOutside(card,()=>close(false),{ignore:['path.county']})
@@ -95,7 +117,7 @@ function sheetClosed(e:Event){
       </path>
       <g v-for="l in labels" :key="l.i" class="map-label">
         <template v-if="l.dx||l.dy"><line :x1="l.x" :y1="l.y" :x2="l.x+l.dx" :y2="l.y+l.dy"/><circle :cx="l.x" :cy="l.y" r="1.6"/></template>
-        <text :x="l.x+l.dx" :y="l.y+l.dy" text-anchor="middle" dominant-baseline="central">{{ l.name }}</text>
+        <text :data-county-label="l.i" :x="l.x+l.dx" :y="l.y+l.dy" text-anchor="middle" dominant-baseline="central">{{ l.name }}</text>
       </g>
     </svg>
     <div v-else class="grid place-items-center gap-3 rounded-xl border border-dashed p-6 text-center">
@@ -110,11 +132,11 @@ function sheetClosed(e:Event){
         <button v-for="(c,i) in counties" :key="c" type="button" class="min-h-11 rounded-lg border-2 bg-secondary px-1 text-sm" :style="{borderColor:fill(i)}" @click="emit('select',i)">{{ c }}</button>
       </div>
     </div>
-    <Transition enter-from-class="opacity-0 scale-95" leave-to-class="opacity-0 scale-95">
+    <Transition enter-from-class="opacity-0" leave-to-class="opacity-0">
       <div v-if="paths.length&&active!==null" ref="card" data-testid="county-card" :role="pinned?'dialog':'tooltip'" :aria-label="t('map.cardLabel',{county:counties[active]})" :tabindex="pinned?-1:undefined"
-        class="z-20 max-w-[calc(100%-16px)] rounded-xl border border-border/70 bg-card/85 p-3 text-card-foreground shadow-xl shadow-black/40 backdrop-blur-md tabular-nums transition-[opacity,scale] duration-150 motion-reduce:transition-none"
-        :class="pinned?'pointer-events-auto w-80 overflow-y-auto':'pointer-events-none w-64'" :style="floatingStyles">
-        <CountyFloatCard v-model:lens="lens" :index="active" :pinned="pinned" :lens-control="lensControl" @details="details" />
+        class="z-20 max-w-[calc(100%-16px)] rounded-xl border border-border/70 text-card-foreground shadow-xl shadow-black/40 tabular-nums transition-opacity duration-150 motion-reduce:transition-none"
+        :class="pinned?'pointer-events-auto overflow-hidden bg-card':'pointer-events-none w-64 bg-card/90 p-3 backdrop-blur-md'" :style="pinned?pinnedStyles:floatingStyles">
+        <CountyFloatCard v-model:lens="lens" :index="active" :pinned="pinned" :lens-control="lensControl" @details="details" @close="close(true)" />
       </div>
     </Transition>
     <CountySheet v-model:open="sheetOpen" v-model:lens="lens" :index="sheetIndex" :lens-control="lensControl" @details="details" @close-focus="sheetClosed" />
