@@ -170,6 +170,7 @@ test('floating county card follows hover, pins on click, closes on Esc and outsi
  const card=page.getByTestId('county-card')
  await county.hover()
  await expect(page.getByRole('tooltip')).toContainText('臺中市')
+ for(const p of ['民進黨','國民黨','民眾黨'])await expect(page.getByRole('tooltip').getByTestId('mini-shares')).toContainText(new RegExp(p+'\\s*\\d+\\.\\d%'))
  await county.click()
  const dialog=page.getByRole('dialog',{name:'臺中市 縣市資訊'})
  await expect(dialog).toBeVisible()
