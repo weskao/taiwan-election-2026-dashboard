@@ -48,3 +48,13 @@ test('Taipei election day ends at midnight UTC+8, not UTC midnight',async()=>{
  assert.equal(shouldCollectScheduled(Date.parse('2026-11-29T02:23:00+08:00'),null),false)
  assert.equal(shouldCollectScheduled(last,null),true)
 })
+
+test('a failed publication uses the newest validated saved snapshot without inventing data',async()=>{
+ const {newestValidSnapshot}=await import('../src/domain/snapshotValidation.ts')
+ const base=JSON.parse(readFileSync(new URL('../public/data/cec.json',import.meta.url)))
+ const old={...base,collectedAt:'2026-11-28T16:00:00Z'}
+ const recent={...base,collectedAt:'2026-11-29T00:00:00Z'}
+ assert.equal(newestValidSnapshot([old,{schemaVersion:1},recent]),recent)
+ assert.equal(newestValidSnapshot([null,{},old]),old)
+ assert.equal(newestValidSnapshot([null,{}]),undefined)
+})
