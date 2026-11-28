@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CountUp from '@/components/common/CountUp.vue'
 import {computed,useId} from 'vue'
 import {Badge} from '@/components/ui/badge'
 import CandidateVoteRow from '@/components/charts/CandidateVoteRow.vue'
@@ -48,20 +49,20 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
     <section v-if="showCouncil" :aria-labelledby="id+'-c'" data-testid="section-council" class="grid gap-2">
       <div class="flex items-baseline justify-between gap-2">
         <h4 :id="id+'-c'" class="text-sm font-semibold">{{ t('section.council') }}</h4>
-        <I18nT keypath="section.seatsLine" tag="small" class="text-xs text-muted-foreground"><template #n><b class="text-foreground">{{ row[1] }}</b></template><template #majority>{{ majority }}</template></I18nT>
+        <I18nT keypath="section.seatsLine" tag="small" class="text-xs text-muted-foreground"><template #n><b class="text-foreground"><CountUp :value="row[1]" /></b></template><template #majority><CountUp :value="majority" /></template></I18nT>
       </div>
       <!-- Solid = 來源標記當選, faded = 暫居當選／領先, track = 待確認. -->
       <div class="relative flex h-3 overflow-hidden rounded-full bg-track" role="img" :aria-label="t('section.aria',{list:projected.slice(0,4).map((n,i)=>t('section.ariaItem',{party:partyName(i),confirmed:confirmed[i],projected:n})).join(t('section.ariaSeparator'))})">
         <template v-for="i in [0,1,2,3]" :key="i">
-          <span :style="{width:pct(confirmed[i],row[1]),background:PARTY_COLORS[i]}" />
-          <span :style="{width:pct(projected[i]-confirmed[i],row[1]),background:PARTY_COLORS[i]}" class="opacity-45" />
+          <span class="atlas-bar-fill" :style="{width:pct(confirmed[i],row[1]),background:PARTY_COLORS[i]}" />
+          <span :style="{width:pct(projected[i]-confirmed[i],row[1]),background:PARTY_COLORS[i]}" class="atlas-bar-fill opacity-45" />
         </template>
         <span v-if="expanded" class="absolute inset-y-0 w-0.5 bg-foreground" :style="{left:pct(majority,row[1])}" :title="t('county.majorityTitle')" />
       </div>
       <ul class="grid gap-x-4 gap-y-1 text-sm" :class="expanded?'':'grid-cols-2'">
         <li v-for="i in [0,1,2,3]" :key="i" class="flex items-center justify-between gap-2">
           <span class="flex min-w-0 items-center gap-1.5"><i class="size-2.5 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ expanded?partyName(i):partyShort(i) }}</span></span>
-          <span class="shrink-0 tabular-nums"><b>{{ confirmed[i] }}</b><small class="text-muted-foreground"> / {{ projected[i] }}</small><small v-if="expanded" class="ml-2 text-muted-foreground">{{ pct(projected[i],row[1]) }}</small></span>
+          <span class="shrink-0 tabular-nums"><b><CountUp :value="confirmed[i]" /></b><small class="text-muted-foreground"> / <CountUp :value="projected[i]" /></small><small v-if="expanded" class="ml-2 text-muted-foreground"><CountUp :value="projected[i]/row[1]*100" :decimals="1" suffix="%" /></small></span>
         </li>
       </ul>
       <small class="text-xs text-muted-foreground">{{ t('section.footer',{n:projected[4],extra:confirmed[4]!==projected[4]?t('section.confirmedOnly',{n:confirmed[4]}):''}) }}</small>

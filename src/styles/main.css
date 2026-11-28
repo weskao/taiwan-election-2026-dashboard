@@ -188,3 +188,28 @@
 .atlas-official-district summary::-webkit-details-marker { display: none; }
 .atlas-disclosure-icon { transform: rotate(-90deg); transition: transform .16s; }
 .atlas-official-district[open] .atlas-disclosure-icon { transform: rotate(0); }
+
+/* Data presentation only: reveal the actual geometry without changing layout, data or ARIA. */
+@keyframes atlas-bar-grow {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes atlas-column-grow {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-data-motion="on"] :is(.atlas-bar-fill, .atlas-vote-track > span, .atlas-rank-segment) {
+    animation: atlas-bar-grow 650ms var(--ease) backwards;
+  }
+  html[data-data-motion="on"] .atlas-column-fill {
+    animation: atlas-column-grow 650ms var(--ease) backwards;
+  }
+}
+.atlas-motion-switch[data-state="checked"] > span:first-child { background: var(--primary); border-color: var(--primary); }
+.atlas-motion-switch[data-state="checked"] [data-state="checked"] { transform: translateX(2rem); background: var(--primary-foreground); }
+/* Keep the icon-only settings and status buttons usable on narrow tablet / landscape layouts. */
+@media (min-width: 640px) and (max-width: 900px) {
+  .atlas-header-inner { gap: .375rem; }
+  .atlas-nav-link { padding-inline: .375rem; gap: .25rem; }
+}

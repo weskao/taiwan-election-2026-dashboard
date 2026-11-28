@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CountUp from '@/components/common/CountUp.vue'
 import {computed,nextTick,ref} from 'vue'
 import {useRouter} from 'vue-router'
 import {storeToRefs} from 'pinia'
@@ -86,9 +87,9 @@ const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'
       <Card class="gap-3 p-4 md:p-5">
         <h2 class="font-semibold">{{ t('council.overview.title') }}</h2>
         <p class="text-sm text-muted-foreground">{{ t('council.overview.note',{basis:t(mode===2?'council.overview.basisConfirmed':'council.overview.basisProjected')}) }}</p>
-        <I18nT keypath="council.overview.leader" tag="p" class="font-serif text-xl leading-relaxed"><template #party>{{ names[leader[0].i] }}</template><template #n><b class="text-primary">{{ leader[0].n }}</b></template><template #gap><b class="text-primary">{{ leader[0].n-leader[1].n }}</b></template></I18nT>
-        <div class="flex justify-between border-t pt-2 text-sm"><span>{{ t('council.overview.blueGreen') }}</span><b>{{ pct(all[0]+all[1],total) }}</b></div>
-        <div class="flex justify-between border-t pt-2 text-sm"><span>{{ t('council.overview.kmtTpp') }}</span><b>{{ pct(all[1]+all[2],total) }}</b></div>
+        <I18nT keypath="council.overview.leader" tag="p" class="font-serif text-xl leading-relaxed"><template #party>{{ names[leader[0].i] }}</template><template #n><b class="text-primary"><CountUp :value="leader[0].n" /></b></template><template #gap><b class="text-primary"><CountUp :value="leader[0].n-leader[1].n" /></b></template></I18nT>
+        <div class="flex justify-between border-t pt-2 text-sm"><span>{{ t('council.overview.blueGreen') }}</span><b><CountUp :value="(all[0]+all[1])/total*100" :decimals="1" suffix="%" /></b></div>
+        <div class="flex justify-between border-t pt-2 text-sm"><span>{{ t('council.overview.kmtTpp') }}</span><b><CountUp :value="(all[1]+all[2])/total*100" :decimals="1" suffix="%" /></b></div>
         <small class="text-xs text-muted-foreground">{{ t('council.overview.footnote') }}</small>
       </Card>
     </div>

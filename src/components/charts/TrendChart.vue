@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CountUp from '@/components/common/CountUp.vue'
 import {t} from '@/i18n'
 import {computed,ref} from 'vue'
 import {Button} from '@/components/ui/button'
@@ -55,7 +56,7 @@ function line(i:number){return props.history.map(p=>[x(p.t),y(p.v[i])].join(',')
       <input id="trend-time" type="range" min="0" :max="history.length-1" :value="index" :aria-valuetext="timeOf(point.t)" class="h-11 w-full accent-primary" @input="selectIndex(Number(($event.target as HTMLInputElement).value))">
       <small class="text-xs text-muted-foreground">{{ t(selectedAt===null?'trend.following':'trend.inspecting') }}</small>
       <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        <span v-for="(n,i) in point.v" :key="i" class="flex items-center gap-1.5"><i class="size-2.5 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ labels[i] }} <b class="tabular-nums">{{ n }}</b></span>
+        <span v-for="(n,i) in point.v" :key="i" class="flex items-center gap-1.5"><i class="size-2.5 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ labels[i] }} <b class="tabular-nums"><CountUp :value="n" /></b></span>
       </div>
     </template>
     <p v-else data-testid="trend-empty" class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">{{ t('trend.empty',{n:history.length}) }}</p>

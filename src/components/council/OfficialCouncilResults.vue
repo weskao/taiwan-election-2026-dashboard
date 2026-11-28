@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import CountUp from '@/components/common/CountUp.vue'
 import {computed,ref,watch} from 'vue'
 import {ChevronDown,ExternalLink} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
 import {PARTY_COLORS} from '@/domain/parties'
-import {fmt} from '@/domain/format'
 import {t} from '@/i18n'
 import {useElectionStore} from '@/stores/election'
 import {councilDistricts,upstream} from '../../../relay/upstreams'
@@ -44,7 +44,7 @@ const elected=(d:typeof results.value[number])=>d.result.people.filter(p=>p.stat
           <small class="text-muted-foreground">{{ t('people.officialSeats',{n:d.result.seats}) }}</small>
           <small class="ml-auto text-muted-foreground">{{ t('people.officialMarked',{n:elected(d)}) }}</small>
         </summary>
-        <div class="grid min-w-0 gap-3 pb-4">
+        <div v-if="expanded.has(d.key)" class="grid min-w-0 gap-3 pb-4">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>{{ t('people.officialStations',{sent:d.result.sent,total:d.result.total}) }}</span>
             <a :href="upstream(d.key)??undefined" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 text-primary hover:underline">{{ t('people.officialSource') }}<ExternalLink class="size-3" aria-hidden="true" /></a>
@@ -52,10 +52,10 @@ const elected=(d:typeof results.value[number])=>d.result.people.filter(p=>p.stat
           <div v-for="p in d.result.people" :key="p.number" class="grid min-w-0 gap-1.5 border-t pt-2">
             <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
               <div class="min-w-0 break-words"><strong>{{ p.name }}</strong> <small :style="{color:PARTY_COLORS[p.party]}">{{ p.partyLabel }}</small></div>
-              <b class="shrink-0 tabular-nums">{{ p.rate }}%</b>
+              <b class="shrink-0 tabular-nums"><CountUp :value="p.rate" suffix="%" /></b>
             </div>
             <div class="atlas-vote-track" aria-hidden="true"><span :style="{width:p.rate+'%',background:PARTY_COLORS[p.party]}"/></div>
-            <div class="flex flex-wrap justify-between gap-2 text-xs"><span class="text-muted-foreground">{{ t('count.votes',{n:fmt(p.votes)}) }}</span><span :class="p.status==='elected'||p.status==='reserved'?'text-primary font-semibold':'text-muted-foreground'">{{ t('people.officialStatus.'+p.status) }}</span></div>
+            <div class="flex flex-wrap justify-between gap-2 text-xs"><span class="text-muted-foreground"><CountUp :value="p.votes" /> {{ t('unit.vote') }}</span><span :class="p.status==='elected'||p.status==='reserved'?'text-primary font-semibold':'text-muted-foreground'">{{ t('people.officialStatus.'+p.status) }}</span></div>
           </div>
         </div>
       </details>

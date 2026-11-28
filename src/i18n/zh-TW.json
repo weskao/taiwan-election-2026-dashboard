@@ -387,5 +387,11 @@
       "link": "GeoJSON 圖資",
       "legacy": "原始單頁版本"
     }
+  },
+  "settings": {
+    "title": "顯示設定",
+    "dataMotion": "數據動態呈現",
+    "dataMotionHint": "首次顯示時播放數字跑分與圖表進度動畫；關閉後直接顯示實際數據。",
+    "reducedMotion": "系統已啟用減少動態效果，目前暫停數據動畫。"
   }
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CountUp from '@/components/common/CountUp.vue'
 import {computed,ref} from 'vue'
 import {Card} from '@/components/ui/card'
 import {Table,TableBody,TableCell,TableHead,TableHeader,TableRow} from '@/components/ui/table'
@@ -27,9 +28,9 @@ const ranks=computed(()=>props.rows.map((r,i)=>({r,i,v:props.seats[i]})).sort((a
         @click="emit('select',x.i)">
         <span>{{ x.r[0] }}</span>
         <span class="flex h-6 min-w-0 overflow-hidden rounded-md bg-track" aria-hidden="true">
-          <span v-for="(n,i) in x.v" :key="i" class="atlas-rank-segment flex items-center justify-center overflow-hidden text-[.65rem] font-semibold text-background" :style="{flexGrow:n,background:PARTY_COLORS[i]}" :title="t('ranks.segmentTitle',{party:names[i],n,pct:pct(n,x.r[1])})"><span data-rank-label class="atlas-rank-label">{{ pct(n,x.r[1]) }}</span></span>
+          <span v-for="(n,i) in x.v" :key="i" class="atlas-rank-segment flex items-center justify-center overflow-hidden text-[.65rem] font-semibold text-background" :style="{flexGrow:n,background:PARTY_COLORS[i]}" :title="t('ranks.segmentTitle',{party:names[i],n,pct:pct(n,x.r[1])})"><span data-rank-label class="atlas-rank-label"><CountUp :value="n/x.r[1]*100" :decimals="1" suffix="%" /></span></span>
         </span>
-        <b class="text-right tabular-nums">{{ t('count.seats',{n:x.r[1]}) }}</b>
+        <b class="text-right tabular-nums"><CountUp :value="x.r[1]" />{{ t('unit.seat') }}</b>
       </button>
     </div>
     <div class="min-w-0 rounded-lg border">
