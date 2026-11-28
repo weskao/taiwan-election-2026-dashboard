@@ -20,6 +20,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
+      # Recollect after official winner-marker parser changes before release.
       - run: npm run data:collect
       - name: Persist verified data
         run: |

@@ -45,3 +45,5 @@
 - 當選姓名統一 CandidateName 共用元件，金色姓名＋實色勾選徽章與政黨色分離。縣市長只有已完成且唯一最高票候選人具中選會當選註記才標「當選」；最高票與領先不能冒充當選。議員名錄保留原始狀態碼，不以翻譯文字判斷。
 
 - 僅明確點選／展開時使用共用 reveal 檢查可視範圍，捲至新增候選人或詳情標題；hover、背景更新、已完整可見內容不移動視窗。保留固定導航、safe area、鍵盤焦點及 reduced motion。
+
+- Validate all published snapshot records before applying any state changes; never infer a mayor's elected marker from completion alone.
