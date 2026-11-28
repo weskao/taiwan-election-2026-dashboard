@@ -531,6 +531,12 @@ test('map inspector loads official candidates and previews every party tile',asy
  await expect(panel.getByTestId('council-candidate-row')).toHaveCount(4)
  await panel.getByRole('button',{name:'展開全部候選人',exact:true}).click()
  await expect(panel.getByTestId('council-candidate-row')).toHaveCount(5)
+ const last=panel.getByTestId('council-candidate-row').last()
+ await expect.poll(()=>last.evaluate(e=>{
+  const r=e.getBoundingClientRect(),header=document.querySelector('header')!.getBoundingClientRect(),nav=document.querySelector('[data-testid="tab-bar"]')!
+  const bottom=getComputedStyle(nav).position==='fixed'?nav.getBoundingClientRect().top:innerHeight
+  return r.top>=header.bottom-1&&r.bottom<=bottom+1
+ })).toBe(true)
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
 })
 
@@ -543,7 +549,9 @@ test('mayor official winner badge is adjacent to the name across views, without 
   return r.fulfill({status:200,contentType:'text/html',body:'<b>'+county+' 縣市長選舉 候選人得票數</b>已送投票所數/總投票所數: 20/20 <table><tbody><tr><td class="electmark">'+(n===3?'◎':'')+'</td><td>1</td><td>測試勝選者</td><td>女</td><td>1,200</td><td>60.00</td><td>民主進步黨</td></tr><tr><td class="electmark"></td><td>2</td><td>測試次名</td><td>男</td><td>800</td><td>40.00</td><td>中國國民黨</td></tr></tbody></table>'})
  })
  await page.goto('/#/mayor')
- await page.getByRole('button',{name:'立即更新',exact:true}).click()
+ await page.getByTestId('live-status').click()
+ await page.getByRole('dialog',{name:'更新資訊'}).getByRole('button',{name:'立即更新',exact:true}).click()
+ await page.keyboard.press('Escape')
  const races=page.getByTestId('race')
  await expect(races.nth(3).getByTestId('elected-badge')).toHaveText('當選')
  await expect(races.nth(0).getByTestId('elected-badge')).toHaveCount(0)
