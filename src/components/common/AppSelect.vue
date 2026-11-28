@@ -25,7 +25,7 @@ function choose(value:unknown){
     <ComboboxRoot v-if="searchable" v-model:open="open" :model-value="model" :ignore-filter="true" @update:model-value="choose">
       <ComboboxAnchor as-child>
         <ComboboxTrigger as-child>
-          <button :id="id" type="button" role="combobox" :aria-label="label" :aria-expanded="open" :data-value="String(model)" data-slot="select-trigger" class="flex h-11 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-background/40 px-3 text-sm shadow-xs hover:bg-secondary sm:w-auto sm:min-w-40">
+          <button :id="id" type="button" role="combobox" :aria-label="label" :aria-expanded="open" :data-value="String(model)" data-slot="select-trigger" class="flex h-11 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-background/40 px-3 text-sm shadow-xs sm:w-auto sm:min-w-40">
             <span class="min-w-0 truncate">{{ current }}</span><ChevronDown class="size-4 shrink-0 opacity-50" aria-hidden="true" />
           </button>
         </ComboboxTrigger>
@@ -39,8 +39,8 @@ function choose(value:unknown){
           </div>
           <ComboboxViewport class="min-h-0 overflow-y-auto overscroll-contain p-1">
             <ComboboxEmpty class="px-3 py-4 text-sm text-muted-foreground">{{ t('common.noOptions') }}</ComboboxEmpty>
-            <ComboboxItem v-for="[value,name] in filtered" :key="value" :value="value" class="flex min-h-11 items-center justify-between gap-2 rounded-sm px-3 text-sm outline-none data-[highlighted]:bg-secondary data-[state=checked]:text-primary">
-              <span>{{ name }}</span><ComboboxItemIndicator><Check class="size-4 shrink-0" aria-hidden="true" /></ComboboxItemIndicator>
+            <ComboboxItem data-slot="select-item" v-for="[value,name] in filtered" :key="value" :value="value" class="relative flex min-h-11 w-full select-none items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden data-[disabled]:opacity-50">
+              <span class="min-w-0 break-words">{{ name }}</span><span class="absolute right-2 flex size-3.5 items-center justify-center"><ComboboxItemIndicator><Check class="size-4 shrink-0" aria-hidden="true" /></ComboboxItemIndicator></span>
             </ComboboxItem>
           </ComboboxViewport>
         </ComboboxContent>

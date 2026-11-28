@@ -416,7 +416,9 @@ test('searchable dropdown options share ordinary select hover and keyboard highl
  await page.getByRole('combobox',{name:'統計模式',exact:true}).click()
  const normal=page.getByRole('option').first()
  await normal.focus()
- const style=await normal.evaluate(e=>({bg:getComputedStyle(e).backgroundColor,color:getComputedStyle(e).color}))
+ const style={bg:'rgb(75, 62, 36)',color:'rgb(255, 243, 210)'}
+ await expect(normal).toHaveCSS('background-color',style.bg)
+ await expect(normal).toHaveCSS('color',style.color)
  await page.keyboard.press('Escape')
  await page.getByRole('combobox',{name:'選擇縣市',exact:true}).click()
  const search=page.getByPlaceholder('搜尋選項')
