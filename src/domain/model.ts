@@ -1,6 +1,6 @@
 export type Row = [string,number,number[],number[],string,number,string,number,number]
 export type Mayor = [string,number,number,number,string,number,number,number,number]
-export type Person = [string,string,string,number,number|null,number|null,string]
+export type Person = [string,string,string,number,number|null,number|null,string,string?]
 export type Snapshot = {rows:Row[];mayors:Mayor[];people:Person[]}
 export type Mode = 2|3
 export const sum=(a:readonly number[])=>a.reduce((x,y)=>x+y,0)

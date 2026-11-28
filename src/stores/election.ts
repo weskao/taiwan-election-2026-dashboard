@@ -37,7 +37,7 @@ export const useElectionStore=defineStore('election',()=>{
   const counts=aggregateCouncil(entries.map(x=>x.result),councilSeats[index])
   const row=data.value.rows[index]
   if(counts.some((n,i)=>n!==row[2][i]||n!==row[3][i])){row[2]=counts;row[3]=[...counts]}
-  const people:Snapshot['people']=entries.flatMap(({d,result})=>result.people.map(p=>[row[0],t('people.officialDistrict',{n:d.district}),p.name,p.party,p.votes,p.rate,t('people.officialStatus.'+p.status)]))
+  const people:Snapshot['people']=entries.flatMap(({d,result})=>result.people.map((p):Snapshot['people'][number]=>[row[0],t('people.officialDistrict',{n:d.district}),p.name,p.party,p.votes,p.rate,t('people.officialStatus.'+p.status),p.partyLabel]))
   data.value.people=[...data.value.people.filter(p=>p[0]!==row[0]),...people]
  }
 

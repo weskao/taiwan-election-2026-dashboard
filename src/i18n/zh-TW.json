@@ -112,7 +112,7 @@
     "failedShort": "更新失敗",
     "updatedAt": "已更新 {time}",
     "message": {
-      "snapshot": "內建快照尚未獨立核對；正式結果以中選會公告為準。",
+      "snapshot": "縣市長內建快照尚未獨立核對；議員等待取得中選會資料。正式結果以公告為準。",
       "ok": "中選會縣市長開票資料抓取成功並通過一致性檢查；議員選區更新進度另列，正式結果以中選會公告為準。",
       "failed": "{detail}。失敗縣市保留上一份資料。"
     }
@@ -218,13 +218,13 @@
     "aria": "議員席次：{list}",
     "ariaItem": "{party} 確認 {confirmed} 含領先 {projected}",
     "ariaSeparator": "、",
-    "footer": "確認 / 含領先 · 待確認 {n} 席{extra} · 中選會",
+    "footer": "官方註記 · 待確認 {n} 席{extra} · 中選會",
     "confirmedOnly": "（僅確認口徑 {n} 席）",
     "rateGap": "得票率差",
     "points": "{n} 個百分點"
   },
   "overview": {
-    "subtitle": "總覽 · 縣市長與議員 · 22 縣市 · 官方開票資料",
+    "subtitle": "總覽 · 縣市長與議員 · 22 縣市 · 開票資料",
     "colorBy": "地圖著色",
     "color": {
       "mayor": "縣市長領先政黨",
@@ -255,7 +255,7 @@
     "metricPoints": " 百分點",
     "metricComplete": "開票完成",
     "metricIncomplete": "開票未完成",
-    "metricBasis": "議員比例依目前席次口徑；縣市長依現有開票資料。暖灰為缺少資料。"
+    "metricBasis": "議員依官方當選註記；縣市長依現有開票資料。暖灰為缺少資料。"
   },
   "county": {
     "details": "縣市詳情",
@@ -315,7 +315,7 @@
     "overview": {
       "title": "總體情勢",
       "basisConfirmed": "僅以來源標記當選席次比較",
-      "basisProjected": "包含暫居當選席次",
+      "basisProjected": "僅使用官方當選註記，不推算領先",
       "note": "{basis}，不是正式當選公告。",
       "leader": "{party}是目前最大席次分類，共 {n} 席，與次大分類差 {gap} 席。",
       "blueGreen": "藍綠合計",
@@ -323,7 +323,8 @@
       "footnote": "其他及無黨籍為合併分類，非單一政黨；議員與首長不混算。數值不代表政治聯盟。"
     },
     "coverage": "中選會選區已取得 {received}/{total}；當選註記完整 {complete} 區",
-    "failed": "{n} 區更新失敗"
+    "failed": "{n} 區更新失敗",
+    "refreshing": "議員選區更新中"
   },
   "mayor": {
     "national": "全國縣市長",
@@ -363,7 +364,7 @@
     "officialTitle": "中選會選區候選人得票",
     "officialHint": "逐區讀取中選會開票資料；僅官方當選註記計入席次，尚未取得或未標記的席次列為待確認。",
     "officialChoose": "請先選擇縣市，查看可用的官方選區資料。",
-    "officialUnavailable": "此縣市的官方選區網址尚未完成核對。",
+    "officialUnavailable": "尚無可用的選區資料。",
     "officialLoad": "載入中選會資料",
     "officialReload": "重新載入中選會資料",
     "officialLoading": "載入中選會資料中",
@@ -407,7 +408,7 @@
     "method": {
       "title": "圖資與計算方式",
       "link": "GeoJSON 圖資",
-      "legacy": "原始單頁版本",
+      "legacy": "返回總覽",
       "geometry": "行政區界線使用政府開放圖資的簡化版 GeoJSON。",
       "denominator": "議員席次比例以各縣市應選席次為分母；縣市長席次比例以全國 22 縣市為分母。得票率與席次比例分別呈現，不混用統計口徑。"
     }
