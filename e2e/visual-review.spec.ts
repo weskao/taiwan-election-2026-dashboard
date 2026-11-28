@@ -1,4 +1,5 @@
-import pkg from '../package.json'
+import {readFileSync} from 'node:fs'
+const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'))
 import {test,expect} from '@playwright/test'
 
 test.beforeEach(async({page})=>{
@@ -270,4 +271,48 @@ test('mayor preview and details show the runner-up with secondary visual weight'
   await page.keyboard.press('Escape')
   await page.goto('/#/mayor')
   await expect(page.getByTestId('race').nth(3).getByTestId('mayor-runner-up')).toContainText('741,230')
+})
+
+test('county dropdown replays shared data motion for every selection and respects the switch',async({page},info)=>{
+ test.setTimeout(120_000)
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.goto('/#/overview?lens=all')
+ const detail=page.locator('[data-county-detail]')
+ const picker=detail.getByRole('combobox',{name:'選擇縣市',exact:true})
+ const counties=JSON.parse(readFileSync(new URL('../src/snapshot.json',import.meta.url),'utf8')).rows.map((r:[string,number])=>r[0]) as string[]
+ // Exercise all 22 on desktop; representative selections in each other device/browser project.
+ const names=info.project.name==='desktop'?counties:['金門縣','臺中市','連江縣']
+ async function select(name:string,on:boolean){
+   await picker.click()
+   await page.getByPlaceholder('搜尋選項').fill(name)
+   await page.evaluate(({name,on})=>{
+     const w=window as any
+     w.__countyMotion=new Promise(resolve=>{
+       const old=document.querySelector('[data-county-detail] [data-testid="section-council"]')
+       const observer=new MutationObserver(()=>{
+         const heading=document.querySelector('[data-county-detail] [data-inspector-heading]')
+         const section=document.querySelector('[data-county-detail] [data-testid="section-council"]')
+         if(heading?.textContent!==name||!section)return
+         const count=section.querySelector('.count')
+         const bar=section.querySelector('.atlas-bar-fill')
+         if(!count||!bar)return
+         observer.disconnect()
+         resolve({replaced:old!==section,first:count.textContent,target:count.getAttribute('data-value'),animation:getComputedStyle(bar).animationName})
+       })
+       observer.observe(document.body,{subtree:true,childList:true,characterData:true})
+     })
+   },{name,on})
+   await page.getByRole('option',{name,exact:true}).click()
+   await expect(detail.locator('[data-inspector-heading]')).toHaveText(name)
+   const state=await page.evaluate(()=>(window as any).__countyMotion)
+   expect(state.replaced,name).toBe(true)
+   expect(state.first,name).toBe(on?'0':state.target)
+   expect(state.animation,name).toBe(on?'atlas-bar-grow':'none')
+   await expect(detail.getByTestId('section-council').locator('.count').first()).toHaveText(state.target)
+ }
+ for(const name of names)await select(name,true)
+ await page.getByRole('button',{name:'顯示設定',exact:true}).click()
+ await page.getByRole('switch',{name:'數據動態呈現',exact:true}).click()
+ await page.keyboard.press('Escape')
+ for(const name of ['金門縣','臺中市'])await select(name,false)
 })
