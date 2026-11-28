@@ -2,7 +2,7 @@ import {fileURLToPath,URL} from 'node:url'
 import {defineConfig} from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
-import {cecCodes,upstream} from './relay/upstreams'
+import {cecCodes,upstream} from './relay/upstreams.ts'
 const proxy:Record<string,{target:string;changeOrigin:boolean;rewrite:()=>string}>={}
 cecCodes.forEach((_,i)=>{const u=new URL(upstream('mayor-'+i)!);proxy['^/api/source/mayor-'+i+'$']={target:u.origin,changeOrigin:true,rewrite:()=>u.pathname}})
 proxy['^/api/source/geo$']={target:'https://geo.maderaojen.me',changeOrigin:true,rewrite:()=>'/datasets/tw-counties/releases/v1/2026-08-07.1/data.geojson'}
