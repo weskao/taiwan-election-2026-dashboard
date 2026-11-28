@@ -328,3 +328,16 @@ test('monitor note separates status and timestamps without clipping',async({page
  for(const field of await fields.all())expect(await field.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true)
  expect(await note.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true)
 })
+
+test('sources presents readable sections and distinct source links',async({page})=>{
+ await page.goto('/#/sources')
+ const article=page.getByTestId('sources-article')
+ await expect(article.getByRole('heading',{level:1})).toHaveText('資料來源與方法')
+ await expect(article.getByRole('heading',{level:2})).toHaveCount(3)
+ for(const name of ['中央選舉委員會開票網站','Poliwave 議員開票頁','GeoJSON 圖資','原始單頁版本'])await expect(article.getByRole('link',{name,exact:true})).toBeVisible()
+ for(const p of await article.locator('section p').all()){
+   expect(await p.evaluate(el=>{const s=getComputedStyle(el);return parseFloat(s.lineHeight)>=parseFloat(s.fontSize)*1.5&&el.scrollWidth<=el.clientWidth+1})).toBe(true)
+ }
+ for(const link of await article.getByRole('link').all())expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+})
