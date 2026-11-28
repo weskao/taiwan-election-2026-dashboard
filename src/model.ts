@@ -1,0 +1,13 @@
+export type Row = [string,number,number[],number[],string,number,string,number,number]
+export type Mayor = [string,number,number,number,string,number,number,number,number]
+export type Person = [string,string,string,number,number|null,number|null,string]
+export type Snapshot = {rows:Row[];mayors:Mayor[];people:Person[]}
+export type Mode = 2|3
+export const sum=(a:readonly number[])=>a.reduce((x,y)=>x+y,0)
+export function seatCounts(row:Row,mode:Mode):number[]{
+ const a=row[mode]
+ if(!Number.isInteger(row[1])||row[1]<=0||a.length!==4||a.some(n=>!Number.isInteger(n)||n<0)||sum(a)>row[1])throw Error('Invalid seat counts')
+ return [...a,row[1]-sum(a)]
+}
+export function totals(rows:Row[],mode:Mode){return Array.from({length:5},(_,i)=>sum(rows.map(r=>seatCounts(r,mode)[i])))}
+export function validInterval(n:number){return Number.isInteger(n)&&(n===0||(n>=30&&n<=3600))}

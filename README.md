@@ -1,22 +1,57 @@
-# Election Atlas 2026 | 台灣地方選舉儀表板
+# Election Atlas 2026｜台灣地方選舉觀測站
 
-![Election Atlas 2026 project banner](docs/banner.svg)
+![Election Atlas 2026 專案主視覺](docs/banner.svg)
 
-Interactive dashboard for Taiwan's 2026 local elections. Explore council seats, mayoral races, candidate records and county-level geography independently.
+以台灣行政區版圖為主視覺的地方選舉資料分析平台。透過互動式地圖、動態數字與圖表，分別呈現全國議員席次、縣市長選情及候選人名錄。
 
-- 22縣市議員席次、首長選情、候選人搜尋及 CSV 匯出。
-- 真實行政區 GeoJSON 地圖、政黨比例與可設定的自動更新。
-- 開票暫估與來源標記當選分開呈現；失敗時保留舊資料。
+## 主要功能
 
-## Usage
+- **互動式台灣地圖**：依 GeoJSON 行政區多邊形繪製，支援縣市點擊、滑鼠懸停、鍵盤操作及政黨佔比熱力圖。
+- **議員席次**：各黨席次、縣市佔比、過半門檻及全國情勢分析。
+- **縣市長選舉**：獨立顯示各縣市前兩名候選人、得票數、得票率與票差。
+- **議員名錄**：支援縣市、政黨、姓名、選區篩選及 CSV 匯出。
+- **動態資料視覺化**：數字跑分、圓環圖、柱狀圖、堆疊長條圖與即時觀測折線圖。
+- **自動更新**：預設每 60 秒重新抓取，可自訂 30～3600 秒、暫停或手動更新；失敗時保留先前資料。
+- **響應式設計**：支援桌面與手機版面，尊重系統減少動態效果設定。
 
-Open `index.html` in a browser. Live requests may require a same-origin data relay because of CORS.
+## 技術架構
 
-## Sources & limitations
+| 技術 | 用途 |
+| --- | --- |
+| Vue 3 | 響應式介面及元件 |
+| TypeScript | 資料模型及核心統計邏輯 |
+| Vite | 開發伺服器、代理及正式建置 |
+| Bootstrap 5 | 表單、響應式工具及基礎樣式 |
+| SVG / CSS | 行政區地圖、資料圖表及動畫 |
 
-- [中央選舉委員會](https://vote.cec.gov.tw/2026-local/zh-TW/indexM.html)
-- [Poliwave council results](https://www.poliwave.com/tw/live/local-2026-councils?lang=zh-Hant)
-- [Poliwave mayor results](https://www.poliwave.com/tw/live/local-2026?lang=zh-Hant)
-- [GeoData Taiwan](https://geo.maderaojen.me/)
+## 本機執行
 
-The bundled historical snapshot is provisional and not independently audited. Candidate coverage is incomplete; the official CEC announcement prevails. Live parsing and geographic downloads require external connectivity. The banner is illustrative, not a statistical graphic.
+需安裝 Node.js 22.12 或更新版本。
+
+```bash
+npm install
+npm run dev
+```
+
+測試與正式建置：
+
+```bash
+npm test
+npm run build
+npm run preview
+```
+
+開發與預覽伺服器提供固定來源的資料代理。若部署至純靜態網站，須確認外部來源允許 CORS，或另外提供相容的 `/api/source/*` 代理服務。先前的獨立 HTML 版本保留在 `public/legacy.html`。
+
+## 資料來源與統計口徑
+
+- [中央選舉委員會：115 年地方公職人員選舉](https://vote.cec.gov.tw/2026-local/zh-TW/indexM.html)
+- [Poliwave：議員開票資料](https://www.poliwave.com/tw/live/local-2026-councils?lang=zh-Hant)
+- [Poliwave：縣市長開票資料](https://www.poliwave.com/tw/live/local-2026?lang=zh-Hant)
+- [GeoData Taiwan：行政區圖資](https://geo.maderaojen.me/)
+
+議員席次佔比以該縣市應選總席次為分母，縣市長席次佔比以 22 縣市為分母。來源標記當選、暫居當選及待確認席次分開統計。其他及無黨籍為合併分類，而非單一政黨。
+
+**注意：**內建快照為尚未獨立核對的選舉夜資料，議員名錄不完整，正式當選以中選會公告為準。趨勢圖僅使用本次開啟頁面後成功取得的完整快照，不補造歷史數據。地圖依賴外部圖資或手動匯入 GeoJSON，若載入失敗仍可操作縣市選單。上方主視覺為設計示意，不是實際選舉結果。
+
+本專案為非官方資料分析工具。
