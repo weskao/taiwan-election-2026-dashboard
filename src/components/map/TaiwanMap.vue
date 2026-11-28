@@ -1,13 +1,23 @@
 <script setup lang="ts">
 import {computed,nextTick,ref,shallowRef} from 'vue'
-import {useFloating,offset,flip,shift} from '@floating-ui/vue'
-import {onClickOutside,onKeyStroke} from '@vueuse/core'
+import {useFloating,offset,flip,shift,size} from '@floating-ui/vue'
+import {onClickOutside,onKeyStroke,useMediaQuery} from '@vueuse/core'
 import {MapPinned,Upload} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
 import {LABEL_OFFSETS,type MapPath} from '@/domain/geo'
+import type {Lens} from '@/domain/model'
+import {reveal} from '@/lib/reveal'
 import CountyFloatCard from './CountyFloatCard.vue'
-const props=defineProps<{paths:MapPath[];fill:(i:number)=>string;opacity?:(i:number)=>number;describe:(i:number)=>string;selected:number;counties:string[]}>()
+import CountySheet from './CountySheet.vue'
+// lensControl shows the lens inside the pinned card / sheet (overview); /council and /mayor pass a fixed lens.
+// detailsTarget is the normal-flow detail card that 查看詳情 reveals.
+const props=withDefaults(defineProps<{paths:MapPath[];fill:(i:number)=>string;opacity?:(i:number)=>number;describe:(i:number)=>string;selected:number;counties:string[];lensControl?:boolean;detailsTarget?:string}>(),{detailsTarget:'[data-testid="map-inspector"]'})
+const lens=defineModel<Lens>('lens',{required:true})
 const emit=defineEmits<{select:[number];hover:[number|null];retry:[];import:[File]}>()
+// Touch or phone width: a tap opens the bottom sheet instead of the floating card.
+const sheetMode=useMediaQuery('(pointer: coarse), (max-width: 639px)')
+const sheetOpen=ref(false),sheetIndex=ref<number|null>(null)
+let toDetails=false
 // Kinmen and Matsu (20, 21) are captioned by their inset boxes instead.
 const labels=computed(()=>props.paths.filter(p=>p.i<20).map(p=>{const [dx,dy]=LABEL_OFFSETS[p.i]??[0,0];return {i:p.i,name:props.counties[p.i],x:p.lx,y:p.ly,dx,dy}}))
 function onFile(e:Event){const f=(e.target as HTMLInputElement).files?.[0];if(f)emit('import',f)}
@@ -20,10 +30,13 @@ const anchor=shallowRef<{getBoundingClientRect:()=>DOMRect}|null>(null)
 const at=(x:number,y:number)=>{anchor.value={getBoundingClientRect:()=>new DOMRect(x,y,0,0)}}
 const centroid=(el:Element)=>{const r=el.getBoundingClientRect();at(r.x+r.width/2,r.y+r.height/2)}
 // Flip/shift against the map box so the card never leaves the map.
-const middleware=computed(()=>{const o={boundary:box.value,padding:8};return [offset(12),flip(o),shift(o)]})
-const {floatingStyles}=useFloating(anchor,card,{placement:'top',strategy:'absolute',middleware})
+// size caps a tall pinned card (lens 全部) to the room left in the map box; the card scrolls inside.
+const middleware=computed(()=>{const o={boundary:box.value,padding:8};return [offset(12),flip(pinned.value?{...o,fallbackPlacements:['left','top','bottom']}:o),shift(o),size({...o,apply:({availableHeight,elements})=>{elements.floating.style.maxHeight=Math.max(160,availableHeight)+'px'}})]})
+// A pinned card is tall: beside the county (the map box has side margins), falling back to left/top/bottom.
+const placement=computed(()=>pinned.value?'right':'top')
+const {floatingStyles}=useFloating(anchor,card,{placement,strategy:'absolute',middleware})
 function preview(e:Event,i:number){
- if(pinned.value)return
+ if(pinned.value||sheetMode.value)return
  // Focus returned to the path after closing must not reopen the card as a tooltip.
  if(restoring){restoring=false;return}
  active.value=i
@@ -32,8 +45,9 @@ function preview(e:Event,i:number){
 function leave(){if(!pinned.value)active.value=null}
 async function pin(e:Event,i:number){
  emit('select',i)
- if(pinned.value&&active.value===i)return close(true)
  origin=e.currentTarget as SVGPathElement
+ if(sheetMode.value){sheetIndex.value=i;sheetOpen.value=true;return}
+ if(pinned.value&&active.value===i)return close(true)
  active.value=i;pinned.value=true;centroid(origin)
  await nextTick();card.value?.focus()
 }
@@ -44,16 +58,21 @@ function close(restore:boolean){
 }
 onKeyStroke('Escape',()=>close(true))
 onClickOutside(card,()=>close(false),{ignore:['path.county']})
-// 查看詳情 only (never hover or refresh): bring the normal-flow inspector into view and focus its heading.
+// 查看詳情 only (never hover or refresh): bring the normal-flow detail card into view and focus its heading.
+const revealDetails=()=>reveal(document.querySelector<HTMLElement>(props.detailsTarget))
 async function details(){
+ if(sheetOpen.value){
+  // The sheet reveals once it has fully closed (scroll lock released), see sheetClosed.
+  if(sheetIndex.value!==null)emit('select',sheetIndex.value)
+  toDetails=true;sheetOpen.value=false;return
+ }
  if(active.value!==null)emit('select',active.value)
- close(false);await nextTick()
- const el=document.querySelector<HTMLElement>('[data-testid="map-inspector"]')
- if(!el)return
- const r=el.getBoundingClientRect(),cs=getComputedStyle(el)
- if(r.top<parseFloat(cs.scrollMarginTop)||r.bottom>innerHeight-parseFloat(cs.scrollMarginBottom))
-  el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})
- el.querySelector<HTMLElement>('[data-inspector-heading]')?.focus({preventScroll:true})
+ close(false);await nextTick();revealDetails()
+}
+function sheetClosed(e:Event){
+ e.preventDefault()
+ if(toDetails){toDetails=false;requestAnimationFrame(revealDetails)}
+ else origin?.focus({preventScroll:true})
 }
 </script>
 
@@ -93,10 +112,11 @@ async function details(){
     </div>
     <Transition enter-from-class="opacity-0 scale-95" leave-to-class="opacity-0 scale-95">
       <div v-if="paths.length&&active!==null" ref="card" data-testid="county-card" :role="pinned?'dialog':'tooltip'" :aria-label="counties[active]+' 縣市資訊'" :tabindex="pinned?-1:undefined"
-        class="z-20 w-64 max-w-[calc(100%-16px)] rounded-xl border border-border/70 bg-card/85 p-3 text-card-foreground shadow-xl shadow-black/40 backdrop-blur-md tabular-nums transition-[opacity,scale] duration-150 motion-reduce:transition-none"
-        :class="pinned?'pointer-events-auto':'pointer-events-none'" :style="floatingStyles">
-        <CountyFloatCard :index="active" :pinned="pinned" @details="details" />
+        class="z-20 max-w-[calc(100%-16px)] rounded-xl border border-border/70 bg-card/85 p-3 text-card-foreground shadow-xl shadow-black/40 backdrop-blur-md tabular-nums transition-[opacity,scale] duration-150 motion-reduce:transition-none"
+        :class="pinned?'pointer-events-auto w-80 overflow-y-auto':'pointer-events-none w-64'" :style="floatingStyles">
+        <CountyFloatCard v-model:lens="lens" :index="active" :pinned="pinned" :lens-control="lensControl" @details="details" />
       </div>
     </Transition>
+    <CountySheet v-model:open="sheetOpen" v-model:lens="lens" :index="sheetIndex" :lens-control="lensControl" @details="details" @close-focus="sheetClosed" />
   </div>
 </template>

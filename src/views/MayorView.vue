@@ -40,7 +40,7 @@ const csv=()=>downloadCsv('election-mayor.csv',[['縣市','第一名','政黨','
             <li v-for="(n,i) in MAYOR_LABELS" :key="i" class="flex items-center gap-2"><i class="size-2.5 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ n }}</li>
           </ul>
         </template>
-        <TaiwanMap :paths="paths" :fill="fill" :describe="describe" :selected="selected" :counties="counties" @select="selected=$event" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
+        <TaiwanMap lens="mayor" :paths="paths" :fill="fill" :describe="describe" :selected="selected" :counties="counties" @select="selected=$event" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
         <template #inspector>
           <MapInspector v-if="paths.length" :title="counties[shown]" :caption="hover!==null?'預覽縣市':'目前選取'" :badge="mayorStatus(mayors[shown][8])" :color="fill(shown)">
             <p class="flex flex-wrap items-baseline gap-x-3 text-sm">
