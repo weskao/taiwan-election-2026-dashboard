@@ -359,3 +359,30 @@ test('every page shows the package.json version in a quiet, unobscured footer li
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' width').toBe(true)
   }
 })
+
+test('mayor precedes council in navigation, national summary, county detail and map popup',async({page,hasTouch})=>{
+ await page.goto('/#/overview?lens=all')
+ const nav=page.getByTestId('tab-bar')
+ await expect(nav.getByRole('link')).toHaveText(['總覽','縣市長','議員','名錄','來源'])
+ const lens=page.getByTestId('lens').filter({visible:true})
+ await expect(lens.getByRole('button')).toHaveText(['全部','縣市長','議員'])
+ const national=page.getByTestId('overview-national')
+ await expect(national.getByRole('heading',{level:2})).toHaveText(['全國縣市長','全國議員席次'])
+ const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
+ await expect(county).toBeVisible()
+ if(!hasTouch&&await page.evaluate(()=>matchMedia('(hover: hover) and (pointer: fine)').matches)){
+   await county.hover()
+   const tip=page.getByRole('tooltip')
+   await expect(tip.getByTestId('mayor-leader')).toBeVisible()
+   expect(await tip.evaluate(el=>!!(el.querySelector('[data-testid="mayor-leader"]')!.compareDocumentPosition(el.querySelector('[data-testid="mini-shares"]')!)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true)
+ }
+ await county.press('Enter')
+ const popup=page.getByRole('dialog',{name:/^臺中市/})
+ await expect(popup).toBeVisible()
+ for(const area of [popup,page.locator('[data-county-detail]')]){
+   await expect(area.locator('[data-testid="section-mayor"],[data-testid="section-council"]')).toHaveCount(2)
+   const order=await area.locator('[data-testid="section-mayor"],[data-testid="section-council"]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-testid')))
+   expect(order).toEqual(['section-mayor','section-council'])
+ }
+ await page.keyboard.press('Escape')
+})

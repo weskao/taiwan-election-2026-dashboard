@@ -28,7 +28,11 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
 
 <template>
   <div v-if="mini" class="grid gap-2 text-sm">
-    <div v-if="showCouncil" class="grid gap-1">
+    <div v-if="showMayor" class="grid min-w-0 gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-1"><small class="text-xs text-muted-foreground">{{ t('section.mayor') }}</small><small class="text-xs text-muted-foreground">{{ mayorStatus(m[8]) }}</small></div>
+      <CandidateVoteRow v-for="(c,j) in candidates" :key="j" v-bind="c" :secondary="j===1" compact />
+    </div>
+    <div v-if="showCouncil" class="grid gap-1" :class="{'border-t pt-2':showMayor}">
       <div class="flex items-center justify-between gap-2">
         <small class="text-xs text-muted-foreground">{{ t('section.miniCouncil',{n:row[1]}) }}</small>
         <span class="flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs"><i class="size-2 rounded-full" :style="{background:PARTY_COLORS[top]}" aria-hidden="true" />{{ top===4?t('section.noLeader'):t('section.topSeats',{party:partyShort(top),n:current[top]}) }}</span>
@@ -38,14 +42,22 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
         <li v-for="i in [0,1,2]" :key="i" class="flex items-center gap-1"><i class="size-2 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ partyShort(i) }} <b class="tabular-nums">{{ pct(current[i],row[1]) }}</b></li>
       </ul>
     </div>
-    <div v-if="showMayor" class="grid min-w-0 gap-2" :class="{'border-t pt-2':showCouncil}">
-      <div class="flex flex-wrap items-center justify-between gap-1"><small class="text-xs text-muted-foreground">{{ t('section.mayor') }}</small><small class="text-xs text-muted-foreground">{{ mayorStatus(m[8]) }}</small></div>
-      <CandidateVoteRow v-for="(c,j) in candidates" :key="j" v-bind="c" :secondary="j===1" compact />
-    </div>
   </div>
 
   <div v-else class="grid min-w-0 gap-4">
-    <section v-if="showCouncil" :aria-labelledby="id+'-c'" data-testid="section-council" class="grid gap-2">
+    <section v-if="showMayor" :aria-labelledby="id+'-m'" data-testid="section-mayor" class="grid gap-2">
+      <div class="flex items-center justify-between gap-2">
+        <h4 :id="id+'-m'" class="text-sm font-semibold">{{ t('section.mayor') }}</h4>
+        <Badge :variant="m[8]?'default':'outline'">{{ mayorStatus(m[8]) }}</Badge>
+      </div>
+      <CandidateVoteRow v-for="(c,j) in candidates" :key="j" v-bind="c" :secondary="j===1" />
+      <dl v-if="expanded" class="grid gap-1 text-sm">
+        <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('col.margin') }}</dt><dd class="font-semibold">{{ t('count.votes',{n:fmt(m[2]-m[6])}) }}</dd></div>
+        <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('section.rateGap') }}</dt><dd class="font-semibold">{{ t('section.points',{n:(m[3]-m[7]).toFixed(2)}) }}</dd></div>
+      </dl>
+    </section>
+
+    <section v-if="showCouncil" :aria-labelledby="id+'-c'" data-testid="section-council" class="grid gap-2" :class="{'border-t pt-4':showMayor}">
       <div class="flex items-baseline justify-between gap-2">
         <h4 :id="id+'-c'" class="text-sm font-semibold">{{ t('section.council') }}</h4>
         <I18nT keypath="section.seatsLine" tag="small" class="text-xs text-muted-foreground"><template #n><b class="text-foreground"><CountUp :value="row[1]" /></b></template><template #majority><CountUp :value="majority" /></template></I18nT>
@@ -65,18 +77,6 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
         </li>
       </ul>
       <small class="text-xs text-muted-foreground">{{ t('section.footer',{n:projected[4],extra:confirmed[4]!==projected[4]?t('section.confirmedOnly',{n:confirmed[4]}):''}) }}</small>
-    </section>
-
-    <section v-if="showMayor" :aria-labelledby="id+'-m'" data-testid="section-mayor" class="grid gap-2" :class="{'border-t pt-4':showCouncil}">
-      <div class="flex items-center justify-between gap-2">
-        <h4 :id="id+'-m'" class="text-sm font-semibold">{{ t('section.mayor') }}</h4>
-        <Badge :variant="m[8]?'default':'outline'">{{ mayorStatus(m[8]) }}</Badge>
-      </div>
-      <CandidateVoteRow v-for="(c,j) in candidates" :key="j" v-bind="c" :secondary="j===1" />
-      <dl v-if="expanded" class="grid gap-1 text-sm">
-        <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('col.margin') }}</dt><dd class="font-semibold">{{ t('count.votes',{n:fmt(m[2]-m[6])}) }}</dd></div>
-        <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('section.rateGap') }}</dt><dd class="font-semibold">{{ t('section.points',{n:(m[3]-m[7]).toFixed(2)}) }}</dd></div>
-      </dl>
     </section>
   </div>
 </template>

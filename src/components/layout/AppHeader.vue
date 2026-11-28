@@ -5,7 +5,7 @@ import StatusPopover from './StatusPopover.vue'
 import DisplaySettings from './DisplaySettings.vue'
 const brandIcon=import.meta.env.BASE_URL+'favicon.svg'
 // Short labels so five equal-width phone tabs never clip at the screen edges.
-const links=[{to:'/overview',label:'tab.overview',icon:LayoutDashboard},{to:'/council',label:'tab.council',icon:Landmark},{to:'/mayor',label:'tab.mayor',icon:Vote},{to:'/people',label:'tab.people',icon:Users},{to:'/sources',label:'tab.sources',icon:BookOpenText}]
+const links=[{to:'/overview',label:'tab.overview',icon:LayoutDashboard},{to:'/mayor',label:'tab.mayor',icon:Vote},{to:'/council',label:'tab.council',icon:Landmark},{to:'/people',label:'tab.people',icon:Users},{to:'/sources',label:'tab.sources',icon:BookOpenText}]
 </script>
 
 <template>
