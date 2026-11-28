@@ -35,7 +35,7 @@ const toggle=()=>store.setIntervalSeconds(store.interval?0:store.resumeInterval)
           <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.next') }}</dt><dd class="tabular-nums"><Countdown /></dd></div>
           <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.mayor') }}</dt><dd class="text-right tabular-nums">{{ store.mayorOk===null?t('popover.mayorNever'):t('popover.mayorOk',{ok:store.mayorOk,total:store.counties.length}) }}</dd></div>
           <p class="text-xs text-destructive empty:hidden">{{ store.mayorFail }}</p>
-          <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.council') }}</dt><dd class="text-right">{{ t('popover.councilPaused') }}</dd></div>
+          <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.council') }}</dt><dd class="text-right">{{ t('council.coverage',{received:store.councilReceived,total:store.districtCount,complete:store.councilComplete}) }}</dd></div>
         </dl>
         <p class="text-xs text-muted-foreground">{{ t('popover.silent') }}</p>
         <div class="flex gap-2">

@@ -113,7 +113,7 @@
     "updatedAt": "已更新 {time}",
     "message": {
       "snapshot": "內建快照尚未獨立核對；正式結果以中選會公告為準。",
-      "ok": "中選會開票資料抓取成功並通過一致性檢查；正式結果以中選會公告為準。",
+      "ok": "中選會縣市長開票資料抓取成功並通過一致性檢查；議員選區更新進度另列，正式結果以中選會公告為準。",
       "failed": "{detail}。失敗縣市保留上一份資料。"
     }
   },
@@ -132,8 +132,7 @@
     "mayor": "縣市長（中選會）",
     "mayorOk": "{ok}/{total} 縣市成功",
     "mayorNever": "尚未更新",
-    "council": "議員",
-    "councilPaused": "即時資料暫停，顯示內建快照",
+    "council": "議員（中選會）",
     "silent": "背景靜默更新，數字自動調整，不影響瀏覽",
     "resume": "繼續"
   },
@@ -168,7 +167,8 @@
       "stations": "找不到投票所進度",
       "progress": "投票所進度不一致",
       "table": "找不到候選人表格",
-      "none": "沒有候選人資料"
+      "none": "沒有候選人資料",
+      "seats": "應選名額與中選會公告不一致"
     },
     "summary": {
       "one": "{county}：{reason}",
@@ -181,7 +181,7 @@
       "prefix": "台灣",
       "accent": "選舉版圖"
     },
-    "header": "{subtitle} · 22 縣市 · 非正式快照",
+    "header": "{subtitle} · 22 縣市 · 開票資料",
     "footnote": "{status} · 金門、連江為插圖；界線為政府開放圖資簡化版。暖灰色表示待確認或並列。",
     "aria": "台灣行政區地圖",
     "legend": "地圖圖例",
@@ -218,13 +218,13 @@
     "aria": "議員席次：{list}",
     "ariaItem": "{party} 確認 {confirmed} 含領先 {projected}",
     "ariaSeparator": "、",
-    "footer": "確認 / 含領先 · 待確認 {n} 席{extra} · 快照",
+    "footer": "確認 / 含領先 · 待確認 {n} 席{extra} · 中選會",
     "confirmedOnly": "（僅確認口徑 {n} 席）",
     "rateGap": "得票率差",
     "points": "{n} 個百分點"
   },
   "overview": {
-    "subtitle": "總覽 · 縣市長與議員 · 22 縣市 · 非正式快照",
+    "subtitle": "總覽 · 縣市長與議員 · 22 縣市 · 官方開票資料",
     "colorBy": "地圖著色",
     "color": {
       "mayor": "縣市長領先政黨",
@@ -263,7 +263,7 @@
     "majority": "過半門檻 {n} 席",
     "majorityTitle": "過半門檻",
     "viewPeople": "查看議員名錄",
-    "sourceLink": "快照來源頁（Poliwave）"
+    "sourceLink": "中選會議員開票網站"
   },
   "national": {
     "total": "應選總數",
@@ -299,15 +299,14 @@
   },
   "council": {
     "national": "全國議員席次",
-    "freshness": "即時更新暫停，顯示內建快照",
-    "pausedNote": "議員即時資料暫停：Poliwave 封鎖自動抓取，顯示內建快照",
+    "freshness": "中選會議員資料 · {time}",
     "mode": {
       "confirmed": "僅來源標記當選",
-      "projected": "含暫居當選／領先"
+      "projected": "含官方註記（未推算領先）"
     },
     "modeLabel": {
       "confirmed": "已標記當選",
-      "projected": "含暫居領先"
+      "projected": "官方註記（未推算）"
     },
     "confirmedLabel": "來源標記當選",
     "metric": {
@@ -322,7 +321,9 @@
       "blueGreen": "藍綠合計",
       "kmtTpp": "國民黨＋民眾黨",
       "footnote": "其他及無黨籍為合併分類，非單一政黨；議員與首長不混算。數值不代表政治聯盟。"
-    }
+    },
+    "coverage": "中選會選區已取得 {received}/{total}；當選註記完整 {complete} 區",
+    "failed": "{n} 區更新失敗"
   },
   "mayor": {
     "national": "全國縣市長",
@@ -349,7 +350,7 @@
   },
   "people": {
     "title": "議員名錄",
-    "count": "已收錄 {n} 筆內建快照；非完整正式名單。",
+    "count": "已取得 {n} 筆中選會候選人資料；正式結果以公告為準。",
     "searchLabel": "姓名或選區搜尋",
     "searchPlaceholder": "搜尋姓名、縣市、選區",
     "matched": "符合 {n} 筆；「—」代表未取得。",
@@ -360,14 +361,14 @@
     },
     "tableLabel": "議員名錄，可水平捲動",
     "officialTitle": "中選會選區候選人得票",
-    "officialHint": "官方資料逐步接入，目前僅提供已核對網址的部分選區；未覆蓋縣市請查看中選會原站。下列資料不改寫既有席次快照。",
+    "officialHint": "逐區讀取中選會開票資料；僅官方當選註記計入席次，尚未取得或未標記的席次列為待確認。",
     "officialChoose": "請先選擇縣市，查看可用的官方選區資料。",
     "officialUnavailable": "此縣市的官方選區網址尚未完成核對。",
     "officialLoad": "載入中選會資料",
     "officialReload": "重新載入中選會資料",
     "officialLoading": "載入中選會資料中",
     "officialFailed": "{n} 個選區載入失敗；保留先前成功取得的資料。",
-    "officialReady": "已取得 {n} / {total} 個已接入選區；非全縣市覆蓋率。",
+    "officialReady": "已取得 {n} / {total} 個選區",
     "officialSource": "查看中選會原始頁面",
     "officialDistrict": "第{n}選舉區",
     "officialSeats": "應選 {n} 席",
@@ -384,8 +385,8 @@
       "displaced": "排擠",
       "belowMinimum": "未達最低當選票數"
     },
-    "snapshotTitle": "內建名錄快照",
-    "officialNoMark": "沒有官方當選註記時，不以票數推定當選。"
+    "officialNoMark": "沒有官方當選註記時，不以票數推定當選。",
+    "resultsTitle": "官方候選人名錄"
   },
   "sources": {
     "title": "資料來源與方法",
@@ -398,10 +399,10 @@
     },
     "council": {
       "title": "議員席次與名錄",
-      "link": "Poliwave 議員開票頁",
-      "snapshot": "議員席次即時資料目前暫停：Poliwave 封鎖自動抓取，因此顯示 2026-11-28 內建非正式快照。資料未獨立核對，候選人名錄可能不完整。",
-      "coverage": "中選會選區候選人得票明細已建立部分選區的接入程式，但尚未完成全台覆蓋及正式資料驗證；此資料不改寫既有議員席次快照。",
-      "officialLink": "中選會議員開票網站"
+      "snapshot": "議員開票資料取自中選會一般、平地原住民及山地原住民選區。全台 22 縣市選區與應選名額依中選會 2026 年 8 月 20 日公告建立。",
+      "coverage": "依官方當選註記彙整席次，不以票數排名推算當選。未取得資料的選區保留待確認席次，更新失敗保留上一份成功的官方資料。",
+      "officialLink": "中選會議員開票網站",
+      "announcement": "中選會選區及名額公告"
     },
     "method": {
       "title": "圖資與計算方式",

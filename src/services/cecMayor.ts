@@ -46,8 +46,9 @@ export type CouncilResult={seats:number;sent:number;total:number;people:CouncilC
 export function parseCecCouncil(html:string,county:string,district:number):CouncilResult{
  const title=text(/<b>([\s\S]*?)<\/b>/i.exec(html)?.[1]??'').replaceAll('台','臺')
  if(!title.startsWith(county.replaceAll('台','臺')+' ')||!new RegExp('第\\s*'+district+'\\s*選舉區').test(title)||!title.includes('議員'))throw Error('error.cec.county')
- const seats=Number(/應選人數:\s*(\d+)/.exec(html)?.[1])
- const stations=/已送投票所數\/總投票所數:\s*(\d+)\s*\/\s*(\d+)/.exec(html)
+ const plain=text(html)
+ const seats=Number(/應選人數\s*[:：]\s*(\d+)/.exec(plain)?.[1])
+ const stations=/已送投票所數\s*\/\s*總投票所數\s*[:：]\s*(\d+)\s*\/\s*(\d+)/.exec(plain)
  if(!Number.isSafeInteger(seats)||seats<1||!stations)throw Error('error.cec.stations')
  const sent=Number(stations[1]),total=Number(stations[2])
  if(total<1||sent>total)throw Error('error.cec.progress')

@@ -9,7 +9,8 @@ import {fetchSource} from '@/services/relay'
 import {errorText,t,type Msg} from '@/i18n'
 import {parseCecMayor,parseCecCouncil,type CouncilResult} from '@/services/cecMayor'
 import {loadGeometry} from '@/services/geometry'
-import {councilDistricts} from '../../relay/upstreams'
+import {councilDistricts,councilKey,councilSeats} from '../../relay/upstreams'
+import {aggregateCouncil} from '@/domain/councilResults'
 
 const STORAGE_KEY='election-refresh-seconds'
 
@@ -24,16 +25,58 @@ export const useElectionStore=defineStore('election',()=>{
  const history=ref<{t:number;v:number[]}[]>([])
  const lens=ref<Lens>('all')
  const councilResults=ref<Record<string,CouncilResult>>({}),councilLoading=ref<Record<number,boolean>>({}),councilErrors=ref<Record<number,number>>({})
- async function loadCouncilCounty(index:number){
-  if(councilLoading.value[index])return
+ const councilLast=ref<string|null>(null),councilRefreshing=ref(false)
+ const councilReceived=computed(()=>Object.keys(councilResults.value).length)
+ const councilFailures=computed(()=>Object.values(councilErrors.value).reduce((a,b)=>a+b,0))
+ const councilComplete=computed(()=>Object.values(councilResults.value).filter(r=>r.sent===r.total&&r.marked&&r.people.filter(p=>p.status==='elected'||p.status==='reserved').length===r.seats).length)
+ const districtCount=councilDistricts.length
+ const countyRequests=new Map<number,Promise<void>>()
+ function applyCouncilCounty(index:number){
+  const districts=councilDistricts.filter(d=>d.county===index)
+  const entries=districts.flatMap(d=>{const result=councilResults.value[councilKey(d)];return result?[{d,result}]:[]})
+  const counts=aggregateCouncil(entries.map(x=>x.result),councilSeats[index])
+  const row=data.value.rows[index]
+  if(counts.some((n,i)=>n!==row[2][i]||n!==row[3][i])){row[2]=counts;row[3]=[...counts]}
+  const people:Snapshot['people']=entries.flatMap(({d,result})=>result.people.map(p=>[row[0],t('people.officialDistrict',{n:d.district}),p.name,p.party,p.votes,p.rate,t('people.officialStatus.'+p.status)]))
+  data.value.people=[...data.value.people.filter(p=>p[0]!==row[0]),...people]
+ }
+
+ function loadCouncilCounty(index:number):Promise<void>{
+  const existing=countyRequests.get(index)
+  if(existing)return existing
+  const districts=councilDistricts.filter(d=>d.county===index)
+  if(!districts.length)return Promise.resolve()
   councilLoading.value[index]=true
-  try{
-   const districts=councilDistricts.filter(d=>d.county===index)
-   const results=await Promise.allSettled(districts.map(async d=>{const key='council-'+d.county+'-'+d.district;return {key,result:parseCecCouncil(await fetchSource(key),counties.value[index],d.district)}}))
-   let errors=0
-   for(const r of results){if(r.status==='fulfilled')councilResults.value[r.value.key]=r.value.result;else errors++}
+  const task=(async()=>{
+   let errors=0,received=0
+   // Limit concurrent upstream requests per county; never send arbitrary source paths.
+   for(let i=0;i<districts.length;i+=6){
+    const results=await Promise.allSettled(districts.slice(i,i+6).map(async d=>{
+     const key=councilKey(d),result=parseCecCouncil(await fetchSource(key),counties.value[index],d.district)
+     if(result.seats!==d.seats)throw Error('error.cec.seats')
+     return {key,result}
+    }))
+    for(const r of results){
+     if(r.status==='fulfilled'){councilResults.value[r.value.key]=r.value.result;received++}
+     else errors++
+    }
+    applyCouncilCounty(index)
+   }
+   if(received)councilLast.value=now()
    councilErrors.value[index]=errors
-  }finally{councilLoading.value[index]=false}
+  })().finally(()=>{councilLoading.value[index]=false;countyRequests.delete(index)})
+  countyRequests.set(index,task)
+  return task
+ }
+ // Independently report council coverage so a slow district cannot block mayor updates.
+ // Load selected county first, then visit every other county in bounded batches.
+ async function refreshCouncil(){
+  if(councilRefreshing.value)return
+  councilRefreshing.value=true
+  try{
+   const first=selected.value
+   for(const index of [first,...counties.value.map((_,i)=>i).filter(i=>i!==first)])await loadCouncilCounty(index)
+  }finally{councilRefreshing.value=false}
  }
  const counties=computed(()=>data.value.rows.map(r=>r[0]))
  // Never swaps to a busy label: the countdown only ever changes its own digits.
@@ -51,10 +94,11 @@ export const useElectionStore=defineStore('election',()=>{
   catch(e){mapStatus.value={key:'map.status.failed',params:{reason:errorText(e)}}}
  }
 
- // Council live data is paused: Poliwave blocks automated access, so only CEC mayor pages are fetched.
+ // Refresh both CEC result families; council progress is independent from mayor status.
  async function refresh(){
   if(busy.value)return
   busy.value=true;lastAttempt.value=now()
+  void refreshCouncil()
   // Only the very first attempt shows 更新中; later refreshes keep the previous status until the result is in.
   if(liveState.value==='status.snapshot')liveState.value='status.updating'
   try{
@@ -86,5 +130,5 @@ export const useElectionStore=defineStore('election',()=>{
   if(n)void refresh()
  }
 
- return {data,mode,selected,lens,councilResults,councilLoading,councilErrors,loadCouncilCounty,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,refresh,start}
+ return {data,mode,selected,lens,councilResults,councilLoading,councilErrors,councilLast,councilRefreshing,councilReceived,councilFailures,councilComplete,districtCount,loadCouncilCounty,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,refresh,start}
 })

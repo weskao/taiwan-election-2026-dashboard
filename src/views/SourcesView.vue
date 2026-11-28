@@ -3,7 +3,7 @@ import {ExternalLink} from '@lucide/vue'
 import {t} from '@/i18n'
 const sections=[
  {id:'mayor',paragraphs:['source','validation','result'],links:[{label:'sources.mayor.link',href:'https://vote.cec.gov.tw/2026-local/zh-TW/index.html'}]},
- {id:'council',paragraphs:['snapshot','coverage'],links:[{label:'sources.council.officialLink',href:'https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html?cr=0'},{label:'sources.council.link',href:'https://www.poliwave.com/tw/live/local-2026-councils?lang=zh-Hant'}]},
+ {id:'council',paragraphs:['snapshot','coverage'],links:[{label:'sources.council.officialLink',href:'https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html?cr=0'},{label:'sources.council.announcement',href:'https://web.cec.gov.tw/api/file/b8a3fa70-cdbd-470a-9622-e247faaa6ca0.pdf'}]},
  {id:'method',paragraphs:['geometry','denominator'],links:[{label:'sources.method.link',href:'https://geo.maderaojen.me/'},{label:'sources.method.legacy',href:'./legacy.html'}]}
 ] as const
 </script>
