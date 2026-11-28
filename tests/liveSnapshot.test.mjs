@@ -103,7 +103,8 @@ test('live loader falls back after quota or stale response, and skips live outsi
  assert.equal(live,1);assert.equal(daily,2)
 })
 test('public traffic metrics are validated and visits only increment once per inactivity window',async()=>{
- const {nextVisit,validMetrics}=await import('../src/domain/traffic.ts')
+ const {nextVisit}=await import('../functions/traffic-policy.mjs')
+ const {validMetrics}=await import('../src/domain/traffic.ts')
  const time=Date.parse('2026-11-29T06:00:00+08:00')
  assert.deepEqual(nextVisit(undefined,time),{write:true,increment:true})
  assert.deepEqual(nextVisit(time-30000,time),{write:false,increment:false})

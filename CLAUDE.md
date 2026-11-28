@@ -49,3 +49,5 @@
 - Validate all published snapshot records before applying any state changes; never infer a mayor's elected marker from completion alone.
 
 - Election date and UTC offset are configured in config/sources.json. After the local election day ends, collect once per local day and default browser checks to one hour. Publication failures retain the newest validated cached or bundled snapshot; report failure without clearing data.
+
+- Cloudflare live mode is restricted to the configured election day. Only scheduled collection may fetch CEC upstreams; public snapshot reads must be bounded, cached and never trigger collection. Preserve last valid observations and retain static fallback. Optional traffic metrics require a separate Firebase project, anonymous authentication and enforced App Check; deny client database access, avoid storing IP or personal profiles, never enable with unreviewed credentials or billing.
