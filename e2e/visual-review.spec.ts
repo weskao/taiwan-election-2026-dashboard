@@ -410,3 +410,27 @@ test('overview map and statistics share the same outer height in side-by-side la
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
 })
+
+test('searchable dropdown options share ordinary select hover and keyboard highlight styling',async({page})=>{
+ await page.goto('/#/council')
+ await page.getByRole('combobox',{name:'統計模式',exact:true}).click()
+ const normal=page.getByRole('option').first()
+ await normal.focus()
+ const style=await normal.evaluate(e=>({bg:getComputedStyle(e).backgroundColor,color:getComputedStyle(e).color}))
+ await page.keyboard.press('Escape')
+ await page.getByRole('combobox',{name:'選擇縣市',exact:true}).click()
+ const search=page.getByPlaceholder('搜尋選項')
+ await search.fill('金門')
+ await search.press('ArrowDown')
+ const option=page.getByRole('option',{name:'金門縣',exact:true})
+ await expect(option).toHaveCSS('background-color',style.bg)
+ await expect(option).toHaveCSS('color',style.color)
+ if(await page.evaluate(()=>matchMedia('(hover: hover) and (pointer: fine)').matches)){
+   await search.fill('')
+   const other=page.getByRole('option',{name:'臺中市',exact:true})
+   await other.hover()
+   await expect(other).toHaveCSS('background-color',style.bg)
+   await expect(other).toHaveCSS('color',style.color)
+ }
+ await page.keyboard.press('Escape')
+})
