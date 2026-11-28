@@ -9,6 +9,8 @@ export default {
   if(!url)return new Response('Unknown source',{status:404,headers})
   try{
    const response=await fetch(url,{signal:AbortSignal.timeout(18000),redirect:'error'})
+   // Pass the source's anti-automation block through so the client can explain it instead of a generic 502.
+   if(response.status===403)return new Response('Upstream blocked automated access',{status:403,headers:{...headers,'Cache-Control':'no-store'}})
    if(!response.ok)throw Error('Upstream HTTP '+response.status)
    const body=await response.text()
    if(!/<html/i.test(body.slice(0,8192)))throw Error('Unexpected upstream format')

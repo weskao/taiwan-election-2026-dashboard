@@ -32,6 +32,12 @@ test('refresh interval persists and failed upstream preserves snapshot',async({p
  await expect(page.locator('.status')).toContainText('更新失敗')
  await expect(page.locator('path.county')).toHaveCount(22)
 })
+test('source-wide 403 is explained once and the 1-minute default is hinted',async({page})=>{
+ await expect(page.locator('.monitor')).toContainText('預設每 1 分鐘自動更新')
+ await page.route('**/api/source/**',r=>r.fulfill({status:403,body:'Automated access to Poliwave is blocked.'}))
+ await page.getByRole('button',{name:'↻ 立即更新',exact:true}).click()
+ await expect(page.locator('.monitor-note')).toContainText('封鎖自動抓取（HTTP 403），需改用其授權 Results API（23 項）')
+})
 
 const countyNames=["臺北市","新北市","桃園市","臺中市","臺南市","高雄市","宜蘭縣","新竹縣","苗栗縣","彰化縣","南投縣","雲林縣","嘉義縣","屏東縣","臺東縣","花蓮縣","澎湖縣","基隆市","新竹市","嘉義市","金門縣","連江縣"]
 const seatFixture='<!doctype html><html><body><table><tr><th>政黨</th><th>當選</th><th>暫居當選席次</th></tr><tr><td>民主進步黨</td><td>1</td><td>1</td></tr></table><h3>第1選舉區</h3><ul><li>✓ 測試議員 民主進步黨 55.0% 110</li></ul></body></html>'
