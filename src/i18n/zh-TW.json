@@ -1,7 +1,8 @@
 {
   "app": {
     "footer": "Election Atlas 2026 · 非官方分析工具 · 以中選會公告為準",
-    "year": "2026"
+    "year": "2026",
+    "version": "v{version}"
   },
   "nav": {
     "label": "分析分類",

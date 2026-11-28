@@ -1,4 +1,7 @@
 import {test,expect} from '@playwright/test'
+import {readFileSync} from 'node:fs'
+
+const {version}=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'))
 
 test.beforeEach(async({page})=>{
   await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
@@ -262,4 +265,20 @@ test('mayor preview and details show the runner-up with secondary visual weight'
   await page.keyboard.press('Escape')
   await page.goto('/#/mayor')
   await expect(page.getByTestId('race').nth(3).getByTestId('mayor-runner-up')).toContainText('741,230')
+})
+
+test('every page shows the package.json version in a quiet, unobscured footer line',async({page})=>{
+  for(const route of ['overview','council','mayor','people','sources']){
+    await page.goto('/#/'+route)
+    await expect(page.getByRole('heading',{level:1})).toBeVisible()
+    const label=page.locator('footer').getByTestId('app-version')
+    await expect(label,route).toHaveText('v'+version)
+    await expect(label,route).toHaveCSS('font-size','12px')
+    // Retried: late data can grow the page after the first scroll. The hit test proves nothing fixed covers the label.
+    await expect(async()=>{
+      await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight))
+      expect(await label.evaluate(e=>{const r=e.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e})).toBe(true)
+    },route+' uncovered').toPass()
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' width').toBe(true)
+  }
 })
