@@ -533,3 +533,22 @@ test('map inspector loads official candidates and previews every party tile',asy
  await expect(panel.getByTestId('council-candidate-row')).toHaveCount(5)
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
 })
+
+test('mayor official winner badge is adjacent to the name across views, without labelling completed unmarked races as elected',async({page})=>{
+ await page.route('**/api/source/council-*',r=>r.fulfill({status:503,body:'unavailable'}))
+ await page.route('**/api/source/mayor-*',r=>{
+  const n=Number(r.request().url().split('-').at(-1))
+  const counties=JSON.parse(readFileSync(new URL('../src/snapshot.json',import.meta.url),'utf8')).rows
+  const county=counties[n][0]
+  return r.fulfill({status:200,contentType:'text/html',body:'<b>'+county+' 縣市長選舉 候選人得票數</b>已送投票所數/總投票所數: 20/20 <table><tbody><tr><td class="electmark">'+(n===3?'◎':'')+'</td><td>1</td><td>測試勝選者</td><td>女</td><td>1,200</td><td>60.00</td><td>民主進步黨</td></tr><tr><td class="electmark"></td><td>2</td><td>測試次名</td><td>男</td><td>800</td><td>40.00</td><td>中國國民黨</td></tr></tbody></table>'})
+ })
+ await page.goto('/#/mayor')
+ await page.getByRole('button',{name:'立即更新',exact:true}).click()
+ const races=page.getByTestId('race')
+ await expect(races.nth(3).getByTestId('elected-badge')).toHaveText('當選')
+ await expect(races.nth(0).getByTestId('elected-badge')).toHaveCount(0)
+ await expect(races.nth(0).getByTestId('candidate-result-badge')).toHaveText('最高票')
+ await expect(races.nth(3).getByTestId('mayor-runner-up').getByTestId('elected-badge')).toHaveCount(0)
+ await expect(page.getByTestId('map-inspector').getByTestId('elected-badge')).toBeVisible()
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+})

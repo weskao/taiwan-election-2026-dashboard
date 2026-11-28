@@ -60,7 +60,7 @@ test('unsafe values are stripped or rejected at the trust boundary',()=>{
 test('parses the live layout with the leading 註記 column, elected mark included',()=>{
  const marked=candidates.map(c=>c[0]==='測試丙'?[...c,'◎']:c)
  assert.deepEqual(parseCecMayor(cecFragment({county:'測試市',sent:20,total:20,candidates:marked}),'測試市'),
-  ['測試丙',1,781312,53.72,'測試乙',0,664586,45.69,1])
+  ['測試丙',1,781312,53.72,'測試乙',0,664586,45.69,1,1])
 })
 
 test('still parses the older layout without the 註記 column',()=>{
@@ -72,5 +72,15 @@ test('still parses the older layout without the 註記 column',()=>{
 test('live CEC page still parses (CEC_LIVE=1)',{skip:!process.env.CEC_LIVE},async()=>{
  const {upstream}=await import('../relay/upstreams.ts')
  const html=await (await fetch(upstream('mayor-0'),{signal:AbortSignal.timeout(20000)})).text()
- assert.equal(parseCecMayor(html,'臺北市').length,9)
+ assert.ok([9,10].includes(parseCecMayor(html,'臺北市').length))
+})
+
+test('only an unambiguous CEC elected mark on the completed highest-vote candidate enables the winner badge',()=>{
+ const parse=(c,sent=20)=>parseCecMayor(cecFragment({county:'測試市',sent,total:20,candidates:c}),'測試市')
+ assert.equal(parse(candidates)[9],undefined)
+ const marked=candidates.map(c=>c[0]==='測試丙'?[...c,'◎']:c)
+ assert.equal(parse(marked)[9],1)
+ assert.equal(parse(marked,19)[9],undefined)
+ assert.equal(parse(candidates.map(c=>c[0]==='測試乙'?[...c,'◎']:c))[9],undefined)
+ assert.equal(parse(candidates.map(c=>[...c,'◎']))[9],undefined)
 })
