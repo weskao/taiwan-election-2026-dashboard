@@ -171,6 +171,40 @@ test('county lens tabs keep a fixed frame and controls without obscuring the sel
   await expect(c).toBeFocused()
 })
 
+test('county lens tabs keep the map and card still on a scrolled page',async({page})=>{
+  await page.goto('/#/overview?lens=all')
+  const c=page.getByTestId('map').getByRole('button',{name:/^南投縣/})
+  await expect(c).toBeVisible()
+  await page.evaluate(()=>scrollTo(0,300))
+  await c.press('Enter')
+  const dialog=page.getByRole('dialog',{name:/^南投縣/}),tabs=dialog.getByTestId('lens'),map=page.getByTestId('map')
+  await expect(dialog).toBeVisible()
+  await dialog.evaluate(e=>Promise.all(e.getAnimations().map(a=>a.finished)))
+  const frame=async()=>({card:(await dialog.boundingBox())!.y,map:(await map.boundingBox())!.y})
+  const before=await frame()
+  for(const label of ['議員','縣市長','全部']){
+    await tabs.getByRole('button',{name:label,exact:true}).click()
+    await expect(tabs.getByRole('button',{name:label,exact:true})).toHaveAttribute('aria-pressed','true')
+    const after=await frame()
+    expect(Math.abs(after.card-before.card),label+' card y').toBeLessThanOrEqual(2)
+    expect(Math.abs(after.map-before.map),label+' map y').toBeLessThanOrEqual(2)
+  }
+})
+
+test('county sheet keeps the tapped southern county visible above it',async({page})=>{
+  await page.goto('/#/overview?lens=all')
+  const c=page.getByTestId('map').getByRole('button',{name:/^屏東縣/})
+  await expect(c).toBeVisible()
+  await c.press('Enter')
+  const sheet=page.getByTestId('county-sheet')
+  test.skip(!(await sheet.isVisible()),'fine pointer gets the floating card')
+  await sheet.evaluate(e=>Promise.all(e.getAnimations().map(a=>a.finished)))
+  const {top,bottom,r}=await page.evaluate(()=>({top:document.querySelector('header')!.getBoundingClientRect().bottom,bottom:document.querySelector('[data-testid="county-sheet"]')!.getBoundingClientRect().top,r:document.querySelector('path.county[aria-label^="屏東縣"]')!.getBoundingClientRect().toJSON()}))
+  test.skip(r.height>bottom-top,'no strip tall enough above the sheet')
+  expect(r.top).toBeGreaterThanOrEqual(top-1)
+  expect(r.bottom).toBeLessThanOrEqual(bottom+1)
+})
+
 test('national donut and mayor bars share the data motion switch',async({page})=>{
  await page.emulateMedia({reducedMotion:'no-preference'})
  await page.goto('/#/overview')

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {t} from '@/i18n'
-import {computed,nextTick,ref,shallowRef} from 'vue'
+import {computed,nextTick,ref,shallowRef,watch} from 'vue'
 import {useFloating,offset,flip,shift} from '@floating-ui/vue'
 import {onClickOutside,onKeyStroke,useMediaQuery,useResizeObserver} from '@vueuse/core'
 import {MapPinned,Upload} from '@lucide/vue'
@@ -35,6 +35,7 @@ const middleware=computed(()=>{const o={boundary:box.value,padding:8};return [of
 const {floatingStyles}=useFloating(anchor,card,{placement:'top',strategy:'absolute',middleware})
 const fixed=ref<Rect|null>(null)
 const pinnedStyles=computed(()=>fixed.value?{position:'absolute' as const,left:fixed.value.x+'px',top:fixed.value.y+'px',width:fixed.value.width+'px',height:fixed.value.height+'px'}:{})
+const headerBottom=()=>document.querySelector('header')?.getBoundingClientRect().bottom??0
 function locate(i:number){
  if(!box.value||!origin)return null
  const b=box.value.getBoundingClientRect(),r=origin.getBoundingClientRect()
@@ -42,13 +43,26 @@ function locate(i:number){
  const left=Math.min(r.left,label?.left??r.left),right=Math.max(r.right,label?.right??r.right)
  const top=Math.min(r.top,label?.top??r.top),bottom=Math.max(r.bottom,label?.bottom??r.bottom)
  // Reserve visible header and viewport limits; the outer card never depends on tab content.
- const visibleTop=Math.max(b.top,document.querySelector('header')?.getBoundingClientRect().bottom??0,0)
+ const visibleTop=Math.max(b.top,headerBottom(),0)
  const visibleBottom=Math.min(b.bottom,innerHeight)
  return placeCountyCard({x:0,y:visibleTop-b.top,width:b.width,height:visibleBottom-visibleTop},{x:left-b.left,y:top-b.top,width:right-left,height:bottom-top})
 }
-function openSheet(i:number){
+async function openSheet(i:number){
  pinned.value=false;active.value=null;fixed.value=null;sheetIndex.value=i;sheetOpen.value=true
+ await nextTick()
+ const sheet=document.querySelector<HTMLElement>('[data-testid="county-sheet"]')
+ if(!sheet||!origin)return
+ // Keep the tapped county in the strip above the fixed-height sheet (offsetHeight ignores the slide-in transform).
+ const r=origin.getBoundingClientRect(),top=headerBottom(),bottom=innerHeight-sheet.offsetHeight
+ if(r.height<=bottom-top&&(r.top<top||r.bottom>bottom))scrollBy({top:r.top+r.height/2-(top+bottom)/2,behavior:'instant'})
 }
+// A lens switch resizes the page beside the sticky map; scroll back by the shift so the map and open card stay still.
+watch(lens,()=>{
+ if(!box.value||(!pinned.value&&!sheetOpen.value))return
+ const before=box.value.getBoundingClientRect().top
+ // Sticky offset is piecewise in scroll (top inset vs grid bottom), so one correction can undershoot; settle in ≤3 steps.
+ nextTick(()=>{for(let k=0;k<3;k++){const dy=(box.value?.getBoundingClientRect().top??before)-before;if(Math.abs(dy)<1)break;scrollBy({top:dy,behavior:'instant'})}})
+})
 useResizeObserver(box,()=>{
  if(!pinned.value||active.value===null)return
  const next=locate(active.value)
