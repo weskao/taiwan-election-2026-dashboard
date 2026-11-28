@@ -1,9 +1,8 @@
-// Only public election pages are allowlisted; no arbitrary URLs.
-const slugs=["taipei-city","new-taipei-city","taoyuan-city","taichung-city","tainan-city","kaohsiung-city","yilan-county","hsinchu-county","miaoli-county","changhua-county","nantou-county","yunlin-county","chiayi-county","pingtung-county","taitung-county","hualien-county","penghu-county","keelung-city","hsinchu-city","chiayi-city","kinmen-county","lienchiang-county"] as const
+// Only public CEC result fragments are allowlisted; no arbitrary URLs.
+// CEC county codes, in the same order as snapshot.json rows (臺北市 … 連江縣).
+export const cecCodes=["63000","65000","68000","66000","67000","64000","10002","10004","10005","10007","10008","10009","10010","10013","10014","10015","10016","10017","10018","10020","09020","09007"] as const
 export function upstream(key:string):string|null{
- if(key==='mayor')return 'https://www.poliwave.com/tw/live/local-2026?lang=zh-Hant'
- const match=/^council-(0|[1-9]\d*)$/.exec(key)
- if(!match)return null
- const slug=slugs[Number(match[1])]
- return slug?'https://www.poliwave.com/tw/live/local-2026-councils/'+slug+'?lang=zh-Hant':null
+ const match=/^mayor-(0|[1-9]\d*)$/.exec(key)
+ const code=match&&cecCodes[Number(match[1])]
+ return code?'https://vote.cec.gov.tw/2026-local/zh-TW/TC/'+code+'000000000000.html':null
 }

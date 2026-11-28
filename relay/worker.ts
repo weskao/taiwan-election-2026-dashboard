@@ -13,7 +13,7 @@ export default {
    if(response.status===403)return new Response('Upstream blocked automated access',{status:403,headers:{...headers,'Cache-Control':'no-store'}})
    if(!response.ok)throw Error('Upstream HTTP '+response.status)
    const body=await response.text()
-   if(!/<html/i.test(body.slice(0,8192)))throw Error('Unexpected upstream format')
+   if(!/<table/i.test(body))throw Error('Unexpected upstream format')
    return new Response(body,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','X-Content-Type-Options':'nosniff'}})
   }catch{return new Response('Upstream unavailable',{status:502,headers:{...headers,'Cache-Control':'no-store'}})}
  }
