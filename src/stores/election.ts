@@ -2,7 +2,7 @@
 import {defineStore} from 'pinia'
 import {computed,ref} from 'vue'
 import initial from '@/snapshot.json'
-import {mayorSeatCounts,validInterval,type Mayor,type Mode,type Snapshot} from '@/domain/model'
+import {mayorSeatCounts,validInterval,type Lens,type Mayor,type Mode,type Snapshot} from '@/domain/model'
 import {makePaths,type MapPath} from '@/domain/geo'
 import {now,summarize} from '@/domain/format'
 import {fetchSource} from '@/services/relay'
@@ -20,6 +20,7 @@ export const useElectionStore=defineStore('election',()=>{
  const liveState=ref('歷史快照'),message=ref('內建快照尚未獨立核對；正式結果以中選會公告為準。')
  const mapStatus=ref('尚未載入'),paths=ref<MapPath[]>([])
  const history=ref<{t:number;v:number[]}[]>([])
+ const lens=ref<Lens>('all')
  const counties=computed(()=>data.value.rows.map(r=>r[0]))
  const countdown=computed(()=>busy.value?'更新中':interval.value===0?'已暫停':Math.max(0,Math.ceil((next.value-clock.value)/1000))+' 秒')
 
@@ -62,5 +63,5 @@ export const useElectionStore=defineStore('election',()=>{
   if(n)void refresh()
  }
 
- return {data,mode,selected,interval,busy,mayorLast,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,refresh,start}
+ return {data,mode,selected,lens,interval,busy,mayorLast,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,refresh,start}
 })

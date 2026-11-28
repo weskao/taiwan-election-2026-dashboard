@@ -21,3 +21,8 @@ export function mayorSeatCounts(races:readonly Mayor[],mode:Mode):number[]{
  }
  return counts
 }
+// Largest category (including 4 = pending) for map colouring; a tie returns 4 so the map never picks a side.
+export function majorityParty(seats:readonly number[]):number{const max=Math.max(...seats);return seats.filter(n=>n===max).length>1?4:seats.indexOf(max)}
+// Overview lens shared by the floating card, bottom sheet and county detail; synced to ?lens=.
+export type Lens='all'|'council'|'mayor'
+export const isLens=(v:unknown):v is Lens=>v==='all'||v==='council'||v==='mayor'
