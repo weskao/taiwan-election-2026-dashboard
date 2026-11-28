@@ -21,7 +21,8 @@
 | Vue 3 | 響應式介面及元件 |
 | TypeScript | 資料模型及核心統計邏輯 |
 | Vite | 開發伺服器、代理及正式建置 |
-| Bootstrap 5 | 表單、響應式工具及基礎樣式 |
+| Pinia / Vue Router | 狀態管理及分頁路由 |
+| Tailwind CSS v4 / shadcn-vue | 設計 token、元件及響應式樣式 |
 | SVG / CSS | 行政區地圖、資料圖表及動畫 |
 
 ## 本機執行
@@ -46,8 +47,7 @@ npm run preview
 ## 資料來源與統計口徑
 
 - [中央選舉委員會：115 年地方公職人員選舉](https://vote.cec.gov.tw/2026-local/zh-TW/indexM.html)
-- [Poliwave：議員開票資料](https://www.poliwave.com/tw/live/local-2026-councils?lang=zh-Hant)
-- [Poliwave：縣市長開票資料](https://www.poliwave.com/tw/live/local-2026?lang=zh-Hant)
+- [Poliwave：議員開票資料](https://www.poliwave.com/tw/live/local-2026-councils?lang=zh-Hant)（僅為內建議員快照的歷史來源；Poliwave 封鎖自動抓取，議員即時更新已暫停）
 - [GeoData Taiwan：行政區圖資](https://geo.maderaojen.me/)
 
 議員席次佔比以該縣市應選總席次為分母，縣市長席次佔比以 22 縣市為分母。來源標記當選、暫居當選及待確認席次分開統計。其他及無黨籍為合併分類，而非單一政黨。
@@ -64,7 +64,7 @@ GitHub Pages 無法執行 Vite 開發代理。若公開來源不允許跨網域�
 npx wrangler deploy --config relay/wrangler.toml
 ```
 
-將 Worker 的 HTTPS 網址（不含 `/api/source`）設為 GitHub Actions repository variable `VITE_DATA_RELAY_URL`，再重新建置。轉接服務僅允許固定的 22 縣市議員及首長來源，不提供任意網址代理。實際第三方頁面解析可能因版型變更而失效；測試資料不會寫入正式快照。
+將 Worker 的 HTTPS 網址（不含 `/api/source`）設為 GitHub Actions repository variable `VITE_DATA_RELAY_URL`，再重新建置。轉接服務僅允許固定的 22 縣市中選會縣市長開票片段，不提供任意網址代理。實際第三方頁面解析可能因版型變更而失效；測試資料不會寫入正式快照。
 
 ## GitHub 專案設定
 
@@ -78,7 +78,7 @@ GitHub Pages 須先在設定中將來源切換為 GitHub Actions，並手動執�
 
 ## 介面設計
 
-以台灣地圖為首頁核心，參考 [Impeccable](https://github.com/pbakaus/impeccable) 的操作型介面設計與精修指引：保留語意一致的政黨色彩、清晰的資料層級、可鍵盤操作的圖例篩選、不中斷閱讀的縣市預覽及減少動態設定。使用既有 Vue、TypeScript、Bootstrap 與 CSS，不增加前端執行階段依賴。
+以台灣地圖為首頁核心，參考 [Impeccable](https://github.com/pbakaus/impeccable) 的操作型介面設計與精修指引：保留語意一致的政黨色彩、清晰的資料層級、可鍵盤操作的圖例篩選、不中斷閱讀的縣市預覽及減少動態設定。使用 Vue、TypeScript、Tailwind CSS 與 shadcn-vue，分層規則見 DESIGN.md。
 
 ### 暖黑銅金介面
 

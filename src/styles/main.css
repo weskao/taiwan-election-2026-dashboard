@@ -1,2 +1,96 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+
+/* DESIGN.md palette as shadcn tokens: warm black, charcoal, ivory, copper, wine. Dark only. */
+:root {
+  color-scheme: dark;
+  --radius: 0.875rem;
+  --background: #151214;
+  --foreground: #f8eee5;
+  --card: #211c20;
+  --card-foreground: #f8eee5;
+  --popover: #2b2428;
+  --popover-foreground: #f8eee5;
+  --primary: #e6ae83;
+  --primary-foreground: #1d1518;
+  --secondary: #2b2428;
+  --secondary-foreground: #f8eee5;
+  --muted: #2b2428;
+  --muted-foreground: #cbbcaf;
+  --accent: #7e3d54;
+  --accent-foreground: #f8eee5;
+  --destructive: #e0715f;
+  --border: #3d3236;
+  --input: #51443f;
+  --ring: #f3c59b;
+  --track: #42363a;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-track: var(--track);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-serif: Georgia, "Songti TC", "Noto Serif TC", serif;
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    min-height: 100dvh;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+    background-image: radial-gradient(ellipse at 10% 0%, #572b3a55, transparent 37%), radial-gradient(ellipse at 95% 20%, #56362a30, transparent 42%);
+    background-attachment: fixed;
+  }
+  :where(a, button, input, select, [tabindex], [role="combobox"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .county {
+    stroke: #f1ddcc; stroke-width: 1.2; stroke-opacity: .85; cursor: pointer;
+    vector-effect: non-scaling-stroke; fill-rule: evenodd;
+    transition: fill .25s, fill-opacity .25s, filter .16s;
+  }
+  .county:hover, .county:focus-visible, .county.chosen { stroke: #fff0d9; stroke-width: 2.6; filter: brightness(1.13); outline: none; }
+  .map-label { pointer-events: none; font-size: 11px; fill: #fff3e7; paint-order: stroke; stroke: #23191e; stroke-width: 2.7px; stroke-linejoin: round; }
+  .map-label line { stroke: #e0cabc; stroke-width: .65px; }
+  .map-label circle { fill: #fff3e7; stroke: #23191e; stroke-width: .8px; }
+  .map-inset rect { fill: #2b2227; stroke: #9e8272; stroke-dasharray: 3 4; }
+  .map-inset text { fill: #e0c9b8; font-size: 11px; }
+  .donut-segment { cursor: pointer; transition: stroke-dasharray .55s var(--ease), stroke-dashoffset .55s var(--ease), opacity .18s, stroke-width .18s; }
+  .donut-segment.dimmed { opacity: .32; }
+  .donut-segment.emphasized, .donut-segment:focus-visible { stroke-width: 29; outline: none; filter: brightness(1.15); }
+  .page-enter-active, .page-leave-active { transition: opacity .18s var(--ease), transform .18s var(--ease); }
+  .page-enter-from, .page-leave-to { opacity: 0; transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}

@@ -1,0 +1,102 @@
+<script setup lang="ts">
+import {computed,nextTick,ref,shallowRef} from 'vue'
+import {useFloating,offset,flip,shift} from '@floating-ui/vue'
+import {onClickOutside,onKeyStroke} from '@vueuse/core'
+import {MapPinned,Upload} from '@lucide/vue'
+import {Button} from '@/components/ui/button'
+import {LABEL_OFFSETS,type MapPath} from '@/domain/geo'
+import CountyFloatCard from './CountyFloatCard.vue'
+const props=defineProps<{paths:MapPath[];fill:(i:number)=>string;opacity?:(i:number)=>number;describe:(i:number)=>string;selected:number;counties:string[]}>()
+const emit=defineEmits<{select:[number];hover:[number|null];retry:[];import:[File]}>()
+// Kinmen and Matsu (20, 21) are captioned by their inset boxes instead.
+const labels=computed(()=>props.paths.filter(p=>p.i<20).map(p=>{const [dx,dy]=LABEL_OFFSETS[p.i]??[0,0];return {i:p.i,name:props.counties[p.i],x:p.lx,y:p.ly,dx,dy}}))
+function onFile(e:Event){const f=(e.target as HTMLInputElement).files?.[0];if(f)emit('import',f)}
+
+// Floating county card: follows the mouse while hovering; pins at the county centroid on click, tap, Enter or Space.
+const box=ref<HTMLElement>(),card=ref<HTMLElement>()
+const active=ref<number|null>(null),pinned=ref(false)
+let origin:SVGPathElement|null=null,restoring=false
+const anchor=shallowRef<{getBoundingClientRect:()=>DOMRect}|null>(null)
+const at=(x:number,y:number)=>{anchor.value={getBoundingClientRect:()=>new DOMRect(x,y,0,0)}}
+const centroid=(el:Element)=>{const r=el.getBoundingClientRect();at(r.x+r.width/2,r.y+r.height/2)}
+// Flip/shift against the map box so the card never leaves the map.
+const middleware=computed(()=>{const o={boundary:box.value,padding:8};return [offset(12),flip(o),shift(o)]})
+const {floatingStyles}=useFloating(anchor,card,{placement:'top',strategy:'absolute',middleware})
+function preview(e:Event,i:number){
+ if(pinned.value)return
+ // Focus returned to the path after closing must not reopen the card as a tooltip.
+ if(restoring){restoring=false;return}
+ active.value=i
+ if(e instanceof PointerEvent)at(e.clientX,e.clientY);else centroid(e.target as Element)
+}
+function leave(){if(!pinned.value)active.value=null}
+async function pin(e:Event,i:number){
+ emit('select',i)
+ if(pinned.value&&active.value===i)return close(true)
+ origin=e.currentTarget as SVGPathElement
+ active.value=i;pinned.value=true;centroid(origin)
+ await nextTick();card.value?.focus()
+}
+function close(restore:boolean){
+ if(!pinned.value)return
+ pinned.value=false;active.value=null
+ if(restore&&origin){restoring=true;origin.focus();restoring=false}
+}
+onKeyStroke('Escape',()=>close(true))
+onClickOutside(card,()=>close(false),{ignore:['path.county']})
+// 查看詳情 only (never hover or refresh): bring the normal-flow inspector into view and focus its heading.
+async function details(){
+ if(active.value!==null)emit('select',active.value)
+ close(false);await nextTick()
+ const el=document.querySelector<HTMLElement>('[data-testid="map-inspector"]')
+ if(!el)return
+ const r=el.getBoundingClientRect(),cs=getComputedStyle(el)
+ if(r.top<parseFloat(cs.scrollMarginTop)||r.bottom>innerHeight-parseFloat(cs.scrollMarginBottom))
+  el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})
+ el.querySelector<HTMLElement>('[data-inspector-heading]')?.focus({preventScroll:true})
+}
+</script>
+
+<template>
+  <div ref="box" class="relative">
+    <div class="pointer-events-none absolute inset-y-3 right-3 flex flex-col items-end justify-between text-[.6rem] tabular-nums text-muted-foreground/70" aria-hidden="true">
+      <span>25°N</span><span>120°E — 122°E</span><span>22°N</span>
+    </div>
+    <svg v-if="paths.length" data-testid="map" viewBox="0 0 520 690" role="group" aria-label="台灣行政區地圖" class="mx-auto block max-h-[78vh] w-full">
+      <g class="map-inset">
+        <rect x="22" y="430" width="126" height="100" rx="12"/><rect x="22" y="545" width="126" height="100" rx="12"/>
+        <text x="32" y="449">金門 · 插圖</text><text x="32" y="564">連江 · 插圖</text>
+      </g>
+      <path v-for="p in paths" :key="p.i" :d="p.d" :fill="fill(p.i)" :fill-opacity="opacity?.(p.i)??1" class="county" :class="{chosen:p.i===selected}"
+        tabindex="0" role="button" :aria-label="describe(p.i)" :aria-pressed="p.i===selected"
+        @mouseenter="emit('hover',p.i)" @mouseleave="emit('hover',null);leave()" @focus="emit('hover',p.i);preview($event,p.i)" @blur="emit('hover',null);leave()"
+        @pointermove="$event.pointerType==='mouse'&&preview($event,p.i)"
+        @click="pin($event,p.i)" @keydown.enter.prevent="pin($event,p.i)" @keydown.space.prevent="pin($event,p.i)">
+        <title>{{ describe(p.i) }}</title>
+      </path>
+      <g v-for="l in labels" :key="l.i" class="map-label">
+        <template v-if="l.dx||l.dy"><line :x1="l.x" :y1="l.y" :x2="l.x+l.dx" :y2="l.y+l.dy"/><circle :cx="l.x" :cy="l.y" r="1.6"/></template>
+        <text :x="l.x+l.dx" :y="l.y+l.dy" text-anchor="middle" dominant-baseline="central">{{ l.name }}</text>
+      </g>
+    </svg>
+    <div v-else class="grid place-items-center gap-3 rounded-xl border border-dashed p-6 text-center">
+      <MapPinned class="size-8 text-primary" aria-hidden="true" />
+      <h3 class="font-semibold">行政區圖資尚未載入</h3>
+      <p class="text-sm text-muted-foreground">請重試或匯入 GeoJSON，不使用虛構界線。</p>
+      <div class="flex flex-wrap justify-center gap-2">
+        <Button variant="outline" class="h-11" @click="emit('retry')">重新載入</Button>
+        <Button variant="outline" class="h-11" as="label"><Upload aria-hidden="true" />匯入 GeoJSON<input type="file" accept=".json,.geojson" class="sr-only" @change="onFile"></Button>
+      </div>
+      <div class="grid w-full grid-cols-3 gap-1.5 sm:grid-cols-4">
+        <button v-for="(c,i) in counties" :key="c" type="button" class="min-h-11 rounded-lg border-2 bg-secondary px-1 text-sm" :style="{borderColor:fill(i)}" @click="emit('select',i)">{{ c }}</button>
+      </div>
+    </div>
+    <Transition enter-from-class="opacity-0 scale-95" leave-to-class="opacity-0 scale-95">
+      <div v-if="paths.length&&active!==null" ref="card" data-testid="county-card" :role="pinned?'dialog':'tooltip'" :aria-label="counties[active]+' 縣市資訊'" :tabindex="pinned?-1:undefined"
+        class="z-20 w-64 max-w-[calc(100%-16px)] rounded-xl border border-border/70 bg-card/85 p-3 text-card-foreground shadow-xl shadow-black/40 backdrop-blur-md tabular-nums transition-[opacity,scale] duration-150 motion-reduce:transition-none"
+        :class="pinned?'pointer-events-auto':'pointer-events-none'" :style="floatingStyles">
+        <CountyFloatCard :index="active" :pinned="pinned" @details="details" />
+      </div>
+    </Transition>
+  </div>
+</template>
