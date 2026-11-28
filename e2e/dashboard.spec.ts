@@ -243,7 +243,12 @@ async function liveRefreshSetup(page:Page,body:(i:number)=>{status:number;body:s
   return r.fulfill({status:res.status,contentType:'text/html',body:res.body})
  })
  await page.reload()
+ // Freeze the fake clock: CI throttling can stall its natural flow mid-animation, so tests advance it explicitly.
+ await page.clock.pauseAt(await page.evaluate(()=>Date.now()))
  await expect(page.getByTestId('live-status')).toContainText(/^已更新/)
+ // Finish the first-mount count-up (650 ms) so value assertions see real numbers, then let time flow again.
+ await page.clock.runFor(1000)
+ await page.clock.resume()
 }
 
 test('an open status popover survives a refresh and updates in place',async({page})=>{
