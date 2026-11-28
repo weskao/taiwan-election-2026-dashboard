@@ -2,11 +2,31 @@
 NPM := npm
 .DEFAULT_GOAL := dev
 
-.PHONY: help setup dev build preview test e2e verify deploy release
+.PHONY: help setup dev phone build preview test e2e verify deploy release
 
 # --bypass-lock lets a second dev server start; Vite then falls back to the next free port.
 dev: node_modules ## `make dev`: Vite dev server on 127.0.0.1 (next free port if 5173 is taken)
 	$(NPM) run dev -- --bypass-lock
+
+# Same as eclipse-survivors: reuse the personal phone-dev skill where installed (branch menu, off and y=1).
+# Without that skill, phone testing still works over the local Wi-Fi network.
+PHONE_DEV := $(HOME)/.claude/skills/phone-dev/scripts/phone_dev.py
+PHONE_BRANCH := $(filter-out phone,$(MAKECMDGOALS))
+ifneq ($(filter phone,$(MAKECMDGOALS)),)
+ifneq ($(PHONE_BRANCH),)
+$(eval $(PHONE_BRANCH):;@:)
+endif
+endif
+
+phone: node_modules ## `make phone [branch|off] [y=1]`: dev server reachable from a phone on the LAN/Tailscale
+	@if [ -f "$(PHONE_DEV)" ]; then \
+	  python3 "$(PHONE_DEV)" $(if $(filter off,$(PHONE_BRANCH)),--off,--interactive $(if $(y),--yes) $(if $(PHONE_BRANCH),--branch "$(PHONE_BRANCH)") --bypass-lock); \
+	elif [ -n "$(PHONE_BRANCH)" ]; then \
+	  echo "make phone $(PHONE_BRANCH) requires $(PHONE_DEV); plain make phone works without it."; exit 1; \
+	else \
+	  echo "Serving the dashboard on this computer's LAN (Ctrl+C to stop; trusted Wi-Fi only)."; \
+	  npx vite --host 0.0.0.0 --bypass-lock; \
+	fi
 
 build: node_modules ## `make build`: type-check and compile the site into dist/ without publishing
 	$(NPM) run build
