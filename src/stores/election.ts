@@ -2,21 +2,22 @@
 import {defineStore} from 'pinia'
 import {computed,ref} from 'vue'
 import initial from '@/snapshot.json'
-import {mayorSeatCounts,validInterval,type Lens,type Mode,type Snapshot} from '@/domain/model'
+import {validInterval,type Lens,type Mode,type Snapshot} from '@/domain/model'
 import {makePaths,type MapPath} from '@/domain/geo'
-import {now,summarize} from '@/domain/format'
-import {fetchSource} from '@/services/relay'
+import {now} from '@/domain/format'
+import {loadCecSnapshot} from '@/services/cecSnapshot'
+import config from '../../config/sources.json'
 import {errorText,t,type Msg} from '@/i18n'
-import {parseCecMayor,parseCecCouncil,type CouncilResult} from '@/services/cecMayor'
+import type {CouncilResult} from '@/services/cecMayor'
 import {loadGeometry} from '@/services/geometry'
-import {councilDistricts} from '../../relay/upstreams'
+import {cecCodes,councilDistricts} from '../../relay/upstreams'
 
 const STORAGE_KEY='election-refresh-seconds'
 
 export const useElectionStore=defineStore('election',()=>{
  const data=ref<Snapshot>(structuredClone(initial) as unknown as Snapshot)
  const mode=ref<Mode>(2),selected=ref(3)
- const interval=ref(60),resumeInterval=ref(60),next=ref(0),clock=ref(Date.now()),busy=ref(false)
+ const interval=ref(config.publication.refreshSeconds),resumeInterval=ref(config.publication.refreshSeconds),next=ref(0),clock=ref(Date.now()),busy=ref(false)
  const mayorLast=ref<string|null>(null),mayorLastAt=ref(0),mayorOk=ref<number|null>(null),mayorFail=ref(''),lastAttempt=ref<string|null>(null)
  // Text in state is a key (or key+params), compared by key and translated only when rendered.
  const liveState=ref('status.snapshot'),message=ref<Msg>({key:'status.message.snapshot'})
@@ -28,11 +29,8 @@ export const useElectionStore=defineStore('election',()=>{
   if(councilLoading.value[index])return
   councilLoading.value[index]=true
   try{
-   const districts=councilDistricts.filter(d=>d.county===index)
-   const results=await Promise.allSettled(districts.map(async d=>{const key='council-'+d.county+'-'+d.district;return {key,result:parseCecCouncil(await fetchSource(key),counties.value[index],d.district)}}))
-   let errors=0
-   for(const r of results){if(r.status==='fulfilled')councilResults.value[r.value.key]=r.value.result;else errors++}
-   councilErrors.value[index]=errors
+   const ok=await refresh()
+   councilErrors.value[index]=ok?councilDistricts.filter(d=>d.county===index&&!councilResults.value['council-'+d.county+'-'+d.district]).length:councilDistricts.filter(d=>d.county===index).length
   }finally{councilLoading.value[index]=false}
  }
  const counties=computed(()=>data.value.rows.map(r=>r[0]))
@@ -51,34 +49,46 @@ export const useElectionStore=defineStore('election',()=>{
   catch(e){mapStatus.value={key:'map.status.failed',params:{reason:errorText(e)}}}
  }
 
- // Council live data is paused: Poliwave blocks automated access, so only CEC mayor pages are fetched.
+ // Only the published snapshot is fetched; source requests run in GitHub Actions.
  async function refresh(){
-  if(busy.value)return
+  if(busy.value)return false
   busy.value=true;lastAttempt.value=now()
-  // Only the very first attempt shows 更新中; later refreshes keep the previous status until the result is in.
   if(liveState.value==='status.snapshot')liveState.value='status.updating'
   try{
-   const results=await Promise.allSettled(counties.value.map((county,i)=>fetchSource('mayor-'+i).then(html=>parseCecMayor(html,county))))
-   const errors:{county:string;reason:string}[]=[],mayors=data.value.mayors
-   results.forEach((r,i)=>{
-    if(r.status==='rejected')return void errors.push({county:counties.value[i],reason:errorText(r.reason)})
-    // Swap in only the tuples that changed, so untouched counties re-render nothing.
-    if(r.value.some((v,k)=>v!==mayors[i][k]))mayors[i]=r.value
+   const snapshot=await loadCecSnapshot()
+   const mayors=data.value.mayors
+   let count=0
+   cecCodes.forEach((code,i)=>{
+    const observation=snapshot.mayors[code]
+    if(!observation)return
+    count++
+    if(observation.result.some((v,k)=>v!==mayors[i][k]))mayors[i]=observation.result
    })
-   // shortcut: the failure detail is translated when set, not when rendered; store raw errors if runtime locale switching is added.
-   mayorOk.value=results.length-errors.length;mayorFail.value=errors.length?summarize(errors):''
-   if(errors.length<results.length){mayorLast.value=now();mayorLastAt.value=Date.now()}
-   // The trend only records complete rounds, never a mix of fresh and stale counties.
-   if(!errors.length)history.value=[...history.value,{t:Date.now(),v:mayorSeatCounts(mayors,2)}].slice(-120)
-   liveState.value=errors.length?'status.failed':'status.updated'
-   message.value=errors.length?{key:'status.message.failed',params:{detail:mayorFail.value}}:{key:'status.message.ok'}
+   for(const d of councilDistricts){
+    const record=snapshot.council[cecCodes[d.county]+'-'+d.district]
+    if(record)councilResults.value['council-'+d.county+'-'+d.district]=record.result
+   }
+   mayorOk.value=count
+   mayorFail.value=snapshot.failedKeys.length?t('status.partial',{n:snapshot.failedKeys.length}):''
+   if(snapshot.collectedAt){
+    mayorLastAt.value=Date.parse(snapshot.collectedAt)
+    mayorLast.value=new Date(mayorLastAt.value).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})
+   }
+   history.value=snapshot.history
+   liveState.value=!snapshot.collectedAt?'status.snapshot':snapshot.failedKeys.length?'status.failed':'status.updated'
+   message.value=!snapshot.collectedAt?{key:'status.message.snapshot'}:snapshot.failedKeys.length?{key:'status.message.failed',params:{detail:mayorFail.value}}:{key:'status.message.ok'}
+   return true
+  }catch(e){
+   mayorFail.value=errorText(e);liveState.value='status.failed'
+   message.value={key:'status.message.failed',params:{detail:mayorFail.value}}
+   return false
   }finally{busy.value=false;next.value=interval.value?Date.now()+interval.value*1000:0}
  }
 
  let ticker:ReturnType<typeof setInterval>|undefined
  function start(){
   if(ticker)return
-  let n=60
+  let n=config.publication.refreshSeconds
   try{const x=localStorage.getItem(STORAGE_KEY);if(x!==null&&validInterval(+x))n=+x}catch{}
   setIntervalSeconds(n)
   ticker=setInterval(()=>{clock.value=Date.now();if(interval.value&&next.value<=clock.value&&!busy.value)void refresh()},1000)

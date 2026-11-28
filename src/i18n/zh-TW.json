@@ -113,35 +113,37 @@
     "updatedAt": "已更新 {time}",
     "message": {
       "snapshot": "內建快照尚未獨立核對；正式結果以中選會公告為準。",
-      "ok": "中選會開票資料抓取成功並通過一致性檢查；正式結果以中選會公告為準。",
-      "failed": "{detail}。失敗縣市保留上一份資料。"
-    }
+      "ok": "已讀取中選會每日資料快照；正式結果以中選會公告為準。",
+      "failed": "{detail}。保留先前有效資料。"
+    },
+    "partial": "{n} 個來源於最近一次抓取失敗"
   },
   "countdown": {
     "paused": "已暫停",
     "seconds": "{n} 秒",
-    "minutes": "{n} 分鐘"
+    "minutes": "{n} 分鐘",
+    "hours": "{n} 小時"
   },
   "popover": {
     "title": "更新資訊",
     "schedule": "每 {interval}自動更新",
     "paused": "已暫停自動更新",
-    "defaultHint": "預設每 1 分鐘",
+    "defaultHint": "預設每 1 小時檢查",
     "lastSuccess": "最後成功更新",
     "next": "下次更新",
     "mayor": "縣市長（中選會）",
     "mayorOk": "{ok}/{total} 縣市成功",
     "mayorNever": "尚未更新",
     "council": "議員",
-    "councilPaused": "即時資料暫停，顯示內建快照",
+    "councilPaused": "部分選區有官方每日快照；席次仍為內建快照",
     "silent": "背景靜默更新，數字自動調整，不影響瀏覽",
     "resume": "繼續"
   },
   "monitor": {
     "region": "資料更新設定",
-    "countdown": "下次抓取倒數",
+    "countdown": "下次快照檢查",
     "interval": "更新頻率",
-    "default": "預設每 1 分鐘自動更新",
+    "default": "預設每 1 小時檢查靜態快照；官方資料每日抓取一次",
     "custom": "自訂秒數（30–3600）",
     "apply": "套用",
     "pause": "暫停",
@@ -174,7 +176,8 @@
       "one": "{county}：{reason}",
       "many": "{reason}（{n} 項）",
       "separator": "；"
-    }
+    },
+    "snapshot": "資料快照格式不符"
   },
   "map": {
     "title": {
@@ -263,7 +266,7 @@
     "majority": "過半門檻 {n} 席",
     "majorityTitle": "過半門檻",
     "viewPeople": "查看議員名錄",
-    "sourceLink": "快照來源頁（Poliwave）"
+    "sourceLink": "中選會議員開票網站"
   },
   "national": {
     "total": "應選總數",
@@ -299,8 +302,8 @@
   },
   "council": {
     "national": "全國議員席次",
-    "freshness": "即時更新暫停，顯示內建快照",
-    "pausedNote": "議員即時資料暫停：Poliwave 封鎖自動抓取，顯示內建快照",
+    "freshness": "內建席次快照",
+    "pausedNote": "議員席次為內建非正式快照；部分選區另提供中選會每日資料。",
     "mode": {
       "confirmed": "僅來源標記當選",
       "projected": "含暫居當選／領先"
@@ -360,7 +363,7 @@
     },
     "tableLabel": "議員名錄，可水平捲動",
     "officialTitle": "中選會選區候選人得票",
-    "officialHint": "官方資料逐步接入，目前僅提供已核對網址的部分選區；未覆蓋縣市請查看中選會原站。下列資料不改寫既有席次快照。",
+    "officialHint": "每日更新已核對網址的部分選區；未覆蓋縣市請查看中選會原站。下列資料不改寫既有席次快照。",
     "officialChoose": "請先選擇縣市，查看可用的官方選區資料。",
     "officialUnavailable": "此縣市的官方選區網址尚未完成核對。",
     "officialLoad": "載入中選會資料",
@@ -390,17 +393,16 @@
   "sources": {
     "title": "資料來源與方法",
     "mayor": {
-      "title": "縣市長即時開票",
+      "title": "縣市長開票資料",
       "link": "中央選舉委員會開票網站",
       "source": "縣市長資料取自中央選舉委員會開票網站，依「政府資料開放授權條款第 1 版」使用。",
-      "validation": "透過靜態資料中繼取得各縣市的開票片段，逐項檢核縣市名稱、票數及得票率；抓取失敗時保留上一份資料。",
+      "validation": "GitHub Actions 每日集中抓取並驗證縣市名稱、票數及得票率；網站只讀取靜態快照，失敗時保留上一份有效資料。",
       "result": "「開票完成・最高票」表示所有投票所已回報且最高票未同票，正式當選結果以中選會公告為準。"
     },
     "council": {
       "title": "議員席次與名錄",
-      "link": "Poliwave 議員開票頁",
-      "snapshot": "議員席次即時資料目前暫停：Poliwave 封鎖自動抓取，因此顯示 2026-11-28 內建非正式快照。資料未獨立核對，候選人名錄可能不完整。",
-      "coverage": "中選會選區候選人得票明細已建立部分選區的接入程式，但尚未完成全台覆蓋及正式資料驗證；此資料不改寫既有議員席次快照。",
+      "snapshot": "議員席次顯示 2026-11-28 內建非正式快照，尚未獨立核對；候選人名錄可能不完整。",
+      "coverage": "中選會選區候選人得票明細每日更新已核對網址的部分選區；尚未完成全台覆蓋，且不改寫既有席次快照。",
       "officialLink": "中選會議員開票網站"
     },
     "method": {

@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import {ExternalLink} from '@lucide/vue'
 import {t} from '@/i18n'
+import {sourceLinks} from '../../relay/upstreams'
 const sections=[
- {id:'mayor',paragraphs:['source','validation','result'],links:[{label:'sources.mayor.link',href:'https://vote.cec.gov.tw/2026-local/zh-TW/index.html'}]},
- {id:'council',paragraphs:['snapshot','coverage'],links:[{label:'sources.council.officialLink',href:'https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html?cr=0'},{label:'sources.council.link',href:'https://www.poliwave.com/tw/live/local-2026-councils?lang=zh-Hant'}]},
- {id:'method',paragraphs:['geometry','denominator'],links:[{label:'sources.method.link',href:'https://geo.maderaojen.me/'},{label:'sources.method.legacy',href:'./legacy.html'}]}
+ {id:'mayor',paragraphs:['source','validation','result'],links:[{label:'sources.mayor.link',href:sourceLinks.mayor}]},
+ {id:'council',paragraphs:['snapshot','coverage'],links:[{label:'sources.council.officialLink',href:sourceLinks.council}]},
+ {id:'method',paragraphs:['geometry','denominator'],links:[{label:'sources.method.link',href:sourceLinks.geometry}]}
 ] as const
 </script>
 

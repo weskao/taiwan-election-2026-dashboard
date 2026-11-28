@@ -6,7 +6,7 @@ import {Button} from '@/components/ui/button'
 import {PARTY_COLORS} from '@/domain/parties'
 import {t} from '@/i18n'
 import {useElectionStore} from '@/stores/election'
-import {councilDistricts,upstream} from '../../../relay/upstreams'
+import {councilDistricts,upstream,sourceLinks} from '../../../relay/upstreams'
 const props=defineProps<{county:string}>()
 const store=useElectionStore()
 const index=computed(()=>store.counties.indexOf(props.county))
@@ -60,6 +60,6 @@ const elected=(d:typeof results.value[number])=>d.result.people.filter(p=>p.stat
         </div>
       </details>
     </template>
-    <a href="https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html?cr=0" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 text-sm text-primary hover:underline">{{ t('people.officialSource') }}<ExternalLink class="size-3.5" aria-hidden="true" /></a>
+    <a :href="sourceLinks.council" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 text-sm text-primary hover:underline">{{ t('people.officialSource') }}<ExternalLink class="size-3.5" aria-hidden="true" /></a>
   </section>
 </template>

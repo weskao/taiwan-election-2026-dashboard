@@ -25,3 +25,6 @@
 - 縣市切換共用數據動效，不重複實作；長文與狀態資訊以語意段落、適當行高與響應式欄位呈現，手機不可裁切文字。
 
 - 同時呈現縣市長與議員的導覽、摘要、詳情、篩選及說明一律縣市長在前、議員在後；保留單一視角功能與原資料，避免 CSS order 造成視覺及鍵盤順序不一致。
+
+- Use English for code, identifiers, comments, and new engineering documentation; localized UI strings and source data are exceptions.
+- Keep external data URLs and path templates in config/sources.json. Browsers must never automatically request CEC pages or a live upstream relay. Only the scheduled collector may fetch official data; preserve the last verified record on failure and never invent timestamps or election results.

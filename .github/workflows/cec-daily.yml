@@ -1,0 +1,31 @@
+name: Daily CEC snapshot
+on:
+  schedule:
+    - cron: '23 19 * * *'
+  workflow_dispatch:
+  push:
+    branches: ['feature/daily-cec-snapshot']
+    paths: ['.github/workflows/cec-daily.yml']
+permissions:
+  contents: write
+concurrency:
+  group: cec-snapshot-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm run data:collect
+      - name: Persist verified data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/data/cec.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'chore(data): refresh official CEC snapshot'
+          git push origin HEAD:${{ github.ref_name }}

@@ -1,0 +1,76 @@
+{
+  "cec": {
+    "baseUrl": "https://vote.cec.gov.tw/2026-local/zh-TW/",
+    "mayorPath": "TC/{county}000000000000.html",
+    "councilPath": "T1/{county}{district}0000000000.html",
+    "mayorIndex": "index.html",
+    "councilIndex": "indexP.html?cr=0",
+    "countyCodes": [
+      "63000",
+      "65000",
+      "68000",
+      "66000",
+      "67000",
+      "64000",
+      "10002",
+      "10004",
+      "10005",
+      "10007",
+      "10008",
+      "10009",
+      "10010",
+      "10013",
+      "10014",
+      "10015",
+      "10016",
+      "10017",
+      "10018",
+      "10020",
+      "09020",
+      "09007"
+    ],
+    "councilDistricts": [
+      {
+        "county": 3,
+        "district": 1
+      },
+      {
+        "county": 3,
+        "district": 2
+      },
+      {
+        "county": 3,
+        "district": 3
+      },
+      {
+        "county": 3,
+        "district": 7
+      },
+      {
+        "county": 3,
+        "district": 11
+      },
+      {
+        "county": 3,
+        "district": 12
+      },
+      {
+        "county": 3,
+        "district": 13
+      },
+      {
+        "county": 17,
+        "district": 1
+      }
+    ]
+  },
+  "geometry": {
+    "website": "https://geo.maderaojen.me/",
+    "dataset": "https://geo.maderaojen.me/datasets/tw-counties/releases/v1/2026-08-07.1/data.geojson"
+  },
+  "publication": {
+    "snapshotUrl": "https://raw.githubusercontent.com/weskao/taiwan-election-2026-dashboard/main/public/data/cec.json",
+    "localPath": "data/cec.json",
+    "refreshSeconds": 3600
+  }
+}

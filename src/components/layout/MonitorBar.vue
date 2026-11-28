@@ -15,8 +15,8 @@ const statusFields=computed(()=>[
  {label:t('popover.mayor'),value:store.mayorLast??t('status.neverUpdated'),numeric:!!store.mayorLast},
  {label:t('popover.council'),value:t('popover.councilPaused'),numeric:false}
 ])
-const custom=ref(60)
-const options=computed(()=>[...new Set([0,30,60,120,300,600,store.interval])].sort((a,b)=>a-b).map(n=>[n,n?t('countdown.seconds',{n}):t('monitor.pause')] as const))
+const custom=ref(3600)
+const options=computed(()=>[...new Set([0,30,60,120,300,600,1800,3600,store.interval])].sort((a,b)=>a-b).map(n=>[n,n?t('countdown.seconds',{n}):t('monitor.pause')] as const))
 const canApply=computed(()=>validInterval(custom.value)&&custom.value!==0)
 watch(()=>store.interval,n=>{if(n)custom.value=n})
 const apply=(n:number)=>store.setIntervalSeconds(n)
