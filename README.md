@@ -20,13 +20,13 @@ https://github.com/user-attachments/assets/b65ee4dc-7d49-43de-90e6-3de79ad6b9a0
 
 ## 主要功能
 
-- **總覽**：首頁 `/#/overview` 同時呈現議員與縣市長，以「全部／議員／縣市長」視角切換（可用 `?lens=council` 等連結直接開啟）；手機點縣市開啟底部面板，並有固定底部分頁列。
+- **總覽**：首頁 `/#/overview` 同時呈現縣市長與議員，以「全部／縣市長／議員」視角切換（可用 `?lens=council` 等連結直接開啟）；手機點縣市開啟底部面板，並有固定底部分頁列。
 - **互動式台灣地圖**：依 GeoJSON 行政區多邊形繪製，支援縣市點擊、滑鼠懸停、鍵盤操作及政黨佔比熱力圖。
 - **議員席次**：各黨席次、縣市佔比、過半門檻及全國情勢分析。
 - **縣市長選舉**：獨立顯示各縣市前兩名候選人、得票數、得票率與票差。
 - **議員名錄**：支援縣市、政黨、姓名、選區篩選及 CSV 匯出。
 - **資料視覺化**：圓環圖、柱狀圖、堆疊長條圖與即時觀測折線圖。
-- **自動更新**：GitHub Actions 每日抓取中選會資料，瀏覽器預設每小時檢查靜態快照；失敗時保留先前有效資料。
+- **自動更新**：預設每 60 秒重新抓取，可自訂 30～3600 秒、暫停或手動更新；失敗時保留先前資料。
 - **響應式設計**：支援桌面與手機版面，尊重系統減少動態效果設定。
 
 ## 技術架構
@@ -77,22 +77,29 @@ npx vite preview --host 0.0.0.0 --port 4173 --strictPort
 
 在 iPhone Safari、Android Chrome、iPad Safari 開啟 Network URL，依 [TODO.md 的實體裝置驗收清單](TODO.md#發布前實體裝置驗收不執行正式發布) 記錄結果。測試完按 Ctrl+C 關閉伺服器；LAN 伺服器僅供可信任網路測試，不對公網開放。上述指令不會建立 Release 或部署 GitHub Pages。
 
-Development and preview use the local JSON snapshot. GitHub Pages production reads the published snapshot URL configured in `config/sources.json`.
+開發與預覽伺服器提供固定來源的資料代理。若部署至純靜態網站，須確認外部來源允許 CORS，或另外提供相容的 `/api/source/*` 代理服務。GitHub Pages 須在 Settings → Pages → Build and deployment 將 Source 選為 GitHub Actions，再執行 CI 工作流程的部署步驟。舊版網址 `public/legacy.html` 導向新版總覽，不再維護第二套資料來源。
 
 ## 資料來源與統計口徑
 
 - [中央選舉委員會：115 年地方公職人員選舉](https://vote.cec.gov.tw/2026-local/zh-TW/indexM.html)
+- [中選會議員開票](https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html?cr=0) · [選舉區及名額公告](https://web.cec.gov.tw/api/file/b8a3fa70-cdbd-470a-9622-e247faaa6ca0.pdf)
 - [GeoData Taiwan：行政區圖資](https://geo.maderaojen.me/)
 
-議員席次佔比以該縣市應選總席次為分母，縣市長席次佔比以 22 縣市為分母。來源標記當選、暫居當選及待確認席次分開統計。其他及無黨籍為合併分類，而非單一政黨。
+議員席次佔比以該縣市應選總席次為分母，縣市長席次佔比以 22 縣市為分母。議員僅計入官方當選註記，未註記或未取得者列為待確認，不推算當選。其他及無黨籍為合併分類，而非單一政黨。
 
-**注意：**內建快照為尚未獨立核對的選舉夜資料，議員名錄不完整，正式當選以中選會公告為準。趨勢圖僅使用本次開啟頁面後成功取得的完整快照，不補造歷史數據。地圖內建源自政府開放圖資的22縣市簡化界線，不依賴外部圖資服務；詳見 [圖資來源及版本](public/maps/README.md)。若載入失敗仍可操作縣市選單。上方主視覺為設計示意，不是實際選舉結果。
+**注意：**議員席次與名錄僅使用中選會取得的候選人資料；尚未取得或未出現官方註記者列為待確認。縣市長初始快照仍需即時更新核對，正式當選以中選會公告為準。趨勢圖僅使用本次開啟頁面後成功取得的完整快照，不補造歷史數據。地圖內建源自政府開放圖資的22縣市簡化界線，不依賴外部圖資服務；詳見 [圖資來源及版本](public/maps/README.md)。若載入失敗仍可操作縣市選單。上方主視覺為設計示意，不是實際選舉結果。
 
 本專案為非官方資料分析工具。
 
-## Daily data collection
+## 靜態網站的即時資料轉接（選用）
 
-Edit [config/sources.json](config/sources.json) to change the CEC base URL, page templates, county codes, verified district list, geometry URLs, or published snapshot URL. Run `npm run data:collect` to collect once. The GitHub Actions schedule runs at 03:23 Asia/Taipei daily on the default branch. The feature branch has a one-time bootstrap trigger; scheduled runs are not active there. The JSON contains schema version, actual collection time, observations keyed by stable CEC county code and district, failed source keys, and complete mayor history. Partial failures preserve prior observations. All-source failure leaves the file untouched. No fabricated values are inserted. The existing council seat snapshot remains separate until all relevant official districts are verified.
+GitHub Pages 無法執行 Vite 開發代理。若公開來源不允許跨網域存取，可將 `relay/` 部署至 Cloudflare Workers（須自行登入及授權服務）：
+
+```bash
+npx wrangler deploy --config relay/wrangler.toml
+```
+
+將 Worker 的 HTTPS 網址（不含 `/api/source`）設為 GitHub Actions repository variable `VITE_DATA_RELAY_URL`，再重新建置。轉接服務僅允許中選會 22 縣市長及 221 議員選區開票片段，不提供任意網址代理。實際第三方頁面解析可能因版型變更而失效；測試資料不會寫入正式快照。
 
 ## GitHub 專案設定
 

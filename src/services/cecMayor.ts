@@ -1,4 +1,4 @@
-// Parses one CEC mayor result fragment (vote.cec.gov.tw configured mayor path).
+// Parses one CEC mayor result fragment (vote.cec.gov.tw …/TC/{code}000000000000.html).
 // Plain string/regex parsing so it runs in node tests; this is the trust boundary for live data.
 import type {Mayor} from '../domain/model'
 
@@ -12,7 +12,7 @@ export function partyIndex(name:string){
 }
 
 function candidate(row:string):Candidate{
- // CEC added a leading annotation (electmark) cell in 2026-11; drop it when present.
+ // CEC added a leading 註記 (electmark) cell in 2026-11; drop it when present.
  const cells=[...row.matchAll(/<td([^>]*)>([\s\S]*?)<\/td>/gi)].filter(m=>!/class="electmark"/.test(m[1])).map(m=>text(m[2]))
  if(cells.length!==6)throw Error('error.cec.cells')
  const [,rawName,,rawVotes,rawRate,partyName]=cells
@@ -46,8 +46,9 @@ export type CouncilResult={seats:number;sent:number;total:number;people:CouncilC
 export function parseCecCouncil(html:string,county:string,district:number):CouncilResult{
  const title=text(/<b>([\s\S]*?)<\/b>/i.exec(html)?.[1]??'').replaceAll('台','臺')
  if(!title.startsWith(county.replaceAll('台','臺')+' ')||!new RegExp('第\\s*'+district+'\\s*選舉區').test(title)||!title.includes('議員'))throw Error('error.cec.county')
- const seats=Number(/應選人數:\s*(\d+)/.exec(html)?.[1])
- const stations=/已送投票所數\/總投票所數:\s*(\d+)\s*\/\s*(\d+)/.exec(html)
+ const plain=text(html)
+ const seats=Number(/應選人數\s*[:：]\s*(\d+)/.exec(plain)?.[1])
+ const stations=/已送投票所數\s*\/\s*總投票所數\s*[:：]\s*(\d+)\s*\/\s*(\d+)/.exec(plain)
  if(!Number.isSafeInteger(seats)||seats<1||!stations)throw Error('error.cec.stations')
  const sent=Number(stations[1]),total=Number(stations[2])
  if(total<1||sent>total)throw Error('error.cec.progress')

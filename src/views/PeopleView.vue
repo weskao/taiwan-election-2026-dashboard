@@ -26,7 +26,7 @@ const people=computed(()=>data.value.people
  .filter(p=>(county.value==='all'||p[0]===county.value)&&(party.value==='all'||p[3]===+party.value)&&p.slice(0,3).join(' ').includes(query.value.trim()))
  .sort((a,b)=>sort.value==='vote'?(b[4]??-1)-(a[4]??-1):sort.value==='rate'?(b[5]??-1)-(a[5]??-1):a[0].localeCompare(b[0],currentLocale())||a[1].localeCompare(b[1],currentLocale())))
 const clear=()=>{query.value='';county.value='all';party.value='all'}
-const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.district'),t('col.name'),t('col.party'),t('col.votes'),t('col.rate'),t('col.status')],...people.value.map(p=>[p[0],p[1],p[2],partyName(p[3]),p[4],p[5],p[6]])])
+const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.district'),t('col.name'),t('col.party'),t('col.votes'),t('col.rate'),t('col.status')],...people.value.map(p=>[p[0],p[1],p[2],p[7]??partyName(p[3]),p[4],p[5],p[6]])])
 </script>
 
 <template>
@@ -42,7 +42,7 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       <AppSelect v-model="sort" :label="t('sort.label')" :options="sortOptions" />
     </div>
     <OfficialCouncilResults :county="county" />
-    <h2 class="atlas-section pt-4 font-semibold">{{ t('people.snapshotTitle') }}</h2>
+    <h2 class="atlas-section pt-4 font-semibold">{{ t('people.resultsTitle') }}</h2>
     <p class="text-sm text-muted-foreground" aria-live="polite">{{ t('people.matched',{n:people.length}) }}</p>
     <div v-if="!people.length" role="status" class="grid justify-items-center gap-2 rounded-xl border border-dashed p-8 text-center">
       <SearchX class="size-8 text-muted-foreground" aria-hidden="true" />
@@ -56,7 +56,7 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
         <TableBody>
           <TableRow v-for="(p,i) in people" :key="i">
             <TableCell>{{ p[0] }}</TableCell><TableCell>{{ p[1] }}</TableCell><TableCell class="font-semibold">{{ p[2] }}</TableCell>
-            <TableCell :style="{color:PARTY_COLORS[p[3]]}">{{ partyName(p[3]) }}</TableCell>
+            <TableCell :style="{color:PARTY_COLORS[p[3]]}">{{ p[7]??partyName(p[3]) }}</TableCell>
             <TableCell class="text-right tabular-nums">{{ fmt(p[4]) }}</TableCell><TableCell class="text-right tabular-nums">{{ p[5]===null?'—':p[5]+'%' }}</TableCell><TableCell>{{ p[6] }}</TableCell>
           </TableRow>
         </TableBody>

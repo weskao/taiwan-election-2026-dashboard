@@ -9,7 +9,7 @@ import {PARTY_COLORS,partyName} from '@/domain/parties'
 import {t} from '@/i18n'
 import {pct} from '@/domain/format'
 import type {Row} from '@/domain/model'
-import {sourceLinks} from '../../../relay/upstreams'
+import {councilSource} from '../../../relay/upstreams'
 const props=defineProps<{row:Row;seats:number[];counties:string[]}>()
 const selected=defineModel<number>({required:true})
 const emit=defineEmits<{people:[]}>()
@@ -39,6 +39,6 @@ const majority=computed(()=>Math.floor(props.row[1]/2)+1)
       </li>
     </ul>
     <Button variant="secondary" class="h-11 w-full" @click="emit('people')">{{ t('county.viewPeople') }}<ArrowRight aria-hidden="true" /></Button>
-    <a class="inline-flex min-h-11 items-center gap-1 text-sm text-primary underline-offset-4 hover:underline" :href="sourceLinks.council" target="_blank" rel="noopener">{{ t('county.sourceLink') }}<ExternalLink class="size-3.5" aria-hidden="true" /></a>
+    <a class="inline-flex min-h-11 items-center gap-1 text-sm text-primary underline-offset-4 hover:underline" :href="councilSource" target="_blank" rel="noopener">{{ t('county.sourceLink') }}<ExternalLink class="size-3.5" aria-hidden="true" /></a>
   </Card>
 </template>

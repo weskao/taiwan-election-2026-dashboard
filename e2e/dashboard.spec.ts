@@ -11,6 +11,7 @@ async function pick(page:Page,label:string,option:string){
 
 test.beforeEach(async ({page})=>{
  await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+ await page.route('**/api/source/council-*',r=>r.fulfill({status:503,body:'unavailable'}))
  await page.goto('/#/council')
 })
 
@@ -45,14 +46,14 @@ test('map first, 22 county paths, keyboard selection, charts and no horizontal o
  expect(await noOverflow(page)).toBe(true)
 })
 
-test('council live data is paused and sends no council requests',async({page})=>{
+test('refresh requests CEC council and mayor data and shows explicit coverage',async({page})=>{
  const keys:string[]=[]
  await page.route('**/api/source/**',r=>{keys.push(r.request().url().split('/').pop()!);return r.fulfill({status:503,body:'unavailable'})})
- await expect(page.getByRole('note')).toContainText('議員即時資料暫停：Poliwave 封鎖自動抓取，顯示內建快照')
+ await expect(page.getByRole('note')).toContainText('中選會選區已取得 0/221')
  await refresh(page)
  await expect(page.getByTestId('live-status')).toContainText('更新失敗')
- expect(keys.length).toBe(22)
- expect(keys.every(k=>/^mayor-\d+$/.test(k))).toBe(true)
+ await expect.poll(()=>keys.some(k=>/^council-3-\d+$/.test(k))).toBe(true)
+ expect(keys.filter(k=>/^mayor-\d+$/.test(k)).length).toBe(22)
 })
 
 test('refresh interval persists and a failed upstream preserves the snapshot',async({page})=>{
@@ -213,7 +214,7 @@ test('status pill is a 44px popover button: opens with interval and countdown, E
  await expect(dialog).toContainText('每 1 分鐘自動更新')
  await expect(dialog).toContainText(/下次更新\s*\d+ 秒/)
  await expect(dialog).toContainText('縣市長（中選會）')
- await expect(dialog).toContainText('議員即時資料暫停，顯示內建快照')
+ await expect(dialog).toContainText('中選會選區已取得')
  await expect(dialog).toContainText('背景靜默更新，數字自動調整，不影響瀏覽')
  await expect(dialog.getByRole('button',{name:'立即更新'})).toBeVisible()
  const {width:vw,height:vh}=page.viewportSize()!,box=(await dialog.boundingBox())!

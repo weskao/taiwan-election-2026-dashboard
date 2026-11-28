@@ -1,3 +1,26 @@
+## [0.3.0] - 2026-11-28
+
+### 🚀 Features
+
+- Share Election Atlas favicon and track final icon design
+
+### 🐛 Bug Fixes
+
+- **relay:** Use redirect manual so the Worker can reach CEC
+- **ui:** Consistently place mayor results before council across responsive layouts
+
+### 📚 Documentation
+
+- Add live site link to README
+
+### 🧪 Testing
+
+- Verify mayor-first display order across responsive navigation and summaries
+
+### ⚙️ Miscellaneous Tasks
+
+- Upgrade GitHub Actions to Node 24 versions
+- Ignore wrangler state and dev vars
 ## [0.2.0] - 2026-11-28
 
 ### 🚀 Features

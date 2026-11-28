@@ -2,7 +2,7 @@ import {readFile,writeFile,rename} from 'node:fs/promises'
 import {setTimeout as delay} from 'node:timers/promises'
 import {parseCecMayor,parseCecCouncil} from '../src/services/cecMayor.ts'
 import {mayorSeatCounts} from '../src/domain/model.ts'
-import {cecCodes,councilDistricts,mayorKeys,councilKeys,upstream} from '../relay/upstreams.ts'
+import {cecCodes,councilDistricts,councilKey,mayorKeys,councilKeys,upstream} from '../relay/upstreams.ts'
 const target=new URL('../public/data/cec.json',import.meta.url)
 const initial=JSON.parse(await readFile(new URL('../src/snapshot.json',import.meta.url),'utf8'))
 const previous=JSON.parse(await readFile(target,'utf8'))
@@ -11,7 +11,7 @@ const snapshot=structuredClone(previous)
 const collectedAt=new Date().toISOString()
 const failedKeys=[]
 let successes=0
-for(const key of [...mayorKeys,...councilKeys]){
+async function collect(key){
  const [,index,district]=key.split('-')
  const county=initial.rows[Number(index)][0]
  try{
@@ -19,10 +19,15 @@ for(const key of [...mayorKeys,...councilKeys]){
   if(!response.ok)throw Error('HTTP '+response.status)
   const html=await response.text()
   const record={collectedAt,result:district?parseCecCouncil(html,county,Number(district)):parseCecMayor(html,county)}
+  if(district&&record.result.seats!==councilDistricts.find(d=>councilKey(d)===key).seats)throw Error('District seat count does not match announcement')
   if(district)snapshot.council[cecCodes[Number(index)]+'-'+district]=record
   else snapshot.mayors[cecCodes[Number(index)]]=record
   successes++
  }catch(error){failedKeys.push(key);console.error(key,String(error))}
+}
+const keys=[...mayorKeys,...councilKeys]
+for(let i=0;i<keys.length;i+=2){
+ await Promise.all(keys.slice(i,i+2).map(collect))
  await delay(1000)
 }
 if(!successes)throw Error('No valid CEC results; previous snapshot left untouched')

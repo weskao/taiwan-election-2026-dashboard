@@ -49,6 +49,7 @@ const seatTotal=computed(()=>seats.value.reduce((a,b)=>a+b,0))
     </Card>
     <Card class="atlas-statistics min-w-0 gap-2 p-4">
       <h2 class="atlas-section-title">{{ t('council.national') }}</h2>
+      <p class="text-xs leading-relaxed text-muted-foreground">{{ t('council.coverage',{received:store.councilReceived,total:store.districtCount,complete:store.councilComplete}) }}</p>
       <div class="mx-auto w-full max-w-[280px]"><SeatDonut :values="seats" :labels="labels" :colors="PARTY_COLORS" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" /></div>
       <PartyLegend prefix="overview-series" :show-share="false" :values="seats" :labels="labels" :total="seatTotal" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" />
     </Card>

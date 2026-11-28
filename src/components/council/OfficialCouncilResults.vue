@@ -6,11 +6,11 @@ import {Button} from '@/components/ui/button'
 import {PARTY_COLORS} from '@/domain/parties'
 import {t} from '@/i18n'
 import {useElectionStore} from '@/stores/election'
-import {councilDistricts,upstream,sourceLinks} from '../../../relay/upstreams'
+import {councilDistricts,councilKey,upstream,councilSource} from '../../../relay/upstreams'
 const props=defineProps<{county:string}>()
 const store=useElectionStore()
 const index=computed(()=>store.counties.indexOf(props.county))
-const districts=computed(()=>councilDistricts.filter(d=>d.county===index.value).map(d=>({key:'council-'+d.county+'-'+d.district,n:d.district})))
+const districts=computed(()=>councilDistricts.filter(d=>d.county===index.value).map(d=>({key:councilKey(d),n:d.district})))
 const results=computed(()=>districts.value.flatMap(d=>{const result=store.councilResults[d.key];return result?[{...d,result}]:[]}))
 const expanded=ref(new Set<string>())
 watch(index,()=>{expanded.value=new Set()})
@@ -60,6 +60,6 @@ const elected=(d:typeof results.value[number])=>d.result.people.filter(p=>p.stat
         </div>
       </details>
     </template>
-    <a :href="sourceLinks.council" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 text-sm text-primary hover:underline">{{ t('people.officialSource') }}<ExternalLink class="size-3.5" aria-hidden="true" /></a>
+    <a :href="councilSource" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 text-sm text-primary hover:underline">{{ t('people.officialSource') }}<ExternalLink class="size-3.5" aria-hidden="true" /></a>
   </section>
 </template>

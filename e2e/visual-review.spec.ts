@@ -326,7 +326,7 @@ test('monitor note separates status and timestamps without clipping',async({page
  const fields=note.locator('dl > div')
  await expect(fields).toHaveCount(3)
  for(const label of ['最近嘗試','縣市長','議員'])await expect(note.locator('dt').filter({hasText:label})).toHaveCount(1)
- await expect(fields.last().locator('dd')).toContainText('即時資料暫停')
+ await expect(fields.last().locator('dd')).toContainText('中選會選區已取得')
  for(const field of await fields.all())expect(await field.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true)
  expect(await note.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true)
 })
@@ -336,7 +336,7 @@ test('sources presents readable sections and distinct source links',async({page}
  const article=page.getByTestId('sources-article')
  await expect(article.getByRole('heading',{level:1})).toHaveText('資料來源與方法')
  await expect(article.getByRole('heading',{level:2})).toHaveCount(3)
- for(const name of ['中央選舉委員會開票網站','中選會議員開票網站','GeoJSON 圖資'])await expect(article.getByRole('link',{name,exact:true})).toBeVisible()
+ for(const name of ['中央選舉委員會開票網站','中選會選區及名額公告','GeoJSON 圖資','返回總覽'])await expect(article.getByRole('link',{name,exact:true})).toBeVisible()
  for(const p of await article.locator('section p').all()){
    expect(await p.evaluate(el=>{const s=getComputedStyle(el);return parseFloat(s.lineHeight)>=parseFloat(s.fontSize)*1.5&&el.scrollWidth<=el.clientWidth+1})).toBe(true)
  }
