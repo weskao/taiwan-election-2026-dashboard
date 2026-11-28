@@ -135,7 +135,8 @@ test('national charts are interactive and mayor pending count matches the map',a
  const pending=page.getByTestId('series-control-4')
  await expect(pending).toBeVisible()
  const pendingPaths=await page.locator('path.county[fill="#a69b90"]').count()
- expect(Number(await pending.locator('.count').first().textContent())).toBe(pendingPaths)
+ // CountUp animates from 0 on mount; retry until it settles on the real count.
+ await expect(pending.locator('.count').first()).toHaveText(String(pendingPaths))
  await pick(page,'統計模式','含領先')
  await expect(pending.locator('.count').first()).toHaveText('0')
  expect(await noOverflow(page)).toBe(true)
