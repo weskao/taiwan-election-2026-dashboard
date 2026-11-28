@@ -1,5 +1,6 @@
 import config from '../config/sources.json' with {type:'json'}
 import initial from '../src/snapshot.json' with {type:'json'}
+import seed from '../public/data/cec.json' with {type:'json'}
 import {cecCodes,councilDistricts,councilKey,mayorKeys,councilKeys,upstream} from './upstreams.ts'
 import {parseCecMayor,parseCecCouncil} from '../src/services/cecMayor.ts'
 import {mayorSeatCounts} from '../src/domain/model.ts'
@@ -13,7 +14,6 @@ type Storage={get<T>(key:string):Promise<T|undefined>;put<T>(key:string,value:T)
 type Env={LIVE:{idFromName(name:string):unknown;get(id:unknown):{fetch(request:Request):Promise<Response>}};RATE_LIMIT:{limit(input:{key:string}):Promise<{success:boolean}>}}
 const settings=config.live
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, OPTIONS','X-Content-Type-Options':'nosniff','Access-Control-Expose-Headers':'X-Snapshot-Stale, Retry-After'}
-const empty=():CecSnapshot=>({schemaVersion:1,collectedAt:null,mayors:{},council:{},failedKeys:[],history:[]})
 export function liveBatch(cursor:number){
  const count=Math.min(settings.batchSize-mayorKeys.length,councilKeys.length)
  return {keys:[...mayorKeys,...Array.from({length:count},(_,i)=>councilKeys[(cursor+i)%councilKeys.length])],cursor:(cursor+count)%councilKeys.length}
@@ -23,7 +23,7 @@ export async function mapBounded<T>(items:readonly T[],limit:number,run:(item:T)
  await Promise.all(Array.from({length:Math.min(limit,items.length)},async()=>{while(index<items.length){const item=items[index++];await run(item)}}))
 }
 export async function collect(previous:CecSnapshot|undefined,cursor:number,ms:number){
- const snapshot=structuredClone(previous??empty()),batch=liveBatch(cursor),collectedAt=new Date(ms).toISOString()
+ const snapshot=structuredClone(previous??validateSnapshot(seed)),batch=liveBatch(cursor),collectedAt=new Date(ms).toISOString()
  let successes=0
  const failures=new Set(snapshot.failedKeys)
  await mapBounded(batch.keys,settings.concurrency,async key=>{
