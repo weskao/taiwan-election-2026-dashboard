@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CountUp from '@/components/common/CountUp.vue'
 import {computed} from 'vue'
 import {ArrowRight,ExternalLink} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
@@ -6,7 +7,7 @@ import {Card} from '@/components/ui/card'
 import AppSelect from '@/components/common/AppSelect.vue'
 import {PARTY_COLORS,partyName} from '@/domain/parties'
 import {t} from '@/i18n'
-import {fmt,pct} from '@/domain/format'
+import {pct} from '@/domain/format'
 import type {Row} from '@/domain/model'
 const props=defineProps<{row:Row;seats:number[];counties:string[]}>()
 const selected=defineModel<number>({required:true})
@@ -21,19 +22,19 @@ const majority=computed(()=>Math.floor(props.row[1]/2)+1)
     <AppSelect v-model="selected" :label="t('county.select')" :options="options" />
     <div class="flex items-end justify-between gap-2">
       <h3 data-inspector-heading tabindex="-1" class="font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ row[0] }}</h3>
-      <div class="atlas-detail-kpi leading-tight"><span class="count">{{ fmt(row[1]) }}</span><small class="ml-1 text-base text-muted-foreground">{{ t('unit.seat') }}</small></div>
+      <div class="atlas-detail-kpi leading-tight"><CountUp :value="row[1]" :replay-key="row[0]" /><small class="ml-1 text-base text-muted-foreground">{{ t('unit.seat') }}</small></div>
     </div>
     <div>
       <p class="mb-1.5 text-xs text-muted-foreground">{{ t('county.majority',{n:majority}) }}</p>
       <div class="relative flex h-3 overflow-hidden rounded-full bg-track">
-        <span v-for="(n,i) in seats" :key="i" class="h-full" :style="{width:pct(n,row[1]),background:PARTY_COLORS[i]}" />
+        <span v-for="(n,i) in seats" :key="row[0]+i" class="atlas-bar-fill h-full" :style="{width:pct(n,row[1]),background:PARTY_COLORS[i]}" />
         <span class="absolute inset-y-0 w-0.5 bg-foreground" :style="{left:pct(majority,row[1])}" :title="t('county.majorityTitle')" />
       </div>
     </div>
     <ul class="grid gap-1 text-sm">
       <li v-for="(n,i) in seats" :key="i" class="flex items-center justify-between gap-2">
         <span class="flex items-center gap-2"><i class="size-2.5 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ partyName(i) }}</span>
-        <b class="tabular-nums"><span class="count">{{ fmt(n) }}</span>{{ t('unit.seat') }} <small class="font-normal text-muted-foreground">{{ pct(n,row[1]) }}</small></b>
+        <b class="tabular-nums"><CountUp :value="n" :replay-key="row[0]" />{{ t('unit.seat') }} <small class="font-normal text-muted-foreground"><CountUp :value="n/row[1]*100" :decimals="1" suffix="%" :replay-key="row[0]" /></small></b>
       </li>
     </ul>
     <Button variant="secondary" class="h-11 w-full" @click="emit('people')">{{ t('county.viewPeople') }}<ArrowRight aria-hidden="true" /></Button>

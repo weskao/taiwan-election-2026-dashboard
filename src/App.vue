@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import {onMounted} from 'vue'
+import {onMounted,watchEffect} from 'vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import MonitorBar from '@/components/layout/MonitorBar.vue'
 import {useElectionStore} from '@/stores/election'
 import {t} from '@/i18n'
-const store=useElectionStore()
+import {useDisplayStore} from '@/stores/display'
+const store=useElectionStore(),display=useDisplayStore()
+watchEffect(()=>{document.documentElement.dataset.dataMotion=display.effectiveMotion?'on':'off'})
 onMounted(store.start)
 </script>
 
@@ -12,7 +14,7 @@ onMounted(store.start)
   <AppHeader />
   <!-- Phone bottom padding reserves the fixed tab bar (3.5rem + safe area) plus a gap, so nothing ends up under it. -->
   <main class="atlas-main mx-auto w-full max-w-[1600px] px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-4 md:px-6 md:pb-10">
-    <!-- No route transition: switching tabs shows the final UI immediately. -->
+    <!-- No route transition; only data presentation has an optional entrance animation. -->
     <RouterView />
 
     <MonitorBar class="mt-6" />

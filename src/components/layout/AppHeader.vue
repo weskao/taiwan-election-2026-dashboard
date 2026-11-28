@@ -2,6 +2,7 @@
 import {t} from '@/i18n'
 import {BookOpenText,Landmark,LayoutDashboard,Users,Vote} from '@lucide/vue'
 import StatusPopover from './StatusPopover.vue'
+import DisplaySettings from './DisplaySettings.vue'
 // Short labels so five equal-width phone tabs never clip at the screen edges.
 const links=[{to:'/overview',label:'tab.overview',icon:LayoutDashboard},{to:'/council',label:'tab.council',icon:Landmark},{to:'/mayor',label:'tab.mayor',icon:Vote},{to:'/people',label:'tab.people',icon:Users},{to:'/sources',label:'tab.sources',icon:BookOpenText}]
 </script>
@@ -18,7 +19,7 @@ const links=[{to:'/overview',label:'tab.overview',icon:LayoutDashboard},{to:'/co
           <component :is="l.icon" class="size-5 shrink-0 md:size-4" aria-hidden="true" /><span class="max-w-full truncate">{{ t(l.label) }}</span>
         </RouterLink>
       </nav>
-      <div class="ml-auto"><StatusPopover /></div>
+      <div class="ml-auto flex shrink-0 items-center gap-2"><StatusPopover /><DisplaySettings /></div>
     </div>
   </header>
 </template>

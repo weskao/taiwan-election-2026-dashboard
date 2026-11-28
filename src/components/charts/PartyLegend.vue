@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import CountUp from '@/components/common/CountUp.vue'
 import {PARTY_COLORS} from '@/domain/parties'
-import {fmt,pct} from '@/domain/format'
 import {t} from '@/i18n'
 withDefaults(defineProps<{values:number[];labels:string[];total:number;active:number|null;selected:number|null;prefix?:string;showShare?:boolean}>(),{prefix:'series-control',showShare:true})
 const emit=defineEmits<{preview:[number|null];select:[number]}>()
@@ -12,7 +12,7 @@ const emit=defineEmits<{preview:[number|null];select:[number]}>()
       class="series-row" :class="{'series-highlight':active===i}"
       @mouseenter="emit('preview',i)" @mouseleave="emit('preview',null)" @focus="emit('preview',i)" @blur="emit('preview',null)" @click="emit('select',i)">
       <span class="flex min-w-0 items-center gap-2"><i class="size-2.5 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ labels[i] }}</span></span>
-      <b class="whitespace-nowrap tabular-nums"><span class="count">{{ fmt(values[i]) }}</span><small class="ml-1 font-normal text-muted-foreground">{{ t('unit.seat') }}</small><small v-if="showShare" class="ml-2 font-normal text-muted-foreground"><span class="count">{{ pct(values[i],total) }}</span></small></b>
+      <b class="whitespace-nowrap tabular-nums"><CountUp :value="values[i]" /><small class="ml-1 font-normal text-muted-foreground">{{ t('unit.seat') }}</small><small v-if="showShare" class="ml-2 font-normal text-muted-foreground"><CountUp v-if="total" :value="values[i]/total*100" :decimals="1" suffix="%" /><span v-else class="count">—</span></small></b>
     </button>
   </div>
 </template>

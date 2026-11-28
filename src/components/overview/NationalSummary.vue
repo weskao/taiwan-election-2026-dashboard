@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CountUp from '@/components/common/CountUp.vue'
 import {computed,ref} from 'vue'
 import {Card} from '@/components/ui/card'
 import SeatDonut from '@/components/charts/SeatDonut.vue'
@@ -31,17 +32,17 @@ const seatTotal=computed(()=>seats.value.reduce((a,b)=>a+b,0))
     <Card class="atlas-statistics min-w-0 gap-3 p-4">
       <div class="flex items-baseline justify-between gap-2">
         <h2 class="atlas-section-title">{{ t('mayor.national') }}</h2>
-        <I18nT keypath="overview.done" tag="small" class="text-xs text-muted-foreground"><template #done><b class="text-foreground tabular-nums">{{ done }}</b></template><template #total>{{ store.data.mayors.length }}</template></I18nT>
+        <I18nT keypath="overview.done" tag="small" class="text-xs text-muted-foreground"><template #done><b class="text-foreground tabular-nums"><CountUp :value="done" /></b></template><template #total>{{ store.data.mayors.length }}</template></I18nT>
       </div>
       <ul class="grid gap-4 text-sm">
         <li v-for="i in [1,0,2,3]" :key="i" class="grid gap-1">
           <div class="flex items-center justify-between gap-2">
             <span class="flex min-w-0 items-center gap-1.5"><i class="size-2.5 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="truncate">{{ labels[i] }}</span></span>
-            <span class="whitespace-nowrap text-xs text-muted-foreground" :aria-label="t('overview.mayorAria',{confirmed:confirmed[i],leading:leading[i]})"><b class="text-sm text-foreground tabular-nums">{{ confirmed[i] }}</b> / {{ leading[i] }}</span>
+            <span class="whitespace-nowrap text-xs text-muted-foreground" :aria-label="t('overview.mayorAria',{confirmed:confirmed[i],leading:leading[i]})"><b class="text-sm text-foreground tabular-nums"><CountUp :value="confirmed[i]" /></b> / <CountUp :value="leading[i]" /></span>
           </div>
           <div class="relative h-2.5 overflow-hidden rounded-full bg-track" aria-hidden="true">
-            <span class="absolute inset-y-0 left-0 opacity-45" :style="{width:pct(leading[i],store.data.mayors.length),background:PARTY_COLORS[i]}" />
-            <span class="absolute inset-y-0 left-0" :style="{width:pct(confirmed[i],store.data.mayors.length),background:PARTY_COLORS[i]}" />
+            <span class="atlas-bar-fill absolute inset-y-0 left-0 opacity-45" :style="{width:pct(leading[i],store.data.mayors.length),background:PARTY_COLORS[i]}" />
+            <span class="atlas-bar-fill absolute inset-y-0 left-0" :style="{width:pct(confirmed[i],store.data.mayors.length),background:PARTY_COLORS[i]}" />
           </div>
         </li>
       </ul>
