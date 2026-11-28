@@ -6,6 +6,7 @@ import {Button} from '@/components/ui/button'
 import {Card} from '@/components/ui/card'
 import {Input} from '@/components/ui/input'
 import AppSelect from '@/components/common/AppSelect.vue'
+import Countdown from '@/components/common/Countdown.vue'
 import {validInterval} from '@/domain/model'
 import {useElectionStore} from '@/stores/election'
 const store=useElectionStore()
@@ -21,7 +22,7 @@ const apply=(n:number)=>store.setIntervalSeconds(n)
     <div class="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[auto_auto_auto_1fr]">
       <div class="flex items-center gap-3">
         <span class="grid size-11 place-items-center rounded-full bg-accent/40 text-primary"><Timer class="size-5" aria-hidden="true" /></span>
-        <div><p class="text-xs text-muted-foreground">{{ t('monitor.countdown') }}</p><b class="text-xl tabular-nums">{{ store.countdown }}</b></div>
+        <div><p class="text-xs text-muted-foreground">{{ t('monitor.countdown') }}</p><b class="text-xl"><Countdown /></b></div>
       </div>
       <div class="grid gap-1.5">
         <label for="interval" class="text-xs text-muted-foreground">{{ t('monitor.interval') }}</label>
@@ -35,12 +36,14 @@ const apply=(n:number)=>store.setIntervalSeconds(n)
           <Button variant="outline" class="h-11" :disabled="!canApply" @click="apply(custom)">{{ t('monitor.apply') }}</Button>
         </div>
       </div>
-      <Button class="h-11 justify-self-start lg:justify-self-end" :disabled="store.busy" @click="store.refresh">
-        <RefreshCw :class="{'animate-spin':store.busy}" aria-hidden="true" />{{ store.busy?t('monitor.refreshing'):t('monitor.refreshNow') }}
+      <!-- Neither disabled nor relabelled while busy (store.refresh ignores re-entry): a refresh must not dim or flash the UI. -->
+      <Button class="h-11 justify-self-start lg:justify-self-end" @click="store.refresh">
+        <RefreshCw aria-hidden="true" />{{ t('monitor.refreshNow') }}
       </Button>
     </div>
-    <div data-testid="monitor-note" aria-live="polite" class="rounded-lg border bg-background/40 px-3 py-2 text-sm">
-      {{ msg(store.message) }}
+    <div data-testid="monitor-note" class="rounded-lg border bg-background/40 px-3 py-2 text-sm">
+      <!-- Live region on the short status line only; it changes (and is announced) only when the status itself changes. -->
+      <p aria-live="polite">{{ msg(store.message) }}</p>
       <small class="mt-1 block text-xs text-muted-foreground">{{ t('monitor.note',{attempt:store.lastAttempt??t('status.neverAttempted'),mayor:store.mayorLast??t('status.neverUpdated')}) }}</small>
     </div>
   </Card>

@@ -2,7 +2,7 @@
 import {defineStore} from 'pinia'
 import {computed,ref} from 'vue'
 import initial from '@/snapshot.json'
-import {mayorSeatCounts,validInterval,type Mayor,type Mode,type Snapshot} from '@/domain/model'
+import {mayorSeatCounts,validInterval,type Mode,type Snapshot} from '@/domain/model'
 import {makePaths,type MapPath} from '@/domain/geo'
 import {now,summarize} from '@/domain/format'
 import {fetchSource} from '@/services/relay'
@@ -15,18 +15,19 @@ const STORAGE_KEY='election-refresh-seconds'
 export const useElectionStore=defineStore('election',()=>{
  const data=ref<Snapshot>(structuredClone(initial) as unknown as Snapshot)
  const mode=ref<Mode>(2),selected=ref(3)
- const interval=ref(60),next=ref(0),clock=ref(Date.now()),busy=ref(false)
- const mayorLast=ref<string|null>(null),lastAttempt=ref<string|null>(null)
+const interval=ref(60),resumeInterval=ref(60),next=ref(0),clock=ref(Date.now()),busy=ref(false)
+ const mayorLast=ref<string|null>(null),mayorLastAt=ref(0),mayorOk=ref<number|null>(null),mayorFail=ref(''),lastAttempt=ref<string|null>(null)
  // Text in state is a key (or key+params), compared by key and translated only when rendered.
  const liveState=ref('status.snapshot'),message=ref<Msg>({key:'status.message.snapshot'})
  const mapStatus=ref<Msg>({key:'map.status.notLoaded'}),paths=ref<MapPath[]>([])
  const history=ref<{t:number;v:number[]}[]>([])
  const counties=computed(()=>data.value.rows.map(r=>r[0]))
- const countdown=computed(()=>busy.value?t('status.updating'):interval.value===0?t('countdown.paused'):t('countdown.seconds',{n:Math.max(0,Math.ceil((next.value-clock.value)/1000))}))
+ // Never swaps to a busy label: the countdown only ever changes its own digits.
+ const countdown=computed(()=>interval.value===0?t('countdown.paused'):t('countdown.seconds',{n:Math.max(0,Math.ceil((next.value-clock.value)/1000))}))
 
  function setIntervalSeconds(n:number){
   if(!validInterval(n))return
-  interval.value=n;next.value=n?Date.now()+n*1000:0
+  interval.value=n;if(n)resumeInterval.value=n;next.value=n?Date.now()+n*1000:0
   try{localStorage.setItem(STORAGE_KEY,String(n))}catch{}
  }
 
@@ -39,17 +40,24 @@ export const useElectionStore=defineStore('election',()=>{
  // Council live data is paused: Poliwave blocks automated access, so only CEC mayor pages are fetched.
  async function refresh(){
   if(busy.value)return
-  busy.value=true;liveState.value='status.updating';lastAttempt.value=now()
+busy.value=true;lastAttempt.value=now()
+  // Only the very first attempt shows 更新中; later refreshes keep the previous status until the result is in.
+  if(liveState.value==='status.snapshot')liveState.value='status.updating'
   try{
    const results=await Promise.allSettled(counties.value.map((county,i)=>fetchSource('mayor-'+i).then(html=>parseCecMayor(html,county))))
-   const errors:{county:string;reason:string}[]=[],mayors:Mayor[]=[...data.value.mayors]
-   results.forEach((r,i)=>{if(r.status==='fulfilled')mayors[i]=r.value;else errors.push({county:counties.value[i],reason:errorText(r.reason)})})
-   if(errors.length<results.length){data.value.mayors=mayors;mayorLast.value=now()}
+   const errors:{county:string;reason:string}[]=[],mayors=data.value.mayors
+   results.forEach((r,i)=>{
+    if(r.status==='rejected')return void errors.push({county:counties.value[i],reason:errorText(r.reason)})
+    // Swap in only the tuples that changed, so untouched counties re-render nothing.
+    if(r.value.some((v,k)=>v!==mayors[i][k]))mayors[i]=r.value
+   })
+   // shortcut: the failure detail is translated when set, not when rendered; store raw errors if runtime locale switching is added.
+   mayorOk.value=results.length-errors.length;mayorFail.value=errors.length?summarize(errors):''
+   if(errors.length<results.length){mayorLast.value=now();mayorLastAt.value=Date.now()}
    // The trend only records complete rounds, never a mix of fresh and stale counties.
    if(!errors.length)history.value=[...history.value,{t:Date.now(),v:mayorSeatCounts(mayors,2)}].slice(-120)
    liveState.value=errors.length?'status.failed':'status.updated'
-   // shortcut: the failure detail is translated when set, not when rendered; store raw errors if runtime locale switching is added.
-   message.value=errors.length?{key:'status.message.failed',params:{detail:summarize(errors)}}:{key:'status.message.ok'}
+   message.value=errors.length?{key:'status.message.failed',params:{detail:mayorFail.value}}:{key:'status.message.ok'}
   }finally{busy.value=false;next.value=interval.value?Date.now()+interval.value*1000:0}
  }
 
@@ -64,5 +72,5 @@ export const useElectionStore=defineStore('election',()=>{
   if(n)void refresh()
  }
 
- return {data,mode,selected,interval,busy,mayorLast,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,refresh,start}
+ return {data,mode,selected,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,refresh,start}
 })

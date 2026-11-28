@@ -1,0 +1,48 @@
+<script setup lang="ts">
+import {t} from '@/i18n'
+import {computed} from 'vue'
+import {RefreshCw} from '@lucide/vue'
+import {Button} from '@/components/ui/button'
+import {Popover,PopoverContent,PopoverTrigger} from '@/components/ui/popover'
+import Countdown from '@/components/common/Countdown.vue'
+import {hhmm,intervalText} from '@/domain/format'
+import {useElectionStore} from '@/stores/election'
+const store=useElectionStore()
+const failed=computed(()=>store.liveState==='status.failed')
+const label=computed(()=>failed.value?t('status.failedShort'):store.liveState==='status.updated'&&store.mayorLastAt?t('status.updatedAt',{time:hhmm(store.mayorLastAt)}):t(store.liveState))
+const tone=computed(()=>failed.value?'bg-destructive':store.liveState==='status.updated'?'bg-[#8fce9b]':'bg-muted-foreground')
+const schedule=computed(()=>store.interval?t('popover.schedule',{interval:intervalText(store.interval)}):t('popover.paused'))
+const unlabel=(e:Event)=>(e.target as HTMLElement).querySelector('[role=dialog]')?.removeAttribute('aria-labelledby')
+const toggle=()=>store.setIntervalSeconds(store.interval?0:store.resumeInterval)
+</script>
+
+<template>
+  <Popover>
+    <PopoverTrigger as-child>
+      <Button variant="outline" data-testid="live-status" class="h-11 min-w-11 gap-2 rounded-full px-3 text-xs tabular-nums">
+        <i class="size-2 shrink-0 rounded-full" :class="tone" aria-hidden="true" />
+        <span class="truncate">{{ label }}</span>
+        <!-- The only busy cue: space is always reserved, it spins only while busy (and never under reduced motion). -->
+        <RefreshCw class="size-3.5 shrink-0 text-muted-foreground" :class="{'motion-safe:animate-spin':store.busy}" aria-hidden="true" />
+      </Button>
+    </PopoverTrigger>
+    <!-- Reka hard-wires aria-labelledby to the trigger (the changing status text) and wins over any attr, so drop it and let the fixed aria-label name the dialog. -->
+    <PopoverContent :aria-label="t('popover.title')" align="end" :collision-padding="16" class="w-80 max-w-[calc(100vw-32px)] gap-3 text-sm tabular-nums" @open-auto-focus="unlabel">
+      <div class="grid gap-3">
+        <p class="font-semibold">{{ schedule }}<small class="ml-2 font-normal text-muted-foreground">{{ store.interval===60?'':t('popover.defaultHint') }}</small></p>
+        <dl class="grid gap-1.5">
+          <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.lastSuccess') }}</dt><dd>{{ store.mayorLast??t('status.neverUpdated') }}</dd></div>
+          <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.next') }}</dt><dd><Countdown /></dd></div>
+          <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.mayor') }}</dt><dd>{{ store.mayorOk===null?t('popover.mayorNever'):t('popover.mayorOk',{ok:store.mayorOk,total:store.counties.length}) }}</dd></div>
+          <p class="text-xs text-destructive empty:hidden">{{ store.mayorFail }}</p>
+          <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.council') }}</dt><dd class="text-right">{{ t('popover.councilPaused') }}</dd></div>
+        </dl>
+        <p class="text-xs text-muted-foreground">{{ t('popover.silent') }}</p>
+        <div class="flex gap-2">
+          <Button class="h-11 flex-1" @click="store.refresh">{{ t('monitor.refreshNow') }}</Button>
+          <Button variant="outline" class="h-11 flex-1" @click="toggle">{{ store.interval?t('monitor.pause'):t('popover.resume') }}</Button>
+        </div>
+      </div>
+    </PopoverContent>
+  </Popover>
+</template>

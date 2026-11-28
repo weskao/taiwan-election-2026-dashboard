@@ -19,17 +19,22 @@
   },
   "status": {
     "snapshot": "歷史快照", "updating": "更新中", "updated": "已更新", "failed": "部分或全部更新失敗",
-    "neverUpdated": "未成功更新", "neverAttempted": "尚未嘗試",
+    "neverUpdated": "未成功更新", "neverAttempted": "尚未嘗試", "failedShort": "更新失敗", "updatedAt": "已更新 {time}",
     "message": {
       "snapshot": "內建快照尚未獨立核對；正式結果以中選會公告為準。",
       "ok": "中選會開票資料抓取成功並通過一致性檢查；正式結果以中選會公告為準。",
       "failed": "{detail}。失敗縣市保留上一份資料。"
     }
   },
-  "countdown": {"paused": "已暫停", "seconds": "{n} 秒"},
+  "countdown": {"paused": "已暫停", "seconds": "{n} 秒", "minutes": "{n} 分鐘"},
+  "popover": {
+    "title": "更新資訊", "schedule": "每 {interval}自動更新", "paused": "已暫停自動更新", "defaultHint": "預設每 1 分鐘",
+    "lastSuccess": "最後成功更新", "next": "下次更新", "mayor": "縣市長（中選會）", "mayorOk": "{ok}/{total} 縣市成功", "mayorNever": "尚未更新",
+    "council": "議員", "councilPaused": "即時資料暫停，顯示內建快照", "silent": "背景靜默更新，數字自動調整，不影響瀏覽", "resume": "繼續"
+  },
   "monitor": {
     "region": "資料更新設定", "countdown": "下次抓取倒數", "interval": "更新頻率", "default": "預設每 1 分鐘自動更新",
-    "custom": "自訂秒數（30–3600）", "apply": "套用", "pause": "暫停", "refreshing": "更新中…", "refreshNow": "立即更新",
+    "custom": "自訂秒數（30–3600）", "apply": "套用", "pause": "暫停","refreshNow": "立即更新",
     "note": "最近嘗試：{attempt} · 縣市長：{mayor} · 議員：即時資料暫停"
   },
   "error": {

@@ -67,6 +67,10 @@ test('refresh interval persists and a failed upstream preserves the snapshot',as
 
 test('source-wide 403 is explained once and the 1-minute default is hinted',async({page})=>{
  await expect(page.locator('#monitor')).toContainText('預設每 1 分鐘自動更新')
+ await page.getByTestId('live-status').click()
+ await expect(page.getByRole('dialog',{name:'更新資訊'})).toContainText('預設每 1 分鐘')
+ await page.keyboard.press('Escape')
+ await expect(page.getByRole('dialog',{name:'更新資訊'})).toBeHidden()
  await page.route('**/api/source/**',r=>r.fulfill({status:403,body:'blocked'}))
  await refresh(page)
  const note=page.getByTestId('monitor-note')
@@ -83,10 +87,10 @@ test('validated CEC fragments update every county and feed the trend',async({pag
  await nav(page,'縣市長')
  await expect(page.getByTestId('trend-empty')).toBeVisible()
  await refresh(page)
- await expect(page.getByTestId('live-status')).toHaveText('已更新')
+ await expect(page.getByTestId('live-status')).toContainText(/^已更新 \d\d:\d\d/)
  await expect(page.getByTestId('trend-empty')).toContainText('目前 1 筆')
  await refresh(page)
- await expect(page.getByTestId('live-status')).toHaveText('已更新')
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
  await expect(page.getByTestId('trend').locator('polyline')).toHaveCount(5)
  await expect(page.getByTestId('race').first()).toContainText('測試甲')
  await expect(page.getByTestId('race').first()).toContainText('開票完成・最高票')
@@ -189,4 +193,105 @@ test('floating county card follows hover, pins on click, closes on Esc and outsi
  await page.getByRole('heading',{level:1}).click()
  await expect(card).toBeHidden()
  expect(await noOverflow(page)).toBe(true)
+})
+
+test('status pill is a 44px popover button: opens with interval and countdown, Esc and a second click close and refocus',async({page})=>{
+ const pill=page.getByTestId('live-status')
+ await expect(pill).toHaveAttribute('aria-haspopup','dialog')
+ await expect(pill).toHaveAttribute('aria-expanded','false')
+ expect((await pill.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+ await pill.click()
+ const dialog=page.getByRole('dialog',{name:'更新資訊'})
+ await expect(dialog).toBeVisible()
+ await expect(pill).toHaveAttribute('aria-expanded','true')
+ await expect(dialog).toContainText('已暫停自動更新')
+ await dialog.getByRole('button',{name:'繼續'}).click()
+ await expect(dialog).toContainText('每 1 分鐘自動更新')
+ await expect(dialog).toContainText(/下次更新\s*\d+ 秒/)
+ await expect(dialog).toContainText('縣市長（中選會）')
+ await expect(dialog).toContainText('議員即時資料暫停，顯示內建快照')
+ await expect(dialog).toContainText('背景靜默更新，數字自動調整，不影響瀏覽')
+ await expect(dialog.getByRole('button',{name:'立即更新'})).toBeVisible()
+ const {width:vw,height:vh}=page.viewportSize()!,box=(await dialog.boundingBox())!
+ expect(box.x).toBeGreaterThanOrEqual(0)
+ expect(box.y).toBeGreaterThanOrEqual(0)
+ expect(box.x+box.width).toBeLessThanOrEqual(vw)
+ expect(box.y+box.height).toBeLessThanOrEqual(vh)
+ expect(await noOverflow(page)).toBe(true)
+ await page.keyboard.press('Escape')
+ await expect(dialog).toBeHidden()
+ await expect(pill).toBeFocused()
+ await pill.click()
+ await expect(dialog).toBeVisible()
+ await pill.click()
+ await expect(dialog).toBeHidden()
+ await expect(pill).toBeFocused()
+ expect(await noOverflow(page)).toBe(true)
+})
+
+// Timer-driven refreshes: a fake clock jumps past the 60 s interval, with no click that could dismiss a pinned card.
+async function liveRefreshSetup(page:Page,body:(i:number)=>{status:number;body:string}){
+ await page.clock.install()
+ await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','60'))
+ await page.route('**/api/source/mayor-*',r=>{
+  const res=body(Number(r.request().url().split('mayor-').pop()))
+  return r.fulfill({status:res.status,contentType:'text/html',body:res.body})
+ })
+ await page.reload()
+ await expect(page.getByTestId('live-status')).toContainText(/^已更新/)
+}
+
+test('an open status popover survives a refresh and updates in place',async({page})=>{
+ let ok=true
+ await liveRefreshSetup(page,i=>ok?{status:200,body:cecFragment({county:countyNames[i],candidates:[['測試甲',120000,'60.00','民主進步黨'],['測試乙',80000,'40.00','中國國民黨']]})}:{status:503,body:'unavailable'})
+ await page.getByTestId('live-status').click()
+ const dialog=page.getByRole('dialog',{name:'更新資訊'})
+ await expect(dialog).toContainText('22/22 縣市成功')
+ ok=false
+ await page.clock.fastForward(61_000)
+ await expect(dialog).toBeVisible()
+ await expect(dialog).toContainText('0/22 縣市成功')
+ await expect(dialog).toContainText('HTTP 503（22 項）')
+ await expect(page.getByTestId('live-status')).toContainText('更新失敗')
+})
+
+test('a background refresh swaps numbers in place: no skeleton, no count-up, pinned card and selection persist',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ let tied=false
+ const fixture=(i:number)=>tied&&i===3
+  ?cecFragment({county:countyNames[i],candidates:[['測試甲',70000,'35.00','民主進步黨'],['測試乙',130000,'65.00','中國國民黨']]})
+  :cecFragment({county:countyNames[i],candidates:[['測試甲',120000,'60.00','民主進步黨'],['測試乙',80000,'40.00','中國國民黨']]})
+ await liveRefreshSetup(page,i=>({status:200,body:fixture(i)}))
+ await expect(page.getByTestId('national-total').locator('.count')).toHaveText('919')
+ await nav(page,'縣市長')
+ await expect(page.getByTestId('race')).toHaveCount(22)
+ const canHover=await page.evaluate(()=>matchMedia('(hover: hover)').matches)
+ const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
+ if(canHover){await county.click();await expect(page.getByRole('dialog',{name:'臺中市 縣市資訊'})).toBeVisible()}
+ await expect(county).toHaveAttribute('aria-pressed','true')
+ await page.evaluate(()=>window.scrollTo(0,150))
+ // Record every text any counter ever shows, and tag DOM nodes to prove nothing is re-created.
+ const before=await page.evaluate(()=>{
+  const w=window as any,main=document.querySelector('main')!,els=[...main.querySelectorAll('.count')]
+  w.__els=els;w.__seen=els.map(e=>new Set([e.textContent]));w.__nodes=[document.querySelector('[data-testid=map]'),document.querySelector('path.county'),document.querySelector('[data-testid=race]')]
+  new MutationObserver(()=>els.forEach((e,i)=>w.__seen[i].add(e.textContent))).observe(main,{subtree:true,childList:true,characterData:true})
+  return {texts:els.map(e=>e.textContent),scroll:scrollY}
+ })
+ tied=true
+ await page.clock.fastForward(61_000)
+ await expect(page.getByTestId('race').nth(3)).toContainText('130,000')
+ await expect(page.getByTestId('race').nth(3)).toContainText('測試乙')
+ const after=await page.evaluate(()=>{
+  const w=window as any
+  return {texts:w.__els.map((e:Element)=>e.textContent),seen:w.__seen.map((s:Set<string>)=>[...s]),scroll:scrollY,
+   same:[document.querySelector('[data-testid=map]'),document.querySelector('path.county'),document.querySelector('[data-testid=race]')].every((n,i)=>n===w.__nodes[i])}
+ })
+ expect(after.texts).not.toEqual(before.texts)
+ after.seen.forEach((seen:string[],i:number)=>{for(const t of seen)expect([before.texts[i],after.texts[i]]).toContain(t)})
+ expect(after.same).toBe(true)
+ expect(after.scroll).toBe(before.scroll)
+ await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0)
+ await expect(page.getByTestId('national-total').locator('.count')).toHaveText('22')
+ await expect(county).toHaveAttribute('aria-pressed','true')
+ if(canHover)await expect(page.getByRole('dialog',{name:'臺中市 縣市資訊'})).toBeVisible()
 })
