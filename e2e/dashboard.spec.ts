@@ -1,4 +1,7 @@
 import {test,expect,type Page} from '@playwright/test'
+import {cecCodes} from '../relay/upstreams'
+import {parseCecMayor} from '../src/services/cecMayor'
+import {mayorSeatCounts} from '../src/domain/model'
 import {cecFragment} from '../tests/fixtures/cecFragment.mjs'
 
 const noOverflow=(page:Page)=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)
@@ -11,7 +14,6 @@ async function pick(page:Page,label:string,option:string){
 
 test.beforeEach(async ({page})=>{
  await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
- await page.route('**/api/source/council-*',r=>r.fulfill({status:503,body:'unavailable'}))
  await page.goto('/#/council')
 })
 
@@ -46,14 +48,16 @@ test('map first, 22 county paths, keyboard selection, charts and no horizontal o
  expect(await noOverflow(page)).toBe(true)
 })
 
-test('refresh requests CEC council and mayor data and shows explicit coverage',async({page})=>{
- const keys:string[]=[]
- await page.route('**/api/source/**',r=>{keys.push(r.request().url().split('/').pop()!);return r.fulfill({status:503,body:'unavailable'})})
+test('refresh requests exactly one static snapshot and never calls an upstream relay',async({page})=>{
+ const upstream:string[]=[]
+ let snapshots=0
+ await page.route('**/api/source/**',r=>{upstream.push(r.request().url());return r.abort()})
+ await page.route('**/data/cec.json',r=>{snapshots++;return r.fulfill({status:503,body:'unavailable'})})
  await expect(page.getByRole('note')).toContainText('中選會選區已取得 0/221')
  await refresh(page)
  await expect(page.getByTestId('live-status')).toContainText('更新失敗')
- await expect.poll(()=>keys.some(k=>/^council-3-\d+$/.test(k))).toBe(true)
- expect(keys.filter(k=>/^mayor-\d+$/.test(k)).length).toBe(22)
+ expect(snapshots).toBe(1)
+ expect(upstream).toHaveLength(0)
 })
 
 test('refresh interval persists and a failed upstream preserves the snapshot',async({page})=>{
@@ -61,32 +65,41 @@ test('refresh interval persists and a failed upstream preserves the snapshot',as
  await expect.poll(()=>page.evaluate(()=>localStorage.getItem('election-refresh-seconds'))).toBe('30')
  await pick(page,'更新頻率','暫停')
  await expect.poll(()=>page.evaluate(()=>localStorage.getItem('election-refresh-seconds'))).toBe('0')
- await page.route('**/api/source/**',r=>r.fulfill({status:503,body:'unavailable'}))
+ await page.route('**/data/cec.json',r=>r.fulfill({status:503,body:'unavailable'}))
  await refresh(page)
  await expect(page.getByTestId('live-status')).toContainText('更新失敗')
- await expect(page.getByTestId('monitor-note')).toContainText('HTTP 503（22 項）')
+ await expect(page.getByTestId('monitor-note')).toContainText('HTTP 503')
  await expect(page.locator('path.county')).toHaveCount(22)
 })
 
 test('source-wide 403 is explained once and the 1-minute default is hinted',async({page})=>{
- await expect(page.locator('#monitor')).toContainText('預設每 1 分鐘自動更新')
+ await expect(page.locator('#monitor')).toContainText('預設每 1 小時檢查')
  await page.getByTestId('live-status').click()
- await expect(page.getByRole('dialog',{name:'更新資訊'})).toContainText('預設每 1 分鐘')
+ await expect(page.getByRole('dialog',{name:'更新資訊'})).toContainText('預設每 1 小時')
  await page.keyboard.press('Escape')
  await expect(page.getByRole('dialog',{name:'更新資訊'})).toBeHidden()
- await page.route('**/api/source/**',r=>r.fulfill({status:403,body:'blocked'}))
+ await page.route('**/data/cec.json',r=>r.fulfill({status:403,body:'blocked'}))
  await refresh(page)
  const note=page.getByTestId('monitor-note')
- await expect(note).toContainText('資料來源拒絕自動抓取（HTTP 403）（22 項）')
+ await expect(note).toContainText('HTTP 403')
  expect((await note.textContent())!.split('HTTP 403').length).toBe(2)
 })
 
 const countyNames=['臺北市','新北市','桃園市','臺中市','臺南市','高雄市','宜蘭縣','新竹縣','苗栗縣','彰化縣','南投縣','雲林縣','嘉義縣','屏東縣','臺東縣','花蓮縣','澎湖縣','基隆市','新竹市','嘉義市','金門縣','連江縣']
-test('validated CEC fragments update every county and feed the trend',async({page})=>{
- await page.route('**/api/source/mayor-*',r=>{
-  const i=Number(r.request().url().split('mayor-').pop())
-  return r.fulfill({status:200,contentType:'text/html',body:cecFragment({county:countyNames[i],candidates:[['測試乙',80000,'40.00','中國國民黨'],['測試甲',120000,'60.00','民主進步黨']]})})
+async function mockMayorSnapshots(page:Page,body:(i:number)=>{status:number;body:string}){
+ const history:{t:number;v:number[]}[]=[]
+ await page.route('**/data/cec.json',r=>{
+  const items=countyNames.map((_,i)=>body(i))
+  if(items.some(item=>item.status!==200))return r.fulfill({status:503,body:'unavailable'})
+  const results=items.map((item,i)=>parseCecMayor(item.body,countyNames[i]))
+  const t=Date.UTC(2026,10,28)+history.length*86400000
+  const collectedAt=new Date(t).toISOString()
+  history.push({t,v:mayorSeatCounts(results,2)})
+  return r.fulfill({json:{schemaVersion:1,collectedAt,mayors:Object.fromEntries(cecCodes.map((code,i)=>[code,{collectedAt,result:results[i]}])),council:{},failedKeys:[],history}})
  })
+}
+test('validated CEC snapshots update every county and feed the trend',async({page})=>{
+ await mockMayorSnapshots(page,i=>({status:200,body:cecFragment({county:countyNames[i],candidates:[['測試乙',80000,'40.00','中國國民黨'],['測試甲',120000,'60.00','民主進步黨']]})}))
  await nav(page,'縣市長')
  await expect(page.getByTestId('trend-empty')).toBeVisible()
  await refresh(page)
@@ -211,7 +224,7 @@ test('status pill is a 44px popover button: opens with interval and countdown, E
  await expect(pill).toHaveAttribute('aria-expanded','true')
  await expect(dialog).toContainText('已暫停自動更新')
  await dialog.getByRole('button',{name:'繼續'}).click()
- await expect(dialog).toContainText('每 1 分鐘自動更新')
+ await expect(dialog).toContainText('每 1 小時自動更新')
  await expect(dialog).toContainText(/下次更新\s*\d+ 秒/)
  await expect(dialog).toContainText('縣市長（中選會）')
  await expect(dialog).toContainText('中選會選區已取得')
@@ -238,10 +251,7 @@ test('status pill is a 44px popover button: opens with interval and countdown, E
 async function liveRefreshSetup(page:Page,body:(i:number)=>{status:number;body:string}){
  await page.clock.install()
  await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','60'))
- await page.route('**/api/source/mayor-*',r=>{
-  const res=body(Number(r.request().url().split('mayor-').pop()))
-  return r.fulfill({status:res.status,contentType:'text/html',body:res.body})
- })
+ await mockMayorSnapshots(page,body)
  await page.reload()
  await expect(page.getByTestId('live-status')).toContainText(/^已更新/)
 }
@@ -256,7 +266,7 @@ test('an open status popover survives a refresh and updates in place',async({pag
  await page.clock.fastForward(61_000)
  await expect(dialog).toBeVisible()
  await expect(dialog).toContainText('0/22 縣市成功')
- await expect(dialog).toContainText('HTTP 503（22 項）')
+ await expect(dialog).toContainText('HTTP 503')
  await expect(page.getByTestId('live-status')).toContainText('更新失敗')
 })
 
@@ -305,10 +315,7 @@ test('a background refresh swaps numbers in place: no skeleton, no count-up, pin
 
 // Inspect an older observation while new complete rounds arrive. The cursor must not jump.
 test('trend inspection persists across refresh and can return to latest',async({page})=>{
- await page.route('**/api/source/mayor-*',r=>{
-  const i=Number(r.request().url().split('mayor-').pop())
-  return r.fulfill({status:200,contentType:'text/html',body:cecFragment({county:countyNames[i],candidates:[['測試乙',80000,'40.00','中國國民黨'],['測試甲',120000,'60.00','民主進步黨']]})})
- })
+ await mockMayorSnapshots(page,i=>({status:200,body:cecFragment({county:countyNames[i],candidates:[['測試乙',80000,'40.00','中國國民黨'],['測試甲',120000,'60.00','民主進步黨']]})}))
  await nav(page,'縣市長')
  await refresh(page)
  await expect(page.getByTestId('trend-empty')).toContainText('目前 1 筆')

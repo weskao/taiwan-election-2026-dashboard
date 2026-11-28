@@ -27,3 +27,6 @@
 - 同時呈現縣市長與議員的導覽、摘要、詳情、篩選及說明一律縣市長在前、議員在後；保留單一視角功能與原資料，避免 CSS order 造成視覺及鍵盤順序不一致。
 
 - 選舉資料唯一外部來源為中央選舉委員會。議員選區名額依公告核對；未取得或無官方註記不可推算當選。選區失敗保留上次成功官方結果，不混入舊第三方快照。
+
+- Use English for new code, identifiers, comments, and engineering documentation; localized UI strings and original source data are exceptions.
+- Centralize external source URLs in config/sources.json. Only the daily collector may request CEC results; the browser reads the published static snapshot. Preserve last valid observations and never infer missing results.
