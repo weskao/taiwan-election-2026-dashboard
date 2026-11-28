@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {onMounted,watchEffect} from 'vue'
+import {version} from '../package.json'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import MonitorBar from '@/components/layout/MonitorBar.vue'
 import {useElectionStore} from '@/stores/election'
@@ -18,6 +19,9 @@ onMounted(store.start)
     <RouterView />
 
     <MonitorBar class="mt-6" />
-    <footer class="mt-6 text-center text-xs text-muted-foreground">{{ t('app.footer') }}</footer>
+    <footer class="mt-6 flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1 text-center text-xs text-muted-foreground">
+      <span>{{ t('app.footer') }}</span>
+      <span data-testid="app-version" class="shrink-0 whitespace-nowrap tabular-nums" :aria-label="t('app.version',{version})">v{{ version }}</span>
+    </footer>
   </main>
 </template>
