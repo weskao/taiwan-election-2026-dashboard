@@ -102,7 +102,7 @@
 .atlas-national-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; min-width: 0; }
 .atlas-kpi { font-size: clamp(2.5rem, 4.5vw, 3.75rem); letter-spacing: -.045em; }
 .count, .tabular-nums { font-family: var(--font-data); font-variant-numeric: tabular-nums slashed-zero; }
-.atlas-header { backdrop-filter: blur(12px); }
+.atlas-header { background-color: var(--background); } /* no backdrop-filter on a fixed-nav ancestor */
 .atlas-header-inner, .atlas-main { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
 .atlas-nav-link { position: relative; }
 .atlas-nav-link[aria-current="page"]::after { content: ""; position: absolute; inset-inline: 28%; bottom: 3px; height: 2px; background: var(--primary); border-radius: 2px; }
@@ -110,13 +110,13 @@
 .series-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 44px; min-width: 0; padding: .5rem .25rem; font-size: .875rem; text-align: left; border-bottom: 1px solid var(--border); cursor: pointer; transition: background-color 160ms var(--ease), color 160ms var(--ease); }
 .series-row:last-child { border-bottom: 0; }
 .series-row:hover, .series-row.series-highlight { background: var(--secondary); }
-.series-row[aria-pressed="true"] { box-shadow: inset 2px 0 var(--primary); padding-left: .5rem; }
+.series-row[aria-pressed="true"] { box-shadow: inset 2px 0 var(--primary); }
 .series-row b { font-size: .875rem; }
 .atlas-columns { height: clamp(13rem, 34vw, 18rem); }
 .donut-segment.emphasized { animation: series-emphasis 240ms var(--ease) both; }
 @keyframes series-emphasis { from { filter: brightness(1); } to { filter: brightness(1.15); } }
 .series-active .count { color: var(--primary); }
-[data-testid="chart-selection"] .count { transition: color 180ms var(--ease); }
+.donut-value { display: inline-block; transition: color 180ms var(--ease); }
 .trend-marker.trend-inspecting { animation: trend-focus 180ms var(--ease) both; }
 @keyframes trend-focus { from { opacity: .45; } to { opacity: 1; } }
 [data-slot="table"] tbody tr:nth-child(even) { background: color-mix(in srgb, var(--card) 40%, transparent); }
@@ -133,5 +133,18 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .donut-segment.emphasized, .trend-marker.trend-inspecting { animation: none; }
-  [data-testid="chart-selection"] .count, .series-row { transition: none; }
+  .donut-value, .series-row { transition: none; }
+}
+
+/* Compact electoral comparison rows: content, not repeated raised cards. */
+.atlas-race { min-width: 0; border-top: 1px solid var(--border); padding-block: 1rem; }
+.atlas-race h3 { line-height: 1.35; }
+.atlas-vote-track { height: .5rem; border-radius: 999px; background: var(--track); overflow: hidden; }
+.atlas-vote-track > span { display: block; height: 100%; border-radius: inherit; }
+.atlas-status-content { max-height: min(80dvh, var(--reka-popover-content-available-height, 80dvh)); overflow-y: auto; overscroll-behavior: contain; }
+.atlas-trend-chart { cursor: crosshair; touch-action: manipulation; }
+.atlas-trend-chart text { font-family: var(--font-data); font-size: 12px; }
+.atlas-detail-kpi { font-size: clamp(1.5rem, 3.2vw, 2.25rem); overflow-wrap: anywhere; }
+@media (max-width: 767px) and (max-height: 500px) {
+  .atlas-header-inner { height: 3.25rem; }
 }

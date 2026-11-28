@@ -21,7 +21,7 @@ const majority=computed(()=>Math.floor(props.row[1]/2)+1)
     <AppSelect v-model="selected" :label="t('county.select')" :options="options" />
     <div class="flex items-end justify-between gap-2">
       <h3 data-inspector-heading tabindex="-1" class="font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ row[0] }}</h3>
-      <div class="font-serif text-4xl leading-none"><span class="count">{{ fmt(row[1]) }}</span><small class="ml-1 text-base text-muted-foreground">{{ t('unit.seat') }}</small></div>
+      <div class="atlas-detail-kpi leading-tight"><span class="count">{{ fmt(row[1]) }}</span><small class="ml-1 text-base text-muted-foreground">{{ t('unit.seat') }}</small></div>
     </div>
     <div>
       <p class="mb-1.5 text-xs text-muted-foreground">{{ t('county.majority',{n:majority}) }}</p>

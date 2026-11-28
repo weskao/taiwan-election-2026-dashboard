@@ -235,7 +235,8 @@
     "empty": "點選地圖上的縣市，查看議員席次與縣市長開票。",
     "done": "開票完成 {done} / {total}",
     "mayorAria": "確定 {confirmed}，含領先 {leading}",
-    "mayorNote": "確定 / 含領先：實色為開票完成，淡色為目前領先。"
+    "mayorNote": "確定 / 含領先：實色為開票完成，淡色為目前領先。",
+    "chooseCounty": "尚未選擇縣市"
   },
   "county": {
     "details": "縣市詳情",
@@ -265,7 +266,10 @@
   "trend": {
     "aria": "{title}時間序列",
     "viewLog": "查看更新紀錄",
-    "empty": "等待至少兩次完整成功更新（目前 {n} 筆）。"
+    "empty": "等待至少兩次完整成功更新（目前 {n} 筆）。",
+    "latest": "回到最新紀錄",
+    "following": "目前顯示最新成功更新的紀錄。",
+    "inspecting": "正在查看歷史紀錄；新資料不會移動目前選取的時間點。"
   },
   "ranks": {
     "title": "各縣市席次比較",
