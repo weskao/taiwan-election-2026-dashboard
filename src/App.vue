@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import {onMounted,watchEffect} from 'vue'
+// Named import: only the version string is bundled, not the rest of package.json.
+import {version} from '../package.json'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import MonitorBar from '@/components/layout/MonitorBar.vue'
 import {useElectionStore} from '@/stores/election'
 import {t} from '@/i18n'
 import {useDisplayStore} from '@/stores/display'
-// Named import: only the version string is bundled, not the rest of package.json.
-import {version} from '../package.json'
 const store=useElectionStore(),display=useDisplayStore()
 watchEffect(()=>{document.documentElement.dataset.dataMotion=display.effectiveMotion?'on':'off'})
 onMounted(store.start)
@@ -20,6 +20,9 @@ onMounted(store.start)
     <RouterView />
 
     <MonitorBar class="mt-6" />
-    <footer class="mt-6 text-center text-xs text-muted-foreground">{{ t('app.footer') }} · <span data-testid="app-version" class="whitespace-nowrap">{{ t('app.version',{version}) }}</span></footer>
+    <footer class="mt-6 flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1 text-center text-xs text-muted-foreground">
+      <span>{{ t('app.footer') }}</span>
+      <span data-testid="app-version" class="shrink-0 whitespace-nowrap tabular-nums" :aria-label="t('app.versionLabel',{version})">{{ t('app.version',{version}) }}</span>
+    </footer>
   </main>
 </template>

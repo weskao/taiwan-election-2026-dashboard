@@ -10,6 +10,11 @@ import Countdown from '@/components/common/Countdown.vue'
 import {validInterval} from '@/domain/model'
 import {useElectionStore} from '@/stores/election'
 const store=useElectionStore()
+const statusFields=computed(()=>[
+ {label:t('monitor.lastAttempt'),value:store.lastAttempt??t('status.neverAttempted'),numeric:!!store.lastAttempt},
+ {label:t('popover.mayor'),value:store.mayorLast??t('status.neverUpdated'),numeric:!!store.mayorLast},
+ {label:t('popover.council'),value:t('popover.councilPaused'),numeric:false}
+])
 const custom=ref(60)
 const options=computed(()=>[...new Set([0,30,60,120,300,600,store.interval])].sort((a,b)=>a-b).map(n=>[n,n?t('countdown.seconds',{n}):t('monitor.pause')] as const))
 const canApply=computed(()=>validInterval(custom.value)&&custom.value!==0)
@@ -41,10 +46,15 @@ const apply=(n:number)=>store.setIntervalSeconds(n)
         <RefreshCw aria-hidden="true" />{{ t('monitor.refreshNow') }}
       </Button>
     </div>
-    <div data-testid="monitor-note" class="rounded-lg border bg-background/40 px-3 py-2 text-sm">
-      <!-- Live region on the short status line only; it changes (and is announced) only when the status itself changes. -->
-      <p aria-live="polite">{{ msg(store.message) }}</p>
-      <small class="mt-1 block text-xs text-muted-foreground">{{ t('monitor.note',{attempt:store.lastAttempt??t('status.neverAttempted'),mayor:store.mayorLast??t('status.neverUpdated')}) }}</small>
+    <div data-testid="monitor-note" class="atlas-monitor-note min-w-0 rounded-lg border bg-background/40 p-3 sm:p-4">
+      <!-- Only status changes are announced; timestamps are not live regions. -->
+      <p aria-live="polite" class="text-sm leading-relaxed">{{ msg(store.message) }}</p>
+      <dl class="mt-3 grid min-w-0 gap-x-4 gap-y-3 border-t pt-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div v-for="field in statusFields" :key="field.label" class="grid min-w-0 gap-1">
+          <dt class="text-xs leading-relaxed text-muted-foreground">{{ field.label }}</dt>
+          <dd class="min-w-0 break-words text-sm leading-relaxed" :class="{'tabular-nums':field.numeric}">{{ field.value }}</dd>
+        </div>
+      </dl>
     </div>
   </Card>
 </template>

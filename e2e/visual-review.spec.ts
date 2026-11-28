@@ -1,7 +1,6 @@
-import {test,expect} from '@playwright/test'
 import {readFileSync} from 'node:fs'
-
-const {version}=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'))
+const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'))
+import {test,expect} from '@playwright/test'
 
 test.beforeEach(async({page})=>{
   await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
@@ -66,6 +65,13 @@ test('all five pages fit and keep the final content accessible',async({page})=>{
     }
     await page.screenshot({path:test.info().outputPath(route+'.png'),animations:'disabled'})
     await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight))
+    const versionLabel=page.getByTestId('app-version')
+    await expect(versionLabel).toBeVisible()
+    await expect(versionLabel).toHaveText('v'+pkg.version)
+    const versionBox=(await versionLabel.boundingBox())!
+    expect(versionBox.x).toBeGreaterThanOrEqual(0)
+    expect(versionBox.x+versionBox.width).toBeLessThanOrEqual(viewport.width+1)
+    expect(versionBox.height).toBeLessThanOrEqual(24)
     const footer=(await page.locator('footer').boundingBox())!
     const b=(await nav.boundingBox())!
     const fixed=await nav.evaluate(el=>getComputedStyle(el).position==='fixed')
@@ -152,7 +158,7 @@ test('county lens tabs keep a fixed frame and controls without obscuring the sel
   await c.press('Enter')
   const dialog=page.getByRole('dialog',{name:/^澎湖縣/})
   await expect(dialog).toBeVisible()
-  // The sheet slides in (animate-in ignores reducedMotion); measure the baseline only once it has settled.
+  // Wait for the sheet entrance animation before comparing its settled frame.
   await dialog.evaluate(e=>Promise.all(e.getAnimations().map(a=>a.finished)))
   const tabs=dialog.getByTestId('lens'),footer=dialog.getByRole('button',{name:'查看詳情'})
   const frame=async()=>({card:await dialog.boundingBox(),tabs:await tabs.boundingBox(),footer:await footer.boundingBox()})
@@ -269,12 +275,81 @@ test('mayor preview and details show the runner-up with secondary visual weight'
   await expect(page.getByTestId('race').nth(3).getByTestId('mayor-runner-up')).toContainText('741,230')
 })
 
+test('county dropdown replays shared data motion for every selection and respects the switch',async({page},info)=>{
+ test.setTimeout(120_000)
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.goto('/#/overview?lens=all')
+ const detail=page.locator('[data-county-detail]')
+ const picker=detail.getByRole('combobox',{name:'選擇縣市',exact:true})
+ const counties=JSON.parse(readFileSync(new URL('../src/snapshot.json',import.meta.url),'utf8')).rows.map((r:[string,number])=>r[0]) as string[]
+ // Exercise all 22 on desktop; representative selections in each other device/browser project.
+ const names=info.project.name==='desktop'?counties:['金門縣','臺中市','連江縣']
+ async function select(name:string,on:boolean){
+   await picker.click()
+   await page.getByPlaceholder('搜尋選項').fill(name)
+   await page.evaluate(({name,on})=>{
+     const w=window as any
+     w.__countyMotion=new Promise(resolve=>{
+       const old=document.querySelector('[data-county-detail] [data-testid="section-council"]')
+       const observer=new MutationObserver(()=>{
+         const heading=document.querySelector('[data-county-detail] [data-inspector-heading]')
+         const section=document.querySelector('[data-county-detail] [data-testid="section-council"]')
+         if(heading?.textContent!==name||!section)return
+         const count=section.querySelector('.count')
+         const bar=section.querySelector('.atlas-bar-fill')
+         if(!count||!bar)return
+         observer.disconnect()
+         resolve({replaced:old!==section,first:count.textContent,target:count.getAttribute('data-value'),animation:getComputedStyle(bar).animationName})
+       })
+       observer.observe(document.body,{subtree:true,childList:true,characterData:true})
+     })
+   },{name,on})
+   await page.getByRole('option',{name,exact:true}).click()
+   await expect(detail.locator('[data-inspector-heading]')).toHaveText(name)
+   const state=await page.evaluate(()=>(window as any).__countyMotion)
+   expect(state.replaced,name).toBe(true)
+   expect(state.first,name).toBe(on?'0':state.target)
+   expect(state.animation,name).toBe(on?'atlas-bar-grow':'none')
+   await expect(detail.getByTestId('section-council').locator('.count').first()).toHaveText(state.target)
+ }
+ for(const name of names)await select(name,true)
+ await page.getByRole('button',{name:'顯示設定',exact:true}).click()
+ await page.getByRole('switch',{name:'數據動態呈現',exact:true}).click()
+ await page.keyboard.press('Escape')
+ for(const name of ['金門縣','臺中市'])await select(name,false)
+})
+
+test('monitor note separates status and timestamps without clipping',async({page})=>{
+ await page.goto('/#/overview')
+ const note=page.getByTestId('monitor-note')
+ await expect(note.locator('p[aria-live="polite"]')).toHaveCount(1)
+ const fields=note.locator('dl > div')
+ await expect(fields).toHaveCount(3)
+ for(const label of ['最近嘗試','縣市長','議員'])await expect(note.locator('dt').filter({hasText:label})).toHaveCount(1)
+ await expect(fields.last().locator('dd')).toContainText('即時資料暫停')
+ for(const field of await fields.all())expect(await field.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true)
+ expect(await note.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true)
+})
+
+test('sources presents readable sections and distinct source links',async({page})=>{
+ await page.goto('/#/sources')
+ const article=page.getByTestId('sources-article')
+ await expect(article.getByRole('heading',{level:1})).toHaveText('資料來源與方法')
+ await expect(article.getByRole('heading',{level:2})).toHaveCount(3)
+ for(const name of ['中央選舉委員會開票網站','Poliwave 議員開票頁','GeoJSON 圖資','原始單頁版本'])await expect(article.getByRole('link',{name,exact:true})).toBeVisible()
+ for(const p of await article.locator('section p').all()){
+   expect(await p.evaluate(el=>{const s=getComputedStyle(el);return parseFloat(s.lineHeight)>=parseFloat(s.fontSize)*1.5&&el.scrollWidth<=el.clientWidth+1})).toBe(true)
+ }
+ for(const link of await article.getByRole('link').all())expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+})
+
 test('every page shows the package.json version in a quiet, unobscured footer line',async({page})=>{
   for(const route of ['overview','council','mayor','people','sources']){
     await page.goto('/#/'+route)
     await expect(page.getByRole('heading',{level:1})).toBeVisible()
     const label=page.locator('footer').getByTestId('app-version')
-    await expect(label,route).toHaveText('v'+version)
+    await expect(label,route).toHaveText('v'+pkg.version)
     await expect(label,route).toHaveCSS('font-size','12px')
     // Retried: late data can grow the page after the first scroll. The hit test proves nothing fixed covers the label.
     await expect(async()=>{
