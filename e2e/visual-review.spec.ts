@@ -1,5 +1,5 @@
 import {cecCodes} from '../relay/upstreams'
-import {parseCecCouncil} from '../src/services/cecMayor'
+import {parseCecCouncil,parseCecMayor} from '../src/services/cecMayor'
 import {readFileSync} from 'node:fs'
 const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'))
 import {test,expect} from '@playwright/test'
@@ -528,6 +528,12 @@ test('map inspector loads official candidates and previews every party tile',asy
  await expect(panel.getByTestId('council-candidate-row')).toHaveCount(4)
  await panel.getByRole('button',{name:'展開全部候選人',exact:true}).click()
  await expect(panel.getByTestId('council-candidate-row')).toHaveCount(5)
+ const last=panel.getByTestId('council-candidate-row').last()
+ await expect.poll(()=>last.evaluate(e=>{
+  const r=e.getBoundingClientRect(),header=document.querySelector('header')!.getBoundingClientRect(),nav=document.querySelector('[data-testid="tab-bar"]')!
+  const bottom=getComputedStyle(nav).position==='fixed'?nav.getBoundingClientRect().top:innerHeight
+  return r.top>=header.bottom-1&&r.bottom<=bottom+1
+ })).toBe(true)
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
 })
 
@@ -535,3 +541,27 @@ function fixtureSnapshot(html:string){
  const collectedAt='2026-11-28T21:00:00Z'
  return {schemaVersion:1,collectedAt,mayors:{},council:{[cecCodes[3]+'-2']:{collectedAt,result:parseCecCouncil(html,'臺中市',2)}},failedKeys:[],history:[]}
 }
+
+test('mayor official winner badge is adjacent to the name across views, without labelling completed unmarked races as elected',async({page})=>{
+ await page.route('**/data/cec.json',r=>{
+  const collectedAt='2026-11-28T21:00:00Z'
+  const counties=JSON.parse(readFileSync(new URL('../src/snapshot.json',import.meta.url),'utf8')).rows
+  const mayors=Object.fromEntries(counties.map((row:string[],n:number)=>{
+   const county=row[0]
+   const html='<b>'+county+' 縣市長選舉 候選人得票數</b>已送投票所數/總投票所數: 20/20 <table><tbody><tr><td class="electmark">'+(n===3?'◎':'')+'</td><td>1</td><td>測試勝選者</td><td>女</td><td>1,200</td><td>60.00</td><td>民主進步黨</td></tr><tr><td class="electmark"></td><td>2</td><td>測試次名</td><td>男</td><td>800</td><td>40.00</td><td>中國國民黨</td></tr></tbody></table>'
+   return [cecCodes[n],{collectedAt,result:parseCecMayor(html,county)}]
+  }))
+  return r.fulfill({json:{schemaVersion:1,collectedAt,mayors,council:{},failedKeys:[],history:[]}})
+ })
+ await page.goto('/#/mayor')
+ await page.getByTestId('live-status').click()
+ await page.getByRole('dialog',{name:'更新資訊'}).getByRole('button',{name:'立即更新',exact:true}).click()
+ await page.keyboard.press('Escape')
+ const races=page.getByTestId('race')
+ await expect(races.nth(3).getByTestId('elected-badge')).toHaveText('當選')
+ await expect(races.nth(0).getByTestId('elected-badge')).toHaveCount(0)
+ await expect(races.nth(0).getByTestId('candidate-result-badge')).toHaveText('最高票')
+ await expect(races.nth(3).getByTestId('mayor-runner-up').getByTestId('elected-badge')).toHaveCount(0)
+ await expect(page.getByTestId('map-inspector').getByTestId('elected-badge')).toBeVisible()
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+})

@@ -441,5 +441,19 @@
     "expand": "展開全部候選人",
     "collapse": "收合名單",
     "directory": "查看完整議員名錄"
+  },
+  "result": {
+    "label": {
+      "elected": "當選",
+      "reserved": "當選",
+      "complete": "最高票",
+      "leading": "領先"
+    },
+    "description": {
+      "elected": "中選會註記當選，正式結果以公告為準",
+      "reserved": "中選會註記婦女應當選，正式結果以公告為準",
+      "complete": "開票完成且得票最高，尚無官方當選註記",
+      "leading": "目前得票領先，尚未確認當選"
+    }
   }
 }

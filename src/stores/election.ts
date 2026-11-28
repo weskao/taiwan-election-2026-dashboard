@@ -38,7 +38,7 @@ export const useElectionStore=defineStore('election',()=>{
   const counts=aggregateCouncil(entries.map(x=>x.result),councilSeats[index])
   const row=data.value.rows[index]
   if(counts.some((n,i)=>n!==row[2][i]||n!==row[3][i])){row[2]=counts;row[3]=[...counts]}
-  const people:Snapshot['people']=entries.flatMap(({d,result})=>result.people.map((p):Snapshot['people'][number]=>[row[0],t('people.officialDistrict',{n:d.district}),p.name,p.party,p.votes,p.rate,t('people.officialStatus.'+p.status),p.partyLabel]))
+  const people:Snapshot['people']=entries.flatMap(({d,result})=>result.people.map((p):Snapshot['people'][number]=>[row[0],t('people.officialDistrict',{n:d.district}),p.name,p.party,p.votes,p.rate,t('people.officialStatus.'+p.status),p.partyLabel,p.status]))
   return people
  }
 
@@ -93,7 +93,7 @@ export const useElectionStore=defineStore('election',()=>{
      const record=snapshot.mayors[code]
      if(!record)return
      mayorCount++;mayorTime=Math.max(mayorTime,Date.parse(record.collectedAt))
-     if(record.result.some((v,k)=>v!==data.value.mayors[i][k]))data.value.mayors[i]=record.result
+     if(record.result.length!==data.value.mayors[i].length||record.result.some((v,k)=>v!==data.value.mayors[i][k]))data.value.mayors[i]=record.result
     })
     const changed=new Set<number>()
     const results={...councilResults.value}
