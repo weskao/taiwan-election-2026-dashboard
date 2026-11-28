@@ -55,3 +55,23 @@ npm run preview
 **注意：**內建快照為尚未獨立核對的選舉夜資料，議員名錄不完整，正式當選以中選會公告為準。趨勢圖僅使用本次開啟頁面後成功取得的完整快照，不補造歷史數據。地圖內建源自政府開放圖資的22縣市簡化界線，不依賴外部圖資服務；詳見 [圖資來源及版本](public/maps/README.md)。若載入失敗仍可操作縣市選單。上方主視覺為設計示意，不是實際選舉結果。
 
 本專案為非官方資料分析工具。
+
+## 靜態網站的即時資料轉接（選用）
+
+GitHub Pages 無法執行 Vite 開發代理。若公開來源不允許跨網域存取，可將 `relay/` 部署至 Cloudflare Workers（須自行登入及授權服務）：
+
+```bash
+npx wrangler deploy --config relay/wrangler.toml
+```
+
+將 Worker 的 HTTPS 網址（不含 `/api/source`）設為 GitHub Actions repository variable `VITE_DATA_RELAY_URL`，再重新建置。轉接服務僅允許固定的 22 縣市議員及首長來源，不提供任意網址代理。實際第三方頁面解析可能因版型變更而失效；測試資料不會寫入正式快照。
+
+## GitHub 專案設定
+
+若使用已授權的 GitHub CLI，可更新 About 與 Topics：
+
+```bash
+gh repo edit weskao/taiwan-election-2026-dashboard --description "台灣 2026 地方選舉互動觀測站：議員席次、首長選情、行政區地圖與即時資料視覺化" --add-topic taiwan --add-topic election --add-topic vue3 --add-topic typescript --add-topic vite --add-topic data-visualization
+```
+
+GitHub Pages 須先在設定中將來源切換為 GitHub Actions，並手動執行 CI（勾選 `deploy_pages`）。原有分支式 Jekyll 部署不能直接執行 Vue 原始碼。

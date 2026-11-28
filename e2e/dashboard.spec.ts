@@ -32,3 +32,20 @@ test('refresh interval persists and failed upstream preserves snapshot',async({p
  await expect(page.locator('.status')).toContainText('更新失敗')
  await expect(page.locator('path.county')).toHaveCount(22)
 })
+
+const countyNames=["臺北市","新北市","桃園市","臺中市","臺南市","高雄市","宜蘭縣","新竹縣","苗栗縣","彰化縣","南投縣","雲林縣","嘉義縣","屏東縣","臺東縣","花蓮縣","澎湖縣","基隆市","新竹市","嘉義市","金門縣","連江縣"]
+const seatFixture='<!doctype html><html><body><table><tr><th>政黨</th><th>當選</th><th>暫居當選席次</th></tr><tr><td>民主進步黨</td><td>1</td><td>1</td></tr></table><h3>第1選舉區</h3><ul><li>✓ 測試議員 民主進步黨 55.0% 110</li></ul></body></html>'
+const mayorFixture='<!doctype html><html><body><h2>全部選舉</h2>'+countyNames.map(n=>'<h3>'+n+'</h3><ul><li>✓ 測試首長 民主進步黨 60.0% 120</li><li>測試候選 中國國民黨 40.0% 80</li></ul>').join('')+'</body></html>'
+test('validated refresh updates data and records a real observation series',async({page})=>{
+ await page.route('**/api/source/**',r=>r.fulfill({status:200,contentType:'text/html',body:r.request().url().endsWith('/mayor')?mayorFixture:seatFixture}))
+ const refresh=page.getByRole('button',{name:'↻ 立即更新',exact:true})
+ await refresh.click()
+ await expect(page.locator('.status')).toHaveText('本輪抓取成功')
+ await expect(page.locator('.empty-trend')).toContainText('目前 1 筆')
+ await refresh.click()
+ await expect(page.locator('.status')).toHaveText('本輪抓取成功')
+ await expect(page.locator('.trend polyline')).toHaveCount(5)
+ await page.getByRole('button',{name:'當選人名錄',exact:true}).click()
+ await expect(page.locator('tbody tr')).toHaveCount(22)
+ await expect(page.locator('tbody')).toContainText('測試議員')
+})
