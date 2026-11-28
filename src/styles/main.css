@@ -281,3 +281,15 @@ html[data-data-motion="off"] .donut-segment { transition:none; }
 }
 .atlas-table-scroll-edge-left { left: 0; background: linear-gradient(to right, color-mix(in srgb, var(--background) 86%, transparent), transparent); }
 .atlas-table-scroll-edge-right { right: 0; background: linear-gradient(to left, color-mix(in srgb, var(--background) 86%, transparent), transparent); }
+
+/* County candidate previews: stable geography, clear interactive party tiles, shared data motion. */
+.atlas-inspector-tile { transition: border-color 160ms var(--ease), background-color 160ms var(--ease); }
+.atlas-inspector-tile.atlas-inspector-active { border-color: var(--primary); background: var(--select-hover); }
+.atlas-inspector-tile:focus-visible { outline-offset: 2px; }
+@keyframes atlas-preview-enter { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes atlas-preview-pulse { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: no-preference) {
+ html[data-data-motion="on"] .atlas-preview-enter { animation: atlas-preview-enter 220ms var(--ease) both; }
+ html[data-data-motion="on"] .atlas-preview-skeleton { animation: atlas-preview-pulse 1.2s ease-in-out infinite; }
+}
+html[data-data-motion="off"] .atlas-inspector-tile { transition: none; }

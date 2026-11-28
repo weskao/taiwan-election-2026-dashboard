@@ -31,6 +31,8 @@ export const useElectionStore=defineStore('election',()=>{
  const councilComplete=computed(()=>Object.values(councilResults.value).filter(r=>r.sent===r.total&&r.marked&&r.people.filter(p=>p.status==='elected'||p.status==='reserved').length===r.seats).length)
  const districtCount=councilDistricts.length
  const countyRequests=new Map<number,Promise<void>>()
+ const councilAttemptAt=new Map<number,number>()
+ let previewActive=false,previewNext:number|null=null
  function applyCouncilCounty(index:number){
   const districts=councilDistricts.filter(d=>d.county===index)
   const entries=districts.flatMap(d=>{const result=councilResults.value[councilKey(d)];return result?[{d,result}]:[]})
@@ -64,9 +66,23 @@ export const useElectionStore=defineStore('election',()=>{
    }
    if(received)councilLast.value=now()
    councilErrors.value[index]=errors
-  })().finally(()=>{councilLoading.value[index]=false;countyRequests.delete(index)})
+  })().finally(()=>{councilLoading.value[index]=false;countyRequests.delete(index);councilAttemptAt.set(index,Date.now())})
   countyRequests.set(index,task)
   return task
+ }
+ // Preview uses the same requests/cache as scheduled updates; at most one additional county is loaded.
+ // Rapidly moving across the map replaces the queued county instead of creating a request for every hover.
+ async function ensureCouncilCounty(index:number){
+  if(!counties.value[index]||countyRequests.has(index)||Date.now()-(councilAttemptAt.get(index)??-Infinity)<60_000)return
+  previewNext=index
+  if(previewActive)return
+  previewActive=true
+  try{
+   while(previewNext!==null){
+    const nextIndex=previewNext;previewNext=null
+    if(!countyRequests.has(nextIndex)&&Date.now()-(councilAttemptAt.get(nextIndex)??-Infinity)>=60_000)await loadCouncilCounty(nextIndex)
+   }
+  }finally{previewActive=false}
  }
  // Independently report council coverage so a slow district cannot block mayor updates.
  // Load selected county first, then visit every other county in bounded batches.
@@ -130,5 +146,5 @@ export const useElectionStore=defineStore('election',()=>{
   if(n)void refresh()
  }
 
- return {data,mode,selected,lens,councilResults,councilLoading,councilErrors,councilLast,councilRefreshing,councilReceived,councilFailures,councilComplete,districtCount,loadCouncilCounty,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,refresh,start}
+ return {data,mode,selected,lens,councilResults,councilLoading,councilErrors,councilLast,councilRefreshing,councilReceived,councilFailures,councilComplete,districtCount,loadCouncilCounty,ensureCouncilCounty,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,refresh,start}
 })
