@@ -1,8 +1,894 @@
 {
   "schemaVersion": 1,
-  "collectedAt": null,
-  "mayors": {},
-  "council": {},
+  "collectedAt": "2026-11-28T21:24:37.720Z",
+  "mayors": {
+    "10002": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "林國漳",
+        0,
+        131828,
+        53.74,
+        "吳宗憲",
+        1,
+        108735,
+        44.33,
+        1
+      ]
+    },
+    "10004": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "鄭朝方",
+        0,
+        174384,
+        57.35,
+        "徐欣瑩",
+        1,
+        122785,
+        40.38,
+        1
+      ]
+    },
+    "10005": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "鍾東錦",
+        1,
+        176917,
+        62.21,
+        "陳品安",
+        0,
+        107461,
+        37.79,
+        1
+      ]
+    },
+    "10007": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "陳素月",
+        0,
+        300929,
+        46.24,
+        "魏平政",
+        1,
+        265486,
+        40.79,
+        1
+      ]
+    },
+    "10008": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "許淑華",
+        1,
+        169905,
+        62.5,
+        "温世政",
+        0,
+        101958,
+        37.5,
+        1
+      ]
+    },
+    "10009": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "劉建國",
+        0,
+        178357,
+        49.21,
+        "張嘉郡",
+        1,
+        178184,
+        49.16,
+        1
+      ]
+    },
+    "10010": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "蔡易餘",
+        0,
+        149040,
+        55.87,
+        "吳品叡",
+        3,
+        117743,
+        44.13,
+        1
+      ]
+    },
+    "10013": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "周春米",
+        0,
+        271019,
+        61.46,
+        "蘇清泉",
+        1,
+        169953,
+        38.54,
+        1
+      ]
+    },
+    "10014": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "吳秀華",
+        1,
+        68845,
+        61.35,
+        "陳瑩",
+        0,
+        40832,
+        36.39,
+        1
+      ]
+    },
+    "10015": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "游淑貞",
+        1,
+        63013,
+        37.66,
+        "張峻",
+        3,
+        62656,
+        37.45,
+        1
+      ]
+    },
+    "10016": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "陳振中",
+        1,
+        21832,
+        42.24,
+        "吳淑瑾",
+        0,
+        16198,
+        31.34,
+        1
+      ]
+    },
+    "10017": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "謝國樑",
+        1,
+        99915,
+        51.26,
+        "童子瑋",
+        0,
+        92790,
+        47.61,
+        1
+      ]
+    },
+    "10018": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "高虹安",
+        3,
+        129159,
+        57.44,
+        "莊競程",
+        0,
+        89261,
+        39.7,
+        1
+      ]
+    },
+    "10020": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "王美惠",
+        0,
+        69815,
+        53.28,
+        "張啓楷",
+        2,
+        55364,
+        42.25,
+        1
+      ]
+    },
+    "63000": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "蔣萬安",
+        1,
+        781312,
+        53.72,
+        "沈伯洋",
+        0,
+        664586,
+        45.69,
+        1
+      ]
+    },
+    "64000": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "賴瑞隆",
+        0,
+        774882,
+        52.9,
+        "柯志恩",
+        1,
+        670728,
+        45.79,
+        1
+      ]
+    },
+    "65000": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "李四川",
+        1,
+        1120555,
+        51.21,
+        "蘇巧慧",
+        0,
+        1055630,
+        48.25,
+        1
+      ]
+    },
+    "66000": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "何欣純",
+        0,
+        776310,
+        50.68,
+        "江啟臣",
+        1,
+        741231,
+        48.39,
+        1
+      ]
+    },
+    "67000": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "陳亭妃",
+        0,
+        521419,
+        52.49,
+        "謝龍介",
+        1,
+        444098,
+        44.7,
+        1
+      ]
+    },
+    "68000": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "張善政",
+        1,
+        647498,
+        55.68,
+        "黃世杰",
+        0,
+        515453,
+        44.32,
+        1
+      ]
+    },
+    "09020": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "陳玉珍",
+        1,
+        28750,
+        63.5,
+        "李文良",
+        3,
+        13253,
+        29.27,
+        1
+      ]
+    },
+    "09007": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": [
+        "王忠銘",
+        1,
+        4494,
+        58.33,
+        "曹爾元",
+        3,
+        3211,
+        41.67,
+        1
+      ]
+    }
+  },
+  "council": {
+    "66000-1": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": {
+        "seats": 3,
+        "sent": 100,
+        "total": 100,
+        "people": [
+          {
+            "number": 4,
+            "name": "施志昌",
+            "party": 0,
+            "partyLabel": "民主進步黨",
+            "votes": 18639,
+            "rate": 28.12,
+            "status": "elected"
+          },
+          {
+            "number": 2,
+            "name": "吳中源",
+            "party": 0,
+            "partyLabel": "民主進步黨",
+            "votes": 16067,
+            "rate": 24.24,
+            "status": "elected"
+          },
+          {
+            "number": 1,
+            "name": "楊啓邦",
+            "party": 1,
+            "partyLabel": "中國國民黨",
+            "votes": 15967,
+            "rate": 24.09,
+            "status": "elected"
+          },
+          {
+            "number": 3,
+            "name": "李文傑",
+            "party": 1,
+            "partyLabel": "中國國民黨",
+            "votes": 15603,
+            "rate": 23.54,
+            "status": "pending"
+          }
+        ],
+        "marked": true
+      }
+    },
+    "66000-2": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": {
+        "seats": 5,
+        "sent": 179,
+        "total": 179,
+        "people": [
+          {
+            "number": 1,
+            "name": "顏莉敏",
+            "party": 1,
+            "partyLabel": "中國國民黨",
+            "votes": 30756,
+            "rate": 23,
+            "status": "elected"
+          },
+          {
+            "number": 4,
+            "name": "楊典忠",
+            "party": 0,
+            "partyLabel": "民主進步黨",
+            "votes": 25701,
+            "rate": 19.22,
+            "status": "elected"
+          },
+          {
+            "number": 2,
+            "name": "陳廷秀",
+            "party": 3,
+            "partyLabel": "無黨籍及未經政黨推薦",
+            "votes": 22777,
+            "rate": 17.03,
+            "status": "elected"
+          },
+          {
+            "number": 3,
+            "name": "張清照",
+            "party": 1,
+            "partyLabel": "中國國民黨",
+            "votes": 22340,
+            "rate": 16.7,
+            "status": "elected"
+          },
+          {
+            "number": 6,
+            "name": "王立任",
+            "party": 0,
+            "partyLabel": "民主進步黨",
+            "votes": 14484,
+            "rate": 10.83,
+            "status": "elected"
+          },
+          {
+            "number": 7,
+            "name": "陳怡潔",
+            "party": 0,
+            "partyLabel": "民主進步黨",
+            "votes": 11582,
+            "rate": 8.66,
+            "status": "pending"
+          },
+          {
+            "number": 5,
+            "name": "陳永祥",
+            "party": 2,
+            "partyLabel": "台灣民眾黨",
+            "votes": 6105,
+            "rate": 4.56,
+            "status": "pending"
+          }
+        ],
+        "marked": true
+      }
+    },
+    "66000-3": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": {
+        "seats": 5,
+        "sent": 148,
+        "total": 148,
+        "people": [
+          {
+            "number": 5,
+            "name": "吳瓊華",
+            "party": 1,
+            "partyLabel": "中國國民黨",
+            "votes": 30659,
+            "rate": 27.34,
+            "status": "elected"
+          },
+          {
+            "number": 1,
+            "name": "林孟令",
+            "party": 1,
+            "partyLabel": "中國國民黨",
+            "votes": 26137,
+            "rate": 23.31,
+            "status": "elected"
+          },
+          {
+            "number": 2,
+            "name": "張家銨",
+            "party": 0,
+            "partyLabel": "民主進步黨",
+            "votes": 26133,
+            "rate": 23.3,
+            "status": "elected"
+          },
+          {
+            "number": 4,
+            "name": "曾威",
+            "party": 0,
+            "partyLabel": "民主進步黨",
+            "votes": 17347,
+            "rate": 15.47,
+            "status": "elected"
+          },
+          {
+            "number": 3,
+            "name": "林汝洲",
+            "party": 3,
+            "partyLabel": "無黨籍及未經政黨推薦",
+            "votes": 11863,
+            "rate": 10.58,
+            "status": "elected"
+          }
+        ],
+        "marked": true
+      }
+    },
+    "66000-7": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": {
+        "seats": 4,
+        "sent": 108,
+        "total": 108,
+        "people": [
+          {
+            "number": 2,
+            "name": "張耀中",
+            "party": 0,
+            "partyLabel": "民主進步黨",
+            "votes": 23751,
+            "rate": 24.85,
+            "status": "elected"
+          },
+          {
+            "number": 4,
+            "name": "劉士州",
+            "party": 1,
+            "partyLabel": "中國國民黨",
+            "votes": 21044,
+            "rate": 22.01,
+            "status": "elected"
+          },
+          {
+            "number": 3,
+            "name": "何文海",
+            "party": 0,
+            "partyLabel": "民主進步黨",
+            "votes": 17603,
+            "rate": 18.41,
+            "status": "elected"
+          },
+          {
+            "number": 5,
+            "name": "吳佩芸",
+            "party": 3,
+            "partyLabel": "無黨籍及未經政黨推薦",
+            "votes": 16735,
+            "rate": 17.51,
+            "status": "elected"
+          },
+          {
+            "number": 1,
+            "name": "朱暖英",
+            "party": 1,
+            "partyLabel": "中國國民黨",
+            "votes": 16463,
+            "rate": 17.22,
+            "status": "pending"
+          }
+        ],
+        "marked": true
+      }
+    },
+    "66000-11": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": {
+        "seats": 4,
+        "sent": 154,
+        "total": 154,
+        "people": [
+          {
+            "number": 4,
+            "name": "林霈涵",
+            "party": 1,
+            "partyLabel": "中國國民黨",
+            "votes": 20987,
+            "rate": 18.93,
+            "status": "elected"
+          },
+          {
+            "number": 7,
+            "name": "李中",
+            "party": 1,
+            "partyLabel": "中國國民黨",
+            "votes": 19006,
+            "rate": 17.15,
+            "status": "elected"
+          },
+          {
+            "number": 3,
+            "name": "陳雅惠",
+            "party": 0,
+            "partyLabel": "民主進步黨",
+            "votes": 18851,
+            "rate": 17.01,
+            "status": "elected"
+          },
+          {
+            "number": 6,
+            "name": "何翊綾",
+            "party": 0,
+            "partyLabel": "民主進步黨",
+            "votes": 16975,
+            "rate": 15.31,
+            "status": "elected"
+          },
+          {
+            "number": 5,
+            "name": "鄭功進",
+            "party": 0,
+            "partyLabel": "民主進步黨",
+            "votes": 15962,
+            "rate": 14.4,
+            "status": "pending"
+          },
+          {
+            "number": 2,
+            "name": "周啓揚",
+            "party": 3,
+            "partyLabel": "無黨籍及未經政黨推薦",
+            "votes": 11838,
+            "rate": 10.68,
+            "status": "pending"
+          },
+          {
+            "number": 1,
+            "name": "楊寶楨",
+            "party": 3,
+            "partyLabel": "無黨籍及未經政黨推薦",
+            "votes": 6630,
+            "rate": 5.98,
+            "status": "pending"
+          },
+          {
+            "number": 8,
+            "name": "林英成",
+            "party": 3,
+            "partyLabel": "無黨籍及未經政黨推薦",
+            "votes": 593,
+            "rate": 0.53,
+            "status": "pending"
+          }
+        ],
+        "marked": true
+      }
+    },
+    "66000-12": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": {
+        "seats": 4,
+        "sent": 133,
+        "total": 133,
+        "people": [
+          {
+            "number": 1,
+            "name": "蔡耀頡",
+            "party": 0,
+            "partyLabel": "民主進步黨",
+            "votes": 21518,
+            "rate": 20.92,
+            "status": "elected"
+          },
+          {
+            "number": 4,
+            "name": "黄佳恬",
+            "party": 1,
+            "partyLabel": "中國國民黨",
+            "votes": 21346,
+            "rate": 20.76,
+            "status": "elected"
+          },
+          {
+            "number": 5,
+            "name": "張玉嬿",
+            "party": 0,
+            "partyLabel": "民主進步黨",
+            "votes": 20080,
+            "rate": 19.52,
+            "status": "elected"
+          },
+          {
+            "number": 6,
+            "name": "賴義鍠",
+            "party": 1,
+            "partyLabel": "中國國民黨",
+            "votes": 15494,
+            "rate": 15.07,
+            "status": "elected"
+          },
+          {
+            "number": 3,
+            "name": "許書豪",
+            "party": 2,
+            "partyLabel": "台灣民眾黨",
+            "votes": 9830,
+            "rate": 9.56,
+            "status": "pending"
+          },
+          {
+            "number": 7,
+            "name": "閻泰利",
+            "party": 3,
+            "partyLabel": "無黨籍及未經政黨推薦",
+            "votes": 7503,
+            "rate": 7.3,
+            "status": "pending"
+          },
+          {
+            "number": 2,
+            "name": "張書華",
+            "party": 3,
+            "partyLabel": "無黨籍及未經政黨推薦",
+            "votes": 7074,
+            "rate": 6.88,
+            "status": "pending"
+          }
+        ],
+        "marked": true
+      }
+    },
+    "66000-13": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": {
+        "seats": 6,
+        "sent": 171,
+        "total": 171,
+        "people": [
+          {
+            "number": 8,
+            "name": "江和樹",
+            "party": 2,
+            "partyLabel": "台灣民眾黨",
+            "votes": 23699,
+            "rate": 16.17,
+            "status": "elected"
+          },
+          {
+            "number": 4,
+            "name": "林碧秀",
+            "party": 1,
+            "partyLabel": "中國國民黨",
+            "votes": 20724,
+            "rate": 14.14,
+            "status": "elected"
+          },
+          {
+            "number": 9,
+            "name": "張芬郁",
+            "party": 0,
+            "partyLabel": "民主進步黨",
+            "votes": 20457,
+            "rate": 13.96,
+            "status": "elected"
+          },
+          {
+            "number": 1,
+            "name": "李天生",
+            "party": 0,
+            "partyLabel": "民主進步黨",
+            "votes": 18762,
+            "rate": 12.8,
+            "status": "elected"
+          },
+          {
+            "number": 5,
+            "name": "林德宇",
+            "party": 0,
+            "partyLabel": "民主進步黨",
+            "votes": 17829,
+            "rate": 12.16,
+            "status": "elected"
+          },
+          {
+            "number": 7,
+            "name": "蘇柏興",
+            "party": 1,
+            "partyLabel": "中國國民黨",
+            "votes": 17631,
+            "rate": 12.03,
+            "status": "elected"
+          },
+          {
+            "number": 6,
+            "name": "張滄沂",
+            "party": 3,
+            "partyLabel": "無黨籍及未經政黨推薦",
+            "votes": 11553,
+            "rate": 7.88,
+            "status": "pending"
+          },
+          {
+            "number": 3,
+            "name": "鄒明諺",
+            "party": 3,
+            "partyLabel": "時代力量",
+            "votes": 9955,
+            "rate": 6.79,
+            "status": "pending"
+          },
+          {
+            "number": 2,
+            "name": "段中仁",
+            "party": 3,
+            "partyLabel": "無黨籍及未經政黨推薦",
+            "votes": 5976,
+            "rate": 4.08,
+            "status": "pending"
+          }
+        ],
+        "marked": true
+      }
+    },
+    "10017-1": {
+      "collectedAt": "2026-11-28T21:24:37.720Z",
+      "result": {
+        "seats": 4,
+        "sent": 42,
+        "total": 42,
+        "people": [
+          {
+            "number": 7,
+            "name": "藍敏煌",
+            "party": 1,
+            "partyLabel": "中國國民黨",
+            "votes": 6024,
+            "rate": 23.67,
+            "status": "elected"
+          },
+          {
+            "number": 1,
+            "name": "黃紀仁",
+            "party": 0,
+            "partyLabel": "民主進步黨",
+            "votes": 5852,
+            "rate": 23,
+            "status": "elected"
+          },
+          {
+            "number": 3,
+            "name": "江清容",
+            "party": 0,
+            "partyLabel": "民主進步黨",
+            "votes": 4199,
+            "rate": 16.5,
+            "status": "elected"
+          },
+          {
+            "number": 4,
+            "name": "呂美玲",
+            "party": 1,
+            "partyLabel": "中國國民黨",
+            "votes": 3772,
+            "rate": 14.82,
+            "status": "elected"
+          },
+          {
+            "number": 2,
+            "name": "林廷翰",
+            "party": 2,
+            "partyLabel": "台灣民眾黨",
+            "votes": 2614,
+            "rate": 10.27,
+            "status": "pending"
+          },
+          {
+            "number": 8,
+            "name": "張文彬",
+            "party": 3,
+            "partyLabel": "無黨籍及未經政黨推薦",
+            "votes": 1393,
+            "rate": 5.47,
+            "status": "pending"
+          },
+          {
+            "number": 5,
+            "name": "林孟泓",
+            "party": 3,
+            "partyLabel": "無黨籍及未經政黨推薦",
+            "votes": 1053,
+            "rate": 4.14,
+            "status": "pending"
+          },
+          {
+            "number": 6,
+            "name": "王珍玨",
+            "party": 3,
+            "partyLabel": "無黨籍及未經政黨推薦",
+            "votes": 539,
+            "rate": 2.12,
+            "status": "pending"
+          }
+        ],
+        "marked": true
+      }
+    }
+  },
   "failedKeys": [],
-  "history": []
+  "history": [
+    {
+      "t": 1795901077720,
+      "v": [
+        10,
+        11,
+        0,
+        1,
+        0
+      ]
+    }
+  ]
 }
