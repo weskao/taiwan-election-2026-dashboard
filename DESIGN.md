@@ -1,14 +1,15 @@
 # Election Atlas 設計規範
 
-本專案為互動資料分析工具（Operate），而非簡報。參考 Impeccable 的 polish、operate 與 craft floor 指引。
+以選舉結果觀測、查詢及比較為核心的操作型介面，非簡報或促銷頁面。
 
-- 首頁主角是可操作的真實台灣行政區地圖；不以裝飾或巨大標題取代地圖。
-- 深色海圖風格與可讀的中性文字；政黨顏色只代表資料分類，不作品牌推薦。未確認與並列應清楚標示。
-- 國家統計與縣市詳情使用分區、留白及文字層級，不需要每一組資訊都裝進卡片。圖例可以直接操作且有選取狀態。
-- 地圖縣市預覽置於圖面下方，不能遮蔽行政區；百分比與席次同時顯示。
-- 頁面內容以繁體中文優先，數字使用等寬數字字形；文字不得因窄螢幕被裁切。
-- CSS 動畫以資訊變更與操作回饋為主；尊重 prefers-reduced-motion。保留鍵盤焦點、44px 主要觸控目標及原生表單行為。
-- 手機、平板及桌面皆須保持功能一致，不能固定 16:9 畫布。Playwright 測試覆蓋地圖、圖例、名錄、更新及無橫向溢位。
-- 不為視覺裝飾增加 WebGL 或大型執行階段依賴。
+## 視覺系統
 
-參考：[Impeccable](https://github.com/pbakaus/impeccable)。本文件記錄本專案採用的設計決策，不代表已執行其 CLI 自動審核。
+- 暖黑石墨 `#151214`、炭棕 `#211c20`、象牙白 `#f8eee5`、銅金 `#e6ae83`、酒紅 `#7e3d54`。禁止用藍綠色作為網站品牌、背景、主要按鈕或控制項強調色。
+- 政黨資料色保留既有藍、綠及民眾黨辨識色，僅用於實際政黨數據。其他及無黨籍為灰紫，待確認／並列為暖灰；文字標籤永遠與顏色並存。
+- 以真實台灣地圖為首屏主角，地圖控制、圖例與縣市預覽皆在正常文件流，不遮擋地圖。
+- 全國、縣市及首長統計採等寬數字、階層分明的標題與留白。圓環圖及明細可鍵盤操作、懸停及點擊，數字使用連續動態跑分。
+- 各圖表與地圖使用同一統計口徑，待確認不冒充已當選。歷史曲線只顯示成功擷取的觀測點，不填造數據。
+- 響應式設計以內容重排、原生表格水平捲動、44px 主要觸控控制及明確焦點樣式避免覆蓋、溢位。尊重 reduced motion。
+- 使用 Vue、TypeScript、Bootstrap、CSS、SVG；不增加不必要的 WebGL 或 UI 框架。
+
+參考 [Impeccable](https://github.com/pbakaus/impeccable) 的 operate / polish / craft floor、[Reuters Graphics](https://graphics.thomsonreuters.com/) 選舉資料視覺化與 [Datawrapper 選舉圓環圖](https://www.datawrapper.de/docs/how-to-create-an-election-donut)、[圖例配置](https://www.datawrapper.de/docs/customizing-your-color-legend)、[無障礙](https://www.datawrapper.de/docs/how-we-make-sure-our-charts-maps-and-tables-are-accessible) 指引。未直接複製網站或宣稱已完成外部工具的自動審核。

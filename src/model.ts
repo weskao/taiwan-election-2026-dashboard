@@ -12,3 +12,12 @@ export function seatCounts(row:Row,mode:Mode):number[]{
 }
 export function totals(rows:Row[],mode:Mode){return Array.from({length:5},(_,i)=>sum(rows.map(r=>seatCounts(r,mode)[i])))}
 export function validInterval(n:number){return Number.isInteger(n)&&(n===0||(n>=30&&n<=3600))}
+export function mayorSeatCounts(races:readonly Mayor[],mode:Mode):number[]{
+ const counts=[0,0,0,0,0]
+ for(const race of races){
+  const party=race[1]
+  if(!Number.isInteger(party)||party<0||party>3||(race[8]!==0&&race[8]!==1))throw Error('Invalid mayoral classification')
+  counts[mode===2&&race[8]!==1?4:party]++
+ }
+ return counts
+}
