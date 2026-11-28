@@ -2,6 +2,8 @@
 
 ![Election Atlas 2026 專案主視覺](docs/banner.svg)
 
+**線上版：<https://weskao.github.io/taiwan-election-2026-dashboard/>**
+
 以台灣行政區版圖為主視覺的地方選舉資料分析平台。透過互動式地圖、即時數字與圖表，分別呈現全國議員席次、縣市長選情及候選人名錄。
 
 <p align="center">
