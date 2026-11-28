@@ -274,7 +274,9 @@
   "ranks": {
     "title": "各縣市席次比較",
     "tableLabel": "縣市詳細席次表，可水平捲動",
-    "segmentTitle": "{party} {n}席 / {pct}"
+    "segmentTitle": "{party} {n}席 / {pct}",
+    "legend": "縣市席次政黨圖例",
+    "rowLabel": "{county}，共 {total} 席，{breakdown}"
   },
   "council": {
     "national": "全國議員席次",

@@ -19,7 +19,7 @@ const max=computed(()=>Math.max(1,...props.values))
         <div class="flex w-full max-w-14 flex-1 items-end overflow-hidden rounded-t-md bg-track/35">
           <span class="block w-full rounded-t-md" :style="{height:pct(n,max),background:PARTY_COLORS[i]}" :title="t('count.partySeats',{party:partyName(i),n})" />
         </div>
-        <small class="w-full truncate text-[.7rem]">{{ partyShort(i) }}</small>
+        <small class="atlas-column-label w-full text-[.7rem]">{{ partyShort(i) }}</small>
       </div>
     </div>
   </Card>

@@ -34,6 +34,16 @@ test('county rank bars provide an explicit legend and do not clip percentages',a
     return getComputedStyle(e).display!=='none'&&e.scrollWidth>e.clientWidth+1
   }).length)
   expect(clipped).toBe(0)
+  for(const label of await page.getByTestId('seat-column').locator('small:last-child').all()){
+    expect(await label.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true)
+  }
+  const table=region.getByRole('region',{name:'縣市詳細席次表，可水平捲動'})
+  await expect(table).toBeVisible()
+  expect(await table.evaluate(e=>e.scrollWidth>e.clientWidth)).toBe(true)
+  await table.focus()
+  await expect(table).toBeFocused()
+  await table.evaluate(e=>e.scrollLeft=100)
+  expect(await table.evaluate(e=>e.scrollLeft)).toBeGreaterThan(0)
 })
 
 test('all five pages fit and keep the final content accessible',async({page})=>{

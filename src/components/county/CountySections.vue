@@ -57,7 +57,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
       </div>
       <ul class="grid gap-x-4 gap-y-1 text-sm" :class="expanded?'':'grid-cols-2'">
         <li v-for="i in [0,1,2,3]" :key="i" class="flex items-center justify-between gap-2">
-          <span class="flex min-w-0 items-center gap-1.5"><i class="size-2.5 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="truncate">{{ expanded?partyName(i):partyShort(i) }}</span></span>
+          <span class="flex min-w-0 items-center gap-1.5"><i class="size-2.5 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ expanded?partyName(i):partyShort(i) }}</span></span>
           <span class="shrink-0 tabular-nums"><b>{{ confirmed[i] }}</b><small class="text-muted-foreground"> / {{ projected[i] }}</small><small v-if="expanded" class="ml-2 text-muted-foreground">{{ pct(projected[i],row[1]) }}</small></span>
         </li>
       </ul>

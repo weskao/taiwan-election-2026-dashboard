@@ -47,8 +47,8 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       <p class="text-sm text-muted-foreground">{{ t('people.empty.hint') }}</p>
       <Button variant="outline" class="h-11" @click="clear">{{ t('people.empty.clear') }}</Button>
     </div>
-    <div v-else tabindex="0" :aria-label="t('people.tableLabel')" class="rounded-lg border">
-      <Table class="min-w-[640px]">
+    <div v-else class="min-w-0 rounded-lg border">
+      <Table role="region" tabindex="0" :aria-label="t('people.tableLabel')" class="min-w-[640px]">
         <TableHeader><TableRow><TableHead>{{ t('col.county') }}</TableHead><TableHead>{{ t('col.district') }}</TableHead><TableHead>{{ t('col.name') }}</TableHead><TableHead>{{ t('col.party') }}</TableHead><TableHead class="text-right">{{ t('col.votes') }}</TableHead><TableHead class="text-right">{{ t('col.rate') }}</TableHead><TableHead>{{ t('col.status') }}</TableHead></TableRow></TableHeader>
         <TableBody>
           <TableRow v-for="(p,i) in people" :key="i">

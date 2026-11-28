@@ -81,7 +81,7 @@ function sheetClosed(e:Event){
     <div class="pointer-events-none absolute inset-y-3 right-3 flex flex-col items-end justify-between text-[.6rem] tabular-nums text-muted-foreground/70" aria-hidden="true">
       <span>25°N</span><span>120°E — 122°E</span><span>22°N</span>
     </div>
-    <svg v-if="paths.length" data-testid="map" viewBox="0 0 520 690" role="group" :aria-label="t('map.aria')" class="mx-auto block max-h-[78vh] w-full">
+    <svg v-if="paths.length" data-testid="map" viewBox="0 0 520 690" role="group" :aria-label="t('map.aria')" class="atlas-map-svg mx-auto block max-h-[78vh] w-full">
       <g class="map-inset">
         <rect x="22" y="430" width="126" height="100" rx="12"/><rect x="22" y="545" width="126" height="100" rx="12"/>
         <text x="32" y="449">{{ t('map.insetKinmen') }}</text><text x="32" y="564">{{ t('map.insetMatsu') }}</text>

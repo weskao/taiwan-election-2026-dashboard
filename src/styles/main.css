@@ -148,3 +148,24 @@
 @media (max-width: 767px) and (max-height: 500px) {
   .atlas-header-inner { height: 3.25rem; }
 }
+
+/* Short landscape: use the existing top header instead of two sticky navigation rows. */
+@media (min-width: 640px) and (max-height: 500px) {
+  .atlas-header-inner { height: 3.25rem; }
+  .atlas-main { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+  .atlas-map .atlas-map-svg { height: 26.25rem; max-height: none; }
+  .atlas-main [data-county-detail], .atlas-main [data-testid="map-inspector"] { scroll-margin-bottom: 1rem; }
+}
+@media (min-width: 640px) and (max-width: 767px) and (max-height: 500px) {
+  .atlas-nav { position: static; display: flex; min-width: 0; flex: 1 1 auto; justify-content: center; gap: .125rem; padding: 0; border: 0; background: transparent; }
+  .atlas-nav-link { min-height: 44px; flex-direction: row; gap: .25rem; padding-inline: .375rem; border-radius: 0; }
+  .atlas-nav-link svg { width: 1rem; height: 1rem; }
+}
+@media (min-width: 768px) { .atlas-nav { border: 0; } }
+
+/* Use proportional flex weights, not rounded percentages. Never show a clipped number inside a segment. */
+.atlas-rank-segment { flex-basis: 0; min-width: 0; container-type: inline-size; }
+.atlas-rank-label { display: none; width: 100%; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@container (min-width: 3.5rem) { .atlas-rank-label { display: block; } }
+.atlas-column-label { min-height: 2.5em; line-height: 1.25; overflow-wrap: anywhere; text-wrap: balance; }
+[data-slot="table-container"]:focus-visible { outline-offset: -2px; }

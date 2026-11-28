@@ -40,6 +40,8 @@ npm run dev
 ```bash
 npm test
 npm run build
+npx playwright install --with-deps chromium webkit firefox
+npm run test:e2e
 npm run preview
 ```
 
