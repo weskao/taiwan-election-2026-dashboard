@@ -4,8 +4,9 @@ NPM := npm
 
 .PHONY: help setup dev build preview test e2e verify deploy release
 
-dev: node_modules ## `make dev`: Vite dev server on 127.0.0.1
-	$(NPM) run dev
+# --bypass-lock lets a second dev server start; Vite then falls back to the next free port.
+dev: node_modules ## `make dev`: Vite dev server on 127.0.0.1 (next free port if 5173 is taken)
+	$(NPM) run dev -- --bypass-lock
 
 build: node_modules ## `make build`: type-check and compile the site into dist/ without publishing
 	$(NPM) run build
