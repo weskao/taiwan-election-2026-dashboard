@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import CouncilCandidateRow from '@/components/council/CouncilCandidateRow.vue'
-import {computed,ref,watch} from 'vue'
+import {computed,ref,watch,nextTick} from 'vue'
+import {reveal} from '@/lib/reveal'
 import {ChevronDown,ExternalLink} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
 import {t} from '@/i18n'
@@ -14,11 +15,22 @@ const results=computed(()=>districts.value.flatMap(d=>{const result=store.counci
 const expanded=ref(new Set<string>())
 watch(index,()=>{expanded.value=new Set()})
 function toggle(key:string,open:boolean){const next=new Set(expanded.value);if(open)next.add(key);else next.delete(key);expanded.value=next}
-const all=(open:boolean)=>{expanded.value=new Set(open?results.value.map(d=>d.key):[])}
+const section=ref<HTMLElement|null>(null)
+async function all(open:boolean){
+ expanded.value=new Set(open?results.value.map(d=>d.key):[])
+ if(open){await nextTick();reveal(section.value?.querySelector<HTMLElement>('[data-testid="council-candidate-row"]')??null,false)}
+}
+async function openDistrict(key:string,event:MouseEvent){
+ const summary=event.currentTarget as HTMLElement
+ const details=summary.closest('details')
+ const open=!expanded.value.has(key)
+ toggle(key,open)
+ if(open){await nextTick();reveal(details?.querySelector<HTMLElement>('[data-testid="council-candidate-row"]')??null,false)}
+}
 const elected=(d:typeof results.value[number])=>d.result.people.filter(p=>p.status==='elected'||p.status==='reserved').length
 </script>
 <template>
-  <section class="atlas-section grid min-w-0 gap-3 pt-4">
+  <section ref="section" class="atlas-section grid min-w-0 gap-3 pt-4">
     <h2 class="font-semibold text-lg">{{ t('people.officialTitle') }}</h2>
     <p class="text-sm text-muted-foreground">{{ t('people.officialHint') }}</p>
     <p v-if="index<0" class="text-sm">{{ t('people.officialChoose') }}</p>
@@ -37,7 +49,7 @@ const elected=(d:typeof results.value[number])=>d.result.people.filter(p=>p.stat
       </p>
       <p class="text-xs text-muted-foreground">{{ t('people.officialNoMark') }}</p>
       <details v-for="d in results" :key="d.key" :data-testid="'official-district-'+d.key.slice(8)" :open="expanded.has(d.key)" class="atlas-official-district min-w-0 border-t" @toggle="toggle(d.key,($event.target as HTMLDetailsElement).open)">
-        <summary :aria-label="t('people.officialDistrict',{n:d.n})" class="flex min-h-14 list-none flex-wrap items-center gap-x-3 gap-y-1 py-2">
+        <summary @click.prevent="openDistrict(d.key,$event)" :aria-label="t('people.officialDistrict',{n:d.n})" class="flex min-h-14 list-none flex-wrap items-center gap-x-3 gap-y-1 py-2">
           <ChevronDown class="atlas-disclosure-icon size-4 shrink-0 text-primary" aria-hidden="true" />
           <strong>{{ t('people.officialDistrict',{n:d.n}) }}</strong>
           <small class="text-muted-foreground">{{ t('people.officialSeats',{n:d.result.seats}) }}</small>

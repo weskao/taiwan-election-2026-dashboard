@@ -300,3 +300,9 @@ html[data-data-motion="off"] .atlas-inspector-tile { transition: none; }
 .atlas-candidate-name[data-elected="true"] > strong { color: #f6d99a; font-weight: 700; }
 .atlas-result-badge { display: inline-flex; align-items: center; flex-shrink: 0; gap: .25rem; border: 1px solid var(--input); border-radius: .375rem; padding: .15rem .4rem; font-family: var(--font-sans); font-size: .75rem; font-weight: 650; line-height: 1.35; white-space: nowrap; color: var(--muted-foreground); }
 .atlas-result-badge.atlas-result-elected { color: #211b10; background: #f0cc83; border-color: #f0cc83; }
+
+/* Scroll only in response to explicit user actions. Reserve room for sticky header and mobile nav. */
+.atlas-scroll-target { scroll-margin-block-start: 5rem; scroll-margin-block-end: calc(5rem + env(safe-area-inset-bottom)); }
+@media (min-width: 768px), (orientation: landscape) and (max-height: 480px) {
+ .atlas-scroll-target { scroll-margin-block-end: 1rem; }
+}

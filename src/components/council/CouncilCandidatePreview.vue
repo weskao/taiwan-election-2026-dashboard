@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import {computed,ref,watch,useId} from 'vue'
+import {computed,ref,watch,useId,nextTick} from 'vue'
+import {reveal} from '@/lib/reveal'
 import {ArrowUpRight,ChevronDown,RefreshCw} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
 import CouncilCandidateRow from '@/components/council/CouncilCandidateRow.vue'
@@ -12,6 +13,9 @@ import {pct} from '@/domain/format'
 const props=defineProps<{index:number;seats:number[];preview?:boolean;loadOnMount?:boolean}>()
 const store=useElectionStore()
 const id=useId()
+const panel=ref<HTMLElement|null>(null)
+const heading=()=>panel.value?.querySelector<HTMLElement>('[data-testid="council-preview-heading"]')??null
+const candidate=(i:number)=>panel.value?.querySelectorAll<HTMLElement>('[data-testid="council-candidate-row"]')[i]??null
 const selected=ref<number|null>(null),hover=ref<number|null>(null),expanded=ref(false)
 const active=computed(()=>hover.value??selected.value)
 const county=computed(()=>store.counties[props.index])
@@ -36,11 +40,19 @@ watch([()=>props.index,()=>props.preview],([index,preview],old,onCleanup)=>{
  onCleanup(()=>clearTimeout(timer))
 },{immediate:true})
 function inspect(i:number){hover.value=i;request()}
-function select(i:number|null){selected.value=i;hover.value=null;request()}
+async function select(i:number|null){
+ selected.value=i;hover.value=null;request()
+ await nextTick();reveal(candidate(0)??heading(),false)
+}
+async function toggleExpanded(){
+ const previous=visible.value.length
+ expanded.value=!expanded.value
+ await nextTick();reveal(expanded.value?candidate(previous)??heading():heading(),false)
+}
 </script>
 
 <template>
-  <section data-testid="council-candidate-preview" class="grid min-w-0 gap-3" :aria-labelledby="id">
+  <section ref="panel" data-testid="council-candidate-preview" class="grid min-w-0 gap-3" :aria-labelledby="id">
     <div class="grid grid-cols-2 gap-2 sm:grid-cols-5">
       <button v-for="(n,i) in seats" :key="i" type="button" :data-testid="'council-preview-party-'+i" :aria-pressed="selected===i" :class="{'atlas-inspector-active':active===i}" class="atlas-inspector-tile grid min-w-0 content-start gap-1 rounded-lg border border-transparent bg-secondary/60 p-2.5 text-left" @pointerenter="$event.pointerType==='mouse'&&inspect(i)" @pointerleave="hover=null" @focus="inspect(i)" @blur="hover=null" @click="select(i)">
         <small class="flex items-start gap-1.5 text-xs leading-snug text-muted-foreground"><i class="mt-1 size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ partyShort(i) }}</span></small>
@@ -51,7 +63,7 @@ function select(i:number|null){selected.value=i;hover.value=null;request()}
     <div class="min-w-0 rounded-xl border bg-background/60 p-3 sm:p-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="min-w-0">
-          <h3 :id="id" data-testid="council-preview-heading" class="font-serif text-lg font-semibold leading-snug">{{ title }}</h3>
+          <h3 :id="id" data-testid="council-preview-heading" class="atlas-scroll-target font-serif text-lg font-semibold leading-snug">{{ title }}</h3>
           <p class="text-xs leading-relaxed text-muted-foreground">{{ t('inspector.coverage',{received:results.length,total:districts.length}) }}</p>
         </div>
         <Button variant="ghost" class="h-11 shrink-0" :aria-pressed="selected===null" @click="select(null)">{{ t('inspector.all') }}</Button>
@@ -72,7 +84,7 @@ function select(i:number|null){selected.value=i;hover.value=null;request()}
         <Button v-if="!results.length" variant="outline" class="h-11" :disabled="loading" @click="store.loadCouncilCounty(index)"><RefreshCw class="size-4" aria-hidden="true" />{{ t(errors?'inspector.retry':'people.officialLoad') }}</Button>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-1 border-t pt-2">
-        <Button v-if="matches.length>4" variant="ghost" class="h-11" :aria-expanded="expanded" @click="expanded=!expanded">{{ t(expanded?'inspector.collapse':'inspector.expand') }}<ChevronDown class="size-4" :class="{'rotate-180':expanded}" aria-hidden="true" /></Button>
+        <Button v-if="matches.length>4" variant="ghost" class="h-11" :aria-expanded="expanded" @click="toggleExpanded">{{ t(expanded?'inspector.collapse':'inspector.expand') }}<ChevronDown class="size-4" :class="{'rotate-180':expanded}" aria-hidden="true" /></Button>
         <RouterLink :to="{path:'/people',query:{county}}" class="inline-flex min-h-11 items-center gap-1 text-sm text-primary hover:underline">{{ t('inspector.directory') }}<ArrowUpRight class="size-4" aria-hidden="true" /></RouterLink>
         <Button v-if="errors&&results.length" variant="ghost" class="h-11" :disabled="loading" @click="store.loadCouncilCounty(index)">{{ t('inspector.retry') }}</Button>
       </div>

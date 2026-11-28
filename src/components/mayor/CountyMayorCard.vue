@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import CountUp from '@/components/common/CountUp.vue'
-import {computed} from 'vue'
+import {computed,ref,nextTick} from 'vue'
+import {reveal} from '@/lib/reveal'
 import {ExternalLink} from '@lucide/vue'
 import {Card} from '@/components/ui/card'
 import {Badge} from '@/components/ui/badge'
@@ -13,14 +14,16 @@ import {mayorCandidateResult,type Mayor} from '@/domain/model'
 import CandidateName from '@/components/common/CandidateName.vue'
 const props=defineProps<{race:Mayor;county:string;counties:string[]}>()
 const selected=defineModel<number>({required:true})
+const heading=ref<HTMLElement|null>(null)
+async function revealSelection(){await nextTick();reveal(heading.value,false)}
 const options=computed(()=>props.counties.map((c,i)=>[i,c] as const))
 </script>
 
 <template>
   <Card class="gap-4 p-4 md:p-5">
     <h2 class="text-sm font-semibold tracking-wide text-muted-foreground">{{ t('county.details') }}</h2>
-    <AppSelect v-model="selected" :label="t('county.select')" :options="options" />
-    <div class="flex items-center justify-between gap-2"><h3 class="font-serif text-2xl">{{ county }}</h3><Badge :variant="race[8]?'default':'outline'">{{ mayorStatus(race[8]) }}</Badge></div>
+    <AppSelect v-model="selected" @update:model-value="revealSelection" :label="t('county.select')" :options="options" />
+    <div class="flex items-center justify-between gap-2"><h3 ref="heading" class="atlas-scroll-target font-serif text-2xl">{{ county }}</h3><Badge :variant="race[8]?'default':'outline'">{{ mayorStatus(race[8]) }}</Badge></div>
     <div>
       <div class="font-serif text-3xl"><CandidateName :name="race[0]" :result="mayorCandidateResult(race)" /></div>
       <p class="mt-1 text-sm" :style="{color:PARTY_COLORS[race[1]]}">{{ partyName(race[1]) }}</p>

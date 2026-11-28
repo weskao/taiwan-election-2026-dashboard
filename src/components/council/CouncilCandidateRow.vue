@@ -9,7 +9,7 @@ defineProps<{candidate:CouncilCandidate;district?:number}>()
 </script>
 
 <template>
-  <div data-testid="council-candidate-row" class="atlas-council-candidate grid min-w-0 gap-2 border-b py-3 last:border-b-0">
+  <div data-testid="council-candidate-row" class="atlas-scroll-target atlas-council-candidate grid min-w-0 gap-2 border-b py-3 last:border-b-0">
     <div class="flex min-w-0 items-start justify-between gap-3">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
