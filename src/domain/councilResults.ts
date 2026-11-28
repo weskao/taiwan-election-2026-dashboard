@@ -7,3 +7,12 @@ export function aggregateCouncil(results:readonly CouncilResult[],totalSeats:num
  for(const r of results)if(r.sent===r.total&&r.marked)for(const p of r.people)if(isElected(p))counts[p.party]++
  return counts
 }
+
+ // Reuse immutable results when the official content has not changed.
+export function reconcileCouncilResult(previous:CouncilResult|undefined,next:CouncilResult):CouncilResult{
+ if(!previous||previous.seats!==next.seats||previous.sent!==next.sent||previous.total!==next.total||previous.marked!==next.marked||previous.people.length!==next.people.length)return next
+ return previous.people.every((p,i)=>{
+  const n=next.people[i]
+  return p.number===n.number&&p.name===n.name&&p.party===n.party&&p.partyLabel===n.partyLabel&&p.votes===n.votes&&p.rate===n.rate&&p.status===n.status
+ })?previous:next
+}

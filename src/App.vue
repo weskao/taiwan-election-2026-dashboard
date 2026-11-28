@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import {onMounted,watchEffect} from 'vue'
+import {onMounted,watch,watchEffect} from 'vue'
+import {useRoute} from 'vue-router'
 // Named import: only the version string is bundled, not the rest of package.json.
 import {version} from '../package.json'
 import AppHeader from '@/components/layout/AppHeader.vue'
@@ -9,7 +10,11 @@ import {t} from '@/i18n'
 import {useDisplayStore} from '@/stores/display'
 const store=useElectionStore(),display=useDisplayStore()
 watchEffect(()=>{document.documentElement.dataset.dataMotion=display.effectiveMotion?'on':'off'})
-onMounted(store.start)
+const route=useRoute()
+onMounted(()=>{
+ store.start()
+ watch(()=>route.path,path=>{if(['/overview','/mayor','/council'].includes(path))store.ensureMap()},{immediate:true})
+})
 </script>
 
 <template>

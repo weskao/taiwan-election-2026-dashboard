@@ -33,3 +33,5 @@
 
 - Use English for new code, identifiers, comments, and engineering documentation; localized UI strings and original source data are exceptions.
 - Centralize external source URLs in config/sources.json. Only the daily collector may request CEC results; the browser reads the published static snapshot. Preserve last valid observations and never infer missing results.
+
+- Keep unchanged official district results referentially stable, batch candidate updates once per snapshot, and load shared map geometry only on map routes. Preserve explicit refresh and imported map behavior; avoid speculative dependencies.

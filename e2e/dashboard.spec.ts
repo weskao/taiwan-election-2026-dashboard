@@ -350,6 +350,7 @@ test('browser favicon and header reuse the same loadable brand icon on the peopl
 })
 
 test('non-map routes do not request map geometry until needed; navigation reuses it',async({page})=>{
+ await page.goto('about:blank')
  let calls=0
  await page.route('**/maps/tw-counties.geojson',r=>{calls++;return r.continue()})
  await page.goto('/#/people')
