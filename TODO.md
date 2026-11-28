@@ -113,3 +113,11 @@
 - [x] 以 develop b9025739（包含最新 main 26d5e828 及 README 操作示範）與 feature/cec-council-results-directory 12442dc2 建立雙親整合提交，保留兩邊變更。
 - [x] 修正 feature CI #46182786220 的 OverviewView nullable key TS2322；develop 加入推送 CI 驗證，未啟用部署。
 - [ ] develop 最新 HEAD 完整 CI 與實機驗收；以實際 CI 結果為準。
+
+## Election Atlas 品牌圖示
+
+- [x] 暫用既有羅盤圖案，將頁首 Logo 與全站 favicon 統一為 `public/favicon.svg`，不重複定義 SVG。
+- [ ] 設計正式 Election Atlas 專案圖示：以台灣地方選舉、地圖、資料觀測與選票為概念，保持政治中立，不使用政黨標誌或藍綠品牌配色；沿用暖黑、銅金視覺系統。
+- [ ] 圖示須在 16×16、32×32、48×48 及較大尺寸仍清楚可辨，兼顧明暗瀏覽器背景與手機書籤；避免細碎文字與過多細節。
+- [ ] 正式設計驗收後替換共用 SVG，僅在確有相容性需求時由同一設計產生其他格式，不重複維護圖案；檢查 GitHub Pages 子路徑與五個 hash 路由。
+- [ ] 驗證 Chromium、WebKit、Firefox 與 iOS／Android 實機圖示，確認最新 CI 通過。
