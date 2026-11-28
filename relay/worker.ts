@@ -1,5 +1,5 @@
 import {upstream} from './upstreams.ts'
-const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, OPTIONS','Cache-Control':'public, max-age=15'}
+const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, OPTIONS','Cache-Control':'public, max-age=60'}
 export default {
  async fetch(request:Request):Promise<Response>{
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers})
