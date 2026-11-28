@@ -45,6 +45,24 @@ npm run test:e2e
 npm run preview
 ```
 
+### 手機／平板實機驗收（不部署）
+
+在已切換至待驗收分支、且與手機／平板位於同一個可信任 Wi-Fi 的開發機上：
+
+```bash
+make phone
+```
+
+使用終端顯示的 Network URL 從實機開啟開發版本。若要驗收正式建置的資產及路由而不發布，使用：
+
+```bash
+npm ci
+npm run build
+npx vite preview --host 0.0.0.0 --port 4173 --strictPort
+```
+
+在 iPhone Safari、Android Chrome、iPad Safari 開啟 Network URL，依 [TODO.md 的實體裝置驗收清單](TODO.md#發布前實體裝置驗收不執行正式發布) 記錄結果。測試完按 Ctrl+C 關閉伺服器；LAN 伺服器僅供可信任網路測試，不對公網開放。上述指令不會建立 Release 或部署 GitHub Pages。
+
 開發與預覽伺服器提供固定來源的資料代理。若部署至純靜態網站，須確認外部來源允許 CORS，或另外提供相容的 `/api/source/*` 代理服務。GitHub Pages 須在 Settings → Pages → Build and deployment 將 Source 選為 GitHub Actions，再執行 CI 工作流程的部署步驟。先前的獨立 HTML 版本保留在 `public/legacy.html`。
 
 ## 資料來源與統計口徑

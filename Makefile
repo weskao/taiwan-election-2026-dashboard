@@ -37,8 +37,8 @@ preview: build ## `make preview`: serve the production build locally
 test: node_modules ## `make test`: unit tests
 	$(NPM) test
 
-e2e: node_modules ## `make e2e`: Playwright browser tests (installs Chromium on first run)
-	npx playwright install chromium
+e2e: node_modules ## `make e2e`: Playwright browser tests (installs Chromium, WebKit and Firefox)
+	npx playwright install chromium webkit firefox
 	$(NPM) run test:e2e
 
 # Same steps as .github/workflows/ci.yml, so a green `make verify` predicts a green CI run.
