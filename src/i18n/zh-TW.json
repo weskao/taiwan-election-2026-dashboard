@@ -25,7 +25,10 @@
     "close": "關閉",
     "csv": "CSV",
     "searchOptions": "搜尋選項",
-    "noOptions": "沒有符合的選項"
+    "noOptions": "沒有符合的選項",
+    "tableScrollHint": "左右滑動，查看更多欄位",
+    "tableScrollLeft": "向左瀏覽欄位",
+    "tableScrollRight": "向右瀏覽欄位"
   },
   "tab": {
     "overview": "總覽",

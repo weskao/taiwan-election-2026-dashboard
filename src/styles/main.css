@@ -256,3 +256,28 @@ html[data-data-motion="off"] .donut-segment { transition:none; }
 [data-slot="select-item"][data-state="checked"]:not(:is(:focus, [data-highlighted], :hover)) {
   color: var(--primary);
 }
+
+/* Discoverable horizontal scrolling: actual overflow only, never a page-wide scrollbar. */
+.atlas-table-hint { background: var(--background); }
+.atlas-table-scroll-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--primary);
+  border-radius: .375rem;
+}
+.atlas-table-scroll-button:not(:disabled):is(:hover, :focus-visible) {
+  background: var(--select-hover);
+  color: var(--select-hover-foreground);
+}
+.atlas-table-scroll-button:disabled { opacity: .32; }
+.atlas-table-scroll-button:focus-visible { outline-offset: -2px; }
+.atlas-table-scroll-edge {
+  position: absolute;
+  inset-block: 0;
+  width: 14px;
+  pointer-events: none;
+}
+.atlas-table-scroll-edge-left { left: 0; background: linear-gradient(to right, color-mix(in srgb, var(--background) 86%, transparent), transparent); }
+.atlas-table-scroll-edge-right { right: 0; background: linear-gradient(to left, color-mix(in srgb, var(--background) 86%, transparent), transparent); }
