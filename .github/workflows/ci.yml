@@ -8,9 +8,10 @@ on:
         description: '部署至已設定 GitHub Actions 為來源的 GitHub Pages'
         type: boolean
         default: false
-# Keying on the event keeps a push from cancelling a manual deploy run.
+# One group per branch: any newer run (push or manual) cancels the older one, so only the latest CI runs.
+# ci.yml is the only workflow, so eclipse-survivors' cross-workflow cancel-stale-ci script isn't needed.
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
