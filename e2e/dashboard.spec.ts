@@ -253,7 +253,11 @@ async function liveRefreshSetup(page:Page,body:(i:number)=>{status:number;body:s
  await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','60'))
  await mockMayorSnapshots(page,body)
  await page.reload()
+ // Freeze the fake clock so CI throttling cannot stall the animation.
+ await page.clock.pauseAt(await page.evaluate(()=>Date.now()))
  await expect(page.getByTestId('live-status')).toContainText(/^已更新/)
+ await page.clock.runFor(1000)
+ await page.clock.resume()
 }
 
 test('an open status popover survives a refresh and updates in place',async({page})=>{
