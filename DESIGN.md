@@ -76,3 +76,7 @@ Vue 3.5、TypeScript、Vite、Pinia、Vue Router（hash 路由）、Tailwind CSS
 - 縣市席次堆疊色條依原始席次比例分配寬度。僅在單一色塊空間足夠時顯示百分比，避免裁掉前導數字；完整政黨圖例、可存取名稱及明細表永遠保留。
 - 柱狀圖短名稱和縣市摘要允許換行，不得以省略號隱藏政黨分類；橫向表格的實際捲動容器必須可聚焦。
 - CI 維持 Chromium 四個完整裝置專案，另以 320px、Android、iPhone/iPad WebKit、Firefox 與 1920px 寬桌面執行五頁 smoke 及可讀性回歸；模擬器不等同實體裝置或 iOS Safari 完整驗收。
+
+### 游標與操作回饋
+
+統一由 `src/styles/main.css` 基礎層提供互動游標：可點擊按鈕、導覽、選項、地圖與圓環圖為 `pointer`；停用控制為 `not-allowed`（保留原生或 Reka 停用行為）；文字輸入為 `text`；水平時間滑桿為 `ew-resize`，趨勢圖為 `crosshair`。純資訊區塊、非點擊式柱狀圖不應顯示手形游標。觸控設備仍使用原有操作及焦點樣式。

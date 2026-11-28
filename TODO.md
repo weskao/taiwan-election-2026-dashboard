@@ -49,7 +49,9 @@
 - [x] 第三輪 HEAD 24ab0279：全套 CI 通過（21 單元測試、130 E2E 通過／8 條件式略過、0 失敗），[CI #46170607020](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46170607020)。
 - [x] 10 組 Playwright 環境與五頁共 50 張首屏截圖已完成 review；三種瀏覽器引擎（Chromium、WebKit、Firefox）。
 - [x] 已整合 UI 的 main f5af4390 通過完整 CI（#46172825122）；保留 main 的 phone 指令、CI 每分支取消舊 run 規則。
-- [ ] 同步 main 後本分支的最新提交 CI 驗收（以 GitHub Actions 最新 HEAD 結果為準）。
+- [x] 同步 main 後 HEAD 3d00c27：21 單元測試、130 E2E 通過／8 條件式略過、0 失敗（[CI #46173189057](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46173189057)）。
+- [x] 統一互動控制、停用狀態、文字輸入與圖表的語意游標；加入跨裝置游標回歸測試。
+- [ ] 游標修正後最新 HEAD 完整 CI 驗收。
 - [ ] 實體裝置驗收（下列清單；WebKit 模擬不等同 iOS 實機）。
 
 
