@@ -9,6 +9,7 @@ import AppSelect from '@/components/common/AppSelect.vue'
 import MapPanel from '@/components/map/MapPanel.vue'
 import TaiwanMap from '@/components/map/TaiwanMap.vue'
 import MapInspector from '@/components/map/MapInspector.vue'
+import CouncilCandidatePreview from '@/components/council/CouncilCandidatePreview.vue'
 import NationalPanel from '@/components/charts/NationalPanel.vue'
 import SeatColumns from '@/components/charts/SeatColumns.vue'
 import CountyCouncilCard from '@/components/council/CountyCouncilCard.vue'
@@ -64,16 +65,10 @@ const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'
             </button>
           </div>
         </template>
-        <TaiwanMap lens="council" :paths="paths" :fill="fill" :opacity="opacity" :describe="describe" :selected="selected" :counties="counties" @select="selected=$event" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
+        <TaiwanMap lens="council" :paths="paths" :fill="fill" :opacity="opacity" :describe="describe" :selected="selected" :counties="counties" @select="selected=$event;store.ensureCouncilCounty($event)" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
         <template #inspector>
           <MapInspector v-if="paths.length" :title="rows[shown][0]" :caption="hover!==null?t('map.preview'):t('map.selected')" :badge="t('count.seatsSpaced',{n:rows[shown][1]})" :color="fill(shown)">
-            <div class="grid grid-cols-3 gap-2 sm:grid-cols-5">
-              <div v-for="(n,i) in seats[shown]" :key="i" class="rounded-lg bg-secondary/60 p-2">
-                <small class="flex items-baseline gap-1 text-[.7rem] text-muted-foreground"><i class="size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ names[i] }}</span></small>
-                <strong class="text-lg tabular-nums">{{ n }}<em class="ml-0.5 text-xs not-italic text-muted-foreground">{{ t('unit.seat') }}</em></strong>
-                <span class="block text-xs text-muted-foreground">{{ pct(n,rows[shown][1]) }}</span>
-              </div>
-            </div>
+            <CouncilCandidatePreview :index="shown" :seats="seats[shown]" :preview="hover!==null" />
           </MapInspector>
         </template>
       </MapPanel>

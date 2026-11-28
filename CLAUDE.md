@@ -30,3 +30,7 @@
 
 - 總覽雙欄地圖與統計區外緣等高，使用 CSS Grid 自然伸展，手機單欄保持內容高度。
 - 下拉選單 hover／鍵盤高亮統一透過共用 select-item / select-trigger 樣式及琥珀棕 token，不個別覆寫、不用紅或粉紅。
+
+- 寬表格以共用 Table 元件依實際 scrollWidth/clientWidth 判斷橫向溢位，顯示文字提示、44px 左右按鈕及可捲動方向的邊緣漸層；無溢位不增加 UI。保留原生手勢、實際捲動區鍵盤焦點、表格語意及所有資料欄位，不各頁重複實作。
+
+- Map Inspector 每個政黨／待確認席次卡支援 hover、鍵盤、點選固定及手機操作；官方候選人依選區與註記呈現，禁止跨選區票數排名或推算缺少人名。共用 CouncilCandidateRow、store 請求與 60 秒快取，快速 hover debounce、單一額外縣市請求；動效遵循共用開關與 reduced motion。

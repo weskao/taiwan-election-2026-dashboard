@@ -1,0 +1,81 @@
+<script setup lang="ts">
+import {computed,ref,watch,useId} from 'vue'
+import {ArrowUpRight,ChevronDown,RefreshCw} from '@lucide/vue'
+import {Button} from '@/components/ui/button'
+import CouncilCandidateRow from '@/components/council/CouncilCandidateRow.vue'
+import {PARTY_COLORS,partyName,partyShort} from '@/domain/parties'
+import {isElected} from '@/domain/councilResults'
+import {councilDistricts,councilKey} from '../../../relay/upstreams'
+import {useElectionStore} from '@/stores/election'
+import {t} from '@/i18n'
+import {pct} from '@/domain/format'
+const props=defineProps<{index:number;seats:number[];preview?:boolean;loadOnMount?:boolean}>()
+const store=useElectionStore()
+const id=useId()
+const selected=ref<number|null>(null),hover=ref<number|null>(null),expanded=ref(false)
+const active=computed(()=>hover.value??selected.value)
+const county=computed(()=>store.counties[props.index])
+const districts=computed(()=>councilDistricts.filter(d=>d.county===props.index))
+const results=computed(()=>districts.value.flatMap(d=>{
+ const result=store.councilResults[councilKey(d)]
+ return result?[{district:d.district,result}]:[]
+}))
+const candidates=computed(()=>results.value.flatMap(({district,result})=>result.people.map(p=>({district,p}))).sort((a,b)=>Number(isElected(b.p))-Number(isElected(a.p))||a.district-b.district||b.p.votes-a.p.votes||a.p.number-b.p.number))
+const matches=computed(()=>candidates.value.filter(({p})=>active.value===null?true:active.value===4?p.status==='pending'||p.status==='tie':p.party===active.value))
+const visible=computed(()=>expanded.value?matches.value:matches.value.slice(0,4))
+const title=computed(()=>active.value===null?t('inspector.all'):active.value===4?t('inspector.pending'):partyName(active.value))
+const loading=computed(()=>!!store.councilLoading[props.index])
+const errors=computed(()=>store.councilErrors[props.index]??0)
+const request=()=>{void store.ensureCouncilCounty(props.index)}
+watch(()=>props.index,()=>{selected.value=null;hover.value=null;expanded.value=false})
+watch(active,()=>{expanded.value=false})
+watch([()=>props.index,()=>props.preview],([index,preview],old,onCleanup)=>{
+ if(!preview&&!props.loadOnMount&&old?.[0]===undefined)return
+ // A brief hover does not trigger network requests; cancelling the timer never cancels shared fetches.
+ const timer=setTimeout(()=>{void store.ensureCouncilCounty(index)},preview?250:0)
+ onCleanup(()=>clearTimeout(timer))
+},{immediate:true})
+function inspect(i:number){hover.value=i;request()}
+function select(i:number|null){selected.value=i;hover.value=null;request()}
+</script>
+
+<template>
+  <section data-testid="council-candidate-preview" class="grid min-w-0 gap-3" :aria-labelledby="id">
+    <div class="grid grid-cols-2 gap-2 sm:grid-cols-5">
+      <button v-for="(n,i) in seats" :key="i" type="button" :data-testid="'council-preview-party-'+i" :aria-pressed="selected===i" :class="{'atlas-inspector-active':active===i}" class="atlas-inspector-tile grid min-w-0 content-start gap-1 rounded-lg border border-transparent bg-secondary/60 p-2.5 text-left" @pointerenter="$event.pointerType==='mouse'&&inspect(i)" @pointerleave="hover=null" @focus="inspect(i)" @blur="hover=null" @click="select(i)">
+        <small class="flex items-start gap-1.5 text-xs leading-snug text-muted-foreground"><i class="mt-1 size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ partyShort(i) }}</span></small>
+        <strong class="text-xl leading-tight tabular-nums">{{ n }}<small class="ml-1 text-xs font-normal text-muted-foreground">{{ t('unit.seat') }}</small></strong>
+        <span class="text-xs text-muted-foreground">{{ pct(n,store.data.rows[index][1]) }}</span>
+      </button>
+    </div>
+    <div class="min-w-0 rounded-xl border bg-background/60 p-3 sm:p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 :id="id" data-testid="council-preview-heading" class="font-serif text-lg font-semibold leading-snug">{{ title }}</h3>
+          <p class="text-xs leading-relaxed text-muted-foreground">{{ t('inspector.coverage',{received:results.length,total:districts.length}) }}</p>
+        </div>
+        <Button variant="ghost" class="h-11 shrink-0" :aria-pressed="selected===null" @click="select(null)">{{ t('inspector.all') }}</Button>
+      </div>
+      <p class="mt-2 text-xs leading-relaxed text-muted-foreground">{{ t(active===4?'inspector.pendingNote':'inspector.order') }}</p>
+      <div role="status" class="mt-2 text-xs leading-relaxed text-muted-foreground">
+        <span v-if="loading">{{ t('people.officialLoading') }}</span>
+        <span v-else-if="errors">{{ t('people.officialFailed',{n:errors}) }}</span>
+      </div>
+      <div v-if="loading&&!results.length" class="grid gap-3 py-3" aria-hidden="true">
+        <div v-for="n in 2" :key="n" class="atlas-preview-skeleton grid gap-2 rounded-lg bg-secondary/50 p-3"><div class="h-3 w-2/5 rounded bg-track"/><div class="h-2 w-4/5 rounded bg-track"/></div>
+      </div>
+      <div v-else-if="visible.length" :key="county+'-'+active" class="atlas-preview-enter min-w-0">
+        <CouncilCandidateRow v-for="{district,p} in visible" :key="district+'-'+p.number" :candidate="p" :district="district" />
+      </div>
+      <div v-else class="grid justify-items-start gap-2 py-4 text-sm text-muted-foreground">
+        <p>{{ t(results.length?'inspector.noMatch':'inspector.noData') }}</p>
+        <Button v-if="!results.length" variant="outline" class="h-11" :disabled="loading" @click="store.loadCouncilCounty(index)"><RefreshCw class="size-4" aria-hidden="true" />{{ t(errors?'inspector.retry':'people.officialLoad') }}</Button>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-1 border-t pt-2">
+        <Button v-if="matches.length>4" variant="ghost" class="h-11" :aria-expanded="expanded" @click="expanded=!expanded">{{ t(expanded?'inspector.collapse':'inspector.expand') }}<ChevronDown class="size-4" :class="{'rotate-180':expanded}" aria-hidden="true" /></Button>
+        <RouterLink :to="{path:'/people',query:{county}}" class="inline-flex min-h-11 items-center gap-1 text-sm text-primary hover:underline">{{ t('inspector.directory') }}<ArrowUpRight class="size-4" aria-hidden="true" /></RouterLink>
+        <Button v-if="errors&&results.length" variant="ghost" class="h-11" :disabled="loading" @click="store.loadCouncilCounty(index)">{{ t('inspector.retry') }}</Button>
+      </div>
+    </div>
+  </section>
+</template>
