@@ -4,7 +4,6 @@ import {ExternalLink} from '@lucide/vue'
 import {Card} from '@/components/ui/card'
 import {Badge} from '@/components/ui/badge'
 import AppSelect from '@/components/common/AppSelect.vue'
-import CountUp from '@/components/common/CountUp.vue'
 import {PARTY_COLORS,PARTY_NAMES} from '@/domain/parties'
 import {fmt,mayorStatus} from '@/domain/format'
 import type {Mayor} from '@/domain/model'
@@ -22,7 +21,7 @@ const options=computed(()=>props.counties.map((c,i)=>[i,c] as const))
       <p class="font-serif text-3xl" :style="{color:PARTY_COLORS[race[1]]}">{{ race[0] }}</p>
       <p class="text-sm text-muted-foreground">{{ PARTY_NAMES[race[1]] }}</p>
     </div>
-    <div class="font-serif text-4xl leading-none"><CountUp :value="race[2]" /><small class="ml-1 text-base text-muted-foreground">票</small></div>
+    <div class="font-serif text-4xl leading-none"><span class="count">{{ fmt(race[2]) }}</span><small class="ml-1 text-base text-muted-foreground">票</small></div>
     <dl class="grid gap-1 text-sm">
       <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">得票率</dt><dd class="font-semibold">{{ race[3] }}%</dd></div>
       <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">第二名</dt><dd class="font-semibold">{{ race[4] }} · {{ fmt(race[6]) }} 票</dd></div>

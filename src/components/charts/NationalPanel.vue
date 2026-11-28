@@ -2,10 +2,9 @@
 import {computed,ref} from 'vue'
 import {Card} from '@/components/ui/card'
 import {Badge} from '@/components/ui/badge'
-import CountUp from '@/components/common/CountUp.vue'
 import SeatDonut from './SeatDonut.vue'
 import {PARTY_COLORS} from '@/domain/parties'
-import {pct} from '@/domain/format'
+import {fmt,pct} from '@/domain/format'
 const props=defineProps<{title:string;values:number[];labels:string[];total:number;confirmed:number;modeLabel:string;confirmedLabel:string}>()
 const selected=ref<number|null>(null),hover=ref<number|null>(null)
 const active=computed(()=>hover.value??selected.value)
@@ -17,14 +16,14 @@ const share=(n:number)=>props.total?n/props.total*100:0
   <Card class="gap-4 p-4 md:p-5">
     <div class="flex items-center justify-between gap-2"><h2 class="text-sm font-semibold tracking-wide text-muted-foreground">{{ title }}</h2><Badge variant="outline">{{ modeLabel }}</Badge></div>
     <div data-testid="national-total"><span class="text-xs text-muted-foreground">應選總數</span>
-      <div class="font-serif text-5xl leading-none tracking-tight"><CountUp :value="total" /><small class="ml-1 text-base text-muted-foreground">席</small></div>
+      <div class="font-serif text-5xl leading-none tracking-tight"><span class="count">{{ fmt(total) }}</span><small class="ml-1 text-base text-muted-foreground">席</small></div>
     </div>
     <div class="grid gap-1.5">
-      <div class="flex justify-between text-sm"><span class="text-muted-foreground">{{ confirmedLabel }}</span><b><CountUp :value="confirmed" /> / {{ total }}</b></div>
+      <div class="flex justify-between text-sm"><span class="text-muted-foreground">{{ confirmedLabel }}</span><b><span class="count">{{ fmt(confirmed) }}</span> / {{ total }}</b></div>
       <div class="h-2 overflow-hidden rounded-full bg-track" role="progressbar" aria-label="確認進度" :aria-valuenow="confirmed" :aria-valuemax="total" aria-valuemin="0">
         <span class="block h-full rounded-full bg-primary transition-[width] duration-700" :style="{width:pct(confirmed,total)}" />
       </div>
-      <div class="flex justify-between text-xs text-muted-foreground"><span>尚待確認 {{ total-confirmed }} 席</span><strong class="text-foreground"><CountUp :value="share(confirmed)" :decimals="1" />%</strong></div>
+      <div class="flex justify-between text-xs text-muted-foreground"><span>尚待確認 {{ total-confirmed }} 席</span><strong class="text-foreground"><span class="count">{{ (share(confirmed)).toFixed(1) }}</span>%</strong></div>
     </div>
     <SeatDonut :values="values" :labels="labels" :colors="PARTY_COLORS" :active="active" :selected="selected" @preview="hover=$event" @select="select" />
     <div class="grid gap-1" aria-label="政黨席次明細" role="group">
@@ -33,7 +32,7 @@ const share=(n:number)=>props.total?n/props.total*100:0
         :class="{'bg-secondary':active===i}"
         @mouseenter="hover=i" @mouseleave="hover=null" @focus="hover=i" @blur="hover=null" @click="select(i)">
         <span class="flex items-center gap-2"><i class="size-2.5 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ labels[i] }}</span>
-        <b class="tabular-nums"><CountUp :value="values[i]" />席 <small class="ml-1 font-normal text-muted-foreground"><CountUp :value="share(values[i])" :decimals="1" />%</small></b>
+        <b class="tabular-nums"><span class="count">{{ fmt(values[i]) }}</span>席 <small class="ml-1 font-normal text-muted-foreground"><span class="count">{{ (share(values[i])).toFixed(1) }}</span>%</small></b>
       </button>
     </div>
     <small class="text-xs text-muted-foreground">點選圓環或明細可查看個別分類；非正式結果。</small>

@@ -87,8 +87,6 @@
   .donut-segment { cursor: pointer; transition: stroke-dasharray .55s var(--ease), stroke-dashoffset .55s var(--ease), opacity .18s, stroke-width .18s; }
   .donut-segment.dimmed { opacity: .32; }
   .donut-segment.emphasized, .donut-segment:focus-visible { stroke-width: 29; outline: none; filter: brightness(1.15); }
-  .page-enter-active, .page-leave-active { transition: opacity .18s var(--ease), transform .18s var(--ease); }
-  .page-enter-from, .page-leave-to { opacity: 0; transform: translateY(6px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
