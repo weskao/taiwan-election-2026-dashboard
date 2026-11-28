@@ -152,6 +152,8 @@ test('county lens tabs keep a fixed frame and controls without obscuring the sel
   await c.press('Enter')
   const dialog=page.getByRole('dialog',{name:/^澎湖縣/})
   await expect(dialog).toBeVisible()
+  // The sheet slides in (animate-in ignores reducedMotion); measure the baseline only once it has settled.
+  await dialog.evaluate(e=>Promise.all(e.getAnimations().map(a=>a.finished)))
   const tabs=dialog.getByTestId('lens'),footer=dialog.getByRole('button',{name:'查看詳情'})
   const frame=async()=>({card:await dialog.boundingBox(),tabs:await tabs.boundingBox(),footer:await footer.boundingBox()})
   const before=await frame()
