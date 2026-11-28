@@ -139,3 +139,32 @@ test('data animation starts at zero, settles, and can be disabled persistently',
   await page.emulateMedia({reducedMotion:'reduce'})
   await expect(bar).toHaveCSS('animation-name','none')
 })
+
+test('county lens tabs keep a fixed frame and controls without obscuring the selected county',async({page,hasTouch})=>{
+  await page.goto('/#/overview?lens=all')
+  const c=page.getByTestId('map').getByRole('button',{name:/^澎湖縣/})
+  await expect(c).toBeVisible()
+  await c.press('Enter')
+  const dialog=page.getByRole('dialog',{name:/^澎湖縣/})
+  await expect(dialog).toBeVisible()
+  const tabs=dialog.getByTestId('lens'),footer=dialog.getByRole('button',{name:'查看詳情'})
+  const frame=async()=>({card:await dialog.boundingBox(),tabs:await tabs.boundingBox(),footer:await footer.boundingBox()})
+  const before=await frame()
+  for(const label of ['議員','縣市長','全部']){
+    await tabs.getByRole('button',{name:label,exact:true}).click()
+    await expect(tabs.getByRole('button',{name:label,exact:true})).toHaveAttribute('aria-pressed','true')
+    const after=await frame()
+    for(const k of ['card','tabs','footer'] as const){
+      expect(after[k]).not.toBeNull()
+      for(const prop of ['x','y','width','height'] as const)expect(Math.abs(after[k]![prop]-before[k]![prop]),label+' '+k+' '+prop).toBeLessThanOrEqual(2)
+    }
+  }
+  if(!hasTouch&&await dialog.getAttribute('data-testid')==='county-card'){
+    const rect=(await dialog.boundingBox())!,county=(await c.boundingBox())!
+    expect(rect.x+rect.width<=county.x||rect.x>=county.x+county.width||rect.y+rect.height<=county.y||rect.y>=county.y+county.height).toBe(true)
+  }
+  await expect(footer).toBeInViewport()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(c).toBeFocused()
+})
