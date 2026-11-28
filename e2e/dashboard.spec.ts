@@ -348,3 +348,17 @@ test('browser favicon and header reuse the same loadable brand icon on the peopl
  expect(response.ok()).toBe(true)
  expect(response.headers()['content-type']).toContain('image/svg+xml')
 })
+
+test('non-map routes do not request map geometry until needed; navigation reuses it',async({page})=>{
+ let calls=0
+ await page.route('**/maps/tw-counties.geojson',r=>{calls++;return r.continue()})
+ await page.goto('/#/people')
+ await expect(page.getByRole('textbox',{name:'姓名或選區搜尋'})).toBeVisible()
+ await page.waitForLoadState('networkidle')
+ expect(calls).toBe(0)
+ await nav(page,'總覽')
+ await expect(page.getByTestId('map').locator('path.county')).toHaveCount(22)
+ await nav(page,'縣市長')
+ await expect(page.getByTestId('map').locator('path.county')).toHaveCount(22)
+ expect(calls).toBe(1)
+})
