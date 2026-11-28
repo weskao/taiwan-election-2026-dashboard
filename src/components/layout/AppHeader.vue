@@ -1,12 +1,7 @@
 <script setup lang="ts">
-import {computed} from 'vue'
-import {BookOpenText,Landmark,RefreshCw,Users,Vote} from '@lucide/vue'
-import {Button} from '@/components/ui/button'
-import {Badge} from '@/components/ui/badge'
-import {useElectionStore} from '@/stores/election'
-const store=useElectionStore()
+import {BookOpenText,Landmark,Users,Vote} from '@lucide/vue'
+import StatusPopover from './StatusPopover.vue'
 const links=[{to:'/council',label:'議員席次',icon:Landmark},{to:'/mayor',label:'縣市長',icon:Vote},{to:'/people',label:'當選人名錄',icon:Users},{to:'/sources',label:'資料來源',icon:BookOpenText}]
-const tone=computed(()=>store.busy?'bg-primary animate-pulse':store.liveState.includes('失敗')?'bg-destructive':store.liveState==='已更新'?'bg-[#8fce9b]':'bg-muted-foreground')
 </script>
 
 <template>
@@ -21,12 +16,7 @@ const tone=computed(()=>store.busy?'bg-primary animate-pulse':store.liveState.in
           <component :is="l.icon" class="size-5 md:size-4" aria-hidden="true" />{{ l.label }}
         </RouterLink>
       </nav>
-      <div class="ml-auto flex items-center gap-2">
-        <Badge variant="outline" data-testid="live-status" class="h-8 max-w-48 gap-2 px-3 text-xs" aria-live="polite"><i class="size-2 rounded-full" :class="tone" aria-hidden="true" />{{ store.liveState }}</Badge>
-        <Button variant="outline" size="icon" class="size-11 rounded-full" :disabled="store.busy" aria-label="立即重新抓取" :title="'下次更新：'+store.countdown" @click="store.refresh">
-          <RefreshCw :class="{'animate-spin':store.busy}" aria-hidden="true" />
-        </Button>
-      </div>
+      <div class="ml-auto"><StatusPopover /></div>
     </div>
   </header>
 </template>

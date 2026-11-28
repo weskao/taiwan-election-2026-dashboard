@@ -5,6 +5,7 @@ import {Button} from '@/components/ui/button'
 import {Card} from '@/components/ui/card'
 import {Input} from '@/components/ui/input'
 import AppSelect from '@/components/common/AppSelect.vue'
+import Countdown from '@/components/common/Countdown.vue'
 import {validInterval} from '@/domain/model'
 import {useElectionStore} from '@/stores/election'
 const store=useElectionStore()
@@ -20,7 +21,7 @@ const apply=(n:number)=>store.setIntervalSeconds(n)
     <div class="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[auto_auto_auto_1fr]">
       <div class="flex items-center gap-3">
         <span class="grid size-11 place-items-center rounded-full bg-accent/40 text-primary"><Timer class="size-5" aria-hidden="true" /></span>
-        <div><p class="text-xs text-muted-foreground">下次抓取倒數</p><b class="text-xl tabular-nums">{{ store.countdown }}</b></div>
+        <div><p class="text-xs text-muted-foreground">下次抓取倒數</p><b class="text-xl"><Countdown /></b></div>
       </div>
       <div class="grid gap-1.5">
         <label for="interval" class="text-xs text-muted-foreground">更新頻率</label>
@@ -34,12 +35,14 @@ const apply=(n:number)=>store.setIntervalSeconds(n)
           <Button variant="outline" class="h-11" :disabled="!canApply" @click="apply(custom)">套用</Button>
         </div>
       </div>
-      <Button class="h-11 justify-self-start lg:justify-self-end" :disabled="store.busy" @click="store.refresh">
-        <RefreshCw :class="{'animate-spin':store.busy}" aria-hidden="true" />{{ store.busy?'更新中…':'立即更新' }}
+      <!-- Neither disabled nor relabelled while busy (store.refresh ignores re-entry): a refresh must not dim or flash the UI. -->
+      <Button class="h-11 justify-self-start lg:justify-self-end" @click="store.refresh">
+        <RefreshCw aria-hidden="true" />立即更新
       </Button>
     </div>
-    <div data-testid="monitor-note" aria-live="polite" class="rounded-lg border bg-background/40 px-3 py-2 text-sm">
-      {{ store.message }}
+    <div data-testid="monitor-note" class="rounded-lg border bg-background/40 px-3 py-2 text-sm">
+      <!-- Live region on the short status line only; it changes (and is announced) only when the status itself changes. -->
+      <p aria-live="polite">{{ store.message }}</p>
       <small class="mt-1 block text-xs text-muted-foreground">最近嘗試：{{ store.lastAttempt }} · 縣市長：{{ store.mayorLast }} · 議員：即時資料暫停</small>
     </div>
   </Card>

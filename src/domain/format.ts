@@ -1,6 +1,9 @@
 export const pct=(v:number,t:number)=>t?(v/t*100).toFixed(1)+'%':'—'
 export const fmt=(n:number|null)=>n===null?'—':n.toLocaleString('zh-TW')
 export const now=()=>new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})
+export const hhmm=(t:number)=>new Date(t).toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei',hour12:false,hour:'2-digit',minute:'2-digit'})
+// 60 → 「1 分鐘」, 90 → 「90 秒」: whole minutes read as minutes.
+export const intervalText=(n:number)=>n%60===0?n/60+' 分鐘':n+' 秒'
 export const timeOf=(t:number)=>new Date(t).toLocaleTimeString('zh-TW')
 // Errors look like「縣市：原因」; identical reasons collapse into one entry with a（N 項）count.
 export function summarize(errors:string[]){
