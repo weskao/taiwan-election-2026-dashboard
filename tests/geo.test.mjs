@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {makePaths} from '../src/geo.ts'
+import {makePaths} from '../src/domain/geo.ts'
 const geo=JSON.parse(readFileSync(new URL('../public/maps/tw-counties.geojson',import.meta.url),'utf8'))
 test('all 22 real county shapes produce finite nonempty SVG paths',()=>{
  const paths=makePaths(geo)

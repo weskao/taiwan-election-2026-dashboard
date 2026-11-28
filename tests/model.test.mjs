@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {seatCounts,totals,validInterval} from '../src/model.ts'
+import {seatCounts,totals,validInterval} from '../src/domain/model.ts'
 const row=['Example',10,[2,3,0,1],[3,4,1,2],'',0,'example',0,0]
 test('unconfirmed seats stay separate',()=>assert.deepEqual(seatCounts(row,2),[2,3,0,1,4]))
 test('projected seats remain independent',()=>assert.deepEqual(seatCounts(row,3),[3,4,1,2,0]))
