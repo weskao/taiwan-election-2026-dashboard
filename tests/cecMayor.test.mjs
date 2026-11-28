@@ -56,3 +56,21 @@ test('unsafe values are stripped or rejected at the trust boundary',()=>{
  assert.throws(()=>parseCecMayor('<b>測試市</b> 已送投票所數/總投票所數: 1/1 <table><tbody><tr><td>1</td><td>測試甲</td><td>男</td><td>1e9</td><td>1</td><td>x</td></tr></tbody></table>','測試市'),/error\.cec\.votes/)
  assert.throws(()=>parseCecMayor('<b>測試市</b> 已送投票所數/總投票所數: 1/1','測試市'),/error\.cec\.table/)
 })
+
+test('parses the live layout with the leading 註記 column, elected mark included',()=>{
+ const marked=candidates.map(c=>c[0]==='測試丙'?[...c,'◎']:c)
+ assert.deepEqual(parseCecMayor(cecFragment({county:'測試市',sent:20,total:20,candidates:marked}),'測試市'),
+  ['測試丙',1,781312,53.72,'測試乙',0,664586,45.69,1])
+})
+
+test('still parses the older layout without the 註記 column',()=>{
+ assert.deepEqual(parseCecMayor(cecFragment({county:'測試市',sent:10,total:20,candidates,mark:false}),'測試市'),
+  ['測試丙',1,781312,53.72,'測試乙',0,664586,45.69,0])
+})
+
+// Opt-in contract check against the real CEC page, so upstream layout changes fail here, not in production.
+test('live CEC page still parses (CEC_LIVE=1)',{skip:!process.env.CEC_LIVE},async()=>{
+ const {upstream}=await import('../relay/upstreams.ts')
+ const html=await (await fetch(upstream('mayor-0'),{signal:AbortSignal.timeout(20000)})).text()
+ assert.equal(parseCecMayor(html,'臺北市').length,9)
+})

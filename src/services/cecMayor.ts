@@ -12,7 +12,8 @@ export function partyIndex(name:string){
 }
 
 function candidate(row:string):Candidate{
- const cells=[...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(m=>text(m[1]))
+ // CEC added a leading 註記 (electmark) cell in 2026-11; drop it when present.
+ const cells=[...row.matchAll(/<td([^>]*)>([\s\S]*?)<\/td>/gi)].filter(m=>!/class="electmark"/.test(m[1])).map(m=>text(m[2]))
  if(cells.length!==6)throw Error('error.cec.cells')
  const [,rawName,,rawVotes,rawRate,partyName]=cells
  const name=safe(rawName),votes=Number(rawVotes.replaceAll(',','')),rate=Number(rawRate)
