@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed,useId} from 'vue'
 import {Badge} from '@/components/ui/badge'
+import CandidateVoteRow from '@/components/charts/CandidateVoteRow.vue'
 import {majorityParty,seatCounts,type Lens} from '@/domain/model'
 import {PARTY_COLORS,partyName,partyShort} from '@/domain/parties'
 import {t} from '@/i18n'
@@ -40,7 +41,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
     </div>
   </div>
 
-  <div v-else class="grid gap-4 tabular-nums">
+  <div v-else class="grid min-w-0 gap-4">
     <section v-if="showCouncil" :aria-labelledby="id+'-c'" data-testid="section-council" class="grid gap-2">
       <div class="flex items-baseline justify-between gap-2">
         <h4 :id="id+'-c'" class="text-sm font-semibold">{{ t('section.council') }}</h4>
@@ -56,8 +57,8 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
       </div>
       <ul class="grid gap-x-4 gap-y-1 text-sm" :class="expanded?'':'grid-cols-2'">
         <li v-for="i in [0,1,2,3]" :key="i" class="flex items-center justify-between gap-2">
-          <span class="flex min-w-0 items-center gap-1.5"><i class="size-2.5 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="truncate">{{ expanded?partyName(i):partyShort(i) }}</span></span>
-          <span class="shrink-0"><b>{{ confirmed[i] }}</b><small class="text-muted-foreground"> / {{ projected[i] }}</small><small v-if="expanded" class="ml-2 text-muted-foreground">{{ pct(projected[i],row[1]) }}</small></span>
+          <span class="flex min-w-0 items-center gap-1.5"><i class="size-2.5 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ expanded?partyName(i):partyShort(i) }}</span></span>
+          <span class="shrink-0 tabular-nums"><b>{{ confirmed[i] }}</b><small class="text-muted-foreground"> / {{ projected[i] }}</small><small v-if="expanded" class="ml-2 text-muted-foreground">{{ pct(projected[i],row[1]) }}</small></span>
         </li>
       </ul>
       <small class="text-xs text-muted-foreground">{{ t('section.footer',{n:projected[4],extra:confirmed[4]!==projected[4]?t('section.confirmedOnly',{n:confirmed[4]}):''}) }}</small>
@@ -68,11 +69,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
         <h4 :id="id+'-m'" class="text-sm font-semibold">{{ t('section.mayor') }}</h4>
         <Badge :variant="m[8]?'default':'outline'">{{ mayorStatus(m[8]) }}</Badge>
       </div>
-      <div v-for="(c,j) in candidates" :key="j" class="grid gap-1">
-        <div class="flex justify-between gap-2 text-sm"><b class="truncate">{{ c.name }} <small class="font-normal text-muted-foreground">{{ partyName(c.party) }}</small></b><b>{{ c.rate }}%</b></div>
-        <div class="h-1.5 overflow-hidden rounded-full bg-track"><span class="block h-full rounded-full" :style="{width:Math.min(100,c.rate)+'%',background:PARTY_COLORS[c.party]}" /></div>
-        <small class="text-xs text-muted-foreground">{{ t('count.votes',{n:fmt(c.votes)}) }}</small>
-      </div>
+      <CandidateVoteRow v-for="(c,j) in candidates" :key="j" v-bind="c" />
       <dl v-if="expanded" class="grid gap-1 text-sm">
         <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('col.margin') }}</dt><dd class="font-semibold">{{ t('count.votes',{n:fmt(m[2]-m[6])}) }}</dd></div>
         <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('section.rateGap') }}</dt><dd class="font-semibold">{{ t('section.points',{n:(m[3]-m[7]).toFixed(2)}) }}</dd></div>

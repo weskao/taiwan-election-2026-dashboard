@@ -68,7 +68,7 @@ const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'
           <MapInspector v-if="paths.length" :title="rows[shown][0]" :caption="hover!==null?t('map.preview'):t('map.selected')" :badge="t('count.seatsSpaced',{n:rows[shown][1]})" :color="fill(shown)">
             <div class="grid grid-cols-3 gap-2 sm:grid-cols-5">
               <div v-for="(n,i) in seats[shown]" :key="i" class="rounded-lg bg-secondary/60 p-2">
-                <small class="flex items-center gap-1 truncate text-[.7rem] text-muted-foreground"><i class="size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ names[i] }}</small>
+                <small class="flex items-baseline gap-1 text-[.7rem] text-muted-foreground"><i class="size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ names[i] }}</span></small>
                 <strong class="text-lg tabular-nums">{{ n }}<em class="ml-0.5 text-xs not-italic text-muted-foreground">{{ t('unit.seat') }}</em></strong>
                 <span class="block text-xs text-muted-foreground">{{ pct(n,rows[shown][1]) }}</span>
               </div>

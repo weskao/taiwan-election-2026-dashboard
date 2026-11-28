@@ -24,21 +24,23 @@ const party=(i:number)=>colorBy.value==='mayor'?store.data.mayors[i][1]:majority
 const fill=(i:number)=>PARTY_COLORS[party(i)]
 const describe=(i:number)=>colorBy.value==='mayor'?t('overview.describe.mayor',{county:store.counties[i],name:store.data.mayors[i][0],party:partyName(store.data.mayors[i][1])}):t('overview.describe.council',{county:store.counties[i],party:party(i)===4?t('overview.describe.tie'):partyName(party(i))})
 const detail=()=>document.querySelector<HTMLElement>('[data-county-detail]')
+const countyOptions=computed(()=>[['none',t('overview.chooseCounty')] as const,...store.counties.map((c,i)=>[String(i),c] as const)])
 
 // ?lens= is the source of truth on this page; a missing or invalid value is replaced by the current lens.
 watch(()=>route.query.lens,q=>{if(isLens(q))store.lens=q;else router.replace({query:{...route.query,lens:store.lens}})},{immediate:true})
 watch(()=>store.lens,l=>{if(route.query.lens!==l)router.replace({query:{...route.query,lens:l}})})
 function select(i:number){picked.value=i;store.selected=i}
+function selectFromList(value:string){hover.value=null;if(value==='none')picked.value=null;else select(Number(value))}
 // Page-level lens switch reveals the detail card without stealing focus from the toggle.
 async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTick();reveal(detail(),false)}}
 </script>
 
 <template>
-  <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] lg:items-start">
-    <Card class="min-w-0 gap-3 p-4 md:p-5 lg:sticky lg:top-20">
+  <div class="atlas-overview grid gap-5 lg:items-start">
+    <Card class="atlas-map min-w-0 gap-3 p-4 md:p-5 lg:sticky lg:top-20">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 class="font-serif text-2xl leading-tight tracking-tight md:text-3xl">{{ t('map.title.prefix') }}<span class="text-primary">{{ t('map.title.accent') }}</span><sup class="ml-1 text-sm text-muted-foreground">2026</sup></h1>
+          <h1 class="font-serif text-2xl leading-tight tracking-tight md:text-3xl">{{ t('map.title.prefix') }}<span class="text-primary">{{ t('map.title.accent') }}</span><sup class="ml-1 text-sm text-muted-foreground tabular-nums">{{ t('app.year') }}</sup></h1>
           <p class="text-xs text-muted-foreground">{{ t('overview.subtitle') }}</p>
         </div>
         <div class="hidden lg:block"><AppSelect v-model="colorBy" :caption="t('overview.colorBy')" :label="t('overview.colorBy')" :options="colorOptions" /></div>
@@ -52,14 +54,15 @@ async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTi
       </div>
     </Card>
 
-    <div class="grid min-w-0 content-start gap-4">
+    <div class="grid min-w-0 content-start gap-5">
       <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end lg:hidden">
         <LensToggle :model-value="store.lens" @update:model-value="setLens" />
         <AppSelect v-model="colorBy" :caption="t('overview.colorBy')" :label="t('overview.colorBy')" :options="colorOptions" />
       </div>
       <NationalSummary />
       <div class="hidden lg:block"><LensToggle :model-value="store.lens" @update:model-value="setLens" /></div>
-      <Card data-county-detail class="scroll-mt-20 scroll-mb-24 gap-3 p-4 md:scroll-mb-4 md:p-5" aria-live="polite">
+      <Card data-county-detail class="atlas-statistics scroll-mt-20 scroll-mb-24 gap-3 p-4 md:scroll-mb-4 md:p-5">
+        <AppSelect :model-value="picked===null?'none':String(picked)" :label="t('county.select')" :caption="t('county.select')" :options="countyOptions" @update:model-value="selectFromList" />
         <template v-if="shown!==null">
           <div class="flex items-baseline justify-between gap-2">
             <h2 data-inspector-heading tabindex="-1" class="font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ store.counties[shown] }}</h2>

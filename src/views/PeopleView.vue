@@ -32,7 +32,7 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
   <Card class="min-w-0 gap-4 p-4 md:p-6">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div><h1 class="font-serif text-3xl">{{ t('people.title') }}</h1><p class="text-sm text-muted-foreground">{{ t('people.count',{n:data.people.length}) }}</p></div>
-      <Button variant="outline" class="h-11" @click="csv"><Download aria-hidden="true" />CSV</Button>
+      <Button variant="outline" class="h-11" @click="csv"><Download aria-hidden="true" />{{ t('common.csv') }}</Button>
     </div>
     <div class="flex flex-wrap items-end gap-2">
       <Input v-model="query" :aria-label="t('people.searchLabel')" :placeholder="t('people.searchPlaceholder')" class="h-11 min-w-0 flex-1 basis-56" />
@@ -47,8 +47,8 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       <p class="text-sm text-muted-foreground">{{ t('people.empty.hint') }}</p>
       <Button variant="outline" class="h-11" @click="clear">{{ t('people.empty.clear') }}</Button>
     </div>
-    <div v-else tabindex="0" :aria-label="t('people.tableLabel')" class="rounded-lg border">
-      <Table class="min-w-[640px]">
+    <div v-else class="min-w-0 rounded-lg border">
+      <Table role="region" tabindex="0" :aria-label="t('people.tableLabel')" class="min-w-[640px]">
         <TableHeader><TableRow><TableHead>{{ t('col.county') }}</TableHead><TableHead>{{ t('col.district') }}</TableHead><TableHead>{{ t('col.name') }}</TableHead><TableHead>{{ t('col.party') }}</TableHead><TableHead class="text-right">{{ t('col.votes') }}</TableHead><TableHead class="text-right">{{ t('col.rate') }}</TableHead><TableHead>{{ t('col.status') }}</TableHead></TableRow></TableHeader>
         <TableBody>
           <TableRow v-for="(p,i) in people" :key="i">

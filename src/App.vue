@@ -11,7 +11,7 @@ onMounted(store.start)
 <template>
   <AppHeader />
   <!-- Phone bottom padding reserves the fixed tab bar (3.5rem + safe area) plus a gap, so nothing ends up under it. -->
-  <main class="mx-auto w-full max-w-[1440px] px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-4 md:px-6 md:pb-10">
+  <main class="atlas-main mx-auto w-full max-w-[1600px] px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-4 md:px-6 md:pb-10">
     <!-- No route transition: switching tabs shows the final UI immediately. -->
     <RouterView />
 

@@ -22,9 +22,9 @@ const options=computed(()=>props.counties.map((c,i)=>[i,c] as const))
       <p class="font-serif text-3xl" :style="{color:PARTY_COLORS[race[1]]}">{{ race[0] }}</p>
       <p class="text-sm text-muted-foreground">{{ partyName(race[1]) }}</p>
     </div>
-    <div class="font-serif text-4xl leading-none"><span class="count">{{ fmt(race[2]) }}</span><small class="ml-1 text-base text-muted-foreground">{{ t('unit.vote') }}</small></div>
+    <div class="atlas-detail-kpi leading-tight"><span class="count">{{ fmt(race[2]) }}</span><small class="ml-1 text-base text-muted-foreground">{{ t('unit.vote') }}</small></div>
     <dl class="grid gap-1 text-sm">
-      <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('col.rate') }}</dt><dd class="font-semibold">{{ race[3] }}%</dd></div>
+      <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('col.rate') }}</dt><dd class="font-semibold tabular-nums">{{ race[3] }}%</dd></div>
       <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('col.second') }}</dt><dd class="font-semibold">{{ race[4] }} · {{ t('count.votes',{n:fmt(race[6])}) }}</dd></div>
       <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('col.margin') }}</dt><dd class="font-semibold">{{ t('count.votes',{n:fmt(race[2]-race[6])}) }}</dd></div>
     </dl>

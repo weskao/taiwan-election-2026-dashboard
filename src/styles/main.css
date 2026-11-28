@@ -24,6 +24,8 @@
   --input: #51443f;
   --ring: #f3c59b;
   --track: #42363a;
+  --chart-grid: #55454a;
+  --font-data: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", "Noto Sans TC", monospace;
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
 
@@ -63,8 +65,7 @@
     min-height: 100dvh;
     line-height: 1.6;
     font-variant-numeric: tabular-nums;
-    background-image: radial-gradient(ellipse at 10% 0%, #572b3a55, transparent 37%), radial-gradient(ellipse at 95% 20%, #56362a30, transparent 42%);
-    background-attachment: fixed;
+    background-image: radial-gradient(ellipse at 18% 0%, #572b3a28, transparent 40%);
   }
   :where(a, button, input, select, [tabindex], [role="combobox"]):focus-visible {
     outline: 2px solid var(--ring);
@@ -92,3 +93,79 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
+
+/* Editorial surfaces: whitespace and section rules, not a wall of cards. */
+.atlas-section { border-top: 1px solid var(--border); min-width: 0; }
+.atlas-statistics { border-top-color: var(--primary); }
+.atlas-section-title { font-size: .875rem; font-weight: 650; color: var(--foreground); line-height: 1.4; }
+.atlas-map { border: 1px solid var(--border); border-radius: 1rem; background: radial-gradient(ellipse at 50% 35%, #30232a 0%, var(--background) 75%); }
+.atlas-national-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; min-width: 0; }
+.atlas-kpi { font-size: clamp(2.5rem, 4.5vw, 3.75rem); letter-spacing: -.045em; }
+.count, .tabular-nums { font-family: var(--font-data); font-variant-numeric: tabular-nums slashed-zero; }
+.atlas-header { background-color: var(--background); } /* no backdrop-filter on a fixed-nav ancestor */
+.atlas-header-inner, .atlas-main { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
+.atlas-nav-link { position: relative; }
+.atlas-nav-link[aria-current="page"]::after { content: ""; position: absolute; inset-inline: 28%; bottom: 3px; height: 2px; background: var(--primary); border-radius: 2px; }
+.series-legend { display: grid; min-width: 0; }
+.series-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 44px; min-width: 0; padding: .5rem .25rem; font-size: .875rem; text-align: left; border-bottom: 1px solid var(--border); cursor: pointer; transition: background-color 160ms var(--ease), color 160ms var(--ease); }
+.series-row:last-child { border-bottom: 0; }
+.series-row:hover, .series-row.series-highlight { background: var(--secondary); }
+.series-row[aria-pressed="true"] { box-shadow: inset 2px 0 var(--primary); }
+.series-row b { font-size: .875rem; }
+.atlas-columns { height: clamp(13rem, 34vw, 18rem); }
+.donut-segment.emphasized { animation: series-emphasis 240ms var(--ease) both; }
+@keyframes series-emphasis { from { filter: brightness(1); } to { filter: brightness(1.15); } }
+.series-active .count { color: var(--primary); }
+.donut-value { display: inline-block; transition: color 180ms var(--ease); }
+.trend-marker.trend-inspecting { animation: trend-focus 180ms var(--ease) both; }
+@keyframes trend-focus { from { opacity: .45; } to { opacity: 1; } }
+[data-slot="table"] tbody tr:nth-child(even) { background: color-mix(in srgb, var(--card) 40%, transparent); }
+[data-slot="table"] thead { background: var(--card); }
+[data-slot="table-container"] { overscroll-behavior-inline: contain; }
+@media (min-width: 768px) {
+  .atlas-header-inner, .atlas-main { padding-left: max(1.5rem, env(safe-area-inset-left)); padding-right: max(1.5rem, env(safe-area-inset-right)); }
+}
+@media (min-width: 1024px) {
+  .atlas-overview { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+}
+@media (min-width: 1024px) and (max-height: 650px) {
+  .atlas-overview > .atlas-map { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .donut-segment.emphasized, .trend-marker.trend-inspecting { animation: none; }
+  .donut-value, .series-row { transition: none; }
+}
+
+/* Compact electoral comparison rows: content, not repeated raised cards. */
+.atlas-race { min-width: 0; border-top: 1px solid var(--border); padding-block: 1rem; }
+.atlas-race h3 { line-height: 1.35; }
+.atlas-vote-track { height: .5rem; border-radius: 999px; background: var(--track); overflow: hidden; }
+.atlas-vote-track > span { display: block; height: 100%; border-radius: inherit; }
+.atlas-status-content { max-height: min(80dvh, var(--reka-popover-content-available-height, 80dvh)); overflow-y: auto; overscroll-behavior: contain; }
+.atlas-trend-chart { cursor: crosshair; touch-action: manipulation; }
+.atlas-trend-chart text { font-family: var(--font-data); font-size: 12px; }
+.atlas-detail-kpi { font-size: clamp(1.5rem, 3.2vw, 2.25rem); overflow-wrap: anywhere; }
+@media (max-width: 767px) and (max-height: 500px) {
+  .atlas-header-inner { height: 3.25rem; }
+}
+
+/* Short landscape: use the existing top header instead of two sticky navigation rows. */
+@media (min-width: 640px) and (max-height: 500px) {
+  .atlas-header-inner { height: 3.25rem; }
+  .atlas-main { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+  .atlas-map .atlas-map-svg { height: 26.25rem; max-height: none; }
+  .atlas-main [data-county-detail], .atlas-main [data-testid="map-inspector"] { scroll-margin-bottom: 1rem; }
+}
+@media (min-width: 640px) and (max-width: 767px) and (max-height: 500px) {
+  .atlas-nav { position: static; display: flex; min-width: 0; flex: 1 1 auto; justify-content: center; gap: .125rem; padding: 0; border: 0; background: transparent; }
+  .atlas-nav-link { min-height: 44px; flex-direction: row; gap: .25rem; padding-inline: .375rem; border-radius: 0; }
+  .atlas-nav-link svg { width: 1rem; height: 1rem; }
+}
+@media (min-width: 768px) { .atlas-nav { border: 0; } }
+
+/* Use proportional flex weights, not rounded percentages. Never show a clipped number inside a segment. */
+.atlas-rank-segment { flex-basis: 0; min-width: 0; container-type: inline-size; }
+.atlas-rank-label { display: none; width: 100%; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@container (min-width: 3.5rem) { .atlas-rank-label { display: block; } }
+.atlas-column-label { min-height: 2.5em; line-height: 1.25; overflow-wrap: anywhere; text-wrap: balance; }
+[data-slot="table-container"]:focus-visible { outline-offset: -2px; }

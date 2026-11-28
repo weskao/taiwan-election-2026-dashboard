@@ -6,7 +6,14 @@ export default defineConfig({
  {name:'desktop',use:{...devices['Desktop Chrome'],viewport:{width:1440,height:900}}},
  {name:'phone portrait',use:{...devices['iPhone 13'],defaultBrowserType:'chromium'}},
  {name:'phone landscape',use:{...devices['iPhone 13 landscape'],defaultBrowserType:'chromium'}},
- {name:'tablet',use:{...devices['iPad Mini'],defaultBrowserType:'chromium'}}
+ {name:'tablet',use:{...devices['iPad Mini'],defaultBrowserType:'chromium'}},
+ // Extra device/browser smoke coverage for every route and the visual review regressions.
+ {name:'compact phone',testMatch:/visual-review\.spec\.ts/,use:{...devices['Pixel 5'],viewport:{width:320,height:740},defaultBrowserType:'chromium'}},
+ {name:'Android',testMatch:/visual-review\.spec\.ts/,use:{...devices['Pixel 7'],defaultBrowserType:'chromium'}},
+ {name:'iPhone WebKit',testMatch:/visual-review\.spec\.ts/,use:{...devices['iPhone 13'],browserName:'webkit'}},
+ {name:'iPad WebKit',testMatch:/visual-review\.spec\.ts/,use:{...devices['iPad Mini'],browserName:'webkit'}},
+ {name:'Firefox desktop',testMatch:/visual-review\.spec\.ts/,use:{...devices['Desktop Firefox'],viewport:{width:1440,height:900}}},
+ {name:'wide desktop',testMatch:/visual-review\.spec\.ts/,use:{...devices['Desktop Chrome'],viewport:{width:1920,height:1080}}}
  ],
  webServer:{command:'npm run preview -- --port 4173 --strictPort',url:'http://127.0.0.1:4173',reuseExistingServer:!process.env.CI}
 })

@@ -297,3 +297,25 @@ test('a background refresh swaps numbers in place: no skeleton, no count-up, pin
  await expect(county).toHaveAttribute('aria-pressed','true')
  if(canHover)await expect(page.getByRole('dialog',{name:'臺中市 縣市資訊'})).toBeVisible()
 })
+
+// Inspect an older observation while new complete rounds arrive. The cursor must not jump.
+test('trend inspection persists across refresh and can return to latest',async({page})=>{
+ await page.route('**/api/source/mayor-*',r=>{
+  const i=Number(r.request().url().split('mayor-').pop())
+  return r.fulfill({status:200,contentType:'text/html',body:cecFragment({county:countyNames[i],candidates:[['測試乙',80000,'40.00','中國國民黨'],['測試甲',120000,'60.00','民主進步黨']]})})
+ })
+ await nav(page,'縣市長')
+ await refresh(page)
+ await expect(page.getByTestId('trend-empty')).toContainText('目前 1 筆')
+ await refresh(page)
+ const slider=page.locator('#trend-time')
+ await expect(slider).toHaveAttribute('max','1')
+ await slider.focus()
+ await slider.press('Home')
+ await expect(slider).toHaveValue('0')
+ await refresh(page)
+ await expect(slider).toHaveAttribute('max','2')
+ await expect(slider).toHaveValue('0')
+ await page.getByRole('button',{name:'回到最新紀錄'}).click()
+ await expect(slider).toHaveValue('2')
+})
