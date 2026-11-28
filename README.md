@@ -4,6 +4,12 @@
 
 以台灣行政區版圖為主視覺的地方選舉資料分析平台。透過互動式地圖、即時數字與圖表，分別呈現全國議員席次、縣市長選情及候選人名錄。
 
+<p align="center">
+  <img src="docs/screenshots/desktop.jpeg" alt="桌面版總覽" width="72%">
+  <img src="docs/screenshots/mobile.jpeg" alt="手機版總覽" width="22%">
+</p>
+<p align="center"><sub>桌面版（左）與手機版（右）總覽頁</sub></p>
+
 ## 主要功能
 
 - **總覽**：首頁 `/#/overview` 同時呈現議員與縣市長，以「全部／議員／縣市長」視角切換（可用 `?lens=council` 等連結直接開啟）；手機點縣市開啟底部面板，並有固定底部分頁列。
