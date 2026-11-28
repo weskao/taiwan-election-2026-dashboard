@@ -11,7 +11,7 @@ import {t} from '@/i18n'
 import {I18nT} from 'vue-i18n'
 import {pct} from '@/domain/format'
 import {useElectionStore} from '@/stores/election'
-// Overview national summary: council seats (donut) beside mayors by party (confirmed vs leading).
+// Overview national summary: mayors by party before council seats (donut) (confirmed vs leading).
 const store=useElectionStore()
 const labels=[0,1,2,3,4].map(i=>partyShort(i))
 const seats=computed(()=>totals(store.data.rows,store.mode))
@@ -28,11 +28,6 @@ const seatTotal=computed(()=>seats.value.reduce((a,b)=>a+b,0))
 
 <template>
   <div data-testid="overview-national" class="atlas-national-grid">
-    <Card class="atlas-statistics min-w-0 gap-2 p-4">
-      <h2 class="atlas-section-title">{{ t('council.national') }}</h2>
-      <div class="mx-auto w-full max-w-[280px]"><SeatDonut :values="seats" :labels="labels" :colors="PARTY_COLORS" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" /></div>
-      <PartyLegend prefix="overview-series" :show-share="false" :values="seats" :labels="labels" :total="seatTotal" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" />
-    </Card>
     <Card class="atlas-statistics min-w-0 gap-3 p-4">
       <div class="flex items-baseline justify-between gap-2">
         <h2 class="atlas-section-title">{{ t('mayor.national') }}</h2>
@@ -51,6 +46,11 @@ const seatTotal=computed(()=>seats.value.reduce((a,b)=>a+b,0))
         </li>
       </ul>
       <small class="mt-auto text-xs text-muted-foreground">{{ t('overview.mayorNote') }}</small>
+    </Card>
+    <Card class="atlas-statistics min-w-0 gap-2 p-4">
+      <h2 class="atlas-section-title">{{ t('council.national') }}</h2>
+      <div class="mx-auto w-full max-w-[280px]"><SeatDonut :values="seats" :labels="labels" :colors="PARTY_COLORS" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" /></div>
+      <PartyLegend prefix="overview-series" :show-share="false" :values="seats" :labels="labels" :total="seatTotal" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" />
     </Card>
   </div>
 </template>
