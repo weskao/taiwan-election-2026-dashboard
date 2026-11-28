@@ -37,7 +37,7 @@ const countyOptions=computed(()=>[['none',t('overview.chooseCounty')] as const,.
 watch(()=>route.query.lens,q=>{if(isLens(q))store.lens=q;else router.replace({query:{...route.query,lens:store.lens}})},{immediate:true})
 watch(()=>store.lens,l=>{if(route.query.lens!==l)router.replace({query:{...route.query,lens:l}})})
 function select(i:number){picked.value=i;store.selected=i}
-function selectFromList(value:string){hover.value=null;if(value==='none')picked.value=null;else select(Number(value))}
+async function selectFromList(value:string){hover.value=null;if(value==='none'){picked.value=null;return}select(Number(value));await nextTick();reveal(detail()?.querySelector<HTMLElement>('[data-inspector-heading]')??null,false)}
 // Page-level lens switch reveals the detail card without stealing focus from the toggle.
 async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTick();reveal(detail(),false)}}
 </script>
@@ -78,7 +78,7 @@ async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTi
         <AppSelect :model-value="picked===null?'none':String(picked)" :label="t('county.select')" :caption="t('county.select')" :options="countyOptions" @update:model-value="selectFromList" />
         <template v-if="shown!==null">
           <div class="flex items-baseline justify-between gap-2">
-            <h2 data-inspector-heading tabindex="-1" class="font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ store.counties[shown] }}</h2>
+            <h2 data-inspector-heading tabindex="-1" class="atlas-scroll-target font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ store.counties[shown] }}</h2>
             <small class="text-xs text-muted-foreground">{{ hover!==null&&hover!==picked?t('map.preview'):t('map.selected') }}</small>
           </div>
           <!-- Remount only on explicit selection, not hover or background refresh. -->

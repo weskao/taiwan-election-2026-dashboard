@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import CountUp from '@/components/common/CountUp.vue'
+import CandidateName from '@/components/common/CandidateName.vue'
+import type {CandidateResult} from '@/domain/model'
 import {PARTY_COLORS,partyName} from '@/domain/parties'
 import {fmt} from '@/domain/format'
 import {t} from '@/i18n'
-withDefaults(defineProps<{name:string;party:number;votes:number;rate:number;secondary?:boolean;compact?:boolean}>(),{secondary:false,compact:false})
+withDefaults(defineProps<{name:string;party:number;votes:number;rate:number;secondary?:boolean;compact?:boolean;result?:CandidateResult}>(),{secondary:false,compact:false})
 </script>
 
 <template>
@@ -12,7 +14,7 @@ withDefaults(defineProps<{name:string;party:number;votes:number;rate:number;seco
       <div class="flex items-baseline justify-between gap-2" :class="secondary?'text-xs':'text-sm'">
         <div class="min-w-0 break-words">
           <span v-if="secondary" class="mr-1 text-xs text-muted-foreground">{{ t('col.second') }}</span>
-          <strong :class="secondary?'font-medium':'font-semibold'">{{ name }}</strong>
+          <CandidateName :name="name" :result="secondary?undefined:result" :class="secondary?'font-medium':'font-semibold'" />
           <small class="ml-1 text-muted-foreground">{{ partyName(party) }}</small>
         </div>
         <b class="shrink-0 tabular-nums" :class="secondary?'font-medium':'font-semibold'"><span v-if="compact">{{ rate }}%</span><CountUp v-else :value="rate" suffix="%" /></b>

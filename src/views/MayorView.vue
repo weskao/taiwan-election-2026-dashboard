@@ -10,7 +10,7 @@ import TrendChart from '@/components/charts/TrendChart.vue'
 import CountyMayorCard from '@/components/mayor/CountyMayorCard.vue'
 import MayorRaces from '@/components/mayor/MayorRaces.vue'
 import CandidateVoteRow from '@/components/charts/CandidateVoteRow.vue'
-import {mayorSeatCounts,type Mode} from '@/domain/model'
+import {mayorSeatCounts,mayorCandidateResult,type Mode} from '@/domain/model'
 import {PARTY_COLORS,mayorLabels,partyName} from '@/domain/parties'
 import {msg,t} from '@/i18n'
 import {mayorStatus} from '@/domain/format'
@@ -47,7 +47,7 @@ const csv=()=>downloadCsv('election-mayor.csv',[[t('col.county'),t('col.first'),
         <template #inspector>
           <MapInspector v-if="paths.length" :title="counties[shown]" :caption="hover!==null?t('map.preview'):t('map.selected')" :badge="mayorStatus(mayors[shown][8])" :color="fill(shown)">
             <div class="grid min-w-0 gap-2">
-              <CandidateVoteRow :name="mayors[shown][0]" :party="mayors[shown][1]" :votes="mayors[shown][2]" :rate="mayors[shown][3]" compact />
+              <CandidateVoteRow :name="mayors[shown][0]" :party="mayors[shown][1]" :votes="mayors[shown][2]" :rate="mayors[shown][3]" :result="mayorCandidateResult(mayors[shown])" compact />
               <CandidateVoteRow :name="mayors[shown][4]" :party="mayors[shown][5]" :votes="mayors[shown][6]" :rate="mayors[shown][7]" compact secondary />
             </div>
           </MapInspector>

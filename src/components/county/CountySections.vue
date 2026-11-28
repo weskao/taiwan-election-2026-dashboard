@@ -3,7 +3,7 @@ import CountUp from '@/components/common/CountUp.vue'
 import {computed,useId} from 'vue'
 import {Badge} from '@/components/ui/badge'
 import CandidateVoteRow from '@/components/charts/CandidateVoteRow.vue'
-import {majorityParty,seatCounts,type Lens} from '@/domain/model'
+import {majorityParty,seatCounts,mayorCandidateResult,type Lens} from '@/domain/model'
 import {PARTY_COLORS,partyName,partyShort} from '@/domain/parties'
 import {t} from '@/i18n'
 import {I18nT} from 'vue-i18n'
@@ -21,7 +21,7 @@ const current=computed(()=>store.mode===2?confirmed.value:projected.value)
 const top=computed(()=>majorityParty(current.value))
 const majority=computed(()=>Math.floor(row.value[1]/2)+1)
 const m=computed(()=>store.data.mayors[props.index])
-const candidates=computed(()=>[{name:m.value[0],party:m.value[1],votes:m.value[2],rate:m.value[3]},{name:m.value[4],party:m.value[5],votes:m.value[6],rate:m.value[7]}])
+const candidates=computed(()=>[{name:m.value[0],party:m.value[1],votes:m.value[2],rate:m.value[3],result:mayorCandidateResult(m.value)},{name:m.value[4],party:m.value[5],votes:m.value[6],rate:m.value[7]}])
 const showCouncil=computed(()=>props.lens!=='mayor'),showMayor=computed(()=>props.lens!=='council')
 const expanded=computed(()=>!props.mini&&props.lens!=='all')
 </script>
