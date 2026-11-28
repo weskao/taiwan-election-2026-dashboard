@@ -231,3 +231,9 @@
 }
 html[data-data-motion="off"] :is(.donut-segment.emphasized,.trend-marker.trend-inspecting) { animation:none; }
 html[data-data-motion="off"] .donut-segment { transition:none; }
+
+/* Rank is expressed with typography and a softer bar, not color alone. */
+.atlas-candidate-primary strong { color: var(--foreground); }
+.atlas-candidate-secondary { border-top: 1px solid var(--border); padding-top: .5rem; color: var(--muted-foreground); }
+.atlas-candidate-secondary .atlas-vote-track { height: .375rem; }
+.atlas-candidate-secondary .atlas-vote-track > span { opacity: .65; }

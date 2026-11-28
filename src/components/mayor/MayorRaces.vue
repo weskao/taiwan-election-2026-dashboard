@@ -26,7 +26,7 @@ const candidates=(m:Mayor)=>[{name:m[0],party:m[1],votes:m[2],rate:m[3]},{name:m
     <div class="grid gap-x-6 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
       <article v-for="x in races" :key="x.i" data-testid="race" class="atlas-race grid gap-3">
         <div class="flex items-center justify-between gap-2"><h3 class="font-serif text-lg">{{ counties[x.i] }}</h3><small class="text-xs" :class="x.m[8]?'text-primary':'text-muted-foreground'">{{ mayorStatus(x.m[8]) }}</small></div>
-        <CandidateVoteRow v-for="(c,j) in candidates(x.m)" :key="j" v-bind="c" />
+        <CandidateVoteRow v-for="(c,j) in candidates(x.m)" :key="j" v-bind="c" :secondary="j===1" />
         <small class="pt-1 text-xs text-muted-foreground">{{ t('races.margin',{n:fmt(x.m[2]-x.m[6])}) }}</small>
       </article>
     </div>

@@ -9,10 +9,11 @@ import NationalPanel from '@/components/charts/NationalPanel.vue'
 import TrendChart from '@/components/charts/TrendChart.vue'
 import CountyMayorCard from '@/components/mayor/CountyMayorCard.vue'
 import MayorRaces from '@/components/mayor/MayorRaces.vue'
+import CandidateVoteRow from '@/components/charts/CandidateVoteRow.vue'
 import {mayorSeatCounts,type Mode} from '@/domain/model'
 import {PARTY_COLORS,mayorLabels,partyName} from '@/domain/parties'
 import {msg,t} from '@/i18n'
-import {fmt,mayorStatus} from '@/domain/format'
+import {mayorStatus} from '@/domain/format'
 import {downloadCsv} from '@/lib/csv'
 import {useElectionStore} from '@/stores/election'
 
@@ -45,11 +46,10 @@ const csv=()=>downloadCsv('election-mayor.csv',[[t('col.county'),t('col.first'),
         <TaiwanMap lens="mayor" :paths="paths" :fill="fill" :describe="describe" :selected="selected" :counties="counties" @select="selected=$event" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
         <template #inspector>
           <MapInspector v-if="paths.length" :title="counties[shown]" :caption="hover!==null?t('map.preview'):t('map.selected')" :badge="mayorStatus(mayors[shown][8])" :color="fill(shown)">
-            <p class="flex flex-wrap items-baseline gap-x-3 text-sm">
-              <strong class="font-serif text-xl" :style="{color:PARTY_COLORS[mayors[shown][1]]}">{{ mayors[shown][0] }}</strong>
-              <span class="text-muted-foreground">{{ partyName(mayors[shown][1]) }} · {{ t('count.votes',{n:fmt(mayors[shown][2])}) }}</span>
-              <b class="tabular-nums">{{ mayors[shown][3] }}%</b>
-            </p>
+            <div class="grid min-w-0 gap-2">
+              <CandidateVoteRow :name="mayors[shown][0]" :party="mayors[shown][1]" :votes="mayors[shown][2]" :rate="mayors[shown][3]" compact />
+              <CandidateVoteRow :name="mayors[shown][4]" :party="mayors[shown][5]" :votes="mayors[shown][6]" :rate="mayors[shown][7]" compact secondary />
+            </div>
           </MapInspector>
         </template>
       </MapPanel>

@@ -38,10 +38,9 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
         <li v-for="i in [0,1,2]" :key="i" class="flex items-center gap-1"><i class="size-2 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ partyShort(i) }} <b class="tabular-nums">{{ pct(current[i],row[1]) }}</b></li>
       </ul>
     </div>
-    <div v-if="showMayor" class="flex items-baseline justify-between gap-2" :class="{'border-t pt-2':showCouncil}">
-      <small class="shrink-0 text-xs text-muted-foreground">{{ t('section.mayor') }}</small>
-      <span class="min-w-0 truncate"><b :style="{color:PARTY_COLORS[m[1]]}">{{ m[0] }}</b> <small class="text-xs text-muted-foreground">{{ partyShort(m[1]) }}</small></span>
-      <b class="shrink-0 tabular-nums">{{ m[3] }}%</b>
+    <div v-if="showMayor" class="grid min-w-0 gap-2" :class="{'border-t pt-2':showCouncil}">
+      <div class="flex flex-wrap items-center justify-between gap-1"><small class="text-xs text-muted-foreground">{{ t('section.mayor') }}</small><small class="text-xs text-muted-foreground">{{ mayorStatus(m[8]) }}</small></div>
+      <CandidateVoteRow v-for="(c,j) in candidates" :key="j" v-bind="c" :secondary="j===1" compact />
     </div>
   </div>
 
@@ -73,7 +72,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
         <h4 :id="id+'-m'" class="text-sm font-semibold">{{ t('section.mayor') }}</h4>
         <Badge :variant="m[8]?'default':'outline'">{{ mayorStatus(m[8]) }}</Badge>
       </div>
-      <CandidateVoteRow v-for="(c,j) in candidates" :key="j" v-bind="c" />
+      <CandidateVoteRow v-for="(c,j) in candidates" :key="j" v-bind="c" :secondary="j===1" />
       <dl v-if="expanded" class="grid gap-1 text-sm">
         <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('col.margin') }}</dt><dd class="font-semibold">{{ t('count.votes',{n:fmt(m[2]-m[6])}) }}</dd></div>
         <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('section.rateGap') }}</dt><dd class="font-semibold">{{ t('section.points',{n:(m[3]-m[7]).toFixed(2)}) }}</dd></div>

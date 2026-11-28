@@ -5,6 +5,7 @@ import {ExternalLink} from '@lucide/vue'
 import {Card} from '@/components/ui/card'
 import {Badge} from '@/components/ui/badge'
 import AppSelect from '@/components/common/AppSelect.vue'
+import CandidateVoteRow from '@/components/charts/CandidateVoteRow.vue'
 import {PARTY_COLORS,partyName} from '@/domain/parties'
 import {t} from '@/i18n'
 import {fmt,mayorStatus} from '@/domain/format'
@@ -26,7 +27,7 @@ const options=computed(()=>props.counties.map((c,i)=>[i,c] as const))
     <div class="atlas-detail-kpi leading-tight"><CountUp :value="race[2]" :replay-key="county" /><small class="ml-1 text-base text-muted-foreground">{{ t('unit.vote') }}</small></div>
     <dl class="grid gap-1 text-sm">
       <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('col.rate') }}</dt><dd class="font-semibold tabular-nums"><CountUp :value="race[3]" suffix="%" :replay-key="county" /></dd></div>
-      <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('col.second') }}</dt><dd class="font-semibold">{{ race[4] }} · {{ t('count.votes',{n:fmt(race[6])}) }}</dd></div>
+      <div class="border-t pt-2"><dt class="sr-only">{{ t('col.second') }}</dt><dd><CandidateVoteRow :name="race[4]" :party="race[5]" :votes="race[6]" :rate="race[7]" secondary /></dd></div>
       <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('col.margin') }}</dt><dd class="font-semibold">{{ t('count.votes',{n:fmt(race[2]-race[6])}) }}</dd></div>
     </dl>
     <a class="inline-flex min-h-11 items-center gap-1 text-sm text-primary underline-offset-4 hover:underline" href="https://vote.cec.gov.tw/2026-local/zh-TW/index.html" target="_blank" rel="noopener">{{ t('mayor.sourceLink') }}<ExternalLink class="size-3.5" aria-hidden="true" /></a>
