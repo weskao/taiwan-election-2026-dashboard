@@ -428,6 +428,14 @@
   "publication": {
     "snapshotUrl": "https://raw.githubusercontent.com/weskao/taiwan-election-2026-dashboard/main/public/data/cec.json",
     "localPath": "data/cec.json",
-    "refreshSeconds": 3600
+    "refreshSeconds": 3600,
+    "host": "weskao.github.io"
+  },
+  "election": {
+    "date": "2026-11-28",
+    "utcOffsetMinutes": 480,
+    "preElectionRefreshSeconds": 60,
+    "dailyCollectionHour": 3,
+    "dailyCollectionMinute": 23
   }
 }

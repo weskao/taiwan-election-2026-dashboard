@@ -1,7 +1,7 @@
 name: Daily CEC snapshot
 on:
   schedule:
-    - cron: '23 19 * * *'
+    - cron: '23 * * * *'
   workflow_dispatch:
   push:
     branches: ['feature/daily-cec-snapshot']

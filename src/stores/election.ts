@@ -6,7 +6,7 @@ import {validInterval,shouldAutoRefresh,type Lens,type Mode,type Snapshot} from 
 import {makePaths,type MapPath} from '@/domain/geo'
 import {now} from '@/domain/format'
 import {loadCecSnapshot} from '@/services/cecSnapshot'
-import config from '../../config/sources.json'
+import {defaultRefreshSeconds} from '@/domain/updatePolicy'
 import {errorText,t,type Msg} from '@/i18n'
 import type {CouncilResult} from '@/services/cecMayor'
 import {loadGeometry} from '@/services/geometry'
@@ -19,7 +19,7 @@ const districtsByCounty=cecCodes.map((_,index)=>councilDistricts.filter(d=>d.cou
 export const useElectionStore=defineStore('election',()=>{
  const data=ref<Snapshot>(structuredClone(initial) as unknown as Snapshot)
  const mode=ref<Mode>(2),selected=ref(3)
- const interval=ref(config.publication.refreshSeconds),resumeInterval=ref(config.publication.refreshSeconds),next=ref(0),clock=ref(Date.now()),busy=ref(false)
+ const interval=ref(defaultRefreshSeconds()),resumeInterval=ref(defaultRefreshSeconds()),next=ref(0),clock=ref(Date.now()),busy=ref(false)
  const mayorLast=ref<string|null>(null),mayorLastAt=ref(0),mayorOk=ref<number|null>(null),mayorFail=ref(''),lastAttempt=ref<string|null>(null)
  // Text in state is a key (or key+params), compared by key and translated only when rendered.
  const liveState=ref('status.snapshot'),message=ref<Msg>({key:'status.message.snapshot'})
@@ -87,7 +87,7 @@ export const useElectionStore=defineStore('election',()=>{
   if(liveState.value==='status.snapshot')liveState.value='status.updating'
   pending=(async()=>{
    try{
-    const snapshot=await loadCecSnapshot()
+    const {snapshot,fallbackError}=await loadCecSnapshot()
     let mayorCount=0,mayorTime=0,councilTime=0
     cecCodes.forEach((code,i)=>{
      const record=snapshot.mayors[code]
@@ -119,14 +119,14 @@ export const useElectionStore=defineStore('election',()=>{
     for(const [index] of counties.value.entries()){
      councilErrors.value[index]=districtsByCounty[index].filter(d=>failures.has(councilKey(d))).length
     }
-    mayorOk.value=mayorCount
-    mayorFail.value=failures.size?t('status.partial',{n:failures.size}):''
+    mayorOk.value=fallbackError?0:mayorCount
+    mayorFail.value=fallbackError?errorText(fallbackError):failures.size?t('status.partial',{n:failures.size}):''
     const format=(ms:number)=>new Date(ms).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})
     if(mayorTime){mayorLastAt.value=mayorTime;mayorLast.value=format(mayorTime)}
     if(councilTime)councilLast.value=format(councilTime)
     if(JSON.stringify(history.value)!==JSON.stringify(snapshot.history))history.value=snapshot.history
-    liveState.value=!snapshot.collectedAt?'status.snapshot':failures.size?'status.failed':'status.updated'
-    message.value=!snapshot.collectedAt?{key:'status.message.snapshot'}:failures.size?{key:'status.message.failed',params:{detail:mayorFail.value}}:{key:'status.message.ok'}
+    liveState.value=!snapshot.collectedAt?'status.snapshot':fallbackError||failures.size?'status.failed':'status.updated'
+    message.value=!snapshot.collectedAt?{key:'status.message.snapshot'}:fallbackError||failures.size?{key:'status.message.failed',params:{detail:mayorFail.value}}:{key:'status.message.ok'}
    }catch(e){
     mayorOk.value=0;mayorFail.value=errorText(e);liveState.value='status.failed'
     for(const [index] of counties.value.entries())councilErrors.value[index]=districtsByCounty[index].length
@@ -139,7 +139,7 @@ export const useElectionStore=defineStore('election',()=>{
  let ticker:ReturnType<typeof setInterval>|undefined
  function start(){
   if(ticker)return
-  let n=config.publication.refreshSeconds
+  let n=defaultRefreshSeconds()
   try{const x=localStorage.getItem(STORAGE_KEY);if(x!==null&&validInterval(+x))n=+x}catch{}
   setIntervalSeconds(n)
   ticker=setInterval(()=>{
