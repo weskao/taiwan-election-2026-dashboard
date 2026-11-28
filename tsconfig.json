@@ -9,7 +9,7 @@
       "DOM.Iterable"
     ],
     "strict": true,
-    "allowJs": true,
+    "allowJs": false,
     "checkJs": false,
     "skipLibCheck": true,
     "noEmit": true,
@@ -20,7 +20,6 @@
   },
   "include": [
     "src/**/*.ts",
-    "src/**/*.vue",
-    "src/**/*.js"
+    "src/**/*.vue"
   ]
 }

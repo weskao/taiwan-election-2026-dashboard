@@ -7,3 +7,5 @@ test('projected seats remain independent',()=>assert.deepEqual(seatCounts(row,3)
 test('reject impossible counts',()=>assert.throws(()=>seatCounts(['Example',2,[3,0,0,0],[3,0,0,0],'',0,'x',0,0],2)))
 test('aggregate without reweighting',()=>assert.deepEqual(totals([row,row],2),[4,6,0,2,8]))
 test('valid refresh intervals',()=>{for(const n of [0,30,60,3600])assert.equal(validInterval(n),true);for(const n of [-1,1,29,30.5,3601,NaN])assert.equal(validInterval(n),false)})
+
+test('confirmed count cannot exceed projected count for a party',()=>assert.throws(()=>seatCounts(['Example',10,[4,1,0,0],[3,4,0,0],'',0,'example',0,0],2)))
