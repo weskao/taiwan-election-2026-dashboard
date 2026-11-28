@@ -75,3 +75,7 @@ gh repo edit weskao/taiwan-election-2026-dashboard --description "台灣 2026 �
 ```
 
 GitHub Pages 須先在設定中將來源切換為 GitHub Actions，並手動執行 CI（勾選 `deploy_pages`）。原有分支式 Jekyll 部署不能直接執行 Vue 原始碼。
+
+## 介面設計
+
+以台灣地圖為首頁核心，參考 [Impeccable](https://github.com/pbakaus/impeccable) 的操作型介面設計與精修指引：保留語意一致的政黨色彩、清晰的資料層級、可鍵盤操作的圖例篩選、不中斷閱讀的縣市預覽及減少動態設定。使用既有 Vue、TypeScript、Bootstrap 與 CSS，不增加前端執行階段依賴。
