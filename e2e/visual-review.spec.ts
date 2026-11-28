@@ -102,3 +102,40 @@ test('interactive controls use semantic mouse cursors without misleading static 
   await page.goto('/#/people')
   await expect(page.getByRole('textbox',{name:'姓名或選區搜尋'})).toHaveCSS('cursor','text')
 })
+
+test('data animation starts at zero, settles, and can be disabled persistently',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.addInitScript(()=>{
+    const w=window as any
+    w.__firstCount=null
+    new MutationObserver(()=>{
+      const el=document.querySelector('[data-testid="national-total"] .count')
+      if(el&&w.__firstCount===null)w.__firstCount=el.textContent
+    }).observe(document,{subtree:true,childList:true,characterData:true})
+  })
+  await page.goto('/#/council')
+  const total=page.getByTestId('national-total').locator('.count')
+  await expect(total).toHaveText('919')
+  expect(await page.evaluate(()=>(window as any).__firstCount)).toBe('0')
+  const bar=page.getByRole('progressbar').first().locator('span')
+  await expect(bar).toHaveCSS('animation-name','atlas-bar-grow')
+  const settings=page.getByRole('button',{name:'顯示設定',exact:true})
+  await expect(settings).toHaveText('')
+  await settings.click()
+  const toggle=page.getByRole('switch',{name:'數據動態呈現',exact:true})
+  await expect(toggle).toHaveAttribute('aria-checked','true')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-checked','false')
+  await expect(total).toHaveText('919')
+  await expect(bar).toHaveCSS('animation-name','none')
+  await page.reload()
+  await expect(total).toHaveText('919')
+  expect(await page.evaluate(()=>(window as any).__firstCount)).toBe('919')
+  await settings.click()
+  await expect(toggle).toHaveAttribute('aria-checked','false')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-checked','true')
+  await expect(total).toHaveText('919')
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await expect(bar).toHaveCSS('animation-name','none')
+})

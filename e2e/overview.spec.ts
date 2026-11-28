@@ -128,8 +128,9 @@ test('tab bar labels fit, the bar never covers content or the map at rest',async
  expect(footer.y+footer.height).toBeLessThanOrEqual((await bar.boundingBox())!.y+1)
 })
 
-test('switching tabs shows final numbers on the first frame',async({page})=>{
+test('switching tabs with animations disabled shows final numbers on the first frame',async({page})=>{
  await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.addInitScript(()=>localStorage.setItem('election-data-motion','false'))
  await page.goto('/#/sources')
  await expect(page.getByRole('main')).toContainText('政府資料開放授權條款')
  await page.evaluate(()=>{

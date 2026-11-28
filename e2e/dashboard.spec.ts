@@ -170,6 +170,7 @@ test('floating county card follows hover, pins on click, closes on Esc and outsi
  const card=page.getByTestId('county-card')
  await county.hover()
  await expect(page.getByRole('tooltip')).toContainText('臺中市')
+ for(const p of ['民進黨','國民黨','民眾黨'])await expect(page.getByRole('tooltip').getByTestId('mini-shares')).toContainText(new RegExp(p+'\\s*\\d+\\.\\d%'))
  await county.click()
  const dialog=page.getByRole('dialog',{name:'臺中市 縣市資訊'})
  await expect(dialog).toBeVisible()
@@ -272,6 +273,8 @@ test('a background refresh swaps numbers in place: no skeleton, no count-up, pin
  if(canHover){await county.click();await expect(page.getByRole('dialog',{name:'臺中市 縣市資訊'})).toBeVisible()}
  await expect(county).toHaveAttribute('aria-pressed','true')
  await page.evaluate(()=>window.scrollTo(0,150))
+ // Let the optional initial presentation finish before observing silent background updates.
+ await page.clock.fastForward(1000)
  // Record every text any counter ever shows, and tag DOM nodes to prove nothing is re-created.
  const before=await page.evaluate(()=>{
   const w=window as any,main=document.querySelector('main')!,els=[...main.querySelectorAll('.count')]
