@@ -8,8 +8,9 @@ on:
         description: '部署至已設定 GitHub Actions 為來源的 GitHub Pages'
         type: boolean
         default: false
+# Keying on the event keeps a push from cancelling a manual deploy run.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -21,7 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm install
+          cache: npm
+      - run: npm ci
       - run: npm test
       - run: npm run build
         env:
