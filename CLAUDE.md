@@ -1,8 +1,8 @@
-# Election Atlas engineering rules
+# Election Watch engineering rules
 
 - Follow DESIGN.md. Use Vue, TypeScript, Tailwind CSS v4 and shadcn-vue; preserve the existing Pinia, i18n and domain/service layers.
 - Write a failing regression test before implementation and refactoring. Run npm test, npm run build and npm run test:e2e; never claim passing tests without observing the results.
-- Place all UI copy, hints and accessibility labels in src/i18n/zh-TW.json; never use source election data as translation keys.
+- Place all UI copy, hints and accessibility labels in locale JSON files; never use source election data as translation keys.
 - Unify design tokens, numeric typography, legends and charts. Avoid duplicate components, unnecessary dependencies, repetitive same-size cards, page-wide horizontal overflow and occlusion by fixed elements.
 - Support 320px through wide displays, both orientations, safe areas, 44px touch targets and keyboard focus. Respect prefers-reduced-motion; background updates replace values in place and preserve selection, focus, scroll and geometry.
 - Do not change party data colors, sources or statistical definitions. Never equate leading with confirmed, fabricate historical observations or hide source status.
@@ -92,3 +92,11 @@
 - Animate contiguous stacked charts as a single reveal, not independent segments that create temporary gaps. Keep party widths and colors exact, show true vertical column ticks, and preserve percentages in legend-only views. Use native pointer capture and a keyboard-operable range for trend inspection; vertical touch scrolling remains available.
 
 - For source-contract regressions, assert required bindings and semantics independently of incidental attribute ordering, whitespace or added event hooks. Keep behavioral Playwright coverage; run unit tests after every template change, including integration fixes, before declaring CI green.
+
+
+## App identity and localization
+
+- Keep localized brand names in locale resources (`src/i18n/zh-TW.json` and `config/app-brand.en.json` for English installation metadata until full English UI translation is supported). Use interpolation in translated UI copy; never hardcode brand names or years in components.
+- Chinese language tags, regardless of script or region, and Cantonese/Mandarin aliases resolve to Traditional Chinese installation names; all other language tags use English. Do not infer language from the device region alone.
+- Generate installation manifests, HTML metadata and native resource templates with `make i18n-sync`; CI verifies generated files and brand fallback. Retain the same PWA ID, scope, start URL, repository path, and shared text-free icon assets.
+- Route tab titles use translated navigation labels and the current UI brand. Keep election data, identifiers and official candidate names unchanged. Do not confuse localized install labels with full UI language support or claim native integration until native projects and devices are verified.

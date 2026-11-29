@@ -68,3 +68,10 @@ help: ## `make help`: list these commands
 node_modules: package.json package-lock.json
 	$(NPM) install
 	@touch $@
+
+.PHONY: i18n-sync i18n-check
+i18n-sync: ## Regenerate localized installation and native metadata
+	node scripts/sync-app-metadata.mjs
+
+i18n-check: ## Check generated localization metadata is up to date
+	node scripts/sync-app-metadata.mjs --check

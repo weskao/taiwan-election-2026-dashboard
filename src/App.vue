@@ -12,6 +12,10 @@ import {useDisplayStore} from '@/stores/display'
 const store=useElectionStore(),display=useDisplayStore()
 watchEffect(()=>{document.documentElement.dataset.dataMotion=display.effectiveMotion?'on':'off'})
 const route=useRoute()
+watchEffect(()=>{
+ const name=t('app.name'),key=route.meta.titleKey
+ document.title=typeof key==='string'?t('app.pageTitle',{page:t(key),name}):t('app.defaultTitle',{name})
+})
 onMounted(()=>{
  store.start()
  watch(()=>route.path,path=>{if(['/overview','/mayor','/council'].includes(path))store.ensureMap()},{immediate:true})
@@ -29,7 +33,7 @@ onMounted(()=>{
     <footer class="mt-6 grid gap-2 border-t pt-3 text-center text-xs text-muted-foreground">
       <TrafficMetrics />
       <div class="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1">
-        <span>{{ t('app.footer') }}</span>
+        <span>{{ t('app.footer',{name:t('app.name')}) }}</span>
         <span data-testid="app-version" class="shrink-0 whitespace-nowrap tabular-nums" :aria-label="t('app.versionLabel',{version})">{{ t('app.version',{version}) }}</span>
       </div>
     </footer>

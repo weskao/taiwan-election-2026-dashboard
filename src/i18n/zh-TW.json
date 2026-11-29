@@ -1,6 +1,15 @@
 {
   "app": {
-    "footer": "Election Atlas 2026 · 非官方 · 以中選會公告為準",
+    "name": "選舉觀測站",
+    "shortName": "選舉觀測站",
+    "storeName": "台灣選舉觀測站",
+    "description": "台灣選舉資料視覺化與分析，掌握縣市長開票、議員席次及候選人資訊。",
+    "pageTitle": "{page}｜{name}",
+    "defaultTitle": "{name}",
+    "ogTitle": "{name}｜台灣選舉資料與分析",
+    "ogImageAlt": "{name}：互動地圖與席次統計",
+    "legacy": "舊版已整合至{name}，請使用新版查詢中選會資料。",
+    "footer": "{name} · 非官方 · 以中選會公告為準",
     "year": "2026",
     "version": "v{version}",
     "versionLabel": "網站版本 {version}"
@@ -14,11 +23,10 @@
     "sources": "資料來源"
   },
   "header": {
-    "home": "Election Atlas 首頁",
+    "home": "{name} 首頁",
     "tagline": "2026 · 台灣地方選舉",
     "refreshNow": "更新資料",
-    "nextRefresh": "下次更新：{countdown}",
-    "brand": "ELECTION ATLAS"
+    "nextRefresh": "下次更新：{countdown}"
   },
   "common": {
     "all": "全部",

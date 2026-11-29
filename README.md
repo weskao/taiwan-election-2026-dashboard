@@ -1,6 +1,6 @@
-# Election Atlas 2026｜台灣地方選舉觀測站
+# 選舉觀測站｜Election Watch
 
-![Election Atlas 2026](docs/banner.svg)
+![選舉觀測站 / Election Watch](docs/banner.svg)
 
 **[線上版](https://weskao.github.io/taiwan-election-2026-dashboard/)**
 
@@ -78,3 +78,8 @@ npm run test:e2e
 設計規範：[DESIGN.md](DESIGN.md) · 工程規範：[CLAUDE.md](CLAUDE.md) · 驗收：[TODO.md](TODO.md)。
 
 Release synchronization preserves develop-only changes. If a merge conflicts, resolve the reported files on develop and run `bash scripts/sync-develop.sh <released-commit>` again; do not publish the same version again.
+
+
+## App branding and localization
+
+The dashboard uses Traditional Chinese UI copy. Installation labels follow the device/browser's preferred language: Chinese (including Traditional, Simplified, Cantonese and Mandarin) uses the Traditional Chinese brand; other languages use the English short brand. The installed name is managed by the OS and may require reinstallation after a language change. Run `make i18n-sync` to regenerate manifests, HTML metadata and native resource templates, and `make i18n-check` to validate them. Native Android/iOS shells are not included yet.

@@ -1,0 +1,30 @@
+{
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#151214",
+  "theme_color": "#151214",
+  "icons": [
+    {
+      "src": "icon-192.webp",
+      "sizes": "192x192",
+      "type": "image/webp"
+    },
+    {
+      "src": "icon-512.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    },
+    {
+      "src": "icon-maskable-512.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "maskable"
+    }
+  ],
+  "name": "選舉觀測站",
+  "short_name": "選舉觀測站",
+  "description": "台灣選舉資料視覺化與分析，掌握縣市長開票、議員席次及候選人資訊。",
+  "lang": "zh-TW"
+}
