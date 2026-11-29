@@ -114,6 +114,17 @@ test('public traffic metrics are validated and visits only increment once per in
  assert.equal(validMetrics({online:-1,totalVisits:123,updatedAt:time}),undefined)
  assert.equal(validMetrics({online:4,totalVisits:3,updatedAt:time}),undefined)
 })
+test('traffic is counted only on the production build of the published site',async()=>{
+ const {countsTraffic}=await import('../src/domain/traffic.ts')
+ const site='https://weskao.github.io/taiwan-election-2026-dashboard/'
+ assert.equal(countsTraffic(true,site+'#/overview?lens=all'),true)
+ assert.equal(countsTraffic(true,site+'index.html#/people'),true)
+ assert.equal(countsTraffic(false,site+'#/overview'),false)
+ assert.equal(countsTraffic(true,'http://localhost:4173/#/overview'),false)
+ assert.equal(countsTraffic(true,'http://weskao.github.io/taiwan-election-2026-dashboard/'),false)
+ assert.equal(countsTraffic(true,'https://weskao.github.io/other-project/'),false)
+ assert.equal(countsTraffic(true,'https://weskao.github.io/taiwan-election-2026-dashboard-staging/'),false)
+})
 
 test('edited live settings cannot exceed platform safety caps',()=>{
  assert.equal(worker.liveBatch(0,999).keys.length,48)
