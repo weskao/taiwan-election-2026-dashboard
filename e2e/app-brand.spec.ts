@@ -18,7 +18,30 @@ for(const [locale,manifest,name,shortName] of [
    const url=await link.evaluate(el=>(el as HTMLLinkElement).href)
    const response=await request.get(url)
    expect(response.ok()).toBeTruthy()
-   expect(await response.json()).toMatchObject({id:'./',start_url:'./',name,short_name:shortName})
+   const data=await response.json()
+   expect(data).toMatchObject({id:'./',start_url:'./',name,short_name:shortName})
+   expect(data.icons).toEqual([
+    {src:'icon-192.webp',sizes:'192x192',type:'image/webp',purpose:'any'},
+    {src:'icon-512.webp',sizes:'512x512',type:'image/webp',purpose:'any'},
+    {src:'icon-maskable-512.webp',sizes:'512x512',type:'image/webp',purpose:'maskable'}
+   ])
+   const apple=await page.locator('head link[rel="apple-touch-icon"]').evaluate(el=>(el as HTMLLinkElement).href)
+   const images=[...data.icons.map((icon:{src:string,sizes:string,purpose:string})=>({url:new URL(icon.src,url).href,size:Number(icon.sizes.split('x')[0]),opaque:icon.purpose==='maskable'})),{url:apple,size:180,opaque:true}]
+   for(const icon of images){
+    const res=await request.get(icon.url)
+    expect(res.ok(),icon.url).toBeTruthy()
+    expect(res.headers()['content-type']).toContain(icon.url.endsWith('.png')?'image/png':'image/webp')
+    const decoded=await page.evaluate(async ({url,size,opaque})=>{
+     const image=new Image(); image.src=url; await image.decode()
+     const canvas=document.createElement('canvas');canvas.width=size;canvas.height=size
+     const ctx=canvas.getContext('2d')!;ctx.drawImage(image,0,0)
+     const pixels=ctx.getImageData(0,0,size,size).data
+     let transparent=false
+     if(opaque)for(let i=3;i<pixels.length;i+=4)if(pixels[i]!==255){transparent=true;break}
+     return {width:image.naturalWidth,height:image.naturalHeight,transparent}
+    },icon)
+    expect(decoded).toEqual({width:icon.size,height:icon.size,transparent:false})
+   }
   })
  })
 }
