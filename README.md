@@ -19,10 +19,13 @@
 
 https://github.com/user-attachments/assets/b65ee4dc-7d49-43de-90e6-3de79ad6b9a0
 
-### 最新桌面版與手機版錄影
+### 桌面版操作展示
 
-- [桌面版操作展示（MP4）](docs/videos/desktop-demo.mp4)
-- [手機版操作展示（MP4）](docs/videos/mobile-demo.mp4)
+https://github.com/user-attachments/assets/6e52476b-e7bb-4d46-ae72-93d587aaa3ef
+
+### 手機版操作展示
+
+https://github.com/user-attachments/assets/cf91aa17-faa3-4274-aadd-2cc405a56cd9
 
 ## 功能
 
