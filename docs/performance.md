@@ -99,3 +99,16 @@ CI [46250684720](https://github.com/weskao/taiwan-election-2026-dashboard/action
 The desktop/Android Long Task totals fell 44.65%/18.90%, and the people-phase median count fell to zero in both Chromium profiles. Some warm routes regressed; no universal speedup is claimed. Council remains a target: 68 ms/65 ms max phase task in desktop/Android and 1,676 DOM nodes in the last Android/WebKit council checkpoint. Startup still has two Long Tasks on both Chromium profiles. No active workers at navigation checkpoints. Heap median stayed 18.2 MB in Chromium; not a leak proof. This baseline already includes integrated non-performance features, not the original project before every optimization.
 
 The independent verify job passed 88 unit tests (one skipped) and production build, but failed 12 browser cases (506 passed, 30 skipped): the disclosure test asserted nonzero fixture seats before requesting data while auto-refresh was paused, and two WebKit candidate expansion tests reached 100/101 rows within the assertion window. The follow-up explicitly requests the fixture and schedules data batches independently of animation frames; the full browser rerun is required. CPU/layout stack attribution and physical-device checks remain open.
+
+### Automated diagnostic follow-up
+
+After the standard comparison succeeds, the feature branch's comparison job runs two separate diagnostic sessions and uploads their attachments with the raw comparison. The three-cycle desktop session records a JavaScript CPU profile and Chromium DevTools timeline (`navigation.trace.json`) for actual script/layout/paint attribution. The longer session runs 30 cycles (150 route transitions) on desktop, Android emulation and iPhone WebKit. Chromium additionally runs controlled GC at the first and last Sources checkpoints and records retained JS heap; WebKit does not provide CDP heap sampling. Neither diagnostic session feeds into the standard comparison medians. These are browser-runner diagnostics, not physical device validation.
+
+Local commands after a production build:
+
+```bash
+PROFILE_CPU_TRACE=1 PROFILE_LAYOUT_TRACE=1 npx playwright test e2e/performance-profile.spec.ts --project=desktop --workers=1
+PROFILE_CYCLES=30 PROFILE_HEAP_GC=1 npx playwright test e2e/performance-profile.spec.ts --project=desktop --project=Android --project='iPhone WebKit' --workers=1
+```
+
+The 30-cycle profile checks the highest Sources DOM checkpoint count (not just the last). Retained heap samples are descriptive, not a hard threshold. The final traces and long-session results are not yet available.

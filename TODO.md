@@ -185,7 +185,7 @@
 - [x] Eliminate duplicate validation in snapshot merge; targeted Node Red/Green test observed.
 - [x] Cache the validated baseline in memory and keep newer observations after storage failure; targeted Node Red/Green test observed.
 - [x] Move map parsing/projection to a bounded, cancellable worker; worker lifecycle and error-propagation Node tests observed Red/Green (worker mocked).
-- [ ] Verify real worker, map reuse and imported geometry in Playwright across browsers, including compatibility fallback.
+- [x] Verify real worker, map reuse and imported geometry in Playwright across configured browsers, including compatibility fallback (CI 46250684720; neither case was among its failures). Final HEAD rerun remains required.
 - [x] Reuse bounded locale-aware number formatters in common text and CountUp; avoid re-rendering identical formatted frames. Formatter identity and output tests pass locally.
 - [x] Memoize trend SVG series independently of the selected history cursor (browser verification pending).
 - [ ] Audit snapshot parsing/persistence, chart rendering, visibility-based animations and large lists with a production performance trace.
@@ -204,15 +204,16 @@
 
 - [x] P0 implementation: Parse and validate remote snapshot JSON in a bounded Worker; parser unit Red/Green, npm test and build verified on f3572da.
 - [x] P0 implementation: Propagate refresh cancellation through request and snapshot Worker; targeted abort/terminate Red/Green test passed (18/18 targeted tests).
-- [ ] P0 browser acceptance: Verify snapshot Worker and fallback end-to-end; added fallback/import coverage.
+- [x] P0 browser acceptance: Snapshot Worker, unsupported Worker fallback and imported geography tests passed in CI 46250684720; final HEAD rerun remains required.
 - [x] P0 instrumentation: Add a repeatable production Long Task profile and JSON attachment.
 - [x] P0 initial analysis: Record candidate desktop/phone production profile; 11/10 long tasks, max 110/90 ms; one snapshot/map request each. See docs/performance.md and CI 46248005308.
 - [x] P0 instrumentation: Add same-runner baseline comparison, identical fixture checksums, three repeated profiles and median summary; two local Red/Green tests, 20/20 targeted tests pass.
 - [x] P0 instrumentation: Attribute Long Tasks by cold/route phase and provide optional Chromium CPU profile; two more targeted Red/Green tests, 25/25 targeted Node tests passed.
 - [x] P0 measured comparison: Same-runner baseline/candidate comparison completed in CI 46250684720; desktop/Android Long Task totals fell 44.65%/18.90%, with mixed route timing results. Recorded in docs/performance.md.
+- [x] P0 instrumentation: Capture Chromium CPU and layout traces automatically in a diagnostic CI run separate from timings.
 - [ ] P0 final analysis: Inspect CPU/layout traces and remeasure the final candidate, especially cold startup and council rendering.
 - [x] P0 implementation: Coalesce background cache persistence; scheduler unit Red/Green, npm test and build verified on f3572da.
-- [ ] P0 browser acceptance: Verify persistence and refresh ordering; added delayed remote, cross-tab and pagehide regression.
+- [x] P0 browser acceptance: Delayed remote, cross-tab and pagehide persistence regressions passed in CI 46250684720; final HEAD rerun remains required.
 - [x] P1 implementation: Bound and progressively render large DOM lists without truncating search/export; 100-row pagination retained and four-district expansion batches. Unit Red/Green, npm test and build verified on f3572da.
 - [x] P1 test coverage: Add browser regressions for district and candidate-preview expansion/collapse, cancellation and full CSV export.
 - [ ] P1 browser acceptance: Run and verify the above regressions.
@@ -223,10 +224,11 @@
 - [x] P1: Optimize candidate search/sorting/filtering; precompute searchable fields, preserve original ordering rules and CSV input. Targeted Node Red/Green verified; browser integration pending.
 - [x] P2: Evaluate IndexedDB against the synchronous startup contract and cache size; retain the single versioned memory/localStorage cache, document migration triggers in docs/performance.md.
 - [x] P2 implementation: Idle prefetch one route resource per navigation without extra data polling; skip hidden/slow/data-saver and unsupported idle API. Unit Red/Green, npm test and build verified on f3572da.
-- [ ] P2 browser acceptance: Verify resource counts and repeat navigation.
+- [x] P2 browser acceptance: Same-runner comparison and repeated route resource counts passed in CI 46250684720; one snapshot/map request and no active checkpoint workers. Final HEAD rerun remains required.
 - [x] P2 instrumentation: Add repeatable DOM/worker lifecycle, optional heap and frame-interval measurements; abort and stale-callback regressions pass locally.
 - [x] P2 instrumentation: Add per-route heap checkpoints, DOM/worker comparison summary, and configurable 3–30 navigation cycles.
-- [ ] P2: Verify bounded memory and long-session lifecycle with browser comparison and physical-device trace.
+- [x] P2 instrumentation: Run 30-cycle navigation diagnostics automatically and capture retained Chromium heap after controlled GC at equivalent route checkpoints.
+- [ ] P2: Inspect 30-cycle diagnostic results and verify bounded memory; physical-device trace remains separate.
 - [ ] P2: Physical iOS Safari and Android performance review.
 
 ## County party-seat disclosures

@@ -183,11 +183,13 @@ test('candidate expansion completes even when animation frames stop',async({page
  await expect(rows).toHaveCount(4)
  const expand=panel.getByRole('button',{name:'展開全部候選人',exact:true})
  // Invoke the actual user control while the animation clock is intentionally unavailable.
+ const fixture=JSON.parse(readFileSync(new URL('../public/data/cec.json',import.meta.url),'utf8')) as {council:Record<string,{result:{people:unknown[]}}> }
+ const config=JSON.parse(readFileSync(new URL('../config/sources.json',import.meta.url),'utf8'))
+ const expected=Object.entries(fixture.council).filter(([key])=>key.startsWith(config.cec.countyCodes[3]+'-')).reduce((sum,[,d])=>sum+d.result.people.length,0)
  await expand.evaluate(el=>{
-  const original=window.requestAnimationFrame
+  // This isolated page is discarded at test teardown; do not resume its animation clock.
   window.requestAnimationFrame=()=>0
   ;(el as HTMLElement).click()
-  setTimeout(()=>{window.requestAnimationFrame=original},6000)
  })
- await expect(rows).toHaveCount(101)
+ await expect(rows).toHaveCount(expected)
 })
