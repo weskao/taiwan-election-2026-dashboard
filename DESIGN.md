@@ -13,7 +13,7 @@
 - 全國、縣市及首長統計採等寬數字、階層分明的標題與留白。圓環圖及明細可鍵盤操作、懸停及點擊。數字使用 JetBrains Mono（本機／網路字型不可用時使用等寬 fallback）及 tabular-nums、slashed-zero。數據動效預設啟用：主要數字首次掛載由 0 跑至真實值，長條以 650ms ease-out 從 0% 揭露到實際長度；不改變版面、資料與 ARIA 真實值。頁首齒輪設定可關閉，且尊重系統 reduced motion。背景更新直接顯示最終資料（見〈靜默更新〉）。
 - 各圖表與地圖使用同一統計口徑，待確認不冒充已當選。歷史曲線只顯示成功擷取的觀測點，不填造數據。
 - 響應式設計以內容重排、原生表格水平捲動、44px 主要觸控控制及明確焦點樣式避免覆蓋、溢位。尊重 reduced motion。
-- 介面文字一律使用繁體中文；畫面精緻、現代，但不為裝飾犧牲資料可讀性。
+- 介面支援繁體中文與英文，預設跟隨系統，可在設定切換；畫面精緻、現代，但不為裝飾犧牲資料可讀性。
 - 地圖、圖表及主要控制項皆可鍵盤操作，觸控目標至少 44px，焦點樣式清楚可見；切換分頁或路由沒有轉場動畫（無 Transition／KeepAlive），`prefers-reduced-motion` 時另停用所有互動轉場並以 `auto` 捲動。
 
 ## 總覽與資料視角
@@ -58,7 +58,7 @@ Vue 3.5、TypeScript、Vite、Pinia、Vue Router（hash 路由）、Tailwind CSS
 
 - 內容以透明分區、細分隔線、暖色地圖主視覺、清楚的數字層級為主；僅地圖、暫時浮層和需要分隔的控制使用完整容器。禁止把所有資訊包成相同矩形卡片。
 - 全站資料數字共用 `.count` / `.tabular-nums`；不對中文正文套用等寬字型。JetBrains Mono 可透過 Google Fonts 載入，必須保留離線 fallback，不因字型載入阻擋數值顯示。
-- 所有新 UI 文字、ARIA 說明使用 zh-TW i18n。圖表以已存在的 SVG 與 HTML 實作；若未來導入 ECharts 或 Number Flow，需先驗證可存取性、bundle、靜默更新及 lockfile。
+- 所有新 UI 文字、ARIA 說明同步維護 zh-TW 與 en i18n。圖表以已存在的 SVG 與 HTML 實作；若未來導入 ECharts 或 Number Flow，需先驗證可存取性、bundle、靜默更新及 lockfile。
 - 參考 AP Elections 的地圖與分區查詢、Reuters Graphics 的資訊層級、Datawrapper 的圖例；背景更新不自動跳動、閃爍或改變焦點。
 - Playwright 必須覆蓋 320px、手機橫直向、平板、桌面、鍵盤、reduced motion，及背景資料更新不重新掛載。
 
@@ -127,3 +127,7 @@ Vue 3.5、TypeScript、Vite、Pinia、Vue Router（hash 路由）、Tailwind CSS
 - County party seat lists use a shared inline disclosure with a rotating chevron, warm amber hover and 260ms natural-height/opacity transition. Only officially counted elected candidates appear, grouped in district order; pending and missing data are clearly identified. The same component works in full county details, pinned cards and mobile sheets, while transient hover summaries stay compact. Respect the shared data motion switch and reduced motion.
 
 - County seat distribution is a rounded proportional track with a 44px interaction area, a stable inline preview and a lightweight list separated by hairlines. Hover previews the party and counted winners; tap/click toggles the matching disclosure. Preserve exact widths and majority marker. Round only the outer ends of a continuous stacked bar; internal boundaries must touch without shadows or gaps. Keep all segments at the same height during hover, focus and selection; use brightness and the existing focus indicator instead of resizing. Zero/tiny categories remain available through the full-size party rows.
+
+- The year-free illustrated app mark can use decorative multicolor artwork for the map, ballot and analytics. These hues and illustrative map divisions are not official election data or party encodings. The dashboard retains its existing warm theme, semantic controls and real party colors. Reuse the same 192px asset at 32 CSS px in the header; do not maintain separate density copies of identical artwork.
+
+- 新介面須同時考量中英文長度、320px 手機、橫向、平板與桌面，遵循 [.claude/rules/i18n-ui-ux.md](.claude/rules/i18n-ui-ux.md)。

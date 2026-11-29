@@ -1,10 +1,10 @@
 # 選舉觀測站｜Election Watch
 
-![選舉觀測站 / Election Watch](docs/banner.svg)
+<img src="public/icon-192.webp" alt="選舉觀測站 / Election Watch App Icon" width="96" height="96">
 
 **[線上版](https://weskao.github.io/taiwan-election-2026-dashboard/)**
 
-以互動式台灣地圖呈現 2026 年地方選舉結果，涵蓋 22 縣市、221 個議員選區與 919 席議員席次。
+選舉觀測站（Election Watch）是非官方雙語選舉資料觀測平台，以互動式台灣地圖呈現 2026 年地方選舉結果，涵蓋 22 縣市、221 個議員選區與 919 席議員席次。
 
 <p align="center">
   <a href="docs/videos/desktop-demo.mp4"><img src="docs/screenshots/desktop.jpeg" alt="桌面版總覽 — 查看桌面版操作影片" width="72%"></a>
@@ -37,7 +37,7 @@
 - 全國及各縣市的縣市長、議員選情與政黨席次分析。
 - 互動地圖、候選人預覽、當選標示、圖表及歷史紀錄。
 - 候選人名錄、搜尋、篩選、排序、分頁及 CSV 匯出。
-- 響應式介面，支援鍵盤操作及減少動態效果設定。
+- 響應式介面、繁體中文與英文（跟隨系統或手動切換）、鍵盤操作及減少動態效果設定。
 
 ## 資料與更新
 
@@ -85,6 +85,10 @@ npm run test:e2e
 Release synchronization preserves develop-only changes. If a merge conflicts, resolve the reported files on develop and run `bash scripts/sync-develop.sh <released-commit>` again; do not publish the same version again.
 
 
-## App branding and localization
+## 多國語系及安裝名稱
 
-The dashboard supports Traditional Chinese and English UI. By default it follows the browser's language; Display settings allows a persistent override. Installation labels follow the device/browser's preferred language: Chinese (including Traditional, Simplified, Cantonese and Mandarin) uses the Traditional Chinese brand; other languages use the English short brand. The installed name is managed by the OS and may require reinstallation after a language change. Run `make i18n-sync` to regenerate manifests, HTML metadata and native resource templates, and `make i18n-check` to validate them. Native Android/iOS shells are not included yet.
+網站預設跟隨系統語言，可在右上角設定切換繁體中文或 English。中文系統語言（含簡體、繁體、粵語及華語）安裝名稱為「選舉觀測站」，其他語言為 VoteWatch。桌面安裝名稱由作業系統管理，切換語系後可能需要重新安裝。`make i18n-sync` 生成 metadata，`make i18n-check` 驗證。Android/iOS 目前提供原生資源範本，尚未建立原生工程。
+
+## 品牌圖示
+
+`make icons ICON_SOURCE="$HOME/Downloads/new-icon.webp"` 可從 PNG 或 WebP 原圖重新產生網站、PWA、Android 與 iOS 所需的圖示；詳見 [品牌圖示維護說明](assets/branding/README.md)。

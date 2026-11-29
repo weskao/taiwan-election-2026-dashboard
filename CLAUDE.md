@@ -2,7 +2,7 @@
 
 - Follow DESIGN.md. Use Vue, TypeScript, Tailwind CSS v4 and shadcn-vue; preserve the existing Pinia, i18n and domain/service layers.
 - Write a failing regression test before implementation and refactoring. Run npm test, npm run build and npm run test:e2e; never claim passing tests without observing the results.
-- Place all UI copy, hints and accessibility labels in locale JSON files; never use source election data as translation keys.
+- Place all UI copy, hints and accessibility labels in src/i18n/zh-TW.json; never use source election data as translation keys.
 - Unify design tokens, numeric typography, legends and charts. Avoid duplicate components, unnecessary dependencies, repetitive same-size cards, page-wide horizontal overflow and occlusion by fixed elements.
 - Support 320px through wide displays, both orientations, safe areas, 44px touch targets and keyboard focus. Respect prefers-reduced-motion; background updates replace values in place and preserve selection, focus, scroll and geometry.
 - Do not change party data colors, sources or statistical definitions. Never equate leading with confirmed, fabricate historical observations or hide source status.
@@ -93,6 +93,7 @@
 
 - For source-contract regressions, assert required bindings and semantics independently of incidental attribute ordering, whitespace or added event hooks. Keep behavioral Playwright coverage; run unit tests after every template change, including integration fixes, before declaring CI green.
 
+- Keep one canonical square, year-free WebP master at `assets/branding/master.webp`; update it and all derivatives using `make icons ICON_SOURCE=/path/icon.png` (PNG or WebP). Use the same 192px WebP for the 32 CSS px header, browser favicon and PWA; do not create redundant density copies. Preserve a 512px PWA WebP, opaque maskable and Apple PNGs, and ICO fallback. Native Android uses one xxxhdpi legacy/round/foreground set with system scaling, and iOS uses an opaque universal PNG. Generate and validate in temporary staging before replacing files. Use the maintainer's `towebp` by default; explicitly select `ICON_CONVERTER=pillow` only in portable development/CI. Preserve semantic Lucide icons and real party data colors. Native integration and actual devices remain separate acceptance steps.
 
 ## App identity and localization
 
@@ -104,3 +105,5 @@
 - Keep locale key and interpolation parity; use a persistent system/Chinese/English UI preference independent of installation labels. Test every route in both languages on compact, landscape, tablet and desktop layouts. Never truncate essential navigation labels or numeric data.
 
 - Regenerate README screenshots, animated demos and OG images from the real production build with `make media-capture`; do not fabricate data or keep stale public-facing brand media. Capture both supported UI locales for screenshots. Media-only CI writes must be scoped to the authorized feature branch, use fast-forward pushes, and never deploy.
+
+- Follow [.claude/rules/i18n-ui-ux.md](.claude/rules/i18n-ui-ux.md) for mandatory localization, responsive UI/UX and TDD acceptance on all future UI changes.

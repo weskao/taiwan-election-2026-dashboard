@@ -69,6 +69,12 @@ node_modules: package.json package-lock.json
 	$(NPM) install
 	@touch $@
 
+# One source image updates all brand assets; default converter is the local towebp command.
+ICON_PYTHON ?= python3
+.PHONY: icons
+icons: ## `make icons ICON_SOURCE=/path/icon.webp`: refresh all web and native icon assets
+	"$(ICON_PYTHON)" scripts/atlas-icon-assets.py "$(ICON_SOURCE)"
+
 .PHONY: i18n-sync i18n-check
 i18n-sync: ## Regenerate localized installation and native metadata
 	node scripts/sync-app-metadata.mjs
