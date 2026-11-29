@@ -927,3 +927,20 @@ test('directory can jump directly to any valid page and resets on search',async(
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
 })
+
+test('advanced refresh options open with native activation and remain keyboard accessible',async({page,hasTouch})=>{
+ await page.goto('/#/overview')
+ const toggle=page.getByTestId('monitor-advanced-toggle')
+ const input=page.locator('#custom')
+ await expect(toggle).toHaveAttribute('aria-expanded','false')
+ await expect(input).toHaveCount(0)
+ if(hasTouch)await toggle.tap();else await toggle.press('Enter')
+ await expect(input).toBeVisible()
+ await expect(toggle).toHaveAttribute('aria-expanded','true')
+ await input.fill('60')
+ await expect(page.getByRole('button',{name:'套用',exact:true})).toBeEnabled()
+ if(hasTouch)await toggle.tap();else await toggle.press('Space')
+ await expect(input).toHaveCount(0)
+ await expect(toggle).toHaveAttribute('aria-expanded','false')
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+})

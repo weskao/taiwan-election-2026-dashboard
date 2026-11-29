@@ -309,3 +309,5 @@ Scope source: https://chatgpt.com/s/t_6b0c2ef41d7081918ead3484c3682008 — full 
 - [ ] E20–E24: Test every route, data motion/reduced motion, first visible entry, native touch/mouse/keyboard, selection/refresh preservation, 320px to wide desktop, both orientations, safe areas, contrast, overflow, 44px controls, performance traces, complete CI and real-device acceptance.
 
 Implementation wave 1/2/3: source contracts checked Red before production changes and Green afterward for editorial copy, mayor row reuse, regional group headings, separate national ratios, full trend observation time and persisted directory setting. Browser/runtime acceptance remains pending.
+
+- [x] Wave 4 regression tests staged for the advanced refresh disclosure, chart scale/preferences and shared skeleton motion.

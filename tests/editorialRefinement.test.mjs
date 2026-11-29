@@ -91,3 +91,22 @@ test('display settings exposes the persisted directory preference',()=>{
  const s=read('src/components/layout/DisplaySettings.vue')
  assert.match(s,/v-model="settings.directoryView"/)
 })
+
+test('monitor keeps advanced refresh controls behind a motion-aware disclosure',()=>{
+ const s=read('src/components/layout/MonitorBar.vue')
+ assert.match(s,/data-testid="monitor-advanced-toggle"/)
+ assert.match(s,/v-if="advanced"/)
+ assert.match(s,/display.effectiveMotion/)
+ assert.match(s,/store.councilLast/)
+})
+test('seat column scale and persisted summary chart preference are explicit',()=>{
+ assert.match(read('src/components/charts/SeatColumns.vue'),/data-testid="column-scale"/)
+ assert.match(read('src/stores/display.ts'),/election-seat-chart-view/)
+ assert.match(read('src/components/layout/DisplaySettings.vue'),/v-model="settings.seatChartView"/)
+ assert.match(read('src/components/charts/NationalPanel.vue'),/v-if="display.seatChartView==='chart'"/)
+ assert.match(read('src/components/overview/NationalSummary.vue'),/v-if="display.seatChartView==='chart'"/)
+})
+test('shared skeleton animation is finite and follows the common motion gate',()=>{
+ assert.doesNotMatch(read('src/components/ui/skeleton/Skeleton.vue'),/animate-pulse/)
+ assert.match(read('src/styles/main.css'),/html\[data-data-motion="on"\][^\n]*atlas-shared-skeleton/)
+})
