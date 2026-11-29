@@ -66,7 +66,9 @@ async function toggleExpanded(){
    })
   }
  }
- await nextTick();reveal(expanded.value?candidate(previous)??heading():heading(),false)
+ await nextTick()
+ // Animated expansion must finish before measuring the new row's final geometry.
+ if(!expanded.value||!display.effectiveMotion)reveal(expanded.value?candidate(previous)??heading():heading(),false)
 }
 </script>
 
@@ -98,7 +100,7 @@ async function toggleExpanded(){
       <div v-else-if="visible.length" v-data-reveal :key="county+'-'+active" class="atlas-preview-enter min-w-0">
         <CouncilCandidateRow v-for="{district,p} in initialRows" :key="district+'-'+p.number" :candidate="p" :district="district" />
         <div :id="id+'-expanded'" :inert="!expanded" :aria-hidden="!expanded">
-          <Transition name="atlas-party-fold" :css="display.effectiveMotion">
+          <Transition name="atlas-party-fold" :css="display.effectiveMotion" @after-enter="expanded&&reveal(candidate(4)??heading(),false)">
             <div v-if="extraRows.length" class="atlas-party-panel">
               <div class="min-h-0 min-w-0 overflow-hidden"><CouncilCandidateRow v-for="{district,p} in extraRows" :key="district+'-'+p.number" :candidate="p" :district="district" /></div>
             </div>

@@ -344,3 +344,8 @@ Wave 4: source-contract Red/Green checked for refresh disclosure, chart scale an
 - [x] Require actual route-specific content before timing/DOM/screenshot checkpoints and explicitly assert absence of the old map and directory on Sources. Keep the original DOM budget and 150 transitions. Existing failing browser CI is Red evidence; Green requires rerun.
 - [x] Add explicit session-wide unexpected layout-shift metric to the profiling observer and summary, retaining null when unsupported (not the standardized CLS session-window score).
 - [ ] Verify the latest full matrix and long-session Green; investigate any residual DOM growth or UI failures. Physical-device acceptance remains separate.
+
+### Integration checkpoint
+- [x] CI 46277104857: unit tests, build, performance comparison, CPU/layout capture and all three 150-transition profiles passed. Full E2E: 607 passed, 15 failed, 30 skipped.
+- [x] Address reported failures: compare identical DOM text representation for the 12 page-jump cases; align explicit expansion scroll after animation and to safe viewport margins; prevent closing overlays from intercepting taps and centre map target for native compact-phone tap.
+- [ ] Verify these corrections on the integrated develop revision; preserve all E20–E24 acceptance gates and physical-device checks.

@@ -844,7 +844,10 @@ test('county party seat lists expand only counted official winners and animate d
  await dpp.press('Enter')
  await expect(panel).toHaveCount(0)
  // The map dialog shares the same disclosure, while hover-only tooltips remain noninteractive.
+ await expect(page.getByRole('dialog',{name:'顯示設定'})).toHaveCount(0)
  const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
+ // Centre the SVG target between the sticky header and fixed phone navigation.
+ await county.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
  if(hasTouch)await county.tap();else await county.press('Enter')
  const dialog=page.getByRole('dialog',{name:/^臺中市/})
  const dialogToggle=dialog.getByTestId('county-party-toggle-0')
@@ -897,7 +900,7 @@ test('directory can jump directly to any valid page and resets on search',async(
  const total=Number((await status.innerText()).match(/\/ (\d+) 頁/)?.[1])
  expect(total).toBeGreaterThan(2)
  await expect(rows).toHaveCount(100)
- const first=await rows.first().innerText()
+ const first=(await rows.first().textContent())!
  await field.fill('2');await field.press('Enter')
  await expect(status).toHaveText('第 2 / '+total+' 頁')
  await expect(rows.first()).not.toHaveText(first)

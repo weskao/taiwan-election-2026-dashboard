@@ -386,3 +386,6 @@ html[data-data-motion="off"] :is([data-slot="popover-content"],[data-slot="selec
  .atlas-column-control { padding-inline: 0; }
  .atlas-column-control > small:not(.atlas-column-label) { font-size: .625rem; }
 }
+
+/* A closing portal may remain mounted during its exit animation; it must not intercept the next tap. */
+[data-slot="popover-content"][data-state="closed"], [data-slot="select-content"][data-state="closed"] { pointer-events: none; }
