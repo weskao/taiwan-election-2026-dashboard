@@ -194,17 +194,35 @@
 
 ### P0–P2 deep performance checklist
 
-- [ ] P0: Parse and validate remote snapshot JSON in a bounded Worker; parser unit Red/Green verified, browser integration pending.
-- [ ] P0: Record production Long Task analysis with repeatable traces; production profile and JSON attachment added, measured results pending.
-- [ ] P0: Coalesce background cache persistence; scheduler unit Red/Green verified, browser persistence and refresh ordering pending.
-- [ ] P1: Bound and progressively render large DOM lists without truncating search/export; 100-row pagination retained, four-district expansion batches added; unit Red/Green verified, E2E pending.
-- [ ] P1: Share numeric animation frame scheduling; queue unit Red/Green verified, browser integration pending.
-- [ ] P1: Defer offscreen charts and stop their animation work; CountUp, donut, trend and shared progress/rank bars first-entry integration added; browser coverage pending.
-- [ ] P1: Reduce deep reactive work on immutable large collections; raw replacement-only candidate rows and shallow history added, CI pending.
+- [x] Preserve unchanged merged snapshot identity, avoid serializing history for comparison and scope observer cleanup to the exact registration. Three local Red/Green regressions; 23/23 targeted Node tests passed.
+- [x] Consolidate generic performance rules into `.claude/rules/performance.md` and link from `CLAUDE.md`.
+
+- [x] Avoid redundant validation of the trusted in-memory baseline and worker-validated refreshes; guard stale idle/observer callbacks and flush pending cache on pagehide. Three targeted local Red/Green tests; 17/17 targeted Node tests passed. Browser integration remains a separate gate.
+
+- [x] P0 implementation: Parse and validate remote snapshot JSON in a bounded Worker; parser unit Red/Green, npm test and build verified on f3572da.
+- [x] P0 implementation: Propagate refresh cancellation through request and snapshot Worker; targeted abort/terminate Red/Green test passed (18/18 targeted tests).
+- [ ] P0 browser acceptance: Verify snapshot Worker and fallback end-to-end; added fallback/import coverage.
+- [x] P0 instrumentation: Add a repeatable production Long Task profile and JSON attachment.
+- [x] P0 initial analysis: Record candidate desktop/phone production profile; 11/10 long tasks, max 110/90 ms; one snapshot/map request each. See docs/performance.md and CI 46248005308.
+- [x] P0 instrumentation: Add same-runner baseline comparison, identical fixture checksums, three repeated profiles and median summary; two local Red/Green tests, 20/20 targeted tests pass.
+- [x] P0 instrumentation: Attribute Long Tasks by cold/route phase and provide optional Chromium CPU profile; two more targeted Red/Green tests, 25/25 targeted Node tests passed.
+- [ ] P0 final analysis: Read baseline/candidate comparison artifact, inspect CPU/layout traces and verify measured improvements.
+- [x] P0 implementation: Coalesce background cache persistence; scheduler unit Red/Green, npm test and build verified on f3572da.
+- [ ] P0 browser acceptance: Verify persistence and refresh ordering; added delayed remote, cross-tab and pagehide regression.
+- [x] P1 implementation: Bound and progressively render large DOM lists without truncating search/export; 100-row pagination retained and four-district expansion batches. Unit Red/Green, npm test and build verified on f3572da.
+- [x] P1 test coverage: Add browser regressions for district and candidate-preview expansion/collapse, cancellation and full CSV export.
+- [ ] P1 browser acceptance: Run and verify the above regressions.
+- [x] P1 implementation: Share numeric animation frame scheduling; queue unit Red/Green, npm test and build verified on f3572da.
+- [x] P1 implementation: Defer offscreen CountUp, donut, trend and shared progress/rank bars until first viewport entry; shared observer unit Red/Green, npm test and build verified on f3572da.
+- [ ] P1 browser acceptance: Verify every chart family, motion switch, viewport entry, reduced motion and no replay; include the final candidate/column bars and finite skeleton pulse. Previous traces showed offscreen zero-value regression; fix and dedicated test added, rerun required.
+- [x] P1 implementation: Reduce deep reactive work on immutable large collections with raw replacement-only candidate rows and shallow history; npm test and build verified on f3572da.
 - [x] P1: Optimize candidate search/sorting/filtering; precompute searchable fields, preserve original ordering rules and CSV input. Targeted Node Red/Green verified; browser integration pending.
 - [x] P2: Evaluate IndexedDB against the synchronous startup contract and cache size; retain the single versioned memory/localStorage cache, document migration triggers in docs/performance.md.
-- [ ] P2: Idle prefetch route resources without extra data polling; one route chunk per navigation, skip hidden/slow/data-saver and unsupported idle API, unit Red/Green verified, browser verification pending.
-- [ ] P2: Verify bounded memory and long-session lifecycle; repeated-route DOM/worker regression and optional heap sampling added, physical long-session trace pending.
+- [x] P2 implementation: Idle prefetch one route resource per navigation without extra data polling; skip hidden/slow/data-saver and unsupported idle API. Unit Red/Green, npm test and build verified on f3572da.
+- [ ] P2 browser acceptance: Verify resource counts and repeat navigation.
+- [x] P2 instrumentation: Add repeatable DOM/worker lifecycle, optional heap and frame-interval measurements; abort and stale-callback regressions pass locally.
+- [x] P2 instrumentation: Add per-route heap checkpoints, DOM/worker comparison summary, and configurable 3–30 navigation cycles.
+- [ ] P2: Verify bounded memory and long-session lifecycle with browser comparison and physical-device trace.
 - [ ] P2: Physical iOS Safari and Android performance review.
 
 ## County party-seat disclosures

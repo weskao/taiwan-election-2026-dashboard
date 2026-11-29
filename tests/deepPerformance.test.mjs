@@ -70,3 +70,34 @@ test('idle prefetch skips hidden, data-saver, slow connections and already-loade
  assert.equal(perf.prefetchTarget(candidates,loaded,false,{effectiveType:'2g'}),undefined)
  assert.equal(perf.prefetchTarget(candidates,new Set(candidates),false),undefined)
 })
+
+test('pending cache writes can flush on page exit without replaying stale idle callbacks',()=>{
+ const queue=[],writes=[]
+ const enqueue=perf.latestTask(fn=>queue.push(fn),value=>writes.push(value))
+ enqueue(1);enqueue(2)
+ assert.equal(typeof enqueue.flush,'function')
+ enqueue.flush();assert.deepEqual(writes,[2])
+ enqueue(3);queue.shift()();assert.deepEqual(writes,[2])
+ queue.shift()();assert.deepEqual(writes,[2,3])
+ enqueue.flush();assert.deepEqual(writes,[2,3])
+})
+test('an obsolete observer callback cannot consume a new registration',()=>{
+ const callbacks=[],calls=[]
+ const subscribe=perf.createFirstEntryObserver(fn=>{callbacks.push(fn);return {observe(){},unobserve(){},disconnect(){}}})
+ const target={};const stop=subscribe(target,()=>calls.push('old'));stop()
+ subscribe(target,()=>calls.push('new'))
+ callbacks[0]([{target,isIntersecting:true}]);assert.deepEqual(calls,[])
+ callbacks[1]([{target,isIntersecting:true}]);assert.deepEqual(calls,['new'])
+})
+
+test('stale observer cleanup cannot remove a replacement registration',()=>{
+ let callback;const target={},other={},calls=[]
+ const subscribe=perf.createFirstEntryObserver(fn=>{callback=fn;return {observe(){},unobserve(){},disconnect(){}}})
+ subscribe(other,()=>{})
+ const old=subscribe(target,()=>calls.push('old'))
+ const current=subscribe(target,()=>calls.push('new'))
+ old()
+ callback([{target,isIntersecting:true}])
+ assert.deepEqual(calls,['new'])
+ current()
+})

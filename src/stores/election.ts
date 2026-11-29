@@ -1,6 +1,6 @@
 // The only layer that calls services: owns the snapshot, refresh scheduling and status reporting.
 import {defineStore} from 'pinia'
-import {computed,ref,shallowRef,markRaw} from 'vue'
+import {computed,ref,shallowRef,markRaw,onScopeDispose} from 'vue'
 import initial from '@/snapshot.json'
 import {validInterval,shouldAutoRefresh,type Lens,type Mode,type Snapshot} from '@/domain/model'
 import type {MapPath} from '@/domain/geo'
@@ -12,6 +12,7 @@ import {errorText,t,type Msg} from '@/i18n'
 import type {CouncilResult} from '@/services/cecMayor'
 import {loadMapPaths} from '@/services/geometry'
 import {cecCodes,councilDistricts,councilKey,councilSeats} from '../../relay/upstreams'
+import {sameHistory} from '@/domain/snapshotValidation'
 import {aggregateCouncil,reconcileCouncilResult} from '@/domain/councilResults'
 
 const STORAGE_KEY='election-refresh-seconds'
@@ -126,31 +127,36 @@ export const useElectionStore=defineStore('election',()=>{
   const format=(ms:number)=>new Date(ms).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})
   if(mayorTime){mayorLastAt.value=mayorTime;mayorLast.value=format(mayorTime)}
   if(councilTime)councilLast.value=format(councilTime)
-  if(JSON.stringify(history.value)!==JSON.stringify(snapshot.history))history.value=snapshot.history
+  if(!sameHistory(history.value,snapshot.history))history.value=snapshot.history
   liveState.value=!snapshot.collectedAt?'status.snapshot':fallbackError||failures.size?'status.failed':initial?'status.cached':'status.updated'
   message.value=!snapshot.collectedAt?{key:'status.message.snapshot'}:fallbackError||failures.size?{key:'status.message.failed',params:{detail:mayorFail.value}}:{key:initial?'status.message.cached':source==='live'?'status.message.live':'status.message.ok'}
  }
 
  // Fetch one published snapshot; never contact an upstream election site from the browser.
- let pending:Promise<void>|undefined
+ let pending:Promise<void>|undefined,refreshAbort:AbortController|undefined
  function refresh(){
   if(pending)return pending
   busy.value=true;councilRefreshing.value=true;lastAttempt.value=now();lastPreviewAttempt=Date.now()
   if(liveState.value==='status.snapshot')liveState.value='status.updating'
+  const controller=new AbortController()
+  refreshAbort=controller
   pending=(async()=>{
    try{
-    const {snapshot,fallbackError,source}=await loadCecSnapshot()
+    const {snapshot,fallbackError,source}=await loadCecSnapshot(controller.signal)
+    if(controller.signal.aborted)return
     applySnapshot({snapshot,fallbackError,source})
    }catch(e){
+    if(controller.signal.aborted)return
     mayorOk.value=0;mayorFail.value=errorText(e);liveState.value='status.failed'
     for(const [index] of counties.value.entries())councilErrors.value[index]=districtsByCounty[index].length
     message.value={key:'status.message.failed',params:{detail:mayorFail.value}}
-   }finally{busy.value=false;councilRefreshing.value=false;next.value=interval.value?Date.now()+interval.value*1000:0;pending=undefined}
+   }finally{busy.value=false;councilRefreshing.value=false;next.value=interval.value?Date.now()+interval.value*1000:0;pending=undefined;refreshAbort=undefined}
   })()
   return pending
  }
 
  let ticker:ReturnType<typeof setInterval>|undefined
+ onScopeDispose(()=>{if(ticker!==undefined)clearInterval(ticker);ticker=undefined;mapAbort?.abort();refreshAbort?.abort()})
  function start(){
   if(ticker)return
   let n=defaultRefreshSeconds()

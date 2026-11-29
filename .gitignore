@@ -12,3 +12,5 @@ test-results/
 
 # Local environment (Keychain lookups only, never real secret values)
 .env
+
+/performance-results/

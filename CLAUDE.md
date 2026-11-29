@@ -75,20 +75,8 @@
 
 ## Performance and asynchronous data contract
 
-- Keep the first render independent of network requests: hydrate the validated bundled/last-known snapshot synchronously. Never clear valid results, map colors, selection, scroll position or focus during background revalidation. Only validated observations may replace existing data; compare per-observation timestamps and retain partial results.
-- Reuse validated immutable input and derived results where possible. Deduplicate identical in-flight requests and avoid re-parsing unchanged serialized caches, repeated full validation, repeated sorting or deep reactive conversion of immutable large collections. Preserve source provenance, explicit retry and corruption/storage failure handling.
-- Perform expensive pure parsing, geometry, aggregation or sorting off the main thread when profiling justifies it. Use bounded Web Workers with cancellation/termination, a compatibility fallback, and explicit error states. Async functions alone do not move CPU-bound computation off the main thread. Keep independent resources independent; never block ready sections on unrelated requests. Bound concurrency and never fan out browser requests to individual CEC districts.
-- Use computed derived chart series, cached locale-aware formatters, stable keys/props and bounded lists. Batch coherent snapshot updates and avoid layout reads/writes per animation frame or per row. Do not restart data animations on background updates; honor the global motion and first-viewport-entry contracts.
-- Add regression tests for delayed/failed responses, stale data, request deduplication, cancellation, unchanged data and large lists. Compare cold/warm startup, tab switches, search, scrolling, chart interaction, network volume, long tasks and memory with identical fixtures on desktop and mobile; document actual before/after measurements rather than asserting unmeasured speedups.
-
-- Remote JSON parsing/validation should run in a bounded worker when feasible; do not delay validated startup hydration. Persist only the latest valid snapshot after rendering, coalesce pending writes, preserve newer cross-tab observations and handle storage failures without breaking UI.
-- Share animation frame scheduling; cancel callbacks when a visual unmounts or motion is disabled. Keep per-frame work bounded and avoid creating independent perpetual loops for individual values.
-- Track implementation, unit verification, browser verification and physical-device measurements separately. Only check a task when its acceptance evidence exists; an interrupted or queued CI run is not a pass.
-
-- Render large expand-all lists in cancellable frame-sized batches without changing the complete search/export data. Use shallow/raw state only for replacement-only immutable collections; never mutate them in place.
-- Use one-shot shared viewport observation for chart entrance and clean it up on unmount. Unsupported observers must show actual final values. Respect reduced motion and never require offscreen animations to finish before interacting.
-- Speculative prefetch is optional, idle-only, bounded and disabled for hidden tabs, data-saver or slow connections; it must not trigger upstream data requests. Prefer the existing cache until measured capacity or latency requires a storage migration.
-- Performance profiles must record fixture size, cold/warm route timings, request counts, long tasks (unsupported = null), DOM/worker lifetime and optional heap data. Distinguish driver wall time from user INP and real-device measurements; compare identical fixtures and environments.
+- Follow [.claude/rules/performance.md](.claude/rules/performance.md) for the full performance contract. Keep valid data immediately readable, deduplicate network and CPU work, use bounded cancellable background tasks, and never replay data motion on silent refresh. Keep source truth, accessibility and responsiveness intact.
+- TDD and verified before/after evidence are mandatory for performance work; implementation completion is not equivalent to browser or physical-device acceptance. Do not check unverified acceptance tasks.
 
 ## Universal disclosure and UI transition contract
 

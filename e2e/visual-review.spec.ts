@@ -120,17 +120,20 @@ test('data animation starts at zero, settles, and can be disabled persistently',
   await page.emulateMedia({reducedMotion:'no-preference'})
   await page.addInitScript(()=>{
     const w=window as any
-    w.__firstCount=null
+    w.__firstCount=null;w.__firstAnimated=null
     new MutationObserver(()=>{
       const el=document.querySelector('[data-testid="national-total"] .count')
       if(el&&w.__firstCount===null)w.__firstCount=el.textContent
-    }).observe(document,{subtree:true,childList:true,characterData:true})
+      if(el?.getAttribute('data-count-phase')==='running'&&w.__firstAnimated===null)w.__firstAnimated=el.textContent
+    }).observe(document,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['data-count-phase']})
   })
   await page.goto('/#/council')
   const total=page.getByTestId('national-total').locator('.count')
   await total.scrollIntoViewIfNeeded()
+  await expect.poll(()=>page.evaluate(()=>(window as any).__firstAnimated)).toBe('0')
+  await expect(total).toHaveAttribute('data-count-phase','settled')
   await expect(total).toHaveText('919')
-  expect(await page.evaluate(()=>(window as any).__firstCount)).toBe('0')
+  expect(await page.evaluate(()=>(window as any).__firstCount)).toBe('919')
   const bar=page.getByRole('progressbar').first().locator('span')
   await bar.locator('..').scrollIntoViewIfNeeded()
   await expect(bar).toHaveCSS('animation-name','atlas-bar-grow')
@@ -315,13 +318,14 @@ test('county dropdown replays shared data motion for every selection and respect
    await expect(detail.locator('[data-inspector-heading]')).toHaveText(name)
    const state=await page.evaluate(()=>(window as any).__countyMotion)
    expect(state.replaced,name).toBe(true)
-   expect(state.first,name).toBe(on?'0':state.target)
+   // A replacement carries the true value before its first intersection callback.
+   expect(state.first,name).toBe(state.target)
    // County seat bars now wait for their first visible intersection.
    const plot=detail.getByTestId('county-seat-bar'),count=detail.getByTestId('section-council').locator('.count').first()
    await plot.scrollIntoViewIfNeeded()
    await expect(plot).toHaveAttribute('data-entered','true')
    await expect(plot.locator('.atlas-bar-fill').first()).toHaveCSS('animation-name',on?'atlas-bar-grow':'none')
-   // CountUp also waits for its own first entry (HEAD perf change).
+   // CountUp also waits for its own first entry.
    await count.scrollIntoViewIfNeeded()
    await expect(count).toHaveText(state.target)
  }
