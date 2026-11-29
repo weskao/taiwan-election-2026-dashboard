@@ -15,8 +15,9 @@ import {Table,TableBody,TableCell,TableHead,TableHeader,TableRow} from '@/compon
 import AppSelect from '@/components/common/AppSelect.vue'
 import CandidateName from '@/components/common/CandidateName.vue'
 import OfficialCouncilResults from '@/components/council/OfficialCouncilResults.vue'
-import {PARTY_COLORS,partyFilterOptions,partyName} from '@/domain/parties'
+import {PARTY_COLORS,partyFilterOptions} from '@/domain/parties'
 import {currentLocale,t} from '@/i18n'
+import {countyLabel,districtLabel,officialPartyLabel,personStatus} from '@/domain/localizedElection'
 import {fmt} from '@/domain/format'
 import {downloadCsv} from '@/lib/csv'
 import {useElectionStore} from '@/stores/election'
@@ -31,10 +32,10 @@ const statuses=['all','elected','unsuccessful','pending'] as const
 const viewOptions=computed(()=>[['auto',t('people.viewAuto')],['list',t('people.viewList')],['table',t('people.viewTable')]] as const)
 const initial=String(route.query.county??'')
 const query=ref(''),county=ref(counties.value.includes(initial)?initial:'all'),party=ref('all'),sort=ref('region')
-const countyOptions=computed(()=>[['all',t('filter.allCounties')] as const,...counties.value.map(c=>[c,c] as const)])
+const countyOptions=computed(()=>[['all',t('filter.allCounties')] as const,...counties.value.map(c=>[c,countyLabel(c)] as const)])
 const sortOptions=computed(()=>[['region',t('sort.region')],['vote',t('sort.vote')],['rate',t('sort.rate')]] as const)
 const partyOptions=computed(()=>partyFilterOptions())
-const sortedPeople=computed(()=>indexPeople(data.value.people,sort.value,currentLocale()))
+const sortedPeople=computed(()=>indexPeople(data.value.people,sort.value,currentLocale(),p=>[countyLabel(p[0]),districtLabel(p[1])]))
 const people=computed(()=>filterPeople(sortedPeople.value,query.value,county.value,party.value,status.value))
 const page=ref(1)
 const visiblePeople=computed(()=>pageWindow(people.value,page.value,100))
@@ -52,7 +53,7 @@ function clearSearch(event:MouseEvent){
  ;(event.currentTarget as HTMLElement).parentElement?.querySelector('input')?.focus()
 }
 const clear=()=>{query.value='';county.value='all';party.value='all';status.value='all';sort.value='region'}
-const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.district'),t('col.name'),t('col.party'),t('col.votes'),t('col.rate'),t('col.status')],...people.value.map(p=>[p[0],p[1],p[2],p[7]??partyName(p[3]),p[4],p[5],p[6]])])
+const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.district'),t('col.name'),t('col.party'),t('col.votes'),t('col.rate'),t('col.status')],...people.value.map(p=>[countyLabel(p[0]),districtLabel(p[1]),p[2],officialPartyLabel(p[3],p[7]),p[4],p[5],personStatus(p)])])
 </script>
 
 <template>
@@ -88,12 +89,12 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
     </div>
     <ul v-else-if="listView" data-testid="directory-list" class="grid min-w-0 divide-y">
       <li v-for="(p,i) in visiblePeople.items" :key="p[0]+p[1]+p[2]+i" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-3">
-        <div v-if="sort==='region'&&(i===0||visiblePeople.items[i-1]?.[0]!==p[0]||visiblePeople.items[i-1]?.[1]!==p[1])" data-testid="directory-district-heading" class="col-span-2 mb-1 border-b pb-1 text-xs font-medium text-muted-foreground">{{ t('people.districtGroup',{county:p[0],district:p[1]}) }}</div>
+        <div v-if="sort==='region'&&(i===0||visiblePeople.items[i-1]?.[0]!==p[0]||visiblePeople.items[i-1]?.[1]!==p[1])" data-testid="directory-district-heading" class="col-span-2 mb-1 border-b pb-1 text-xs font-medium text-muted-foreground">{{ t('people.districtGroup',{county:countyLabel(p[0]),district:districtLabel(p[1])}) }}</div>
         <div class="grid min-w-0 gap-1">
           <CandidateName :name="p[2]" :result="p[8]==='elected'||p[8]==='reserved'?p[8]:undefined" class="font-semibold" />
-          <span v-if="sort!=='region'" class="text-xs text-muted-foreground">{{ p[0] }} · {{ p[1] }}</span>
-          <span class="break-words text-xs" :style="{color:PARTY_COLORS[p[3]]}">{{ p[7]??partyName(p[3]) }}</span>
-          <span v-if="p[8]!=='elected'" class="text-xs text-muted-foreground">{{ p[6] }}</span>
+          <span v-if="sort!=='region'" class="text-xs text-muted-foreground">{{ countyLabel(p[0]) }} · {{ districtLabel(p[1]) }}</span>
+          <span class="break-words text-xs" :style="{color:PARTY_COLORS[p[3]]}">{{ officialPartyLabel(p[3],p[7]) }}</span>
+          <span v-if="p[8]!=='elected'" class="text-xs text-muted-foreground">{{ personStatus(p) }}</span>
         </div>
         <div class="text-right tabular-nums"><strong class="text-lg">{{ p[5]===null?'—':p[5]+'%' }}</strong><p class="text-xs text-muted-foreground">{{ fmt(p[4]) }} {{ t('unit.vote') }}</p></div>
       </li>
@@ -103,9 +104,9 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
         <TableHeader><TableRow><TableHead>{{ t('col.county') }}</TableHead><TableHead>{{ t('col.district') }}</TableHead><TableHead>{{ t('col.name') }}</TableHead><TableHead>{{ t('col.party') }}</TableHead><TableHead class="text-right">{{ t('col.votes') }}</TableHead><TableHead class="text-right">{{ t('col.rate') }}</TableHead><TableHead>{{ t('col.status') }}</TableHead></TableRow></TableHeader>
         <TableBody>
           <TableRow v-for="(p,i) in visiblePeople.items" :key="p[0]+p[1]+p[2]+i">
-            <TableCell>{{ p[0] }}</TableCell><TableCell>{{ p[1] }}</TableCell><TableCell class="font-semibold"><CandidateName :name="p[2]" :result="p[8]==='elected'||p[8]==='reserved'?p[8]:undefined" /></TableCell>
-            <TableCell :style="{color:PARTY_COLORS[p[3]]}">{{ p[7]??partyName(p[3]) }}</TableCell>
-            <TableCell class="text-right tabular-nums">{{ fmt(p[4]) }}</TableCell><TableCell class="text-right tabular-nums">{{ p[5]===null?'—':p[5]+'%' }}</TableCell><TableCell><span v-if="p[8]!=='elected'">{{ p[6] }}</span></TableCell>
+            <TableCell>{{ countyLabel(p[0]) }}</TableCell><TableCell>{{ districtLabel(p[1]) }}</TableCell><TableCell class="font-semibold"><CandidateName :name="p[2]" :result="p[8]==='elected'||p[8]==='reserved'?p[8]:undefined" /></TableCell>
+            <TableCell :style="{color:PARTY_COLORS[p[3]]}">{{ officialPartyLabel(p[3],p[7]) }}</TableCell>
+            <TableCell class="text-right tabular-nums">{{ fmt(p[4]) }}</TableCell><TableCell class="text-right tabular-nums">{{ p[5]===null?'—':p[5]+'%' }}</TableCell><TableCell><span v-if="p[8]!=='elected'">{{ personStatus(p) }}</span></TableCell>
           </TableRow>
         </TableBody>
       </Table>

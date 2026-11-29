@@ -109,14 +109,15 @@
       "dpp": "DPP",
       "kmt": "KMT",
       "tpp": "TPP",
-      "other": "Others / Ind.",
+      "other": "Other / Ind.",
       "pending": "Pending"
     },
-    "mayorPending": "Counting incomplete"
+    "mayorPending": "Counting incomplete",
+    "independent": "Independent"
   },
   "status": {
     "snapshot": "Historical snapshot",
-    "cached": "Snapshot loaded",
+    "cached": "Data loaded",
     "updating": "Updating",
     "updated": "Updated",
     "failed": "Some or all updates failed",
@@ -206,7 +207,7 @@
   "map": {
     "title": {
       "prefix": "Taiwan",
-      "accent": "Election map"
+      "accent": " Election map"
     },
     "header": "{subtitle} · 22 counties and cities · Election results",
     "footnote": "{status} · Kinmen and Matsu are insets. Boundaries use simplified government open data. Warm gray indicates pending or tied results.",
@@ -292,7 +293,55 @@
     "majority": "Majority threshold: {n} seats",
     "majorityTitle": "Majority threshold",
     "viewPeople": "View candidates",
-    "sourceLink": "CEC council results"
+    "sourceLink": "CEC council results",
+    "name": {
+      "taipei": "Taipei City",
+      "newTaipei": "New Taipei City",
+      "taoyuan": "Taoyuan City",
+      "taichung": "Taichung City",
+      "tainan": "Tainan City",
+      "kaohsiung": "Kaohsiung City",
+      "yilan": "Yilan County",
+      "hsinchuCounty": "Hsinchu County",
+      "miaoli": "Miaoli County",
+      "changhua": "Changhua County",
+      "nantou": "Nantou County",
+      "yunlin": "Yunlin County",
+      "chiayiCounty": "Chiayi County",
+      "pingtung": "Pingtung County",
+      "taitung": "Taitung County",
+      "hualien": "Hualien County",
+      "penghu": "Penghu County",
+      "keelung": "Keelung City",
+      "hsinchuCity": "Hsinchu City",
+      "chiayiCity": "Chiayi City",
+      "kinmen": "Kinmen County",
+      "lienchiang": "Lienchiang County"
+    },
+    "shortName": {
+      "taipei": "Taipei",
+      "newTaipei": "New Taipei",
+      "taoyuan": "Taoyuan",
+      "taichung": "Taichung",
+      "tainan": "Tainan",
+      "kaohsiung": "Kaohsiung",
+      "yilan": "Yilan",
+      "hsinchuCounty": "Hsinchu Co.",
+      "miaoli": "Miaoli",
+      "changhua": "Changhua",
+      "nantou": "Nantou",
+      "yunlin": "Yunlin",
+      "chiayiCounty": "Chiayi Co.",
+      "pingtung": "Pingtung",
+      "taitung": "Taitung",
+      "hualien": "Hualien",
+      "penghu": "Penghu",
+      "keelung": "Keelung",
+      "hsinchuCity": "Hsinchu",
+      "chiayiCity": "Chiayi",
+      "kinmen": "Kinmen",
+      "lienchiang": "Matsu"
+    }
   },
   "national": {
     "total": "Seats available",
@@ -486,7 +535,11 @@
     "chartAndLegend": "Donut and details",
     "legendOnly": "Details only",
     "language": "Language",
-    "systemLanguage": "System default"
+    "systemLanguage": "System default",
+    "languageNames": {
+      "zh-TW": "繁體中文",
+      "en": "English"
+    }
   },
   "inspector": {
     "all": "All candidates",

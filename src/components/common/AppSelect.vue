@@ -20,13 +20,13 @@ function choose(value:unknown){
 </script>
 
 <template>
-  <div class="grid min-w-0 gap-1">
+  <div class="grid min-w-0 max-w-full gap-1">
     <span v-if="caption" class="text-xs text-muted-foreground">{{ caption }}</span>
     <ComboboxRoot v-if="searchable" v-model:open="open" :model-value="model" :ignore-filter="true" @update:model-value="choose">
       <ComboboxAnchor as-child>
         <ComboboxTrigger as-child>
-          <button :id="id" type="button" role="combobox" :aria-label="label" :aria-expanded="open" :data-value="String(model)" data-slot="select-trigger" class="flex h-11 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-background/40 px-3 text-sm shadow-xs sm:w-auto sm:min-w-40">
-            <span class="min-w-0 truncate">{{ current }}</span><ChevronDown class="size-4 shrink-0 opacity-50" aria-hidden="true" />
+          <button :id="id" type="button" role="combobox" :aria-label="label" :aria-expanded="open" :data-value="String(model)" data-slot="select-trigger" class="flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-background/40 px-3 text-sm shadow-xs max-w-full sm:w-auto sm:min-w-0">
+            <span class="min-w-0 break-words text-left">{{ current }}</span><ChevronDown class="size-4 shrink-0 opacity-50" aria-hidden="true" />
           </button>
         </ComboboxTrigger>
       </ComboboxAnchor>
@@ -48,7 +48,7 @@ function choose(value:unknown){
       </ComboboxPortal>
     </ComboboxRoot>
     <Select v-else v-model="model">
-      <SelectTrigger :id="id" :aria-label="label" :data-value="String(model)" class="h-11 w-full min-w-0 bg-background/40 sm:w-auto sm:min-w-40">
+      <SelectTrigger :id="id" :aria-label="label" :data-value="String(model)" class="min-h-11 h-auto w-full min-w-0 bg-background/40 max-w-full sm:w-auto sm:min-w-0">
         <SelectValue>{{ current }}</SelectValue>
       </SelectTrigger>
       <SelectContent>

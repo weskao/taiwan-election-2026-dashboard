@@ -4,7 +4,8 @@ import {computed,ref,shallowRef,markRaw,onScopeDispose} from 'vue'
 import initial from '@/snapshot.json'
 import {validInterval,shouldAutoRefresh,type Lens,type Mode,type Snapshot} from '@/domain/model'
 import type {MapPath} from '@/domain/geo'
-import {now} from '@/domain/format'
+import {dateTimeOf} from '@/domain/format'
+import zh from '@/i18n/zh-TW.json'
 import {initialCecSnapshot,loadCecSnapshot} from '@/services/cecSnapshot'
 import type {SnapshotLoad} from '@/domain/liveFallback'
 import {defaultRefreshSeconds,isElectionDay} from '@/domain/updatePolicy'
@@ -24,14 +25,17 @@ export const useElectionStore=defineStore('election',()=>{
  const data=ref<Snapshot>(baselineData)
  const mode=ref<Mode>(2),selected=ref(3)
  const interval=ref(defaultRefreshSeconds()),resumeInterval=ref(defaultRefreshSeconds()),next=ref(0),clock=ref(Date.now()),busy=ref(false)
- const mayorLast=ref<string|null>(null),mayorLastAt=ref(0),mayorOk=ref<number|null>(null),mayorFail=ref(''),lastAttempt=ref<string|null>(null)
+ const mayorLastAt=ref(0),councilLastAt=ref(0),lastAttemptAt=ref(0),mayorOk=ref<number|null>(null),mayorFail=ref('')
+ const mayorLast=computed(()=>mayorLastAt.value?dateTimeOf(mayorLastAt.value):null)
+ const councilLast=computed(()=>councilLastAt.value?dateTimeOf(councilLastAt.value):null)
+ const lastAttempt=computed(()=>lastAttemptAt.value?dateTimeOf(lastAttemptAt.value):null)
  // Text in state is a key (or key+params), compared by key and translated only when rendered.
  const liveState=ref('status.snapshot'),message=ref<Msg>({key:'status.message.snapshot'})
  const mapStatus=ref<Msg>({key:'map.status.notLoaded'}),paths=shallowRef<MapPath[]>([])
  const history=shallowRef<{t:number;v:number[]}[]>([])
  const lens=ref<Lens>('all')
  const councilResults=shallowRef<Record<string,CouncilResult>>({}),councilLoading=ref<Record<number,boolean>>({}),councilErrors=ref<Record<number,number>>({})
- const councilLast=ref<string|null>(null),councilRefreshing=ref(false)
+ const councilRefreshing=ref(false)
  const councilReceived=computed(()=>Object.keys(councilResults.value).length)
  const councilFailures=computed(()=>Object.values(councilErrors.value).reduce((a,b)=>a+b,0))
  const councilComplete=computed(()=>Object.values(councilResults.value).filter(r=>r.sent===r.total&&r.marked&&r.people.filter(p=>p.status==='elected'||p.status==='reserved').length===r.seats).length)
@@ -44,7 +48,7 @@ export const useElectionStore=defineStore('election',()=>{
   const counts=aggregateCouncil(entries.map(x=>x.result),councilSeats[index])
   const row=data.value.rows[index]
   if(counts.some((n,i)=>n!==row[2][i]||n!==row[3][i])){row[2]=counts;row[3]=[...counts]}
-  const people:Snapshot['people']=entries.flatMap(({d,result})=>result.people.map((p):Snapshot['people'][number]=>[row[0],t('people.officialDistrict',{n:d.district}),p.name,p.party,p.votes,p.rate,t('people.officialStatus.'+p.status),p.partyLabel,p.status]))
+  const people:Snapshot['people']=entries.flatMap(({d,result})=>result.people.map((p):Snapshot['people'][number]=>[row[0],zh.people.officialDistrict.replace('{n}',String(d.district)),p.name,p.party,p.votes,p.rate,zh.people.officialStatus[p.status],p.partyLabel,p.status]))
   return people
  }
 
@@ -124,9 +128,8 @@ export const useElectionStore=defineStore('election',()=>{
   }
   mayorOk.value=fallbackError?0:mayorCount
   mayorFail.value=fallbackError?errorText(fallbackError):failures.size?t('status.partial',{n:failures.size}):''
-  const format=(ms:number)=>new Date(ms).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})
-  if(mayorTime){mayorLastAt.value=mayorTime;mayorLast.value=format(mayorTime)}
-  if(councilTime)councilLast.value=format(councilTime)
+  if(mayorTime)mayorLastAt.value=mayorTime
+  if(councilTime)councilLastAt.value=councilTime
   if(!sameHistory(history.value,snapshot.history))history.value=snapshot.history
   liveState.value=!snapshot.collectedAt?'status.snapshot':fallbackError||failures.size?'status.failed':initial?'status.cached':'status.updated'
   message.value=!snapshot.collectedAt?{key:'status.message.snapshot'}:fallbackError||failures.size?{key:'status.message.failed',params:{detail:mayorFail.value}}:{key:initial?'status.message.cached':source==='live'?'status.message.live':'status.message.ok'}
@@ -136,7 +139,7 @@ export const useElectionStore=defineStore('election',()=>{
  let pending:Promise<void>|undefined,refreshAbort:AbortController|undefined
  function refresh(){
   if(pending)return pending
-  busy.value=true;councilRefreshing.value=true;lastAttempt.value=now();lastPreviewAttempt=Date.now()
+  busy.value=true;councilRefreshing.value=true;lastAttemptAt.value=Date.now();lastPreviewAttempt=Date.now()
   if(liveState.value==='status.snapshot')liveState.value='status.updating'
   const controller=new AbortController()
   refreshAbort=controller

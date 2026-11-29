@@ -112,7 +112,8 @@
       "other": "其他／無黨籍",
       "pending": "待確認"
     },
-    "mayorPending": "開票未完成"
+    "mayorPending": "開票未完成",
+    "independent": "無黨籍"
   },
   "status": {
     "snapshot": "歷史快照",
@@ -292,7 +293,55 @@
     "majority": "過半門檻 {n} 席",
     "majorityTitle": "過半門檻",
     "viewPeople": "查看議員名錄",
-    "sourceLink": "中選會議員開票網站"
+    "sourceLink": "中選會議員開票網站",
+    "name": {
+      "taipei": "臺北市",
+      "newTaipei": "新北市",
+      "taoyuan": "桃園市",
+      "taichung": "臺中市",
+      "tainan": "臺南市",
+      "kaohsiung": "高雄市",
+      "yilan": "宜蘭縣",
+      "hsinchuCounty": "新竹縣",
+      "miaoli": "苗栗縣",
+      "changhua": "彰化縣",
+      "nantou": "南投縣",
+      "yunlin": "雲林縣",
+      "chiayiCounty": "嘉義縣",
+      "pingtung": "屏東縣",
+      "taitung": "臺東縣",
+      "hualien": "花蓮縣",
+      "penghu": "澎湖縣",
+      "keelung": "基隆市",
+      "hsinchuCity": "新竹市",
+      "chiayiCity": "嘉義市",
+      "kinmen": "金門縣",
+      "lienchiang": "連江縣"
+    },
+    "shortName": {
+      "taipei": "臺北市",
+      "newTaipei": "新北市",
+      "taoyuan": "桃園市",
+      "taichung": "臺中市",
+      "tainan": "臺南市",
+      "kaohsiung": "高雄市",
+      "yilan": "宜蘭縣",
+      "hsinchuCounty": "新竹縣",
+      "miaoli": "苗栗縣",
+      "changhua": "彰化縣",
+      "nantou": "南投縣",
+      "yunlin": "雲林縣",
+      "chiayiCounty": "嘉義縣",
+      "pingtung": "屏東縣",
+      "taitung": "臺東縣",
+      "hualien": "花蓮縣",
+      "penghu": "澎湖縣",
+      "keelung": "基隆市",
+      "hsinchuCity": "新竹市",
+      "chiayiCity": "嘉義市",
+      "kinmen": "金門縣",
+      "lienchiang": "連江縣"
+    }
   },
   "national": {
     "total": "應選總數",
@@ -486,7 +535,11 @@
     "chartAndLegend": "圓環圖與明細",
     "legendOnly": "僅明細",
     "language": "語言",
-    "systemLanguage": "跟隨系統"
+    "systemLanguage": "跟隨系統",
+    "languageNames": {
+      "zh-TW": "繁體中文",
+      "en": "English"
+    }
   },
   "inspector": {
     "all": "全部候選人",

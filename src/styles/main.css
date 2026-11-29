@@ -395,3 +395,11 @@ html[data-data-motion="off"] :is([data-slot="popover-content"],[data-slot="selec
 html[lang="en"] .atlas-header-inner > a { flex-shrink: 1; }
 html[lang="en"] .atlas-nav-link { min-width: 0; }
 html[lang="en"] .atlas-nav-link span { font-size: .75rem; }
+
+html[lang="en"] .map-label { font-size: 8px; }
+html[lang="en"] .atlas-nav { min-width: 0; }
+html[lang="en"] .atlas-main :is(h1,h2,h3,p,dd) { overflow-wrap: anywhere; }
+html[lang="en"] [data-slot="select-trigger"] { min-width: 0; max-width: 100%; height: auto; min-height: 44px; }
+html[lang="en"] [data-slot="select-value"] { white-space: normal; overflow-wrap: anywhere; }
+html[lang="en"] [data-slot="select-item"] { white-space: normal; overflow-wrap: anywhere; }
+html[lang="en"] .atlas-header-inner [data-testid="live-status"] { max-width: 10rem; }

@@ -9,6 +9,7 @@ test.describe('English UI',()=>{
    await expect(page.locator('html')).toHaveAttribute('lang','en')
    await expect(page.getByTestId('tab-bar')).toContainText('Overview')
    await expect(page.locator('footer')).toContainText('Election Watch')
+   if(route==='people'){await expect(page.getByRole('heading',{name:'Council candidates'})).toBeVisible();await expect(page.getByRole('combobox',{name:'County / city'})).toBeVisible()}
    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true)
    const clipped=await page.getByTestId('tab-bar').locator('a span').evaluateAll(els=>els.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent))
    expect(clipped).toEqual([])

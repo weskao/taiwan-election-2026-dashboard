@@ -10,7 +10,7 @@ test('English UI covers every Traditional Chinese key and interpolation',()=>{
  for(const [k,v] of Object.entries(zh)){
   assert.ok(en[k]?.trim(),k)
   assert.deepEqual(params(en[k]),params(v),k)
-  assert.doesNotMatch(en[k],/[\u3400-\u9fff]/,k)
+  if(k!=='settings.languageNames.zh-TW')assert.doesNotMatch(en[k],/[\u3400-\u9fff]/,k)
  }
 })
 test('UI language follows system by default and permits explicit overrides',async()=>{
@@ -19,4 +19,19 @@ test('UI language follows system by default and permits explicit overrides',asyn
  assert.equal(resolveUiLocale('system','ja-JP'),'en')
  assert.equal(resolveUiLocale('en','zh-TW'),'en')
  assert.equal(resolveUiLocale('zh-TW','en-US'),'zh-TW')
+})
+
+test('all 22 counties have localized full and short labels',()=>{
+ for(const locale of ['zh-TW','en']){
+  const {county}=read(locale)
+  assert.equal(Object.keys(county.name).length,22)
+  assert.deepEqual(Object.keys(county.name),Object.keys(county.shortName))
+ }
+})
+test('English search aliases find the same official candidate record',async()=>{
+ const {indexPeople,filterPeople}=await import('../src/domain/peopleSearch.ts')
+ const person=['臺中市','第1選舉區','王小明',0,10,50,'當選',undefined,'elected']
+ const entries=indexPeople([person],'region','en',()=>['Taichung City','District 1'])
+ assert.deepEqual(filterPeople(entries,'taichung','all','all'),[person])
+ assert.deepEqual(filterPeople(entries,'台中','all','all'),[person])
 })

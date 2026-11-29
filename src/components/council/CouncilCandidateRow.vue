@@ -5,6 +5,7 @@ import {PARTY_COLORS} from '@/domain/parties'
 import {isElected} from '@/domain/councilResults'
 import type {CouncilCandidate} from '@/services/cecMayor'
 import {t} from '@/i18n'
+import {officialPartyLabel} from '@/domain/localizedElection'
 defineProps<{candidate:CouncilCandidate;district?:number}>()
 </script>
 
@@ -16,7 +17,7 @@ defineProps<{candidate:CouncilCandidate;district?:number}>()
           <CandidateName :name="candidate.name" :result="isElected(candidate)?(candidate.status==='reserved'?'reserved':'elected'):undefined" class="text-base leading-snug font-semibold" :class="isElected(candidate)?'text-foreground':'text-muted-foreground'" />
           <small v-if="district!==undefined" class="text-xs text-muted-foreground">{{ t('people.officialDistrict',{n:district}) }}</small>
         </div>
-        <small class="mt-1 flex items-center gap-1.5 text-xs leading-relaxed text-muted-foreground"><i class="size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[candidate.party]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ candidate.partyLabel }}</span></small>
+        <small class="mt-1 flex items-center gap-1.5 text-xs leading-relaxed text-muted-foreground"><i class="size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[candidate.party]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ officialPartyLabel(candidate.party,candidate.partyLabel) }}</span></small>
       </div>
       <div class="shrink-0 text-right">
         <b class="block text-lg leading-tight tabular-nums"><CountUp :value="candidate.rate" suffix="%" /></b>
