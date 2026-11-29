@@ -64,3 +64,22 @@ export function mergeValidSnapshots(candidates:readonly unknown[]):CecSnapshot|u
  if(!latest)return
  return {...latest,mayors,council,history:[...history.values()].sort((a,b)=>a.t-b.t).slice(-120)}
 }
+
+/** Reuse the validated baseline until another tab or a refresh changes the cache. */
+export function createSnapshotBaseline(bundled:unknown){
+ let previousRaw:string|null|undefined,baseline:CecSnapshot|undefined
+ return {
+  read(raw:string|null){
+   if(raw===previousRaw)return baseline
+   previousRaw=raw
+   let saved:unknown
+   try{saved=raw===null?undefined:JSON.parse(raw)}catch{/* Keep the last valid baseline. */}
+   baseline=mergeValidSnapshots([saved,baseline??bundled])
+   return baseline
+  },
+  remember(snapshot:CecSnapshot,raw?:string){
+   baseline=snapshot
+   if(raw!==undefined)previousRaw=raw
+  }
+ }
+}

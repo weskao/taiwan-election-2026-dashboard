@@ -28,3 +28,21 @@ test('single-pass merge preserves per-record timestamps, ties and invalid fallba
  assert.equal(mergeValidSnapshots([invalid]),undefined)
  assert.equal(mergeValidSnapshots([old,fresh]).mayors.a,old.mayors.a)
 })
+
+test('unchanged disk cache reuses the in-memory baseline and preserves newer observations',async()=>{
+ const {createSnapshotBaseline}=await import('../src/domain/snapshotValidation.ts')
+ assert.equal(typeof createSnapshotBaseline,'function')
+ const bundled=snapshot(),cached=snapshot()
+ const result=['A',0,10,100,'B',1,0,0,1]
+ bundled.mayors.a={collectedAt:timestamp,result}
+ cached.mayors.b={collectedAt:timestamp,result}
+ const cache=createSnapshotBaseline(bundled),raw=JSON.stringify(cached)
+ const first=cache.read(raw)
+ assert.equal(cache.read(raw),first)
+ assert.deepEqual(Object.keys(first.mayors).sort(),['a','b'])
+ const newer={...first,collectedAt:'2026-11-29T06:00:00Z',mayors:{...first.mayors,a:{collectedAt:'2026-11-29T06:00:00Z',result:['New',0,10,100,'B',1,0,0,1]}}}
+ cache.remember(newer)
+ assert.equal(cache.read(raw),newer)
+ assert.equal(cache.read('{invalid').mayors.a.result[0],'New')
+ assert.equal(cache.read(null).mayors.a.result[0],'New')
+})
