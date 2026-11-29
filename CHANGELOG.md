@@ -1,3 +1,55 @@
+## [0.8.0] - 2026-11-29
+
+### 🚀 Features
+
+- Unify Election Watch branding and system-localized app names
+- Complete English locale and system/manual UI language preference
+- Add multi-platform brand icon workflow
+- **branding:** Prepare shared WebP icon integration and minimal generator
+- Prefer WebP for maskable and Android launcher icons
+
+### 🐛 Bug Fixes
+
+- Localize official data presentation and wrap long English controls
+- Localize map and county labels without changing election identifiers
+- Keep translated errors reactive and escape title separator
+- Refresh chart translations and constrain English layout
+- **branding:** Publish generated WebP and platform icons
+- **ui:** Remove rectangular SVG donut focus and tap outlines
+- Sync brand regression checks with WebP manifest and latest develop
+- **test:** Verify shared WebP favicon and ICO fallback instead of removed SVG
+
+### 💼 Other
+
+- Capture branded screenshots, OG and demos from the production website
+- Integrate develop canonical icon assets with localized manifests
+
+### 📚 Documentation
+
+- Refresh Election Watch screenshots and demos from website
+- Require bilingual responsive UI and refresh Election Watch README
+- **README:** Revise links and update section headings in README
+- Reconcile TODO acceptance with verified release and README media
+- Record generated icon verification and remaining device checks
+- Refresh Election Watch screenshots and demos from website
+- Center Election Watch branding in README header
+
+### 🧪 Testing
+
+- Define localized Election Watch branding and install identity
+- Cover localized install names, native resources and route titles
+- Require complete English UI, locale persistence and responsive navigation
+- Specify shared icon and minimal cross-platform asset contract
+- Require WebP maskable and Android launcher assets
+- Decode both localized PWA icon sets and Apple touch icon in browsers
+
+### ⚙️ Miscellaneous Tasks
+
+- Stage uploaded artwork and isolated asset renderer
+- Refresh integrated develop media without deploying or overwriting newer commits
+- Verify red and green icon contracts before publishing assets
+- **branding:** Generate optimized WebP launcher assets
+- Integrate README branding and record verified WebP assets
 ## [0.7.0] - 2026-11-29
 
 ### 🚀 Features
