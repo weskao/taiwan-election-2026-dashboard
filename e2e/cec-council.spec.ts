@@ -23,6 +23,7 @@ test('official council directory expands district details, distinguishes markers
  await page.getByRole('button',{name:'全部展開',exact:true}).click()
  await expect(district).toHaveAttribute('open','')
  await expect(district).toContainText('測試候選人2')
+ await district.getByTestId('council-candidate-row').filter({hasText:'測試候選人2'}).scrollIntoViewIfNeeded()
  await expect(district).toContainText('1,200')
  await expect(district).toContainText('60%')
  await expect(district).toContainText('中選會註記當選')
