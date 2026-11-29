@@ -6,7 +6,8 @@ import {ArrowRight,ExternalLink} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
 import {Card} from '@/components/ui/card'
 import AppSelect from '@/components/common/AppSelect.vue'
-import {PARTY_COLORS,partyName} from '@/domain/parties'
+import CountyPartySeats from '@/components/council/CountyPartySeats.vue'
+import {PARTY_COLORS} from '@/domain/parties'
 import {t} from '@/i18n'
 import {pct} from '@/domain/format'
 import type {Row} from '@/domain/model'
@@ -35,12 +36,7 @@ const majority=computed(()=>Math.floor(props.row[1]/2)+1)
         <span class="absolute inset-y-0 w-0.5 bg-foreground" :style="{left:pct(majority,row[1])}" :title="t('county.majorityTitle')" />
       </div>
     </div>
-    <ul class="grid gap-1 text-sm">
-      <li v-for="(n,i) in seats" :key="i" class="flex items-center justify-between gap-2">
-        <span class="flex items-center gap-2"><i class="size-2.5 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ partyName(i) }}</span>
-        <b class="tabular-nums"><CountUp :value="n" :replay-key="row[0]" />{{ t('unit.seat') }} <small class="font-normal text-muted-foreground"><CountUp :value="n/row[1]*100" :decimals="1" suffix="%" :replay-key="row[0]" /></small></b>
-      </li>
-    </ul>
+    <CountyPartySeats :index="selected" :seats="seats" />
     <Button variant="secondary" class="h-11 w-full" @click="emit('people')">{{ t('county.viewPeople') }}<ArrowRight aria-hidden="true" /></Button>
     <a class="inline-flex min-h-11 items-center gap-1 text-sm text-primary underline-offset-4 hover:underline" :href="councilSource" target="_blank" rel="noopener">{{ t('county.sourceLink') }}<ExternalLink class="size-3.5" aria-hidden="true" /></a>
   </Card>

@@ -172,3 +172,9 @@
 - [x] First visible plot reveal through existing data-motion settings and deferred CountUp; document global motion contract.
 - [x] Add regression tests for first viewport entry, no replay on return, persisted switch, hover and tap.
 - [ ] Verify latest complete CI and real desktop/mobile visual review; integrate only after approval.
+
+## County party-seat disclosures
+
+- [x] Share expandable elected-candidate rows across county details and full map panels; keep compact hover tooltips unchanged.
+- [x] Add motion-gated open/close transitions and English-only engineering rules for all disclosures.
+- [ ] Verify full latest CI and physical mobile/desktop behavior.

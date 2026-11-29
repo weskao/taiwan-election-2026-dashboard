@@ -731,6 +731,7 @@ test('county party seat lists expand only counted official winners and animate d
  const panel=list.getByTestId('county-party-panel-0')
  await expect(panel.getByTestId('council-candidate-row').filter({hasText:'測試當選甲'})).toBeVisible()
  await expect(panel).not.toContainText('測試待確認甲')
+ await expect(panel).toHaveCSS('transition-duration','0.26s, 0.2s')
  await expect(panel.getByTestId('council-candidate-row').filter({hasText:'測試當選甲'}).getByTestId('elected-badge')).toHaveText('當選')
  if(hasTouch)await dpp.tap();else await dpp.click()
  await expect(dpp).toHaveAttribute('aria-expanded','false')
