@@ -101,3 +101,5 @@
 - Regression tests must exercise opening and closing, keyboard, real mobile tap, data motion on/off, reduced motion, repeated toggles and responsive overflow. Preserve all data and functionality across desktop and mobile.
 
 - Interactive seat bars and their legend/disclosure rows share one selection state. Real mouse hover previews values and highlights the matching row without expanding or scrolling; first click/tap toggles the same disclosure. Preserve exact proportions and provide full-size alternative row controls for tiny or zero segments. Prefer rounded proportional tracks, subtle separators and inline details over repeated boxed cards. Gate data reveal and visual transitions with the shared motion preference.
+
+- Validate untrusted network/storage input once at the boundary. Only typed, already validated, replacement-only snapshots may use the internal merge path; never bypass validation on imported or persisted raw data. Coalesced persistence must flush the latest pending value on pagehide and ignore obsolete callbacks. Observer generations must not act on registrations from a newer observer.

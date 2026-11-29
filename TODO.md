@@ -194,6 +194,8 @@
 
 ### P0–P2 deep performance checklist
 
+- [x] Avoid redundant validation of the trusted in-memory baseline and worker-validated refreshes; guard stale idle/observer callbacks and flush pending cache on pagehide. Three targeted local Red/Green tests; 17/17 targeted Node tests passed. Browser integration remains a separate gate.
+
 - [x] P0 implementation: Parse and validate remote snapshot JSON in a bounded Worker; parser unit Red/Green, npm test and build verified on f3572da.
 - [ ] P0 browser acceptance: Verify snapshot Worker and fallback end-to-end.
 - [x] P0 instrumentation: Add a repeatable production Long Task profile and JSON attachment.

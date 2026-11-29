@@ -1,11 +1,17 @@
 export function latestTask<T>(schedule:(run:()=>void)=>void,run:(value:T)=>void){
- let pending=false,latest:T
- return (value:T)=>{
+ let pending=false,latest:T,generation=0
+ function flush(){
+  if(!pending)return
+  pending=false;generation++;run(latest)
+ }
+ function enqueue(value:T){
   latest=value
   if(pending)return
   pending=true
-  schedule(()=>{pending=false;run(latest)})
+  const ticket=++generation
+  schedule(()=>{if(ticket===generation)flush()})
  }
+ return Object.assign(enqueue,{flush})
 }
 export function createFrameQueue(requestFrame:(run:FrameRequestCallback)=>number,cancelFrame:(id:number)=>void){
  let frame:number|undefined
@@ -38,12 +44,16 @@ export function createFirstEntryObserver(create:(callback:IntersectionObserverCa
   if(!targets.size){observer?.disconnect();observer=undefined}
  }
  return (target:Element,run:()=>void)=>{
-  observer??=create(entries=>{
-   for(const entry of entries){
-    const callback=targets.get(entry.target)
-    if(entry.isIntersecting&&callback){remove(entry.target);callback()}
-   }
-  })
+  if(!observer){
+   const current=create(entries=>{
+    if(observer!==current)return
+    for(const entry of entries){
+     const callback=targets.get(entry.target)
+     if(entry.isIntersecting&&callback){remove(entry.target);callback()}
+    }
+   })
+   observer=current
+  }
   targets.set(target,run);observer.observe(target)
   return ()=>remove(target)
  }

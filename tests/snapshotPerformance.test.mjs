@@ -46,3 +46,16 @@ test('unchanged disk cache reuses the in-memory baseline and preserves newer obs
  assert.equal(cache.read('{invalid').mayors.a.result[0],'New')
  assert.equal(cache.read(null).mayors.a.result[0],'New')
 })
+
+test('changed storage does not revalidate the already trusted in-memory baseline',async()=>{
+ const {createSnapshotBaseline}=await import('../src/domain/snapshotValidation.ts')
+ let reads=0
+ const initial=snapshot()
+ initial.council.a={collectedAt:timestamp,result:{seats:1,sent:1,total:1,marked:true,people:[{number:1,name:'A',party:0,partyLabel:'A',get votes(){reads++;return 10},rate:100,status:'elected'}]}}
+ const cache=createSnapshotBaseline(initial)
+ cache.read(null);assert.equal(reads,1)
+ const saved=snapshot();saved.collectedAt='2026-11-29T07:00:00Z'
+ const merged=cache.read(JSON.stringify(saved))
+ assert.equal(merged.council.a,initial.council.a)
+ assert.equal(reads,1)
+})

@@ -1,7 +1,7 @@
 import type {Mayor} from '../domain/model'
 import type {CouncilResult} from './cecMayor'
 import config from '../../config/sources.json'
-import {mergeValidSnapshots,createSnapshotBaseline} from '../domain/snapshotValidation'
+import {mergeParsedSnapshots,createSnapshotBaseline} from '../domain/snapshotValidation'
 import {parseSnapshotInBackground} from './snapshotParser'
 import {latestTask,scheduleIdle} from '../lib/performance'
 import {createLiveGate,isElectionDay} from '../domain/updatePolicy'
@@ -26,12 +26,14 @@ function savedSnapshot():string|null{
 const persistSnapshot=latestTask<CecSnapshot>(scheduleIdle,snapshot=>{
  try{
   const raw=savedSnapshot(),latest=baselineCache.read(raw)
-  const merged=latest===snapshot?snapshot:mergeValidSnapshots([latest,snapshot])!
+  const merged=latest===snapshot?snapshot:mergeParsedSnapshots([latest,snapshot])!
   const json=JSON.stringify(merged)
   if(raw!==json)localStorage.setItem(CACHE_KEY,json)
   baselineCache.remember(merged,json)
  }catch{/* Storage may be unavailable or full. */}
 })
+// Flush the last pending valid snapshot before a browser suspends or leaves this page.
+if(typeof window!=='undefined')window.addEventListener('pagehide',persistSnapshot.flush)
 function saveSnapshot(snapshot:CecSnapshot){
  baselineCache.remember(snapshot)
  persistSnapshot(snapshot)
@@ -54,7 +56,7 @@ export async function loadCecSnapshot():Promise<SnapshotLoad>{
  const daily=async():Promise<SnapshotLoad>=>{
   try{
    const {snapshot:remote}=await request(config.publication.snapshotUrl,8000)
-   return {snapshot:mergeValidSnapshots([remote,baseline])!,source:'snapshot',fallbackError:(!baseline||Date.parse(remote.collectedAt??'1970-01-01')>=Date.parse(baseline.collectedAt??'1970-01-01'))?undefined:new Error('error.snapshot')}
+   return {snapshot:mergeParsedSnapshots([remote,baseline])!,source:'snapshot',fallbackError:(!baseline||Date.parse(remote.collectedAt??'1970-01-01')>=Date.parse(baseline.collectedAt??'1970-01-01'))?undefined:new Error('error.snapshot')}
   }catch(error){
    const snapshot=baseline??await request(localUrl,8000).then(r=>r.snapshot).catch(()=>undefined)
    if(!snapshot)throw error
@@ -74,7 +76,7 @@ export async function loadCecSnapshot():Promise<SnapshotLoad>{
    const result=await request(liveBase+'/api/snapshot',8000)
    if(result.fallbackError){lastLiveError=result.fallbackError;liveGate.failed(now)}
    else lastLiveError=undefined
-   lastLive={...result,snapshot:mergeValidSnapshots([result.snapshot,baseline])!,source:'live'}
+   lastLive={...result,snapshot:mergeParsedSnapshots([result.snapshot,baseline])!,source:'live'}
    return lastLive
   }catch(error){lastLiveError=error;liveGate.failed(now);throw error}
  }

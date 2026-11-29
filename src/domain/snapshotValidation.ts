@@ -43,13 +43,19 @@ export function newestValidSnapshot(candidates:readonly unknown[]):CecSnapshot|u
 
 /** Combine observations by their own timestamps, not the newest partial round. */
 export function mergeValidSnapshots(candidates:readonly unknown[]):CecSnapshot|undefined{
+ return mergeParsedSnapshots(candidates.flatMap(candidate=>{
+  try{return [validateSnapshot(candidate)]}catch{return []}
+ }))
+}
+
+/** Internal merge for snapshots already validated at a parse/storage trust boundary. */
+export function mergeParsedSnapshots(candidates:readonly (CecSnapshot|undefined)[]):CecSnapshot|undefined{
  let latest:CecSnapshot|undefined
  const mayors:CecSnapshot['mayors']={}
  const council:CecSnapshot['council']={}
  const history=new Map<number,{t:number;v:number[]}>()
- for(const candidate of candidates){
-  let valid:CecSnapshot
-  try{valid=validateSnapshot(candidate)}catch{continue}
+ for(const valid of candidates){
+  if(!valid)continue
   if(!latest||Date.parse(valid.collectedAt??'1970-01-01')>Date.parse(latest.collectedAt??'1970-01-01'))latest=valid
   for(const [key,record] of Object.entries(valid.mayors)){
    const previous=mayors[key]
@@ -72,9 +78,10 @@ export function createSnapshotBaseline(bundled:unknown){
   read(raw:string|null){
    if(raw===previousRaw)return baseline
    previousRaw=raw
-   let saved:unknown
-   try{saved=raw===null?undefined:JSON.parse(raw)}catch{/* Keep the last valid baseline. */}
-   baseline=mergeValidSnapshots([saved,baseline??bundled])
+   let saved:CecSnapshot|undefined
+   try{saved=raw===null?undefined:parseSnapshot(raw)}catch{/* Keep the last valid baseline. */}
+   if(!baseline){try{baseline=validateSnapshot(bundled)}catch{/* Invalid bundled fallback. */}}
+   baseline=mergeParsedSnapshots([saved,baseline])
    return baseline
   },
   remember(snapshot:CecSnapshot,raw?:string){
