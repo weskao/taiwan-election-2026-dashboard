@@ -1,0 +1,28 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {indexPeople,filterPeople} from '../src/domain/peopleSearch.ts'
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
+const people=[['A','1','Winner',0,100,50,'',undefined,'elected'],['A','1','Reserved',1,90,45,'',undefined,'reserved'],['A','1','Lost',0,3,1,'',undefined,'notElected'],['B','2','Tie',0,5,2,'',undefined,'tie'],['B','2','Pending',0,null,null,'',undefined,'pending'],['B','2','Unknown',0,null,null,'當選'],['B','2','Displaced',1,2,1,'',undefined,'displaced'],['B','2','Below',1,1,1,'',undefined,'belowMinimum']]
+test('directory filters official status, never translated labels or inferred winners',()=>{
+ const indexed=indexPeople(people,'region','zh-TW')
+ const names=(status,county='all',party='all',query='')=>filterPeople(indexed,query,county,party,status).map(p=>p[2])
+ assert.deepEqual(names('elected'),['Winner','Reserved'])
+ assert.deepEqual(names('unsuccessful'),['Lost','Displaced','Below'])
+ assert.deepEqual(names('pending'),['Tie','Pending','Unknown'])
+ assert.deepEqual(names('elected','A','0','Win'),['Winner'])
+ assert.equal(names('all').length,8)
+})
+test('editorial labels are readable and navigation reflects all candidates',()=>{
+ const j=JSON.parse(read('src/i18n/zh-TW.json'))
+ assert.equal(j.nav.people,'議員名錄')
+ assert.equal(j.common.csv,'匯出 CSV')
+ assert.equal(j.sort.region,'依縣市')
+ assert.equal(j.settings.dataMotion,'數據動態呈現')
+ assert.equal(j.error.geo.empty,'{county} 缺少行政區界線')
+})
+test('map has one accessible tooltip implementation and a single color control',()=>{
+ assert.doesNotMatch(read('src/components/map/TaiwanMap.vue'),/<title>\{\{ describe\(p\.i\) \}\}<\/title>/)
+ const overview=read('src/views/OverviewView.vue')
+ assert.equal((overview.match(/v-model="colorBy"/g)||[]).length,1)
+})

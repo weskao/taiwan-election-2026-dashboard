@@ -242,3 +242,41 @@
 
 - [x] Remove ordinal candidate labels and obsolete translations across mayor comparisons and CSV; preserve all candidate data and responsive hierarchy.
 - [ ] Verify latest complete CI for the updated comparison layout.
+
+## UX/UI editorial refinement (feature/ux-ui-editorial-refinement)
+
+### 1. Text and information cleanup
+- [ ] E01 Simplify UI copy, sorting, map labels, status, source notices and export labels; preserve official result semantics and the existing data-motion setting name.
+- [ ] E02 Remove duplicate confirmed/projected council mode controls where equivalent; preserve mayor mode and all data definitions.
+- [ ] E03 Collapse identical seat counts (29 / 29 to 29), avoid duplicated county headings and status labels; retain distinctions when values differ.
+- [ ] E04 Refine candidate rows: name and elected badge, party identification, right-aligned percentage and votes, subtle dividers, no ordinal labels.
+
+### 2. Candidate and directory UX
+- [ ] E05 Add elected/all/unsuccessful/pending status filtering using original official status codes; align navigation title, count and CSV with filtered data.
+- [ ] E06 Add responsive list/table preference (automatic mobile list and desktop table), preserve all columns, accessible controls, no duplicate DOM and 100-row pagination.
+- [ ] E07 Group long district candidate lists by county/district where appropriate; preserve explicit sort order and official marks.
+- [ ] E08 Improve pagination with page navigation, explicit reveal and filter reset; keep full filtered CSV independent of page size.
+
+### 3. Chart and map interactions
+- [ ] E09 Avoid competing native SVG title tooltips and custom map previews; preserve accessible names, desktop hover and mobile first tap.
+- [ ] E10 Place map color controls before the plot on mobile and desktop; avoid duplicate controls.
+- [ ] E11 Refine contiguous proportional bars and linked preview/selection, exact widths, zero-seat fallback controls.
+- [ ] E12 Refine donut selection emphasis, column scale/ticks, selection hints and accessible values.
+- [ ] E13 Audit trend dragging, time labels and data details; improve without inventing historical observations.
+- [ ] E14 Consolidate national KPI hierarchy (mayor completion, council confirmed/pending); remove duplicate data without mixing denominators.
+
+### 4. Design system and update status
+- [ ] E15 Simplify refresh status UI, distinguish source data time from last check and retain usable cached data on failure; move advanced refresh settings into a disclosure.
+- [ ] E16 Improve nav transition/active state, dropdown selected check and search clear action.
+- [ ] E17 Reduce repeated borders, improve responsive spacing, typography, action labels and footer/source notice hierarchy.
+- [ ] E18 Unify empty/loading/skeleton states and clear/retry controls; avoid layout shifts.
+- [ ] E19 Add useful persisted chart/directory view preferences without duplicate motion settings.
+
+### 5. Motion and responsive audit
+- [ ] E20 Audit every chart/indicator for shared first-visible motion, switch and reduced motion; preserve state on refresh and re-entry.
+- [ ] E21 Audit animated disclosures, desktop hover, native iOS/Android tap, keyboard and smart scroll; cover rapid toggles.
+
+### 6. Performance and accessibility
+- [ ] E22 Verify contrast, keyboard/focus, touch target sizes, non-color cues and no overflow at 320px through desktop.
+- [ ] E23 Measure rendering/layout shifts, request counts and bounded list performance on the final build; compare baseline.
+- [ ] E24 Complete full npm test, production build, Playwright matrix and physical iOS/Android visual acceptance; record evidence and remaining blockers before merge.
