@@ -1148,3 +1148,29 @@ test('first actual tap switches lens, visible national summary and safe scroll t
   if(!hasTouch)await expect(button).toBeFocused()
  }
 })
+
+test('first actual tap after choosing a county reveals its heading without fixed navigation overlap',async({page,hasTouch})=>{
+ await page.goto('/#/overview?lens=all')
+ const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
+ await county.focus()
+ await county.press('Enter')
+ const dialog=page.getByRole('dialog',{name:/^臺中市/})
+ await expect(dialog).toBeVisible()
+ await page.keyboard.press('Escape')
+ await expect(dialog).toBeHidden()
+ const tabs=page.getByTestId('lens').filter({visible:true})
+ const button=tabs.getByRole('button',{name:'議員',exact:true})
+ await button.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
+ if(hasTouch)await button.tap();else await button.click()
+ await expect(button).toHaveAttribute('aria-pressed','true')
+ const detail=page.locator('[data-county-detail]'),heading=detail.locator('[data-inspector-heading]')
+ await expect(heading).toHaveText('臺中市')
+ await expect(detail.getByTestId('section-council')).toBeVisible()
+ await expect(detail.getByTestId('section-mayor')).toHaveCount(0)
+ await expect.poll(()=>heading.evaluate(el=>{
+  const r=el.getBoundingClientRect(),header=document.querySelector('header')!.getBoundingClientRect(),nav=document.querySelector('[data-testid="tab-bar"]')!
+  const bottom=getComputedStyle(nav).position==='fixed'?nav.getBoundingClientRect().top:innerHeight
+  return r.top>=header.bottom-1&&r.bottom<=bottom+1
+ })).toBe(true)
+ if(!hasTouch)await expect(button).toBeFocused()
+})

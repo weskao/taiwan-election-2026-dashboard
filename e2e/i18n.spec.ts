@@ -16,6 +16,19 @@ test.describe('English UI',()=>{
    expect(clipped).toEqual([])
   }
  })
+ test('English UI lens buttons fit and switch national summaries on first interaction',async({page,hasTouch})=>{
+  await page.addInitScript(()=>{localStorage.setItem('election-refresh-seconds','0');localStorage.setItem('election-ui-locale','system')})
+  await page.goto('/#/overview?lens=all')
+  const tabs=page.getByTestId('lens').filter({visible:true})
+  for(const [label,target] of [['Council','council'],['Mayor','mayor'],['All','mayor']] as const){
+   const button=tabs.getByRole('button',{name:label,exact:true})
+   await button.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
+   if(hasTouch)await button.tap();else await button.click()
+   await expect(button).toHaveAttribute('aria-pressed','true')
+   await expect(page.locator('[data-summary-heading="'+target+'"]')).toBeVisible()
+   for(const item of await tabs.getByRole('button').all())expect(await item.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true)
+  }
+ })
  test('language preference persists without replacing the current route',async({page})=>{
   await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
   await page.goto('/#/people')

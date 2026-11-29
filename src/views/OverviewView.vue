@@ -45,7 +45,7 @@ async function setLens(l:Lens){
   await nextTick()
   const target=picked.value!==null
     ? detail()?.querySelector<HTMLElement>('[data-inspector-heading]')
-    : document.querySelector<HTMLElement>('[data-testid="overview-national"] > :not([style*="display: none"]) [data-summary-heading]')
+    : document.querySelector<HTMLElement>(`[data-testid="overview-national"] [data-summary-heading="${l==='council'?'council':'mayor'}"]`)
   if(target)reveal(target,false)
 }
 </script>

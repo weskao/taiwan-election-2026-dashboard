@@ -22,5 +22,7 @@ test('explicit lens selection reveals a relevant heading without stealing focus'
  const overview=read('src/views/OverviewView.vue')
  assert.match(overview,/await nextTick\(\)[\s\S]*?reveal\(target,false\)/)
  assert.match(overview,/overview-national.*data-summary-heading/)
- assert.match(read('src/components/overview/NationalSummary.vue'),/data-summary-heading/)
+ const summary=read('src/components/overview/NationalSummary.vue')
+ assert.match(summary,/data-summary-heading="mayor"/)
+ assert.match(summary,/data-summary-heading="council"/)
 })
