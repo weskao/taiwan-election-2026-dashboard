@@ -65,3 +65,16 @@ bash scripts/profile-compare.sh "$(git merge-base HEAD origin/develop)"
 The branch CI also runs this independently of the full verification job. Both production builds use byte-identical snapshot and map fixtures, the same Playwright version and browser engine installation, one worker, three repeats per project, and the same runner. The temporary baseline worktree is removed afterward. The output directory contains exact revisions and SHA-256 fixture checksums, raw logs and a median comparison JSON. Missing/unsupported metrics remain null; timing comparisons are diagnostic, not a pass threshold or a real-device INP result. The updated profile additionally samples p95 requestAnimationFrame intervals; these are frame intervals during the scripted session, not input delay. Browser DevTools tracing remains necessary to attribute the remaining long tasks to specific script/layout call stacks.
 
 This comparison is queued by branch CI; no result is asserted until the artifact is available.
+
+### Route attribution and longer-session diagnostics
+
+The profile now assigns Long Tasks to the cold load or individual route by their start time; gaps are explicitly reported as unassigned. Each navigation checkpoint includes DOM count, worker count and optional heap bytes. The comparison summary includes route DOM counts, peak checkpoint workers and phase-level Long Task medians. This is temporal attribution, not proof of the underlying call stack.
+
+For a separate diagnostic run (not a timing comparison), optionally capture a Chromium JavaScript CPU profile and exercise a longer navigation session:
+
+```bash
+npm run build
+PROFILE_CYCLES=30 PROFILE_CPU_TRACE=1 npx playwright test e2e/performance-profile.spec.ts --project=desktop --workers=1
+```
+
+Open the attached `navigation.cpuprofile` in DevTools Performance or the JavaScript profiler to inspect hot functions. The CPU profile does not measure all browser layout/paint costs; use native Performance/Memory traces on real devices for those. Heap samples without forced GC and active-worker checkpoint counts are diagnostic only and do not prove absence of memory leaks. WebKit does not provide this Chromium CDP capture. Standard baseline comparison remains three cycles with no CPU profiler.

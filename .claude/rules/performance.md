@@ -24,3 +24,5 @@
 - Compare performance using the same runner, byte-identical data/map fixtures, pinned browser version, sequential samples and repeated medians. Keep raw evidence and exact revisions; unsupported values are null and no cross-runner speedup or physical-device conclusion may be inferred.
 
 - Preserve reference identity when immutable snapshot observations and bounded history have not changed. Compare structured history points directly instead of serializing arrays for equality. Cleanup callbacks must be scoped to the exact registration they own, not merely the element or resource identifier.
+
+- Attribute performance samples to specific user flows. Preserve raw timing evidence, report unassigned Long Tasks, and keep CPU profiling separate from normal timing comparisons. Heap samples without controlled GC are diagnostic only, not proof of leak freedom. Do not impose candidate-only optimized resource budgets on baseline measurements.

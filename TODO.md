@@ -205,7 +205,8 @@
 - [x] P0 instrumentation: Add a repeatable production Long Task profile and JSON attachment.
 - [x] P0 initial analysis: Record candidate desktop/phone production profile; 11/10 long tasks, max 110/90 ms; one snapshot/map request each. See docs/performance.md and CI 46248005308.
 - [x] P0 instrumentation: Add same-runner baseline comparison, identical fixture checksums, three repeated profiles and median summary; two local Red/Green tests, 20/20 targeted tests pass.
-- [ ] P0 final analysis: Read baseline/candidate comparison artifact, attribute remaining long tasks and verify measured improvements.
+- [x] P0 instrumentation: Attribute Long Tasks by cold/route phase and provide optional Chromium CPU profile; two more targeted Red/Green tests, 25/25 targeted Node tests passed.
+- [ ] P0 final analysis: Read baseline/candidate comparison artifact, inspect CPU/layout traces and verify measured improvements.
 - [x] P0 implementation: Coalesce background cache persistence; scheduler unit Red/Green, npm test and build verified on f3572da.
 - [ ] P0 browser acceptance: Verify persistence and refresh ordering; added delayed remote, cross-tab and pagehide regression.
 - [x] P1 implementation: Bound and progressively render large DOM lists without truncating search/export; 100-row pagination retained and four-district expansion batches. Unit Red/Green, npm test and build verified on f3572da.
@@ -220,6 +221,7 @@
 - [x] P2 implementation: Idle prefetch one route resource per navigation without extra data polling; skip hidden/slow/data-saver and unsupported idle API. Unit Red/Green, npm test and build verified on f3572da.
 - [ ] P2 browser acceptance: Verify resource counts and repeat navigation.
 - [x] P2 instrumentation: Add repeatable DOM/worker lifecycle, optional heap and frame-interval measurements; abort and stale-callback regressions pass locally.
+- [x] P2 instrumentation: Add per-route heap checkpoints, DOM/worker comparison summary, and configurable 3–30 navigation cycles.
 - [ ] P2: Verify bounded memory and long-session lifecycle with browser comparison and physical-device trace.
 - [ ] P2: Physical iOS Safari and Android performance review.
 

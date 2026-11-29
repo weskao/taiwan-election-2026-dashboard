@@ -13,6 +13,7 @@ cleanup(){ git -C "$root" worktree remove --force "$worktree" 2>/dev/null || tru
 trap cleanup EXIT
 git worktree add --detach "$worktree" "$base"
 cp e2e/performance-profile.spec.ts "$worktree/e2e/"
+cp scripts/profile-summary.mjs "$worktree/scripts/"
 cp playwright.config.ts "$worktree/playwright.config.ts"
 cp public/data/cec.json "$worktree/public/data/cec.json"
 cp public/maps/tw-counties.geojson "$worktree/public/maps/tw-counties.geojson"
@@ -32,7 +33,7 @@ baseline_pw="$(cd "$worktree" && node -p "require('./node_modules/@playwright/te
 echo "playwright=$candidate_pw" >> "$out/environment.txt"
 run_profile(){
  local dir="$1" label="$2"
- (cd "$dir" && npm run build && npx playwright test e2e/performance-profile.spec.ts --project=desktop --project=Android --project='iPhone WebKit' --workers=1 --repeat-each=3 --reporter=line) 2>&1 | tee "$out/$label.log"
+ (cd "$dir" && npm run build && PROFILE_BASELINE="$([[ "$label" == baseline ]] && echo 1 || echo 0)" npx playwright test e2e/performance-profile.spec.ts --project=desktop --project=Android --project='iPhone WebKit' --workers=1 --repeat-each=3 --reporter=line) 2>&1 | tee "$out/$label.log"
 }
 run_profile "$worktree" baseline
 run_profile "$root" candidate

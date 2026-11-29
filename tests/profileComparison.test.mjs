@@ -17,3 +17,19 @@ test('profile summary refuses different fixtures or missing matching samples',()
  assert.throws(()=>comparison.compareProfiles([base],[{...base,fixtureBytes:2}]),/fixture/i)
  assert.throws(()=>comparison.compareProfiles([base],[sample('Android',100,90)]),/project/i)
 })
+
+test('long tasks are attributed once by their start time and unsupported results stay null',()=>{
+ assert.equal(typeof comparison.attributeLongTasks,'function')
+ const phases=[{name:'cold',start:0,end:100},{name:'council',start:110,end:250}]
+ const tasks=[{startTime:20,duration:80},{startTime:105,duration:60},{startTime:110,duration:100},{startTime:249,duration:70}]
+ assert.deepEqual(comparison.attributeLongTasks(tasks,phases),{cold:{count:1,totalMs:80,maxMs:80},council:{count:2,totalMs:170,maxMs:100},unassigned:{count:1,totalMs:60,maxMs:60}})
+ assert.equal(comparison.attributeLongTasks(null,phases),null)
+})
+test('comparison includes last-route DOM counts and worker lifecycle diagnostics',()=>{
+ const a=sample('desktop',100,80),b=sample('desktop',50,40)
+ a.samples[0].domNodes=200;b.samples[0].domNodes=100
+ a.samples[0].workers=1;b.samples[0].workers=0
+ const result=comparison.compareProfiles([a],[b]).desktop
+ assert.deepEqual(result.warmRouteDomNodes.people,{baseline:200,candidate:100,deltaPercent:-50})
+ assert.deepEqual(result.peakCheckpointWorkers,{baseline:1,candidate:0,deltaPercent:-100})
+})
