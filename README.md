@@ -13,10 +13,16 @@
 
 ## 操作展示
 
-點選對應裝置的截圖或影片連結，查看實際操作錄影（MP4）。
+### 網站操作示範
 
-- [桌面版操作展示](docs/videos/desktop-demo.mp4)
-- [手機版操作展示](docs/videos/mobile-demo.mp4)
+以下為先前錄製的操作示範，可直接在 GitHub 播放。
+
+https://github.com/user-attachments/assets/b65ee4dc-7d49-43de-90e6-3de79ad6b9a0
+
+### 最新桌面版與手機版錄影
+
+- [桌面版操作展示（MP4）](docs/videos/desktop-demo.mp4)
+- [手機版操作展示（MP4）](docs/videos/mobile-demo.mp4)
 
 ## 功能
 
