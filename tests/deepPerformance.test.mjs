@@ -89,3 +89,15 @@ test('an obsolete observer callback cannot consume a new registration',()=>{
  callbacks[0]([{target,isIntersecting:true}]);assert.deepEqual(calls,[])
  callbacks[1]([{target,isIntersecting:true}]);assert.deepEqual(calls,['new'])
 })
+
+test('stale observer cleanup cannot remove a replacement registration',()=>{
+ let callback;const target={},other={},calls=[]
+ const subscribe=perf.createFirstEntryObserver(fn=>{callback=fn;return {observe(){},unobserve(){},disconnect(){}}})
+ subscribe(other,()=>{})
+ const old=subscribe(target,()=>calls.push('old'))
+ const current=subscribe(target,()=>calls.push('new'))
+ old()
+ callback([{target,isIntersecting:true}])
+ assert.deepEqual(calls,['new'])
+ current()
+})

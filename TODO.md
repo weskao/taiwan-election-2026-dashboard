@@ -194,6 +194,9 @@
 
 ### P0–P2 deep performance checklist
 
+- [x] Preserve unchanged merged snapshot identity, avoid serializing history for comparison and scope observer cleanup to the exact registration. Three local Red/Green regressions; 23/23 targeted Node tests passed.
+- [x] Consolidate generic performance rules into `.claude/rules/performance.md` and link from `CLAUDE.md`.
+
 - [x] Avoid redundant validation of the trusted in-memory baseline and worker-validated refreshes; guard stale idle/observer callbacks and flush pending cache on pagehide. Three targeted local Red/Green tests; 17/17 targeted Node tests passed. Browser integration remains a separate gate.
 
 - [x] P0 implementation: Parse and validate remote snapshot JSON in a bounded Worker; parser unit Red/Green, npm test and build verified on f3572da.

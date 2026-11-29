@@ -54,8 +54,9 @@ export function createFirstEntryObserver(create:(callback:IntersectionObserverCa
    })
    observer=current
   }
-  targets.set(target,run);observer.observe(target)
-  return ()=>remove(target)
+  const registration=()=>run()
+  targets.set(target,registration);observer.observe(target)
+  return ()=>{if(targets.get(target)===registration)remove(target)}
  }
 }
 const firstEntry=createFirstEntryObserver(callback=>new IntersectionObserver(callback))

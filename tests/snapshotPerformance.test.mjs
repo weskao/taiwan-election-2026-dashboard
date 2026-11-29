@@ -59,3 +59,25 @@ test('changed storage does not revalidate the already trusted in-memory baseline
  assert.equal(merged.council.a,initial.council.a)
  assert.equal(reads,1)
 })
+
+test('trusted merge preserves the winning snapshot identity when no records or history change',async()=>{
+ const {mergeParsedSnapshots}=await import('../src/domain/snapshotValidation.ts')
+ const fresh=snapshot(),old=snapshot()
+ fresh.collectedAt='2026-11-29T05:00:00Z'
+ fresh.mayors.a={collectedAt:fresh.collectedAt,result:['A',0,10,100,'B',1,0,0,1]}
+ old.mayors.a={collectedAt:timestamp,result:['B',1,10,100,'A',0,0,1]}
+ fresh.history=[{t:1,v:[1,0,0,0,0]}]
+ old.history=[{t:1,v:[0,1,0,0,0]}]
+ assert.equal(mergeParsedSnapshots([fresh,old,fresh]),fresh)
+ old.history.push({t:2,v:[0,1,0,0,0]})
+ assert.notEqual(mergeParsedSnapshots([fresh,old]),fresh)
+})
+test('history equality checks actual points without allocating serialized strings',async()=>{
+ const {sameHistory}=await import('../src/domain/snapshotValidation.ts')
+ const a=[{t:1,v:[1,0,0,0,0]}],b=structuredClone(a)
+ assert.equal(typeof sameHistory,'function')
+ assert.equal(sameHistory(a,b),true)
+ b[0].v[0]=2;assert.equal(sameHistory(a,b),false)
+ b[0].v[0]=1;b[0].t=2;assert.equal(sameHistory(a,b),false)
+ assert.equal(sameHistory(a,[]),false)
+})

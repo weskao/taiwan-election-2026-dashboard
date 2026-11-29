@@ -54,7 +54,7 @@ export function mergeParsedSnapshots(candidates:readonly (CecSnapshot|undefined)
  const mayors:CecSnapshot['mayors']={}
  const council:CecSnapshot['council']={}
  const history=new Map<number,{t:number;v:number[]}>()
- for(const valid of candidates){
+ for(const valid of new Set(candidates)){
   if(!valid)continue
   if(!latest||Date.parse(valid.collectedAt??'1970-01-01')>Date.parse(latest.collectedAt??'1970-01-01'))latest=valid
   for(const [key,record] of Object.entries(valid.mayors)){
@@ -68,7 +68,10 @@ export function mergeParsedSnapshots(candidates:readonly (CecSnapshot|undefined)
   for(const item of valid.history)if(!history.has(item.t))history.set(item.t,item)
  }
  if(!latest)return
- return {...latest,mayors,council,history:[...history.values()].sort((a,b)=>a.t-b.t).slice(-120)}
+ const points=[...history.values()].sort((a,b)=>a.t-b.t).slice(-120)
+ const sameRecords=<T>(a:Record<string,T>,b:Record<string,T>)=>Object.keys(a).length===Object.keys(b).length&&Object.entries(a).every(([key,value])=>b[key]===value)
+ if(sameRecords(mayors,latest.mayors)&&sameRecords(council,latest.council)&&points.length===latest.history.length&&points.every((point,i)=>point===latest.history[i]))return latest
+ return {...latest,mayors,council,history:points}
 }
 
 /** Reuse the validated baseline until another tab or a refresh changes the cache. */
@@ -93,4 +96,8 @@ export function createSnapshotBaseline(bundled:unknown){
 
 export function parseSnapshot(text:string):CecSnapshot{
  return validateSnapshot(JSON.parse(text))
+}
+
+export function sameHistory(a:readonly CecSnapshot['history'][number][],b:readonly CecSnapshot['history'][number][]){
+ return a===b||a.length===b.length&&a.every((point,i)=>point.t===b[i].t&&point.v.length===b[i].v.length&&point.v.every((n,j)=>n===b[i].v[j]))
 }

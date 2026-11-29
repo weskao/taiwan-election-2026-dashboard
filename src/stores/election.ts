@@ -12,6 +12,7 @@ import {errorText,t,type Msg} from '@/i18n'
 import type {CouncilResult} from '@/services/cecMayor'
 import {loadMapPaths} from '@/services/geometry'
 import {cecCodes,councilDistricts,councilKey,councilSeats} from '../../relay/upstreams'
+import {sameHistory} from '@/domain/snapshotValidation'
 import {aggregateCouncil,reconcileCouncilResult} from '@/domain/councilResults'
 
 const STORAGE_KEY='election-refresh-seconds'
@@ -126,7 +127,7 @@ export const useElectionStore=defineStore('election',()=>{
   const format=(ms:number)=>new Date(ms).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})
   if(mayorTime){mayorLastAt.value=mayorTime;mayorLast.value=format(mayorTime)}
   if(councilTime)councilLast.value=format(councilTime)
-  if(JSON.stringify(history.value)!==JSON.stringify(snapshot.history))history.value=snapshot.history
+  if(!sameHistory(history.value,snapshot.history))history.value=snapshot.history
   liveState.value=!snapshot.collectedAt?'status.snapshot':fallbackError||failures.size?'status.failed':initial?'status.cached':'status.updated'
   message.value=!snapshot.collectedAt?{key:'status.message.snapshot'}:fallbackError||failures.size?{key:'status.message.failed',params:{detail:mayorFail.value}}:{key:initial?'status.message.cached':source==='live'?'status.message.live':'status.message.ok'}
  }
