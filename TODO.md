@@ -149,7 +149,8 @@
 - [x] Implement optional anonymous traffic heartbeat, server-only Firestore counters, App Check enforcement, denied client writes and responsive metrics UI.
 - [ ] Deploy the new Worker with Wrangler >=4.36 after the compatible website rollout; verify cron, bindings, migration, CORS, quota and actual CEC live updates. Keep the existing Worker until rollout is coordinated; old /api/source endpoint is not exposed by the new deployment.
 - [ ] Load-test distributed cache, per-IP rate limits, free-plan request/duration budgets, full council rotation and live-to-daily rollover; adjust batch sizes only within verified platform and CEC limits.
-- [ ] Confirm separate Firebase project, billing budget, privacy notice, anonymous authentication, reCAPTCHA/App Check site registration, Firestore TTL and public web configuration. Do not reuse Skyline Rush production credentials. Install functions dependencies and commit lockfile, run Firebase emulator security/transaction tests, deploy only after approval. Set VITE_TRAFFIC_* repository variables after deployment.
+- [x] Install functions dependencies and commit `functions/package-lock.json`.
+- [ ] Traffic metrics stay disabled until billing is approved (2026-11-29: no paid plan). Then: create a separate Firebase project (Blaze + budget alert), privacy notice, anonymous authentication, reCAPTCHA/App Check site registration with enforcement, Firestore TTL and public web configuration. Do not reuse Skyline Rush production credentials. Run Firebase emulator security/transaction tests, deploy only after approval. Set VITE_TRAFFIC_* repository variables after deployment.
 - [ ] Measure traffic write/read costs under load, verify online count approximation and deduplication across tabs, consider scheduled aggregate/sharded counters if contention is observed.
 - [ ] Verify full latest CI, physical devices and coordinated release/deployment.
 
