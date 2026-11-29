@@ -7,6 +7,7 @@ test.describe('English UI',()=>{
    await page.goto('/#/'+route)
    await expect(page).toHaveTitle(title+' | Election Watch')
    await expect(page.locator('html')).toHaveAttribute('lang','en')
+   await expect(page.getByRole('link',{name:'Election Watch home'})).toBeVisible()
    await expect(page.getByTestId('tab-bar')).toContainText('Overview')
    await expect(page.locator('footer')).toContainText('Election Watch')
    if(route==='people'){await expect(page.getByRole('heading',{name:'Council candidates'})).toBeVisible();await expect(page.getByRole('combobox',{name:'County / city'})).toBeVisible()}
@@ -23,6 +24,8 @@ test.describe('English UI',()=>{
   await page.getByRole('option',{name:'繁體中文'}).click()
   await expect(page).toHaveTitle('議員名錄｜選舉觀測站')
   await expect(page).toHaveURL(/#\/people/)
+  await expect(page.locator('html')).toHaveAttribute('lang','zh-TW')
+  await expect(page.getByTestId('tab-bar')).toContainText('總覽')
   await page.reload()
   await expect(page).toHaveTitle('議員名錄｜選舉觀測站')
  })

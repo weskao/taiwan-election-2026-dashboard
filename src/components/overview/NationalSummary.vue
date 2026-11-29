@@ -13,7 +13,7 @@ import {useElectionStore} from '@/stores/election'
 import {useDisplayStore} from '@/stores/display'
 // Overview national summary: mayors by party before council seats (donut) (confirmed vs leading).
 const store=useElectionStore(),display=useDisplayStore()
-const labels=[0,1,2,3,4].map(i=>partyShort(i))
+const labels=computed(()=>[0,1,2,3,4].map(i=>partyShort(i)))
 const seats=computed(()=>totals(store.data.rows,store.mode))
 const confirmed=computed(()=>mayorSeatCounts(store.data.mayors,2))
 const leading=computed(()=>mayorSeatCounts(store.data.mayors,3))
@@ -38,7 +38,7 @@ const confirmedSeats=computed(()=>totals(store.data.rows,2).slice(0,4).reduce((a
       <ul class="grid gap-4 text-sm">
         <li v-for="i in [1,0,2,3]" :key="i" class="grid gap-1">
           <div class="flex items-center justify-between gap-2">
-            <span class="flex min-w-0 items-center gap-1.5"><i class="size-2.5 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="truncate">{{ labels[i] }}</span></span>
+            <span class="flex min-w-0 items-center gap-1.5"><i class="size-2.5 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ labels[i] }}</span></span>
             <span class="whitespace-nowrap text-xs text-muted-foreground" :aria-label="t('overview.mayorAria',{confirmed:confirmed[i],leading:leading[i]})"><b class="text-sm text-foreground tabular-nums"><CountUp :value="confirmed[i]" /></b><template v-if="confirmed[i]!==leading[i]"> / <CountUp :value="leading[i]" /></template><small v-else class="ml-1">{{ t('unit.seat') }}</small></span>
           </div>
           <div v-data-reveal class="relative h-2.5 overflow-hidden rounded-full bg-track" aria-hidden="true">

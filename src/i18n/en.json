@@ -6,7 +6,7 @@
     "description": "Taiwan election results and analysis: mayoral races, council seats and candidate information.",
     "pageTitle": "{page} {'|'} {name}",
     "defaultTitle": "{name}",
-    "ogTitle": "{name} | Taiwan election data and analysis",
+    "ogTitle": "{name} · Taiwan election data and analysis",
     "ogImageAlt": "{name}: interactive maps and seat statistics",
     "legacy": "The previous site has moved to {name}. Use the new site to view CEC data.",
     "footer": "{name} · Unofficial · Refer to official CEC results",

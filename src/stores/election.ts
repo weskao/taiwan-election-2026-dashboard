@@ -131,7 +131,7 @@ export const useElectionStore=defineStore('election',()=>{
    councilErrors.value[index]=districtsByCounty[index].filter(d=>failures.has(councilKey(d))).length
   }
   mayorOk.value=fallbackError?0:mayorCount
-  mayorError.value=fallbackError;failedSourceCount.value=failures.size
+  mayorError.value=fallbackError||undefined;failedSourceCount.value=failures.size
   if(mayorTime)mayorLastAt.value=mayorTime
   if(councilTime)councilLastAt.value=councilTime
   if(!sameHistory(history.value,snapshot.history))history.value=snapshot.history
@@ -156,7 +156,7 @@ export const useElectionStore=defineStore('election',()=>{
     if(controller.signal.aborted)return
     mayorOk.value=0;mayorError.value=e;failedSourceCount.value=0;liveState.value='status.failed'
     for(const [index] of counties.value.entries())councilErrors.value[index]=districtsByCounty[index].length
-    messageState.value={key:'status.message.failed',params:{detail:mayorFail.value}}
+    messageState.value={key:'status.message.failed'}
    }finally{busy.value=false;councilRefreshing.value=false;next.value=interval.value?Date.now()+interval.value*1000:0;pending=undefined;refreshAbort=undefined}
   })()
   return pending

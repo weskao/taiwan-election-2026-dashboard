@@ -403,3 +403,8 @@ html[lang="en"] [data-slot="select-trigger"] { min-width: 0; max-width: 100%; he
 html[lang="en"] [data-slot="select-value"] { white-space: normal; overflow-wrap: anywhere; }
 html[lang="en"] [data-slot="select-item"] { white-space: normal; overflow-wrap: anywhere; }
 html[lang="en"] .atlas-header-inner [data-testid="live-status"] { max-width: 10rem; }
+
+/* Keep translated control labels in bounds without changing data cells or table scrolling. */
+html[lang="en"] .atlas-main [data-slot="select-trigger"] > span { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+html[lang="en"] .atlas-main button:not([data-slot="select-trigger"]) { max-width: 100%; }
+html[lang="en"] .atlas-main [data-slot="button"] { white-space: normal; }
