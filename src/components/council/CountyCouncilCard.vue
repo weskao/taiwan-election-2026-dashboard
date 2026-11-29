@@ -30,7 +30,7 @@ const majority=computed(()=>Math.floor(props.row[1]/2)+1)
     </div>
     <div>
       <p class="mb-1.5 text-xs text-muted-foreground">{{ t('county.majority',{n:majority}) }}</p>
-      <div class="relative flex h-3 overflow-hidden rounded-full bg-track">
+      <div v-data-reveal :key="row[0]" class="relative flex h-3 overflow-hidden rounded-full bg-track">
         <span v-for="(n,i) in seats" :key="row[0]+i" class="atlas-bar-fill h-full" :style="{width:pct(n,row[1]),background:PARTY_COLORS[i]}" />
         <span class="absolute inset-y-0 w-0.5 bg-foreground" :style="{left:pct(majority,row[1])}" :title="t('county.majorityTitle')" />
       </div>

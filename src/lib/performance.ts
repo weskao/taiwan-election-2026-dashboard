@@ -53,3 +53,18 @@ export function onFirstEntry(target:Element,run:()=>void){
  if(typeof IntersectionObserver==='undefined'){run();return ()=>{}}
  return firstEntry(target,run)
 }
+export function renderBatches<T>(items:readonly T[],size:number,schedule:(run:()=>void)=>()=>void,apply:(batch:T[])=>void){
+ if(!Number.isInteger(size)||size<1)throw RangeError('Invalid batch size')
+ let offset=0,cancel:undefined|(()=>void),stopped=false
+ function step(){
+  if(stopped||offset>=items.length)return
+  const batch=items.slice(offset,offset+size);offset+=batch.length;apply(batch)
+  if(!stopped&&offset<items.length)cancel=schedule(step)
+ }
+ step()
+ return ()=>{stopped=true;cancel?.()}
+}
+export function prefetchTarget(candidates:readonly string[],loaded:ReadonlySet<string>,hidden:boolean,connection?:{saveData?:boolean;effectiveType?:string}){
+ if(hidden||connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType??''))return
+ return candidates.find(path=>!loaded.has(path))
+}

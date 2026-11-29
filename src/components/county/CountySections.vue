@@ -63,7 +63,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
         <I18nT keypath="section.seatsLine" tag="small" class="text-xs text-muted-foreground"><template #n><b class="text-foreground"><CountUp :value="row[1]" /></b></template><template #majority><CountUp :value="majority" /></template></I18nT>
       </div>
       <!-- Solid = 官方當選註記；未取得或未註記席次保留在待確認。 -->
-      <div class="relative flex h-3 overflow-hidden rounded-full bg-track" role="img" :aria-label="t('section.aria',{list:projected.slice(0,4).map((n,i)=>t('section.ariaItem',{party:partyName(i),confirmed:confirmed[i],projected:n})).join(t('section.ariaSeparator'))})">
+      <div v-data-reveal class="relative flex h-3 overflow-hidden rounded-full bg-track" role="img" :aria-label="t('section.aria',{list:projected.slice(0,4).map((n,i)=>t('section.ariaItem',{party:partyName(i),confirmed:confirmed[i],projected:n})).join(t('section.ariaSeparator'))})">
         <template v-for="i in [0,1,2,3]" :key="i">
           <span class="atlas-bar-fill" :style="{width:pct(confirmed[i],row[1]),background:PARTY_COLORS[i]}" />
           <span :style="{width:pct(projected[i]-confirmed[i],row[1]),background:PARTY_COLORS[i]}" class="atlas-bar-fill opacity-45" />

@@ -23,7 +23,7 @@ const share=(n:number)=>props.total?n/props.total*100:0
     </div>
     <div class="grid gap-1.5">
       <div class="flex justify-between text-sm"><span class="text-muted-foreground">{{ confirmedLabel }}</span><b><CountUp :value="confirmed" /> / {{ total }}</b></div>
-      <div class="h-2 overflow-hidden rounded-full bg-track" role="progressbar" :aria-label="t('national.progress')" :aria-valuenow="confirmed" :aria-valuemax="total" aria-valuemin="0">
+      <div v-data-reveal class="h-2 overflow-hidden rounded-full bg-track" role="progressbar" :aria-label="t('national.progress')" :aria-valuenow="confirmed" :aria-valuemax="total" aria-valuemin="0">
         <span class="atlas-bar-fill block h-full rounded-full bg-primary" :style="{width:pct(confirmed,total)}" />
       </div>
       <div class="flex justify-between text-xs text-muted-foreground"><span>{{ t('national.pending',{n:total-confirmed}) }}</span><strong class="text-foreground"><CountUp :value="share(confirmed)" :decimals="1" suffix="%" /></strong></div>

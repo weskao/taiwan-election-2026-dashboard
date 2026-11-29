@@ -205,7 +205,7 @@
   to { clip-path: inset(0 0 0 0); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-data-motion="on"] :is(.atlas-bar-fill, .atlas-vote-track > span, .atlas-rank-segment) {
+  html[data-data-motion="on"] [data-reveal="entered"] :is(.atlas-bar-fill, .atlas-vote-track > span, .atlas-rank-segment) {
     animation: atlas-bar-grow 650ms var(--ease) backwards;
   }
   html[data-data-motion="on"] .atlas-columns[data-entered="false"] .atlas-column-fill { clip-path: inset(100% 0 0 0); }
@@ -326,4 +326,8 @@ html[data-data-motion="off"] .atlas-column-control { transition: none; }
 @media (prefers-reduced-motion: no-preference) {
  html[data-data-motion="on"] [data-reveal="waiting"] .atlas-donut-reveal { stroke-dashoffset:100; }
  html[data-data-motion="on"] [data-reveal="waiting"] .atlas-trend-reveal { clip-path:inset(0 100% 0 0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+ html[data-data-motion="on"] [data-reveal="waiting"] :is(.atlas-bar-fill,.atlas-vote-track > span,.atlas-rank-segment) { clip-path:inset(0 100% 0 0); }
 }

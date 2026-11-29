@@ -52,3 +52,21 @@ test('first-entry observer shares registration and disconnects when no targets r
  stop();assert.equal(disconnects,1);assert.equal(observed.size,0)
  callback([{target:b,isIntersecting:true}]);assert.deepEqual(calls,['a'])
 })
+test('large expansion yields between bounded batches and cancels remaining work',()=>{
+ assert.equal(typeof perf.renderBatches,'function')
+ const items=Array.from({length:11},(_,i)=>i),queue=new Set(),rendered=[]
+ const cancel=perf.renderBatches(items,4,fn=>{queue.add(fn);return ()=>queue.delete(fn)},batch=>rendered.push(...batch))
+ assert.deepEqual(rendered,[0,1,2,3]);assert.equal(queue.size,1)
+ const frame=[...queue][0];queue.delete(frame);frame()
+ assert.deepEqual(rendered,[0,1,2,3,4,5,6,7]);assert.equal(queue.size,1)
+ cancel();assert.equal(queue.size,0)
+})
+test('idle prefetch skips hidden, data-saver, slow connections and already-loaded routes',()=>{
+ assert.equal(typeof perf.prefetchTarget,'function')
+ const candidates=['/council','/mayor'],loaded=new Set(['/council'])
+ assert.equal(perf.prefetchTarget(candidates,loaded,false),'/mayor')
+ assert.equal(perf.prefetchTarget(candidates,loaded,true),undefined)
+ assert.equal(perf.prefetchTarget(candidates,loaded,false,{saveData:true}),undefined)
+ assert.equal(perf.prefetchTarget(candidates,loaded,false,{effectiveType:'2g'}),undefined)
+ assert.equal(perf.prefetchTarget(candidates,new Set(candidates),false),undefined)
+})
