@@ -18,7 +18,7 @@ test('editorial labels are readable and navigation reflects all candidates',()=>
  assert.equal(j.nav.people,'議員名錄')
  assert.equal(j.common.csv,'匯出 CSV')
  assert.equal(j.sort.region,'依縣市')
- assert.equal(j.settings.dataMotion,'數據動態呈現')
+ assert.equal(j.settings.dataMotion,'數據動畫')
  assert.equal(j.error.geo.empty,'{county} 缺少行政區界線')
 })
 test('map has one accessible tooltip implementation and a single color control',()=>{
@@ -54,4 +54,40 @@ test('page input preserves raw text for strict validation and requests a numeric
  assert.equal(parsePageNumber('1e1',15),null)
  assert.equal(parsePageNumber('2.0',15),null)
  assert.equal(parsePageNumber('10',15),10)
+})
+
+test('editorial labels distinguish source time, last check and loaded districts',()=>{
+ const j=JSON.parse(read('src/i18n/zh-TW.json'))
+ assert.equal(j.party.name.pending,'待確認')
+ assert.equal(j.map.selected,'選取中')
+ assert.equal(j.popover.lastSuccess,'資料更新時間')
+ assert.equal(j.monitor.lastAttempt,'上次檢查')
+ assert.equal(j.people.officialReady,'已載入 {n} / {total} 選區')
+ assert.equal(j.mayor.status.done,'開票完成')
+ assert.equal(j.result.description.complete,'開票完成且得票最高，尚無官方當選註記')
+})
+test('county mayor detail shares the candidate comparison hierarchy and both gaps',()=>{
+ const s=read('src/components/mayor/CountyMayorCard.vue')
+ assert.match(s,/<CandidateVoteRow[^>]*:result="mayorCandidateResult\(race\)"/)
+ assert.match(s,/t\('section.rateGap'\)/)
+})
+test('directory regional headings preserve a single row per candidate',()=>{
+ const s=read('src/views/PeopleView.vue')
+ assert.match(s,/data-testid="directory-district-heading"/)
+ assert.match(s,/sort==='region'/)
+ assert.match(s,/t\('common.clearSearch'\)/)
+})
+test('overview presents both national progress ratios from the source counts',()=>{
+ const s=read('src/components/overview/NationalSummary.vue')
+ assert.match(s,/data-testid="overview-mayor-progress"/)
+ assert.match(s,/data-testid="overview-council-progress"/)
+ assert.match(s,/t\('national.pending'/)
+})
+test('trend uses the full official observation date in the selected time label',()=>{
+ const s=read('src/components/charts/TrendChart.vue')
+ assert.match(s,/dateTimeOf\(point.t\)/)
+})
+test('display settings exposes the persisted directory preference',()=>{
+ const s=read('src/components/layout/DisplaySettings.vue')
+ assert.match(s,/v-model="settings.directoryView"/)
 })

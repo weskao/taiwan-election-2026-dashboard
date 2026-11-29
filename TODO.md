@@ -246,7 +246,7 @@
 ## UX/UI editorial refinement (feature/ux-ui-editorial-refinement)
 
 ### 1. Text and information cleanup
-- [ ] E01 Simplify UI copy, sorting, map labels, status, source notices and export labels; preserve official result semantics and the existing data-motion setting name.
+- [ ] E01 Simplify UI copy, sorting, map labels, status, source notices and export labels; preserve official result semantics; rename the visible data-motion label without changing its persisted preference.
 - [ ] E02 Remove duplicate confirmed/projected council mode controls where equivalent; preserve mayor mode and all data definitions.
 - [ ] E03 Collapse identical seat counts (29 / 29 to 29), avoid duplicated county headings and status labels; retain distinctions when values differ.
 - [ ] E04 Refine candidate rows: name and elected badge, party identification, right-aligned percentage and votes, subtle dividers, no ordinal labels.
@@ -288,9 +288,9 @@ Initial Red/Green evidence: CI 46269106299 failed the new status/text/map regres
 
 ## Cross-device UI/UX follow-up (feature/ui-ux-requirements-followup)
 
-Scope source: https://chatgpt.com/s/t_6b0c2ef41d7081918ead3484c3682008 — content could not be retrieved. The confirmed directory requirements below are tracked separately; reconcile the shared response before treating the scope as complete.
+Scope source: https://chatgpt.com/s/t_6b0c2ef41d7081918ead3484c3682008 — full requirements supplied in chat; E01–E24 above remain the single implementation ledger. Use this section for additional acceptance criteria.
 
-- [ ] Obtain the shared response and enumerate every additional requirement without duplicating existing E01–E24 tasks.
+- [x] Obtain the shared response and reconcile its six phases with E01–E24.
 - [x] Record existing direct navigation implementation: previous/next, current/total page, direct input, Enter/Go, filter/sort reset, 100-row limit, full filtered CSV and explicit reveal.
 - [x] Preserve raw page input for integer validation, including scientific notation and fractional spellings, with a numeric mobile keyboard. Source contract checked Red before implementation and Green after; full runtime CI remains pending.
 - [ ] Verify regression tests for first/last page, invalid input, native touch, mouse, keyboard and search/status reset.
@@ -298,3 +298,12 @@ Scope source: https://chatgpt.com/s/t_6b0c2ef41d7081918ead3484c3682008 — conte
 - [ ] Verify both persisted data-motion settings and OS reduced motion for changed animated UI; avoid data loss, focus loss and unexpected scroll during refresh.
 - [ ] Run and verify npm test, production build and full Playwright CI; record actual results and resolve regressions.
 - [ ] Complete physical iOS and Android validation separately; do not mark unverified acceptance complete.
+
+### Detailed acceptance criteria (mapped to existing E-items)
+- [ ] E01: Use concise labels for completion (not elected), official elected markers, pending, selection/preview, official data time versus last check, sorting, map display, statistics, CSV, refresh, data animation, and loaded district coverage; preserve original result codes and source definitions.
+- [ ] E03/E04: Avoid repeated official badges and identical counts; use a consistent name/party/rate/votes hierarchy and vote/rate gaps, retain reserved-seat detail and distinct values.
+- [ ] E05–E08: Official all/elected/unsuccessful/pending filtering, desktop table and mobile list preference, county/district grouping only for regional sort, clear search, complete filtered CSV, bounded pagination, explicit navigation reveal.
+- [ ] E14/E15: Show mayor completion and confirmed council seats with correct separate denominators and pending seats; display usable cached data first, distinguish official source timestamps from checks, preserve refresh controls in an advanced disclosure.
+- [ ] E11–E13/E16: Continuous party bars, linked selection, donut dimming, column scale/ticks/baseline, draggable trend with actual observation dates and details, short navigation underline motion, dropdown selection and clear search, one map tooltip and controls above map.
+- [ ] E17–E19: Reduce redundant borders and notices, unify empty/loading states without shifts, quiet footer/version/traffic metrics, persisted directory/chart view preferences and shared motion.
+- [ ] E20–E24: Test every route, data motion/reduced motion, first visible entry, native touch/mouse/keyboard, selection/refresh preservation, 320px to wide desktop, both orientations, safe areas, contrast, overflow, 44px controls, performance traces, complete CI and real-device acceptance.
