@@ -186,6 +186,8 @@
 - [x] Cache the validated baseline in memory and keep newer observations after storage failure; targeted Node Red/Green test observed.
 - [x] Move map parsing/projection to a bounded, cancellable worker; worker lifecycle and error-propagation Node tests observed Red/Green (worker mocked).
 - [ ] Verify real worker, map reuse and imported geometry in Playwright across browsers, including compatibility fallback.
-- [ ] Audit snapshot parsing/persistence, chart rendering, text formatting, visibility-based animations and large lists with a production performance trace.
+- [x] Reuse bounded locale-aware number formatters in common text and CountUp; avoid re-rendering identical formatted frames. Formatter identity and output tests pass locally.
+- [x] Memoize trend SVG series independently of the selected history cursor (browser verification pending).
+- [ ] Audit snapshot parsing/persistence, chart rendering, visibility-based animations and large lists with a production performance trace.
 - [ ] Measure cold and warm navigation, long tasks, frame timing, memory, request count and responsiveness on desktop and physical iOS/Android; publish before/after evidence.
 - [ ] Full npm test, production build and Playwright CI on the final HEAD; do not merge until verified.

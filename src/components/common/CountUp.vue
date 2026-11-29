@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import {computed,ref,watch,onMounted,onBeforeUnmount} from 'vue'
 import {currentLocale} from '@/i18n'
+import {numberFormatter} from '@/domain/numberFormat'
 import {useDisplayStore} from '@/stores/display'
 const props=withDefaults(defineProps<{value:number;decimals?:number;suffix?:string;replayKey?:string|number|null;ready?:boolean}>(),{suffix:'',ready:true})
 const settings=useDisplayStore()
 const display=ref(settings.effectiveMotion?0:props.value)
 const digits=computed(()=>props.decimals??Math.min(4,String(props.value).split('.')[1]?.length??0))
-const format=(n:number)=>n.toLocaleString(currentLocale(),{minimumFractionDigits:digits.value,maximumFractionDigits:digits.value})+props.suffix
+const formatter=computed(()=>numberFormatter(currentLocale(),digits.value))
+const format=(n:number)=>formatter.value.format(n)+props.suffix
+const formatted=computed(()=>format(display.value))
+const accessibleValue=computed(()=>format(props.value))
 let frame=0
 function settle(){cancelAnimationFrame(frame);frame=0;display.value=props.ready||!settings.effectiveMotion?props.value:0}
 function play(){
@@ -26,4 +30,4 @@ watch([()=>props.value,()=>props.replayKey,()=>props.ready],([,key,ready],[,oldK
 watch(()=>settings.effectiveMotion,on=>on?play():settle())
 onBeforeUnmount(()=>cancelAnimationFrame(frame))
 </script>
-<template><span class="count" :aria-label="format(value)" :data-value="value">{{ format(display) }}</span></template>
+<template><span class="count" :aria-label="accessibleValue" :data-value="value">{{ formatted }}</span></template>

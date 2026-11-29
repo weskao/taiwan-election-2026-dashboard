@@ -28,7 +28,8 @@ function inspect(e:MouseEvent){
 }
 function x(t:number){const a=props.history,t0=a[0]?.t??0,dt=(a.at(-1)?.t??0)-t0||1;return 42+540*(t-t0)/dt}
 function y(n:number){return 205-175*n/(props.total||1)}
-function line(i:number){return props.history.map(p=>[x(p.t),y(p.v[i])].join(',')).join(' ')}
+// Inspection changes only the cursor; reuse the SVG series until the underlying data changes.
+const lines=computed(()=>props.labels.map((_,i)=>props.history.map(p=>[x(p.t),y(p.v[i])].join(',')).join(' ')))
 </script>
 
 <template>
@@ -42,7 +43,7 @@ function line(i:number){return props.history.map(p=>[x(p.t),y(p.v[i])].join(',')
           <text x="3" :y="209-175*n/100" fill="var(--muted-foreground)" font-size="10">{{ Math.round(total*n/100) }}</text>
         </g>
         <g class="atlas-trend-reveal" data-testid="trend-reveal">
-        <polyline v-for="(n,i) in labels" :key="i" :points="line(i)" :stroke="PARTY_COLORS[i]" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><title>{{ n }}</title></polyline>
+        <polyline v-for="(n,i) in labels" :key="i" :points="lines[i]" :stroke="PARTY_COLORS[i]" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><title>{{ n }}</title></polyline>
         </g>
         <g :class="{'trend-inspecting':selectedAt!==null}" class="trend-marker" aria-hidden="true">
           <line :x1="x(point.t)" :x2="x(point.t)" y1="30" y2="205" stroke="var(--primary)" stroke-dasharray="4 4" />
