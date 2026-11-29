@@ -160,8 +160,8 @@
 - [x] Add regression tests for fast-forward, divergent merge, conflict safety and idempotence.
 - [ ] Verify latest CI and the next real release end-to-end.
 
-## iOS first-tap regression
+## Cross-device first-activation regression
 
 - [x] Gate map, donut, party legend and candidate preview by pointer type and keyboard-visible focus; restrict map and legend hover CSS to fine hover-capable pointers and retain native click activation.
 - [x] Add actual touch-tap regression on overview, council and mayor with pending data, reopening after close, party legend and candidate tiles.
-- [ ] Confirm latest browser CI and physical iPhone 16 Pro Chrome first-tap behavior; publish through the normal release flow after verification.
+- [ ] Confirm latest browser CI and physical iOS/Android first-tap behavior, including desktop hover and keyboard preservation; publish through the normal release flow after verification.

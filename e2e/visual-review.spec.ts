@@ -623,3 +623,24 @@ test('touch chart legend and candidate tiles activate on the first tap, not on c
  await expect(tile).toHaveAttribute('aria-pressed','true')
  await expect(panel.getByTestId('council-candidate-row').first()).toContainText('測試候選人')
 })
+
+test('native touch opens both select variants and chooses an option on the first tap',async({page,hasTouch})=>{
+ test.skip(!hasTouch,'native touch regression')
+ await page.goto('/#/council')
+ const mode=page.getByRole('combobox',{name:'統計模式',exact:true})
+ await mode.tap()
+ const projected=page.getByRole('option',{name:'含官方註記（未推算領先）',exact:true})
+ await expect(projected).toBeVisible()
+ await projected.tap()
+ await expect(mode).toHaveAttribute('data-value','3')
+ const county=page.getByRole('combobox',{name:'選擇縣市',exact:true})
+ for(const name of ['金門縣','臺中市']){
+  await county.tap()
+  const search=page.getByPlaceholder('搜尋選項')
+  await expect(search).toBeVisible()
+  await search.fill(name)
+  await page.getByRole('option',{name,exact:true}).tap()
+  await expect(county).toContainText(name)
+  await expect(search).toHaveCount(0)
+ }
+})
