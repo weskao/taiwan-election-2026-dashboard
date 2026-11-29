@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import {computed,ref,watch} from 'vue'
+import {computed,ref,watch,nextTick} from 'vue'
+import {useMediaQuery} from '@vueuse/core'
+import {useDisplayStore} from '@/stores/display'
+import {reveal} from '@/lib/reveal'
 import {pageWindow} from '@/domain/model'
-import {indexPeople,filterPeople} from '@/domain/peopleSearch'
+import {indexPeople,filterPeople,parsePageNumber,type PeopleStatus} from '@/domain/peopleSearch'
 import {useRoute} from 'vue-router'
 import {storeToRefs} from 'pinia'
 import {Download,SearchX} from '@lucide/vue'
@@ -20,18 +23,30 @@ import {useElectionStore} from '@/stores/election'
 
 const {data,counties}=storeToRefs(useElectionStore())
 const route=useRoute()
+const display=useDisplayStore(),wide=useMediaQuery('(min-width: 768px)')
+const listView=computed(()=>display.directoryView==='list'||(display.directoryView!=='table'&&!wide.value))
+const status=ref<PeopleStatus>('all')
+const statuses=['all','elected','unsuccessful','pending'] as const
+const viewOptions=computed(()=>[['auto',t('people.viewAuto')],['list',t('people.viewList')],['table',t('people.viewTable')]] as const)
 const initial=String(route.query.county??'')
 const query=ref(''),county=ref(counties.value.includes(initial)?initial:'all'),party=ref('all'),sort=ref('region')
 const countyOptions=computed(()=>[['all',t('filter.allCounties')] as const,...counties.value.map(c=>[c,c] as const)])
 const sortOptions=computed(()=>[['region',t('sort.region')],['vote',t('sort.vote')],['rate',t('sort.rate')]] as const)
 const partyOptions=computed(()=>partyFilterOptions())
 const sortedPeople=computed(()=>indexPeople(data.value.people,sort.value,currentLocale()))
-const people=computed(()=>filterPeople(sortedPeople.value,query.value,county.value,party.value))
+const people=computed(()=>filterPeople(sortedPeople.value,query.value,county.value,party.value,status.value))
 const page=ref(1)
 const visiblePeople=computed(()=>pageWindow(people.value,page.value,100))
-watch([query,county,party,sort],()=>{page.value=1})
-watch(()=>visiblePeople.value.page,n=>{page.value=n})
-const clear=()=>{query.value='';county.value='all';party.value='all'}
+const pageInput=ref('1'),heading=ref<HTMLElement|null>(null)
+const validPage=computed(()=>parsePageNumber(pageInput.value,visiblePeople.value.pages))
+watch([query,county,party,sort,status],()=>{page.value=1;pageInput.value='1'})
+watch(()=>visiblePeople.value.page,n=>{page.value=n;pageInput.value=String(n)})
+async function go(n:number|null){
+ if(n===null||n<1||n>visiblePeople.value.pages)return
+ page.value=n;pageInput.value=String(n)
+ await nextTick();reveal(heading.value,false)
+}
+const clear=()=>{query.value='';county.value='all';party.value='all';status.value='all';sort.value='region'}
 const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.district'),t('col.name'),t('col.party'),t('col.votes'),t('col.rate'),t('col.status')],...people.value.map(p=>[p[0],p[1],p[2],p[7]??partyName(p[3]),p[4],p[5],p[6]])])
 </script>
 
@@ -47,8 +62,14 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       <AppSelect v-model="party" :label="t('col.party')" :options="partyOptions" />
       <AppSelect v-model="sort" :label="t('sort.label')" :options="sortOptions" />
     </div>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div role="group" :aria-label="t('people.statusFilter')" class="flex flex-wrap gap-1">
+        <button v-for="s in statuses" :key="s" type="button" :aria-pressed="status===s" class="min-h-11 rounded-full border px-3 text-sm aria-pressed:border-primary aria-pressed:bg-primary/15" @click="status=s">{{ t('people.status.'+s) }}</button>
+      </div>
+      <AppSelect v-model="display.directoryView" :label="t('people.view')" :options="viewOptions" />
+    </div>
     <OfficialCouncilResults :county="county" />
-    <h2 class="atlas-section pt-4 font-semibold">{{ t('people.resultsTitle') }}</h2>
+    <h2 ref="heading" class="atlas-section atlas-scroll-target pt-4 font-semibold">{{ t('people.resultsTitle') }}</h2>
     <p class="text-sm text-muted-foreground" aria-live="polite">{{ t('people.matched',{n:people.length}) }}</p>
     <div v-if="!people.length" role="status" class="grid justify-items-center gap-2 rounded-xl border border-dashed p-8 text-center">
       <SearchX class="size-8 text-muted-foreground" aria-hidden="true" />
@@ -56,7 +77,18 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       <p class="text-sm text-muted-foreground">{{ t('people.empty.hint') }}</p>
       <Button variant="outline" class="h-11" @click="clear">{{ t('people.empty.clear') }}</Button>
     </div>
-    <div v-else class="min-w-0 rounded-lg border">
+    <ul v-else-if="listView" data-testid="directory-list" class="grid min-w-0 divide-y">
+      <li v-for="(p,i) in visiblePeople.items" :key="p[0]+p[1]+p[2]+i" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-3 py-3">
+        <div class="grid min-w-0 gap-1">
+          <CandidateName :name="p[2]" :result="p[8]==='elected'||p[8]==='reserved'?p[8]:undefined" class="font-semibold" />
+          <span class="text-xs text-muted-foreground">{{ p[0] }} · {{ p[1] }}</span>
+          <span class="break-words text-xs" :style="{color:PARTY_COLORS[p[3]]}">{{ p[7]??partyName(p[3]) }}</span>
+          <span v-if="p[8]!=='elected'" class="text-xs text-muted-foreground">{{ p[6] }}</span>
+        </div>
+        <div class="text-right tabular-nums"><strong class="text-lg">{{ p[5]===null?'—':p[5]+'%' }}</strong><p class="text-xs text-muted-foreground">{{ fmt(p[4]) }} {{ t('unit.vote') }}</p></div>
+      </li>
+    </ul>
+    <div v-else data-testid="directory-table" class="min-w-0 rounded-lg border">
       <Table role="region" tabindex="0" :aria-label="t('people.tableLabel')" class="min-w-[640px]">
         <TableHeader><TableRow><TableHead>{{ t('col.county') }}</TableHead><TableHead>{{ t('col.district') }}</TableHead><TableHead>{{ t('col.name') }}</TableHead><TableHead>{{ t('col.party') }}</TableHead><TableHead class="text-right">{{ t('col.votes') }}</TableHead><TableHead class="text-right">{{ t('col.rate') }}</TableHead><TableHead>{{ t('col.status') }}</TableHead></TableRow></TableHeader>
         <TableBody>
@@ -68,10 +100,16 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
         </TableBody>
       </Table>
     </div>
-    <div v-if="visiblePeople.pages>1" class="flex flex-wrap items-center justify-center gap-2" :aria-label="t('people.pagination')">
-      <Button variant="outline" class="h-11" :disabled="visiblePeople.page===1" @click="page=visiblePeople.page-1">{{ t('people.previous') }}</Button>
-      <span class="text-sm tabular-nums" aria-live="polite">{{ t('people.page',{page:visiblePeople.page,total:visiblePeople.pages}) }}</span>
-      <Button variant="outline" class="h-11" :disabled="visiblePeople.page===visiblePeople.pages" @click="page=visiblePeople.page+1">{{ t('people.next') }}</Button>
-    </div>
+    <form v-if="people.length" class="grid justify-items-center gap-2" :aria-label="t('people.pagination')" @submit.prevent="go(validPage)">
+      <span data-testid="directory-page-status" class="text-sm tabular-nums" aria-live="polite">{{ t('people.page',{page:visiblePeople.page,total:visiblePeople.pages}) }}</span>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <Button type="button" variant="outline" class="h-11" :disabled="visiblePeople.page===1" @click="go(visiblePeople.page-1)">{{ t('people.previous') }}</Button>
+        <Input :model-value="pageInput" @update:model-value="pageInput=String($event)" type="number" inputmode="numeric" min="1" :max="visiblePeople.pages" step="1" :aria-label="t('people.pageInput')" :aria-invalid="validPage===null" class="h-11 w-20 text-center tabular-nums" />
+        <span class="text-xs text-muted-foreground tabular-nums">/ {{ visiblePeople.pages }}</span>
+        <Button type="submit" variant="outline" class="h-11" :disabled="validPage===null">{{ t('people.jump') }}</Button>
+        <Button type="button" variant="outline" class="h-11" :disabled="visiblePeople.page===visiblePeople.pages" @click="go(visiblePeople.page+1)">{{ t('people.next') }}</Button>
+      </div>
+      <p v-if="validPage===null" role="status" class="text-xs text-muted-foreground">{{ t('people.pageRange',{total:visiblePeople.pages}) }}</p>
+    </form>
   </Card>
 </template>

@@ -10,7 +10,7 @@
     "overview": "總覽",
     "council": "議員席次",
     "mayor": "縣市長",
-    "people": "當選人名錄",
+    "people": "議員名錄",
     "sources": "資料來源"
   },
   "header": {
@@ -23,7 +23,7 @@
   "common": {
     "all": "全部",
     "close": "關閉",
-    "csv": "CSV",
+    "csv": "匯出 CSV",
     "searchOptions": "搜尋選項",
     "noOptions": "沒有符合的選項",
     "tableScrollHint": "左右滑動，查看更多欄位",
@@ -71,9 +71,9 @@
   },
   "sort": {
     "label": "排序",
-    "region": "縣市排序",
-    "vote": "票數排序",
-    "rate": "得票率排序",
+    "region": "依縣市",
+    "vote": "依票數",
+    "rate": "依得票率",
     "margin": "票差最小",
     "rateTop": "得票率最高"
   },
@@ -167,7 +167,7 @@
       "badGeometry": "行政區幾何格式錯誤",
       "duplicate": "縣市界線重複",
       "partial": "圖資僅辨識 {n} / 22 縣市",
-      "empty": "{county} geometry empty"
+      "empty": "{county} 缺少行政區界線"
     },
     "cec": {
       "cells": "候選人欄位數不符",
@@ -416,7 +416,21 @@
     "pagination": "名錄分頁",
     "previous": "上一頁",
     "next": "下一頁",
-    "page": "第 {page} / {total} 頁"
+    "page": "第 {page} / {total} 頁",
+    "statusFilter": "當選狀態",
+    "view": "名錄檢視",
+    "viewAuto": "自動",
+    "viewList": "清單",
+    "viewTable": "表格",
+    "pageInput": "頁碼",
+    "jump": "跳頁",
+    "pageRange": "請輸入 1 至 {total} 的整數頁碼",
+    "status": {
+      "all": "全部",
+      "elected": "當選",
+      "unsuccessful": "未當選",
+      "pending": "待確認"
+    }
   },
   "sources": {
     "title": "資料來源與方法",
