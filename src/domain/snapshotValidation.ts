@@ -43,23 +43,61 @@ export function newestValidSnapshot(candidates:readonly unknown[]):CecSnapshot|u
 
 /** Combine observations by their own timestamps, not the newest partial round. */
 export function mergeValidSnapshots(candidates:readonly unknown[]):CecSnapshot|undefined{
- const latest=newestValidSnapshot(candidates)
- if(!latest)return
- const merged:CecSnapshot={...latest,mayors:{},council:{},history:[]}
+ return mergeParsedSnapshots(candidates.flatMap(candidate=>{
+  try{return [validateSnapshot(candidate)]}catch{return []}
+ }))
+}
+
+/** Internal merge for snapshots already validated at a parse/storage trust boundary. */
+export function mergeParsedSnapshots(candidates:readonly (CecSnapshot|undefined)[]):CecSnapshot|undefined{
+ let latest:CecSnapshot|undefined
+ const mayors:CecSnapshot['mayors']={}
+ const council:CecSnapshot['council']={}
  const history=new Map<number,{t:number;v:number[]}>()
- for(const candidate of candidates){
-  let valid:CecSnapshot
-  try{valid=validateSnapshot(candidate)}catch{continue}
+ for(const valid of new Set(candidates)){
+  if(!valid)continue
+  if(!latest||Date.parse(valid.collectedAt??'1970-01-01')>Date.parse(latest.collectedAt??'1970-01-01'))latest=valid
   for(const [key,record] of Object.entries(valid.mayors)){
-   const previous=merged.mayors[key]
-   if(!previous||Date.parse(record.collectedAt)>Date.parse(previous.collectedAt))merged.mayors[key]=record
+   const previous=mayors[key]
+   if(!previous||Date.parse(record.collectedAt)>Date.parse(previous.collectedAt))mayors[key]=record
   }
   for(const [key,record] of Object.entries(valid.council)){
-   const previous=merged.council[key]
-   if(!previous||Date.parse(record.collectedAt)>Date.parse(previous.collectedAt))merged.council[key]=record
+   const previous=council[key]
+   if(!previous||Date.parse(record.collectedAt)>Date.parse(previous.collectedAt))council[key]=record
   }
   for(const item of valid.history)if(!history.has(item.t))history.set(item.t,item)
  }
- merged.history=[...history.values()].sort((a,b)=>a.t-b.t).slice(-120)
- return merged
+ if(!latest)return
+ const points=[...history.values()].sort((a,b)=>a.t-b.t).slice(-120)
+ const sameRecords=<T>(a:Record<string,T>,b:Record<string,T>)=>Object.keys(a).length===Object.keys(b).length&&Object.entries(a).every(([key,value])=>b[key]===value)
+ if(sameRecords(mayors,latest.mayors)&&sameRecords(council,latest.council)&&points.length===latest.history.length&&points.every((point,i)=>point===latest.history[i]))return latest
+ return {...latest,mayors,council,history:points}
+}
+
+/** Reuse the validated baseline until another tab or a refresh changes the cache. */
+export function createSnapshotBaseline(bundled:unknown){
+ let previousRaw:string|null|undefined,baseline:CecSnapshot|undefined
+ return {
+  read(raw:string|null){
+   if(raw===previousRaw)return baseline
+   previousRaw=raw
+   let saved:CecSnapshot|undefined
+   try{saved=raw===null?undefined:parseSnapshot(raw)}catch{/* Keep the last valid baseline. */}
+   if(!baseline){try{baseline=validateSnapshot(bundled)}catch{/* Invalid bundled fallback. */}}
+   baseline=mergeParsedSnapshots([saved,baseline])
+   return baseline
+  },
+  remember(snapshot:CecSnapshot,raw?:string){
+   baseline=snapshot
+   if(raw!==undefined)previousRaw=raw
+  }
+ }
+}
+
+export function parseSnapshot(text:string):CecSnapshot{
+ return validateSnapshot(JSON.parse(text))
+}
+
+export function sameHistory(a:readonly CecSnapshot['history'][number][],b:readonly CecSnapshot['history'][number][]){
+ return a===b||a.length===b.length&&a.every((point,i)=>point.t===b[i].t&&point.v.length===b[i].v.length&&point.v.every((n,j)=>n===b[i].v[j]))
 }

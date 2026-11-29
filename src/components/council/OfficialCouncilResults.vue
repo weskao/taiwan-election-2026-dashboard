@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import CouncilCandidateRow from '@/components/council/CouncilCandidateRow.vue'
-import {computed,ref,watch,nextTick} from 'vue'
+import {computed,ref,watch,nextTick,onBeforeUnmount} from 'vue'
+import {scheduleRenderBatch,renderBatches} from '@/lib/performance'
 import {reveal} from '@/lib/reveal'
 import {ChevronDown,ExternalLink} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
@@ -13,14 +14,20 @@ const index=computed(()=>store.counties.indexOf(props.county))
 const districts=computed(()=>councilDistricts.filter(d=>d.county===index.value).map(d=>({key:councilKey(d),n:d.district})))
 const results=computed(()=>districts.value.flatMap(d=>{const result=store.councilResults[d.key];return result?[{...d,result}]:[]}))
 const expanded=ref(new Set<string>())
-watch(index,()=>{expanded.value=new Set()})
-function toggle(key:string,open:boolean){const next=new Set(expanded.value);if(open)next.add(key);else next.delete(key);expanded.value=next}
+let cancelExpansion:(()=>void)|undefined
+watch(index,()=>{cancelExpansion?.();expanded.value=new Set()})
+onBeforeUnmount(()=>cancelExpansion?.())
+function toggle(key:string,open:boolean){if(expanded.value.has(key)===open)return;const next=new Set(expanded.value);if(open)next.add(key);else next.delete(key);expanded.value=next}
 const section=ref<HTMLElement|null>(null)
 async function all(open:boolean){
- expanded.value=new Set(open?results.value.map(d=>d.key):[])
- if(open){await nextTick();reveal(section.value?.querySelector<HTMLElement>('[data-testid="council-candidate-row"]')??null,false)}
+ cancelExpansion?.()
+ if(!open){expanded.value=new Set();return}
+ const missing=results.value.map(d=>d.key).filter(key=>!expanded.value.has(key))
+ cancelExpansion=renderBatches(missing,4,scheduleRenderBatch,batch=>{expanded.value=new Set([...expanded.value,...batch])})
+ await nextTick();reveal(section.value?.querySelector<HTMLElement>('[data-testid="council-candidate-row"]')??null,false)
 }
 async function openDistrict(key:string,event:MouseEvent){
+ cancelExpansion?.()
  const summary=event.currentTarget as HTMLElement
  const details=summary.closest('details')
  const open=!expanded.value.has(key)

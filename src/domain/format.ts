@@ -1,6 +1,7 @@
 import {currentLocale,t} from '@/i18n'
+import {numberFormatter} from './numberFormat'
 export const pct=(v:number,t:number)=>t?(v/t*100).toFixed(1)+'%':'—'
-export const fmt=(n:number|null)=>n===null?'—':n.toLocaleString(currentLocale())
+export const fmt=(n:number|null)=>n===null?'—':numberFormatter(currentLocale()).format(n)
 export const now=()=>new Date().toLocaleString(currentLocale(),{timeZone:'Asia/Taipei',hour12:false})
 export const hhmm=(ms:number)=>new Date(ms).toLocaleTimeString(currentLocale(),{timeZone:'Asia/Taipei',hour12:false,hour:'2-digit',minute:'2-digit'})
 // Whole minutes use minute units.

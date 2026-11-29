@@ -205,7 +205,7 @@
   to { clip-path: inset(0 0 0 0); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-data-motion="on"] :is(.atlas-bar-fill, .atlas-vote-track > span, .atlas-rank-segment) {
+  html[data-data-motion="on"] [data-reveal="entered"] :is(.atlas-bar-fill, .atlas-vote-track > span, .atlas-rank-segment) {
     animation: atlas-bar-grow 650ms var(--ease) backwards;
   }
   html[data-data-motion="on"] .atlas-columns[data-entered="false"] .atlas-column-fill { clip-path: inset(100% 0 0 0); }
@@ -233,8 +233,8 @@
 /* Same data motion switch for all chart families; reveal without changing the underlying values. */
 @keyframes atlas-donut-reveal { from { stroke-dashoffset:100; } to { stroke-dashoffset:0; } }
 @media (prefers-reduced-motion: no-preference) {
- html[data-data-motion="on"] .atlas-donut-reveal { animation: atlas-donut-reveal 650ms var(--ease) backwards; }
- html[data-data-motion="on"] .atlas-trend-reveal { animation: atlas-bar-grow 650ms var(--ease) backwards; }
+ html[data-data-motion="on"] [data-reveal="entered"] .atlas-donut-reveal { animation: atlas-donut-reveal 650ms var(--ease) backwards; }
+ html[data-data-motion="on"] [data-reveal="entered"] .atlas-trend-reveal { animation: atlas-bar-grow 650ms var(--ease) backwards; }
 }
 html[data-data-motion="off"] :is(.donut-segment.emphasized,.trend-marker.trend-inspecting) { animation:none; }
 html[data-data-motion="off"] .donut-segment { transition:none; }
@@ -297,8 +297,8 @@ html[data-data-motion="off"] .donut-segment { transition:none; }
 @keyframes atlas-preview-enter { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes atlas-preview-pulse { 50% { opacity: .55; } }
 @media (prefers-reduced-motion: no-preference) {
- html[data-data-motion="on"] .atlas-preview-enter { animation: atlas-preview-enter 220ms var(--ease) both; }
- html[data-data-motion="on"] .atlas-preview-skeleton { animation: atlas-preview-pulse 1.2s ease-in-out infinite; }
+ html[data-data-motion="on"] .atlas-preview-enter[data-reveal="entered"] { animation: atlas-preview-enter 220ms var(--ease) both; }
+ html[data-data-motion="on"] [data-reveal="entered"] .atlas-preview-skeleton { animation: atlas-preview-pulse 1.2s ease-in-out 2; }
 }
 html[data-data-motion="off"] .atlas-inspector-tile { transition: none; }
 
@@ -322,3 +322,45 @@ html[data-data-motion="off"] .atlas-inspector-tile { transition: none; }
 @media (hover: hover) and (pointer: fine) { .atlas-column-control:hover { border-color: var(--primary); } }
 .atlas-column-track { background-image: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), color-mix(in srgb, var(--muted-foreground) 15%, transparent) calc(25% - 1px), color-mix(in srgb, var(--muted-foreground) 15%, transparent) 25%); }
 html[data-data-motion="off"] .atlas-column-control { transition: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+ html[data-data-motion="on"] [data-reveal="waiting"] .atlas-donut-reveal { stroke-dashoffset:100; }
+ html[data-data-motion="on"] [data-reveal="waiting"] .atlas-trend-reveal { clip-path:inset(0 100% 0 0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+ html[data-data-motion="on"] [data-reveal="waiting"] :is(.atlas-bar-fill,.atlas-vote-track > span,.atlas-rank-segment) { clip-path:inset(0 100% 0 0); }
+}
+
+/* Shared party disclosure: natural content height, no fixed-height clipping. */
+.atlas-county-seat-bar { height: 44px; isolation: isolate; }
+.atlas-county-seat-bar::before { content: ''; position: absolute; inset: 14px 0; border-radius: 999px; background: var(--track); z-index: -1; }
+.atlas-county-seat-segment { touch-action: manipulation; }
+.atlas-county-seat-fill { height: 16px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--background); }
+.atlas-county-seat-segment[data-active="true"] .atlas-county-seat-fill { height: 22px; filter: brightness(1.15); }
+.atlas-county-seat-segment:focus-visible { z-index: 1; outline-offset: -2px; border-radius: 999px; }
+.atlas-county-majority { top: 9px; bottom: 9px; width: 2px; border-radius: 999px; background: var(--foreground); }
+.atlas-county-seat-preview { min-height: 3.5rem; padding-inline: .5rem; }
+.atlas-party-disclosure + .atlas-party-disclosure { border-top: 1px solid color-mix(in srgb,var(--border) 70%,transparent); }
+.atlas-party-toggle { border-radius: 1.5rem; touch-action: manipulation; }
+.atlas-party-toggle[data-active="true"] { background: color-mix(in srgb,var(--select-hover) 65%,transparent); }
+.atlas-party-disclosure-open .atlas-party-toggle { background: var(--select-hover); color: var(--select-hover-foreground); }
+.atlas-party-chevron-wrap { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb,var(--secondary) 70%,transparent); }
+.atlas-party-names { border-inline-start: 2px solid color-mix(in srgb,var(--party-color) 55%,transparent); }
+@media (prefers-reduced-motion: no-preference) {
+ html[data-data-motion="on"] .atlas-county-seat-bar[data-entered="false"] .atlas-county-seat-fill { animation: none; clip-path: inset(0 100% 0 0); }
+ html[data-data-motion="on"] .atlas-county-seat-fill { transition: height 180ms var(--ease), filter 180ms var(--ease); }
+}
+.atlas-party-toggle:focus-visible { outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) {
+ .atlas-party-toggle:hover { background: var(--select-hover); color: var(--select-hover-foreground); }
+}
+.atlas-party-chevron { transform: rotate(0); }
+.atlas-party-toggle[aria-expanded="true"] .atlas-party-chevron { transform: rotate(180deg); color: var(--primary); }
+.atlas-party-panel { display: grid; grid-template-rows: 1fr; opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+ html[data-data-motion="on"] .atlas-party-panel { transition: grid-template-rows 260ms var(--ease), opacity 200ms var(--ease); }
+ html[data-data-motion="on"] :is(.atlas-party-toggle,.atlas-party-disclosure) { transition: background-color 180ms var(--ease), border-color 180ms var(--ease); }
+ html[data-data-motion="on"] .atlas-party-chevron { transition: transform 260ms var(--ease), color 180ms var(--ease); }
+ html[data-data-motion="on"] :is(.atlas-party-fold-enter-from,.atlas-party-fold-leave-to) { grid-template-rows: 0fr; opacity: 0; }
+}

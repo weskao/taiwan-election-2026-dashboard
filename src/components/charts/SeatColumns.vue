@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import CountUp from '@/components/common/CountUp.vue'
-import {computed,nextTick,onMounted,ref} from 'vue'
-import {useIntersectionObserver} from '@vueuse/core'
+import {computed,nextTick,onMounted,onBeforeUnmount,ref} from 'vue'
+import {onFirstEntry} from '@/lib/performance'
 import {Check,ChartColumnIncreasing,X} from '@lucide/vue'
 import {Card} from '@/components/ui/card'
 import {PARTY_COLORS,partyName,partyShort} from '@/domain/parties'
@@ -22,10 +22,9 @@ const breakdown=computed(()=>{
  props.countySeats.map((seats,j)=>({name:props.counties[j],n:seats[i]??0,color:PARTY_COLORS[i]}))
  return rows.filter(r=>r.n>0).sort((a,b)=>b.n-a.n).slice(0,3)
 })
-const {stop,isSupported}=useIntersectionObserver(plot,entries=>{
- if(entries.some(e=>e.isIntersecting&&e.intersectionRatio>=.15)){entered.value=true;stop()}
-},{threshold:.15})
-onMounted(()=>{if(!isSupported.value)entered.value=true})
+let stopEntry:(()=>void)|undefined
+onMounted(()=>{if(plot.value)stopEntry=onFirstEntry(plot.value,()=>{entered.value=true});else entered.value=true})
+onBeforeUnmount(()=>stopEntry?.())
 
 function preview(e:PointerEvent,i:number|null){if(e.pointerType==='mouse')hover.value=i}
 function focus(e:FocusEvent,i:number){if((e.currentTarget as Element).matches(':focus-visible'))hover.value=i}
@@ -74,7 +73,7 @@ async function select(i:number|null){
         <div class="grid min-w-0 gap-2">
           <div v-for="row in breakdown" :key="row.name" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 text-xs">
             <span class="min-w-0 break-words">{{ row.name }}</span><b class="tabular-nums">{{ fmt(row.n) }} {{ t('unit.seat') }}</b>
-            <div class="col-span-2 h-1 overflow-hidden rounded-full bg-track" aria-hidden="true"><span class="block h-full rounded-full" :style="{width:pct(row.n,active===null?total:activeSeats),background:row.color}"/></div>
+            <div v-data-reveal class="col-span-2 h-1 overflow-hidden rounded-full bg-track" aria-hidden="true"><span class="atlas-bar-fill block h-full rounded-full" :style="{width:pct(row.n,active===null?total:activeSeats),background:row.color}"/></div>
           </div>
           <p v-if="!breakdown.length" class="py-2 text-xs text-muted-foreground">{{ t('columns.empty') }}</p>
         </div>

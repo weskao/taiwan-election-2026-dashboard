@@ -19,7 +19,7 @@ withDefaults(defineProps<{name:string;party:number;votes:number;rate:number;seco
         </div>
         <b class="shrink-0 tabular-nums" :class="secondary?'font-medium':'font-semibold'"><span v-if="compact">{{ rate }}%</span><CountUp v-else :value="rate" suffix="%" /></b>
       </div>
-      <div v-if="!compact" class="atlas-vote-track" aria-hidden="true"><span :style="{width:Math.max(0,Math.min(100,rate))+'%',background:PARTY_COLORS[party]}"/></div>
+      <div v-if="!compact" v-data-reveal class="atlas-vote-track" aria-hidden="true"><span :style="{width:Math.max(0,Math.min(100,rate))+'%',background:PARTY_COLORS[party]}"/></div>
       <small class="text-xs text-muted-foreground"><span v-if="compact">{{ fmt(votes) }}</span><CountUp v-else :value="votes" /> {{ t('unit.vote') }}</small>
     </template>
     <small v-else class="text-xs text-muted-foreground">{{ t('mayor.noRunnerUp') }}</small>

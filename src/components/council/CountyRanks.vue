@@ -27,7 +27,7 @@ const ranks=computed(()=>props.rows.map((r,i)=>({r,i,v:props.seats[i]})).sort((a
         class="grid min-h-11 grid-cols-[4rem_minmax(0,1fr)_3.25rem] items-center gap-2 rounded-lg px-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_3.5rem] sm:gap-3 text-left text-sm transition-colors hover:bg-secondary aria-pressed:bg-secondary aria-pressed:ring-1 aria-pressed:ring-primary/60"
         @click="emit('select',x.i)">
         <span>{{ x.r[0] }}</span>
-        <span class="flex h-6 min-w-0 overflow-hidden rounded-md bg-track" aria-hidden="true">
+        <span v-data-reveal class="flex h-6 min-w-0 overflow-hidden rounded-md bg-track" aria-hidden="true">
           <span v-for="(n,i) in x.v" :key="i" class="atlas-rank-segment flex items-center justify-center overflow-hidden text-[.65rem] font-semibold text-background" :style="{flexGrow:n,background:PARTY_COLORS[i]}" :title="t('ranks.segmentTitle',{party:names[i],n,pct:pct(n,x.r[1])})"><span data-rank-label class="atlas-rank-label"><CountUp :value="n/x.r[1]*100" :decimals="1" suffix="%" /></span></span>
         </span>
         <b class="text-right tabular-nums"><CountUp :value="x.r[1]" />{{ t('unit.seat') }}</b>

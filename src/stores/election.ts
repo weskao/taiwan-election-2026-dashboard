@@ -1,31 +1,34 @@
 // The only layer that calls services: owns the snapshot, refresh scheduling and status reporting.
 import {defineStore} from 'pinia'
-import {computed,ref,shallowRef} from 'vue'
+import {computed,ref,shallowRef,markRaw,onScopeDispose} from 'vue'
 import initial from '@/snapshot.json'
 import {validInterval,shouldAutoRefresh,type Lens,type Mode,type Snapshot} from '@/domain/model'
-import {makePaths,type MapPath} from '@/domain/geo'
+import type {MapPath} from '@/domain/geo'
 import {now} from '@/domain/format'
 import {initialCecSnapshot,loadCecSnapshot} from '@/services/cecSnapshot'
 import type {SnapshotLoad} from '@/domain/liveFallback'
 import {defaultRefreshSeconds,isElectionDay} from '@/domain/updatePolicy'
 import {errorText,t,type Msg} from '@/i18n'
 import type {CouncilResult} from '@/services/cecMayor'
-import {loadGeometry} from '@/services/geometry'
+import {loadMapPaths} from '@/services/geometry'
 import {cecCodes,councilDistricts,councilKey,councilSeats} from '../../relay/upstreams'
+import {sameHistory} from '@/domain/snapshotValidation'
 import {aggregateCouncil,reconcileCouncilResult} from '@/domain/councilResults'
 
 const STORAGE_KEY='election-refresh-seconds'
 const districtsByCounty=cecCodes.map((_,index)=>councilDistricts.filter(d=>d.county===index))
 
 export const useElectionStore=defineStore('election',()=>{
- const data=ref<Snapshot>(structuredClone(initial) as unknown as Snapshot)
+ const baselineData=structuredClone(initial) as unknown as Snapshot
+ baselineData.people=markRaw(baselineData.people)
+ const data=ref<Snapshot>(baselineData)
  const mode=ref<Mode>(2),selected=ref(3)
  const interval=ref(defaultRefreshSeconds()),resumeInterval=ref(defaultRefreshSeconds()),next=ref(0),clock=ref(Date.now()),busy=ref(false)
  const mayorLast=ref<string|null>(null),mayorLastAt=ref(0),mayorOk=ref<number|null>(null),mayorFail=ref(''),lastAttempt=ref<string|null>(null)
  // Text in state is a key (or key+params), compared by key and translated only when rendered.
  const liveState=ref('status.snapshot'),message=ref<Msg>({key:'status.message.snapshot'})
  const mapStatus=ref<Msg>({key:'map.status.notLoaded'}),paths=shallowRef<MapPath[]>([])
- const history=ref<{t:number;v:number[]}[]>([])
+ const history=shallowRef<{t:number;v:number[]}[]>([])
  const lens=ref<Lens>('all')
  const councilResults=shallowRef<Record<string,CouncilResult>>({}),councilLoading=ref<Record<number,boolean>>({}),councilErrors=ref<Record<number,number>>({})
  const councilLast=ref<string|null>(null),councilRefreshing=ref(false)
@@ -67,16 +70,20 @@ export const useElectionStore=defineStore('election',()=>{
   if(persist){customInterval=true;try{localStorage.setItem(STORAGE_KEY,String(n))}catch{}}
  }
 
- let mapRequest=0
+ let mapRequest=0,mapAbort:AbortController|undefined
  async function loadMap(file?:File){
   if(!file&&mapStatus.value.key==='map.status.loading')return
   const request=++mapRequest
+  mapAbort?.abort()
+  const controller=new AbortController()
+  mapAbort=controller
   mapStatus.value={key:'map.status.loading'}
   try{
-   const geometry=file?JSON.parse(await file.text()):await loadGeometry()
+   const geometry=await loadMapPaths(file,controller.signal)
    if(request!==mapRequest)return
-   paths.value=makePaths(geometry);mapStatus.value={key:'map.status.loaded'}
+   paths.value=geometry;mapStatus.value={key:'map.status.loaded'}
   }catch(e){if(request===mapRequest)mapStatus.value={key:'map.status.failed',params:{reason:errorText(e)}}}
+  finally{if(mapAbort===controller)mapAbort=undefined}
  }
  function ensureMap(){
   if(!paths.value.length&&mapStatus.value.key!=='map.status.loading')void loadMap()
@@ -109,7 +116,7 @@ export const useElectionStore=defineStore('election',()=>{
     if(group)group.push(person);else peopleByCounty.set(person[0],[person])
    }
    for(const index of changed)peopleByCounty.set(counties.value[index],applyCouncilCounty(index))
-   data.value.people=counties.value.flatMap(county=>peopleByCounty.get(county)??[])
+   data.value.people=markRaw(counties.value.flatMap(county=>peopleByCounty.get(county)??[]))
   }
   const failures=new Set(snapshot.failedKeys)
   for(const [index] of counties.value.entries()){
@@ -120,31 +127,36 @@ export const useElectionStore=defineStore('election',()=>{
   const format=(ms:number)=>new Date(ms).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})
   if(mayorTime){mayorLastAt.value=mayorTime;mayorLast.value=format(mayorTime)}
   if(councilTime)councilLast.value=format(councilTime)
-  if(JSON.stringify(history.value)!==JSON.stringify(snapshot.history))history.value=snapshot.history
+  if(!sameHistory(history.value,snapshot.history))history.value=snapshot.history
   liveState.value=!snapshot.collectedAt?'status.snapshot':fallbackError||failures.size?'status.failed':initial?'status.cached':'status.updated'
   message.value=!snapshot.collectedAt?{key:'status.message.snapshot'}:fallbackError||failures.size?{key:'status.message.failed',params:{detail:mayorFail.value}}:{key:initial?'status.message.cached':source==='live'?'status.message.live':'status.message.ok'}
  }
 
  // Fetch one published snapshot; never contact an upstream election site from the browser.
- let pending:Promise<void>|undefined
+ let pending:Promise<void>|undefined,refreshAbort:AbortController|undefined
  function refresh(){
   if(pending)return pending
   busy.value=true;councilRefreshing.value=true;lastAttempt.value=now();lastPreviewAttempt=Date.now()
   if(liveState.value==='status.snapshot')liveState.value='status.updating'
+  const controller=new AbortController()
+  refreshAbort=controller
   pending=(async()=>{
    try{
-    const {snapshot,fallbackError,source}=await loadCecSnapshot()
+    const {snapshot,fallbackError,source}=await loadCecSnapshot(controller.signal)
+    if(controller.signal.aborted)return
     applySnapshot({snapshot,fallbackError,source})
    }catch(e){
+    if(controller.signal.aborted)return
     mayorOk.value=0;mayorFail.value=errorText(e);liveState.value='status.failed'
     for(const [index] of counties.value.entries())councilErrors.value[index]=districtsByCounty[index].length
     message.value={key:'status.message.failed',params:{detail:mayorFail.value}}
-   }finally{busy.value=false;councilRefreshing.value=false;next.value=interval.value?Date.now()+interval.value*1000:0;pending=undefined}
+   }finally{busy.value=false;councilRefreshing.value=false;next.value=interval.value?Date.now()+interval.value*1000:0;pending=undefined;refreshAbort=undefined}
   })()
   return pending
  }
 
  let ticker:ReturnType<typeof setInterval>|undefined
+ onScopeDispose(()=>{if(ticker!==undefined)clearInterval(ticker);ticker=undefined;mapAbort?.abort();refreshAbort?.abort()})
  function start(){
   if(ticker)return
   let n=defaultRefreshSeconds()

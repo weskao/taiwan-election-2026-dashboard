@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test'
+import {readFileSync} from 'node:fs'
 
 test('large candidate directory limits visible rows without limiting search',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
@@ -18,4 +19,177 @@ test('large candidate directory limits visible rows without limiting search',asy
  await page.getByRole('textbox',{name:'姓名或選區搜尋'}).fill('')
  await expect(rows).toHaveCount(100)
  await expect(rows.first()).toHaveText(first)
+})
+
+test('map projection uses a worker and reuses the resulting paths across tabs',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+ const workers:string[]=[]
+ page.on('worker',worker=>workers.push(worker.url()))
+ await page.goto('/#/overview')
+ await expect(page.getByTestId('map').locator('path.county')).toHaveCount(22)
+ expect(workers.filter(url=>url.includes('geometry.worker'))).toHaveLength(1)
+ const navigation=page.getByRole('navigation',{name:'分析分類'})
+ await navigation.getByRole('link',{name:'名錄',exact:true}).click()
+ await navigation.getByRole('link',{name:'議員',exact:true}).click()
+ await expect(page.getByTestId('map').locator('path.county')).toHaveCount(22)
+ expect(workers.filter(url=>url.includes('geometry.worker'))).toHaveLength(1)
+})
+
+test('remote snapshot parsing runs in a worker and manual refresh releases it',async({page,hasTouch})=>{
+ await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+ const workers:string[]=[]
+ page.on('worker',worker=>workers.push(worker.url()))
+ await page.goto('/#/people')
+ const refresh=page.getByRole('button',{name:'立即更新',exact:true})
+ if(hasTouch)await refresh.tap();else await refresh.click()
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
+ await expect(page.locator('tbody tr')).toHaveCount(100)
+ expect(workers.filter(url=>url.includes('snapshot.worker'))).toHaveLength(1)
+ await expect.poll(()=>page.workers().filter(w=>w.url().includes('snapshot.worker')).length).toBe(0)
+})
+test('offscreen donut waits for entry and does not replay on return',async({page})=>{
+ await page.setViewportSize({width:390,height:740})
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.addInitScript(()=>localStorage.setItem('election-data-motion','true'))
+ await page.goto('/#/overview')
+ const ring=page.getByTestId('overview-national').getByTestId('donut-reveal')
+ const group=ring.locator('xpath=ancestor::*[@data-reveal][1]')
+ await expect(group).toBeAttached()
+ // The first viewport can vary by browser chrome and layout; push the chart out of view before mounting the route.
+ if(await group.evaluate(e=>e.getBoundingClientRect().top>=innerHeight)){
+  await expect(group).toHaveAttribute('data-reveal','waiting')
+  await expect(ring).toHaveCSS('animation-name','none')
+ }
+ await group.scrollIntoViewIfNeeded()
+ await expect(group).toHaveAttribute('data-reveal','entered')
+ await expect(ring).toHaveCSS('animation-name','atlas-donut-reveal')
+ await ring.evaluate(e=>Promise.all(e.getAnimations().map(a=>a.finished)))
+ await page.evaluate(()=>scrollTo(0,0))
+ await group.scrollIntoViewIfNeeded()
+ expect(await ring.evaluate(e=>e.getAnimations().length)).toBe(0)
+})
+
+test('offscreen counters keep real values and only animate on actual entry',async({page})=>{
+ await page.setViewportSize({width:390,height:740})
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.addInitScript(()=>{
+  localStorage.setItem('election-data-motion','true')
+  const w=window as Window&{__entryZero?:string}
+  new MutationObserver(()=>{
+   const count=document.querySelector('[data-testid="national-total"] .count')
+   if(count?.getAttribute('data-count-phase')==='running'&&w.__entryZero===undefined)w.__entryZero=count.textContent??''
+  }).observe(document,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['data-count-phase']})
+ })
+ await page.goto('/#/council')
+ const counter=page.getByTestId('national-total').locator('.count')
+ await expect(counter).not.toBeInViewport()
+ await expect(counter).toHaveAttribute('data-count-phase','waiting')
+ await expect(counter).toHaveText('919')
+ await counter.scrollIntoViewIfNeeded()
+ await expect.poll(()=>page.evaluate(()=>(window as Window&{__entryZero?:string}).__entryZero)).toBe('0')
+ await expect(counter).toHaveAttribute('data-count-phase','settled')
+ await expect(counter).toHaveText('919')
+ await page.evaluate(()=>scrollTo(0,0))
+ await counter.scrollIntoViewIfNeeded()
+ await expect(counter).toHaveAttribute('data-count-phase','settled')
+ await expect(counter).toHaveText('919')
+})
+
+test('unsupported Worker falls back to valid snapshot and imported geography',async({page})=>{
+ await page.addInitScript(()=>{
+  localStorage.setItem('election-refresh-seconds','0')
+  Object.defineProperty(window,'Worker',{configurable:true,value:undefined})
+ })
+ await page.route('**/maps/tw-counties.geojson',route=>route.fulfill({status:503,body:'unavailable'}))
+ await page.goto('/#/overview')
+ const input=page.locator('input[type=file]')
+ await expect(input).toBeAttached()
+ await input.setInputFiles('public/maps/tw-counties.geojson')
+ await expect(page.getByTestId('map').locator('path.county')).toHaveCount(22)
+ const refresh=page.getByRole('button',{name:'立即更新',exact:true})
+ if(!(await refresh.isVisible()))await page.getByTestId('live-status').click()
+ await refresh.click()
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
+ await page.getByRole('navigation',{name:'分析分類'}).getByRole('link',{name:'名錄',exact:true}).click()
+ await expect(page.locator('tbody tr')).toHaveCount(100)
+ expect(page.workers()).toHaveLength(0)
+})
+test('all-district expansion can collapse and reopen without leaving stale rows',async({page,hasTouch})=>{
+ await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+ await page.goto('/#/people?county=臺中市')
+ const refresh=page.getByRole('button',{name:'載入中選會資料',exact:true})
+ if(hasTouch)await refresh.tap();else await refresh.click()
+ const districts=page.locator('details[data-testid^="official-district-"]')
+ await expect(districts).toHaveCount(17)
+ const expand=page.getByRole('button',{name:'全部展開',exact:true}),collapse=page.getByRole('button',{name:'全部收合',exact:true})
+ if(hasTouch)await expand.tap();else await expand.click()
+ if(hasTouch)await collapse.tap();else await collapse.click()
+ await expect(page.locator('details[data-testid^="official-district-"][open]')).toHaveCount(0)
+ if(hasTouch)await expand.tap();else await expand.click()
+ await expect(page.locator('details[data-testid^="official-district-"][open]')).toHaveCount(17)
+ if(hasTouch)await collapse.tap();else await collapse.click()
+ await expect(page.locator('details[data-testid^="official-district-"][open]')).toHaveCount(0)
+ await expect(page.getByTestId('council-candidate-row')).toHaveCount(0)
+})
+
+test('candidate CSV contains the entire filtered result, not just the visible page',async({page,hasTouch})=>{
+ await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+ await page.goto('/#/people')
+ const refresh=page.getByRole('button',{name:'立即更新',exact:true})
+ if(!(await refresh.isVisible()))await page.getByTestId('live-status').click()
+ if(hasTouch)await refresh.tap();else await refresh.click()
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
+ await expect(page.locator('tbody tr')).toHaveCount(100)
+ const fixture=JSON.parse(readFileSync(new URL('../public/data/cec.json',import.meta.url),'utf8')) as {council:Record<string,{result:{people:unknown[]}}> }
+ const expected=Object.values(fixture.council).reduce((sum,d)=>sum+d.result.people.length,0)
+ const downloadPromise=page.waitForEvent('download')
+ const button=page.getByRole('button',{name:'CSV',exact:true})
+ if(hasTouch)await button.tap();else await button.click()
+ const download=await downloadPromise
+ expect(download.suggestedFilename()).toBe('election-people.csv')
+ const path=await download.path()
+ expect(readFileSync(path!,'utf8').trimEnd().split(/\r?\n/)).toHaveLength(expected+1)
+})
+test('county candidate preview expands all matching results and collapses to four',async({page,hasTouch})=>{
+ await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+ await page.goto('/#/council')
+ const refresh=page.getByRole('button',{name:'立即更新',exact:true})
+ if(!(await refresh.isVisible()))await page.getByTestId('live-status').click()
+ if(hasTouch)await refresh.tap();else await refresh.click()
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
+ const panel=page.getByTestId('map-inspector').getByTestId('council-candidate-preview')
+ const rows=panel.getByTestId('council-candidate-row')
+ await expect(rows).toHaveCount(4)
+ const fixture=JSON.parse(readFileSync(new URL('../public/data/cec.json',import.meta.url),'utf8')) as {council:Record<string,{result:{people:unknown[]}}> }
+ const config=JSON.parse(readFileSync(new URL('../config/sources.json',import.meta.url),'utf8'))
+ const expected=Object.entries(fixture.council).filter(([k])=>k.startsWith(config.cec.countyCodes[3]+'-')).reduce((sum,[,d])=>sum+d.result.people.length,0)
+ const expand=panel.getByRole('button',{name:'展開全部候選人',exact:true})
+ if(hasTouch)await expand.tap();else await expand.click()
+ await expect(rows).toHaveCount(expected)
+ const collapse=panel.getByRole('button',{name:'收合名單',exact:true})
+ if(hasTouch)await collapse.tap();else await collapse.click()
+ await expect(rows).toHaveCount(4)
+})
+
+test('candidate expansion completes even when animation frames stop',async({page,hasTouch})=>{
+ await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+ await page.goto('/#/council')
+ const refresh=page.getByRole('button',{name:'立即更新',exact:true})
+ if(!(await refresh.isVisible()))await page.getByTestId('live-status').click()
+ if(hasTouch)await refresh.tap();else await refresh.click()
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
+ const panel=page.getByTestId('map-inspector').getByTestId('council-candidate-preview')
+ const rows=panel.getByTestId('council-candidate-row')
+ await expect(rows).toHaveCount(4)
+ const expand=panel.getByRole('button',{name:'展開全部候選人',exact:true})
+ // Invoke the actual user control while the animation clock is intentionally unavailable.
+ const fixture=JSON.parse(readFileSync(new URL('../public/data/cec.json',import.meta.url),'utf8')) as {council:Record<string,{result:{people:unknown[]}}> }
+ const config=JSON.parse(readFileSync(new URL('../config/sources.json',import.meta.url),'utf8'))
+ const expected=Object.entries(fixture.council).filter(([key])=>key.startsWith(config.cec.countyCodes[3]+'-')).reduce((sum,[,d])=>sum+d.result.people.length,0)
+ await expand.evaluate(el=>{
+  // This isolated page is discarded at test teardown; do not resume its animation clock.
+  window.requestAnimationFrame=()=>0
+  ;(el as HTMLElement).click()
+ })
+ await expect(rows).toHaveCount(expected)
 })

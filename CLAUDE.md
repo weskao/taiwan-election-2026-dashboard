@@ -1,50 +1,50 @@
 # Election Atlas engineering rules
 
-- 遵守 DESIGN.md；Vue + TypeScript + Tailwind CSS v4 + shadcn-vue，沿用既有 Pinia、i18n、domain/services 分層。
-- 先寫可失敗的回歸測試，再實作與重構。執行 npm test、npm run build、npm run test:e2e；未觀察到測試結果不可宣稱通過。
-- 所有 UI 文字、提示及無障礙標籤放在 src/i18n/zh-TW.json；不將選舉來源資料當作翻譯鍵。
-- 統一 design tokens、數字字型、圖例與圖表呈現；避免重複元件、非必要相依、等尺寸卡片堆疊、橫向頁面溢位及固定元素遮擋。
-- 支援 320px 至寬螢幕、橫直向、safe area、44px 觸控目標與鍵盤焦點。動畫尊重 prefers-reduced-motion；背景更新數字直接原位替換，保留已選項、焦點、捲動與圖資。
-- 不改動政黨資料色、資料來源或統計定義；不可將領先視為已確認、捏造歷史觀測或隱藏來源狀態。
-- develop 與 feature branch CI 只驗證，不部署；不要未授權合併 main。
-- 固定導覽的祖先不得使用 transform、filter、backdrop-filter 等會建立固定定位包含區的屬性；短視窗浮層必須可內捲。
-- 歷史資料以時間戳記維持手動選取；刷新只增加真實觀測，不重設游標。數據動效預設開啟，由共用 CountUp、CSS reveal 及持久化設定控制；首次掛載／主動切換部分詳情可由零呈現，背景更新必須原位顯示真實值。停用或 reduced motion 時首幀為最終值。
-- 短橫向視窗避免雙重固定導覽；圖表百分比不得被裁成錯誤數字，狹窄色塊隱藏內標籤但保留完整圖例及可存取明細。表格焦點應位於真正的捲動區。
-- UI review 需以五頁、窄手機／橫向／平板／桌面及 Chromium、WebKit、Firefox 的實際測試為依據，記錄未完成的實機驗收。
+- Follow DESIGN.md. Use Vue, TypeScript, Tailwind CSS v4 and shadcn-vue; preserve the existing Pinia, i18n and domain/service layers.
+- Write a failing regression test before implementation and refactoring. Run npm test, npm run build and npm run test:e2e; never claim passing tests without observing the results.
+- Place all UI copy, hints and accessibility labels in src/i18n/zh-TW.json; never use source election data as translation keys.
+- Unify design tokens, numeric typography, legends and charts. Avoid duplicate components, unnecessary dependencies, repetitive same-size cards, page-wide horizontal overflow and occlusion by fixed elements.
+- Support 320px through wide displays, both orientations, safe areas, 44px touch targets and keyboard focus. Respect prefers-reduced-motion; background updates replace values in place and preserve selection, focus, scroll and geometry.
+- Do not change party data colors, sources or statistical definitions. Never equate leading with confirmed, fabricate historical observations or hide source status.
+- CI on develop and feature branches verifies only, never deploys. Do not merge into main without authorization.
+- Fixed navigation ancestors must not use transform, filter, backdrop-filter or other properties that create a fixed-position containing block. Overlays in short viewports must scroll internally.
+- Preserve manual history selection by timestamp; refresh adds only actual observations and never resets inspection. Data motion defaults on and uses shared CountUp, CSS reveals and persisted settings. First visible entry and explicit detail switches may animate from zero, while background updates show real values in place. Disabled or reduced motion renders final values on the first frame.
+- Avoid duplicate fixed navigation in short landscape viewports. Never clip chart percentages into incorrect numbers; hide internal labels in narrow segments while preserving complete legends and accessible details. Focus the actual scrollable table region.
+- Base UI review on actual tests across all five pages, narrow phones, landscape, tablets and desktop in Chromium, WebKit and Firefox. Record outstanding physical-device validation.
 
-- 游標使用 main.css 共用語意規則：可操作按鈕、連結、選項與可點擊 SVG 使用 pointer；停用控制使用 not-allowed 且不可執行操作；文字輸入用 text，時間滑桿用 ew-resize，趨勢圖用 crosshair。不可讓純資訊卡片或非互動圖表假裝可點擊。
+- Use shared semantic cursor rules in main.css: pointer for actionable buttons, links, options and SVG controls; not-allowed for disabled controls that must not activate; text for inputs, ew-resize for time sliders and crosshair for trend charts. Do not imply static cards or noninteractive charts are clickable.
 
-- 縣市固定浮窗不得依 lens 內容高度重新 flip/shift；以地圖與縣市標籤邊界決定固定框架、只捲動內容；不足時使用固定高度 sheet。
+- Pinned county cards must not flip or shift in response to lens content height. Determine the fixed frame from map and county label bounds, scroll only the content, and use a fixed-height sheet when space is insufficient.
 
-- 圓環、柱狀、趨勢與所有數據進度共用動效設定及 reduced-motion；總覽圓環桌面離開政黨時清除選取，觸控保留可取消預覽。地圖量化著色須對應圖例、單位及實際資料。
+- Donuts, columns, trends and all data progress indicators share motion settings and reduced-motion support. On desktop, leaving an overview donut party clears the selection; touch retains a dismissible preview. Quantitative map coloring must match legends, units and real data.
 
-- 縣市長預覽與詳情均呈現前兩名，第二名低視覺權重但資訊完整；沿用共用候選人列、資料動效設定，hover 靜態顯示真實值。
+- Mayor previews and details show the top two candidates, with lower visual emphasis but complete information for the runner-up. Reuse candidate rows and motion settings; hover displays static real values.
 
-- 網站版本只從 package.json 的 version 讀取，頁尾共用、低視覺權重，不新增固定版面、不重複 hardcode 版本；窄視窗可換行但版本字串不可裁切。
+- Read the site version only from package.json. Use a shared, quiet footer without adding fixed layout or hard-coded versions; allow wrapping on narrow viewports but never clip the version string.
 
-- 縣市切換共用數據動效，不重複實作；長文與狀態資訊以語意段落、適當行高與響應式欄位呈現，手機不可裁切文字。
+- Reuse data motion for county changes. Present long text and status information with semantic paragraphs, appropriate line height and responsive columns; never clip mobile text.
 
-- 同時呈現縣市長與議員的導覽、摘要、詳情、篩選及說明一律縣市長在前、議員在後；保留單一視角功能與原資料，避免 CSS order 造成視覺及鍵盤順序不一致。
+- Whenever navigation, summaries, details, filters or explanations include both mayors and councilors, put mayors first. Preserve individual lenses and original data. Do not use CSS order to create a mismatch between visual and keyboard order.
 
-- 選舉資料唯一外部來源為中央選舉委員會。議員選區名額依公告核對；未取得或無官方註記不可推算當選。選區失敗保留上次成功官方結果，不混入舊第三方快照。
+- The Central Election Commission (CEC) is the sole external election data source. Validate council district seat allocations against the announcement; never infer winners from missing or unmarked data. Preserve the last successful official district results on failure and never mix in old third-party snapshots.
 
-- 總覽雙欄地圖與統計區外緣等高，使用 CSS Grid 自然伸展，手機單欄保持內容高度。
-- 下拉選單 hover／鍵盤高亮統一透過共用 select-item / select-trigger 樣式及琥珀棕 token，不個別覆寫、不用紅或粉紅。
+- Keep the overview map and statistics columns equal in outer height using natural CSS Grid stretch; single-column mobile layouts retain natural content height.
+- Use shared select-item/select-trigger styles and amber-brown tokens for dropdown hover and keyboard highlights. Do not use individual overrides or red/pink highlights.
 
 - Use English for new code, identifiers, comments, and engineering documentation; localized UI strings and original source data are exceptions.
 - Centralize external source URLs in config/sources.json. Only the daily collector may request CEC results; the browser reads the published static snapshot. Preserve last valid observations and never infer missing results.
 
 - Keep unchanged official district results referentially stable, batch candidate updates once per snapshot, and load shared map geometry only on map routes. Preserve explicit refresh and imported map behavior; avoid speculative dependencies.
 
-- 寬表格以共用 Table 元件依實際 scrollWidth/clientWidth 判斷橫向溢位，顯示文字提示、44px 左右按鈕及可捲動方向的邊緣漸層；無溢位不增加 UI。保留原生手勢、實際捲動區鍵盤焦點、表格語意及所有資料欄位，不各頁重複實作。
+- Use the shared Table component to detect actual horizontal overflow with scrollWidth/clientWidth. Show a text hint, 44px left/right buttons and edge gradients in available scroll directions only when overflow exists. Preserve native gestures, keyboard focus on the actual scroll region, table semantics and every data column; avoid per-page duplication.
 
-- Map Inspector 每個政黨／待確認席次卡支援 hover、鍵盤、點選固定及手機操作；官方候選人依選區與註記呈現，禁止跨選區票數排名或推算缺少人名。共用 CouncilCandidateRow、全國 JSON 快照與 60 秒全域預覽請求冷卻，快速 hover debounce；禁止額外縣市上游請求；動效遵循共用開關與 reduced motion。
+- Each Map Inspector party or pending-seat tile supports hover, keyboard, click-to-pin and mobile tap. Present official candidates by district and official marks; never rank votes across districts or infer missing names. Reuse CouncilCandidateRow, the national JSON snapshot and the 60-second global preview request cooldown with hover debounce. Never request additional upstream county data. Respect shared motion settings and reduced motion.
 
 - Bound candidate table rendering to 100 rows per page without restricting search or CSV export. Pause automatic network polling in hidden tabs; manual refresh remains available.
 
-- 當選姓名統一 CandidateName 共用元件，金色姓名＋實色勾選徽章與政黨色分離。縣市長只有已完成且唯一最高票候選人具中選會當選註記才標「當選」；最高票與領先不能冒充當選。議員名錄保留原始狀態碼，不以翻譯文字判斷。
+- Use shared CandidateName with gold text and a solid check badge for elected candidates, independently of party colors. A mayor is marked elected only when counting is complete and the unique highest-vote candidate has the CEC elected mark. Highest votes and leading are not elected. Retain original council candidate status codes rather than interpreting translated labels.
 
-- 僅明確點選／展開時使用共用 reveal 檢查可視範圍，捲至新增候選人或詳情標題；hover、背景更新、已完整可見內容不移動視窗。保留固定導航、safe area、鍵盤焦點及 reduced motion。
+- Only explicit selection or expansion may use shared reveal to inspect visibility and scroll to new candidates or detail headings. Hover, background updates and already-visible content must not move the viewport. Preserve fixed navigation, safe areas, keyboard focus and reduced motion.
 
 - Validate all published snapshot records before applying any state changes; never infer a mayor's elected marker from completion alone.
 
@@ -66,7 +66,24 @@
 
 ## Global data motion contract (all charts and data visuals)
 
-- All charts and data visualizations (bar/column, donut/pie, line/trend, stacked bars, progress bars, gauges, KPI count-ups, chart highlights, tooltips with data transitions and future chart types) MUST respect the single persisted Settings switch “數據動態呈現” via useDisplayStore().effectiveMotion and the shared html[data-data-motion] token. Do not create independent switches or hard-code animation outside this gate. OS prefers-reduced-motion always takes precedence.
+- All charts and data visualizations (bar/column, donut/pie, line/trend, stacked bars, progress bars, gauges, KPI count-ups, chart highlights, tooltips with data transitions and future chart types) MUST respect the single persisted Settings switch “Data motion” via useDisplayStore().effectiveMotion and the shared html[data-data-motion] token. Do not create independent switches or hard-code animation outside this gate. OS prefers-reduced-motion always takes precedence.
 - When disabled, show final real values and geometry immediately: no count-up, reveal, tween, stagger, data-driven pulse or chart transition; cancel running data animations. Maintain accurate accessible labels and full interactive hover/tap/focus behavior regardless of motion preference. Non-data UI feedback must still respect reduced motion.
-- For scrollable charts, first-entry data animation should start when the actual plot enters the viewport, not at route mount while below the fold. Use a one-shot IntersectionObserver and shared animation helpers; no replay merely from scrolling away/back, resize or background refresh. Preserve selection, focus, scroll and chart scale. Explicit user-triggered replay is allowed only when effectiveMotion is enabled. No-motion and unsupported observer paths must remain readable and usable.
+- **Mandatory first-viewport-entry animation (all chart and data visualizations):** when effectiveMotion is enabled, every chart, progress bar, gauge and associated count-up MUST play its entrance animation only when the actual visual first enters the viewport, including after scrolling, tab navigation or opening a detail panel. Above-the-fold visuals may animate immediately once visible; below-the-fold visuals MUST NOT start or finish their animation during route mount. Use a one-shot IntersectionObserver or an equivalent shared visibility helper, not scroll-event polling or arbitrary timers.
+- Play once per mounted visualization. Scrolling away and back, resizing, orientation changes, hover and background refresh MUST NOT replay the entrance animation. Preserve selection, focus, scroll and chart scale. Explicit user-triggered replay is allowed only when effectiveMotion is enabled.
+- If the global motion switch is off or reduced motion is requested, render the final values and geometry immediately, including offscreen content; switching motion off must cancel active or queued animations and settle values. Unsupported observers must fall back to readable final values, never permanently hidden or zero-valued content. Apply the same policy to desktop, iOS and Android; reuse shared visibility and animation logic rather than duplicating observers per datum.
 - Verify enabled, disabled, persistence after reload, reduced motion, first viewport entry, repeated scrolling and live data updates in regression tests. Preserve desktop hover, native mobile tap and keyboard interaction in both motion modes.
+
+## Performance and asynchronous data contract
+
+- Follow [.claude/rules/performance.md](.claude/rules/performance.md) for the full performance contract. Keep valid data immediately readable, deduplicate network and CPU work, use bounded cancellable background tasks, and never replay data motion on silent refresh. Keep source truth, accessibility and responsiveness intact.
+- TDD and verified before/after evidence are mandatory for performance work; implementation completion is not equivalent to browser or physical-device acceptance. Do not check unverified acceptance tasks.
+
+## Universal disclosure and UI transition contract
+
+- All expandable/collapsible UI (accordions, disclosures, detail rows, expandable cards, menus and future components) MUST use a purposeful, short enter AND exit transition rather than abruptly appearing or disappearing when motion is allowed. Prefer a restrained 180–280ms eased height/opacity transition and a synchronized disclosure icon. Preserve layout, avoid bounce, excessive delay, fixed-height clipping, perpetual animation and unrelated movement.
+- Respect the shared Data motion switch and prefers-reduced-motion for disclosure motion; when disabled, settle the final open/closed state immediately. Do not delay activation or network-independent content behind animation. Use reusable CSS/Vue transitions, no extra animation libraries or fixed timeout hacks.
+- Native buttons must expose aria-expanded and aria-controls, support keyboard and first touch activation, maintain hover styling on desktop, and keep focus stable. Hidden content must not remain keyboard-accessible. Rapid repeated toggles must reverse or settle correctly; background refresh must not reopen, close or animate unchanged details.
+- For party-seat disclosures, show only candidates counted by the official seat aggregation, reuse CouncilCandidateRow and the shared validated snapshot. Distinguish incomplete coverage and pending seats from elected people. Keep transient hover tooltips noninteractive; use the same disclosure in full detail cards and fixed/mobile panels without resizing their outer frames.
+- Regression tests must exercise opening and closing, keyboard, real mobile tap, data motion on/off, reduced motion, repeated toggles and responsive overflow. Preserve all data and functionality across desktop and mobile.
+
+- Interactive seat bars and their legend/disclosure rows share one selection state. Real mouse hover previews values and highlights the matching row without expanding or scrolling; first click/tap toggles the same disclosure. Preserve exact proportions and provide full-size alternative row controls for tiny or zero segments. Prefer rounded proportional tracks, subtle separators and inline details over repeated boxed cards. Gate data reveal and visual transitions with the shared motion preference.

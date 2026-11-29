@@ -13,7 +13,7 @@ const segments=computed(()=>{
 const activeValue=computed(()=>props.active===null?total.value:props.values[props.active])
 </script>
 <template>
-<div class="relative isolate mx-auto my-2 aspect-square w-[min(248px,92%)]" role="group" :aria-label="t('donut.group')">
+<div v-data-reveal class="relative isolate mx-auto my-2 aspect-square w-[min(248px,92%)]" role="group" :aria-label="t('donut.group')">
  <svg viewBox="0 0 220 220" class="block size-full overflow-visible" :aria-label="t('donut.svg')">
   <circle cx="110" cy="110" r="86" fill="none" stroke="var(--track)" stroke-width="23"/>
   <defs>

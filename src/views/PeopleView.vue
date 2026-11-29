@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed,ref,watch} from 'vue'
 import {pageWindow} from '@/domain/model'
+import {indexPeople,filterPeople} from '@/domain/peopleSearch'
 import {useRoute} from 'vue-router'
 import {storeToRefs} from 'pinia'
 import {Download,SearchX} from '@lucide/vue'
@@ -24,14 +25,8 @@ const query=ref(''),county=ref(counties.value.includes(initial)?initial:'all'),p
 const countyOptions=computed(()=>[['all',t('filter.allCounties')] as const,...counties.value.map(c=>[c,c] as const)])
 const sortOptions=computed(()=>[['region',t('sort.region')],['vote',t('sort.vote')],['rate',t('sort.rate')]] as const)
 const partyOptions=computed(()=>partyFilterOptions())
-const sortedPeople=computed(()=>{
- const collator=new Intl.Collator(currentLocale())
- return [...data.value.people].sort((a,b)=>sort.value==='vote'?(b[4]??-1)-(a[4]??-1):sort.value==='rate'?(b[5]??-1)-(a[5]??-1):collator.compare(a[0],b[0])||collator.compare(a[1],b[1]))
-})
-const people=computed(()=>{
- const search=query.value.trim(),selectedCounty=county.value,selectedParty=party.value
- return sortedPeople.value.filter(p=>(selectedCounty==='all'||p[0]===selectedCounty)&&(selectedParty==='all'||p[3]===+selectedParty)&&(!search||[p[0],p[1],p[2]].join(' ').includes(search)))
-})
+const sortedPeople=computed(()=>indexPeople(data.value.people,sort.value,currentLocale()))
+const people=computed(()=>filterPeople(sortedPeople.value,query.value,county.value,party.value))
 const page=ref(1)
 const visiblePeople=computed(()=>pageWindow(people.value,page.value,100))
 watch([query,county,party,sort],()=>{page.value=1})
