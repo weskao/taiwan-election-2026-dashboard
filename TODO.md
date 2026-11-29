@@ -327,3 +327,5 @@ Wave 4: source-contract Red/Green checked for refresh disclosure, chart scale an
 - [x] Add regressions for vertical chart ticks, pointer-drag trend inspection, legend-only percentages and warm theme contrast; update existing selectors to reflect the shared stack and explicit snapshot load.
 
 - [x] Implement vertical integer axis ticks aligned with column tracks, retain percentage data in legend-only mode, and add native pointer-captured trend drag while preserving vertical touch scrolling and the keyboard slider. Source-contract checks Red/Green; browser acceptance pending.
+
+- [x] Stage regression tests for motion-aware district/preview disclosures, keyboard and touch activation, inert collapsed panels, and reduced overlay motion.

@@ -156,3 +156,16 @@ test('warm theme text and party palette have readable contrast without changing 
  assert.equal(parties.length,5)
  for(const party of parties)assert.ok(ratio(party,color('card'))>=4.5,party+' on card')
 })
+
+test('official district and preview expansion share the motion-gated disclosure and accessible controls',()=>{
+ const s=read('src/components/council/OfficialCouncilResults.vue')
+ assert.match(s,/aria-expanded="expanded.has\(d.key\)"/)
+ assert.match(s,/aria-controls/)
+ assert.match(s,/<Transition name="atlas-party-fold" :css="display.effectiveMotion">/)
+ assert.match(s,/:inert="!expanded.has\(d.key\)"/)
+ const preview=read('src/components/council/CouncilCandidatePreview.vue')
+ assert.match(preview,/<Transition name="atlas-party-fold" :css="display.effectiveMotion">/)
+ assert.match(preview,/aria-controls/)
+ const css=read('src/styles/main.css')
+ assert.match(css,/html\[data-data-motion="off"\][^\n]*\[data-slot="popover-content"\]/)
+})
