@@ -332,9 +332,10 @@
     },
     "modeLabel": {
       "confirmed": "已標記當選",
-      "projected": "官方註記（未推算）"
+      "projected": "官方註記（未推算）",
+      "official": "官方當選註記"
     },
-    "confirmedLabel": "來源標記當選",
+    "confirmedLabel": "已確認當選",
     "metric": {
       "leader": "最大席次分類"
     },
@@ -404,7 +405,7 @@
     "officialExpand": "全部展開",
     "officialCollapse": "全部收合",
     "officialStatus": {
-      "elected": "中選會註記當選",
+      "elected": "當選",
       "reserved": "婦女應當選",
       "pending": "待確認",
       "notElected": "未當選",

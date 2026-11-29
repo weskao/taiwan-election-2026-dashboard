@@ -37,7 +37,7 @@ const seatTotal=computed(()=>seats.value.reduce((a,b)=>a+b,0))
         <li v-for="i in [1,0,2,3]" :key="i" class="grid gap-1">
           <div class="flex items-center justify-between gap-2">
             <span class="flex min-w-0 items-center gap-1.5"><i class="size-2.5 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="truncate">{{ labels[i] }}</span></span>
-            <span class="whitespace-nowrap text-xs text-muted-foreground" :aria-label="t('overview.mayorAria',{confirmed:confirmed[i],leading:leading[i]})"><b class="text-sm text-foreground tabular-nums"><CountUp :value="confirmed[i]" /></b> / <CountUp :value="leading[i]" /></span>
+            <span class="whitespace-nowrap text-xs text-muted-foreground" :aria-label="t('overview.mayorAria',{confirmed:confirmed[i],leading:leading[i]})"><b class="text-sm text-foreground tabular-nums"><CountUp :value="confirmed[i]" /></b><template v-if="confirmed[i]!==leading[i]"> / <CountUp :value="leading[i]" /></template><small v-else class="ml-1">{{ t('unit.seat') }}</small></span>
           </div>
           <div v-data-reveal class="relative h-2.5 overflow-hidden rounded-full bg-track" aria-hidden="true">
             <span class="atlas-bar-fill absolute inset-y-0 left-0 opacity-45" :style="{width:pct(leading[i],store.data.mayors.length),background:PARTY_COLORS[i]}" />
@@ -45,7 +45,7 @@ const seatTotal=computed(()=>seats.value.reduce((a,b)=>a+b,0))
           </div>
         </li>
       </ul>
-      <small class="mt-auto text-xs text-muted-foreground">{{ t('overview.mayorNote') }}</small>
+      <small v-if="confirmed.some((n,i)=>n!==leading[i])" class="mt-auto text-xs text-muted-foreground">{{ t('overview.mayorNote') }}</small>
     </Card>
     <Card class="atlas-statistics min-w-0 gap-2 p-4">
       <h2 class="atlas-section-title">{{ t('council.national') }}</h2>

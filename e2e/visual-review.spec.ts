@@ -546,7 +546,7 @@ test('map inspector loads official candidates and previews every party tile',asy
  await expect(panel).toContainText('1,200')
  await expect(panel).toContainText('30%')
  await expect(panel).toContainText('第2選舉區')
- await expect(panel).toContainText('中選會註記當選')
+ await expect(panel).toContainText('當選')
  for(const [i,name] of ['甲候選人','乙候選人','丙候選人','丁候選人','戊候選人'].entries()){
   const tile=panel.getByTestId('council-preview-party-'+i)
   if(!hasTouch){await tile.hover()}else{await tile.click()}

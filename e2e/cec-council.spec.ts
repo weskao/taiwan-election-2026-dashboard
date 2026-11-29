@@ -27,7 +27,7 @@ test('official council directory expands district details, distinguishes markers
  await district.getByTestId('council-candidate-row').filter({hasText:'測試候選人2'}).scrollIntoViewIfNeeded()
  await expect(district).toContainText('1,200')
  await expect(district).toContainText('60%')
- await expect(district).toContainText('中選會註記當選')
+ await expect(district).toContainText('當選')
  await expect(district.getByTestId('council-candidate-row').filter({hasText:'測試候選人2'}).getByTestId('elected-badge')).toHaveText('當選')
  await expect(district.getByTestId('council-candidate-row').filter({hasText:'待確認候選人2'}).getByTestId('elected-badge')).toHaveCount(0)
  const electedRow=page.getByRole('row').filter({hasText:'測試候選人2'})
