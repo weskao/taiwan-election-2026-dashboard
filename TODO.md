@@ -1,18 +1,18 @@
 # 驗收清單
 
-- [x] 原始 Live HTML 保留於 public/legacy.html
+- [x] 原始舊版網址 public/legacy.html 保留相容導向
 - [x] 繁體中文 README 與專案 Banner
 - [x] Vue 3 / TypeScript / Vite / Tailwind CSS v4 / shadcn-vue 專案架構
 - [x] 22 縣市真實簡化行政區圖資內建，附來源及版本
 - [x] 首屏地圖、政黨熱力圖、縣市選取、動態數字、圓環與柱狀圖
 - [x] 分離議員、首長、候選人名錄及來源頁；CSV 匯出
-- [x] 60 秒預設更新、自訂頻率、暫停、錯誤保留快照
+- [x] 60 秒預設更新、自訂頻率、暫停、錯誤保留快照（已由每日 JSON 架構取代，預設 3600 秒）
 - [x] 已確認席次不得超過含暫居席次的回歸測試（本地 Red → Green）
 - [x] UI 整合版 f5af4390：CI 單元測試 21/21、正式建置成功、Playwright 130 通過／8 條件式略過，0 失敗（[CI #46172825122](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46172825122)）。
 - [ ] GitHub Pages 設定改為 GitHub Actions 來源，部署 dist
 - [ ] GitHub About metadata（連接器無寫入操作）
 - [ ] 真實外部開票來源連線與解析驗證
-- [ ] 完整且可核對的議員逐人名錄（內建資料仍不完整）
+- [x] 官方 JSON 已涵蓋 221 選區、919 席及 1,493 筆候選人資料（2026-11-29 首次完整收集）
 - [ ] 實際 Safari / iOS 實機驗收
 
 ## 暖黑銅金介面精修
@@ -23,21 +23,13 @@
 - [x] 新增圖表互動、統計一致性、圖面防遮擋及動畫回歸測試
 - [x] 此輪 CI 及模擬裝置瀏覽器截圖驗收（實機另列）。
 
-## 議員即時資料改用中選會（2026-11-28 起 Poliwave 封鎖自動抓取，HTTP 403）
-
-目前議員只顯示內建快照、不發請求；縣市長已改抓中選會。來源：`https://vote.cec.gov.tw/2026-local/zh-TW/`（政府資料開放授權條款第 1 版，需標示出處；無 CORS，須經 relay）。
-
-- [ ] 盤點全部選區：從 `assets/def/tree-compiled.2026-local.min.json` 的 `qbd0` 底下取出 22 縣市各選區節點與選區碼 `y`（全台約 160+ 個），存成內建對照表，不在執行期逐次解析整棵樹
-- [ ] 驗證原住民選區網址：一般選區為 `T1/{縣市碼}{yy}0000000000.html`；平地原住民（`rbd0` 模板）推測為 `T2/…`、山地原住民可能為 `T3/…`，逐一實測確認
-- [ ] relay（`relay/upstreams.ts`、`relay/worker.ts`）與 `vite.config.ts` proxy 加入選區白名單 key（例如 `council-{縣市}-{選區}`），不接受任意網址；快取 60 秒
-- [ ] 解析選區 HTML：表頭「應選人數」「婦女應當選名額」「已送投票所數/總投票所數」；表格欄位 號次／姓名／性別／得票數（含千分位）／得票率%／推薦之政黨
-- [ ] 推算當選：開票階段中選會**沒有當選標記**，依得票排序取前 N 名（N＝應選人數），並套用婦女保障名額（前 N 名女性不足時，以得票最高的女性候選人依序替換最後幾名男性）；同票需標示「待確認」
-- [ ] 僅在該選區已送＝總投票所數時計入「來源標記當選」（mode 2），未開完者計入「暫居當選」（mode 3），維持「已確認 ≤ 暫居」的既有驗證
-- [ ] 加總各選區得出縣市政黨席次，席次總和必須等於 `snapshot.json` 該縣市應選總席次，不符則該縣市保留快照並回報錯誤
-- [ ] 由推算結果產生當選人名錄（縣市、選區、姓名、政黨、票數、得票率、狀態「依得票推算」）
-- [ ] 請求量：每輪最多約 160+ 個請求，採「僅抓選取縣市」或分批輪詢，relay 快取避免每位訪客重複打中選會
-- [ ] 最後公告階段改用中選會正式資料：`AT/…`（當選人統計）與 `_PS.json`（開票前為 404）出現後，以官方當選標記取代推算
-- [ ] 單元測試：選區 HTML 解析、婦女保障名額替換、同票、席次總和不符；e2e：議員更新成功／部分失敗保留快照
+## 議員資料統一中選會
+- [x] 依中選務字第1153150253號公告建立 22 縣市、221 選區（T1/T2/T3）、919 席對照；以固定白名單生成網址。
+- [x] 清除舊議員席次、候選人資料及舊資料源；未取得選區列待確認。
+- [x] 即時依官方選區結果及當選註記更新席次與名錄；名額不符拒絕，失敗保留上次成功官方資料。
+- [x] 每縣市分批最多 6 個請求，全國輪巡；首長及議員更新狀態獨立，保留原本更新設定。
+- [x] 221 個真實 HTML 回應及 919 席官方註記已核對；每日 JSON 架構取代前端 relay。
+- [ ] 最新完整 CI 與實機驗收。
 
 ## Editorial Dashboard UI/UX
 
@@ -81,7 +73,7 @@
 - [x] 新增可搜尋的長選單，支援台／臺等寫法，沿用 Reka UI Combobox；短選單維持原樣。
 - [x] 已定位中選會 8 個公開 T1 選區頁面（臺中第 1、2、3、7、11、12、13 選區及基隆第 1 選區），以固定白名單接入 relay / Vite proxy。
 - [x] 新增官方得票、得票率、原始政黨、官方當選註記及選區可收合明細、全部展開／收合，失敗保留先前成功資料。
-- [ ] 取得並核對全台選區索引與原住民選區網址；未覆蓋縣市不得宣稱已有官方完整資料。
+- [x] 依中選會名額公告建立全台選區與原住民分類；實際結果頁驗證另列。
 - [ ] 真實 HTML 回應、正式 relay 更新及 CI 驗收（未部署）。
 
 ## 數據呈現動效
@@ -121,3 +113,42 @@
 - [ ] 圖示須在 16×16、32×32、48×48 及較大尺寸仍清楚可辨，兼顧明暗瀏覽器背景與手機書籤；避免細碎文字與過多細節。
 - [ ] 正式設計驗收後替換共用 SVG，僅在確有相容性需求時由同一設計產生其他格式，不重複維護圖案；檢查 GitHub Pages 子路徑與五個 hash 路由。
 - [ ] 驗證 Chromium、WebKit、Firefox 與 iOS／Android 實機圖示，確認最新 CI 通過。
+
+- [x] 總覽桌面雙欄等高，右側詳情填滿剩餘空間；加入跨裝置測試。
+- [x] 一般與搜尋式下拉選單共用深琥珀棕 hover 和鍵盤高亮，保留選取勾選標記。
+- [ ] 最新完整 CI 及實機視覺驗收。
+
+## 響應式橫向捲動提示
+
+- [x] 共用 Table 顯示實際可捲動方向、文字提示及 44px 操作目標；覆蓋議員名錄、縣市詳細席次表，保留原生捲動與鍵盤。
+- [x] 新增窄視窗、寬視窗、切換尺寸、首尾狀態與兩頁共用元件 E2E 測試。
+- [ ] 最新 CI 及真實 iOS／Android 手勢驗收。
+
+- [x] 地圖與總覽候選人預覽，各政黨／待確認篩選、共用候選人列、延遲載入與請求去重；新增跨裝置回歸測試。
+- [ ] 最新 CI、正式中選會 relay 與實機視覺驗收。
+
+- [x] 全站共用當選姓名徽章與最高票／領先區別；保留中選會首長當選註記及議員原始狀態碼。
+- [ ] 最新完整 CI、手機實機與實際中選會當選註記驗收。
+
+- [x] 明確點選與展開候選人適時 reveal 到新內容；縣市選擇導向詳情標題，保留 RWD 與 reduced motion。新增 viewport 回歸驗證。
+- [ ] 最新完整 CI 與真實手機捲動驗收。
+
+## Daily snapshot and performance release review
+
+- [x] Centralized source configuration and collected all 243 official result pages; preserved verified data in public/data/cec.json.
+- [x] Reuse unchanged district results, batch directory updates, defer map geometry and paginate candidate rows.
+- [x] Validate published snapshot records before mutating application state.
+- [ ] Recollect mayor results with the explicit official elected-marker parser and verify the new snapshot.
+- [ ] Latest full CI and production deployment verification.
+- [ ] Physical device review and measured performance benchmark.
+
+## Election-day live mode and optional traffic metrics
+
+- [x] Implement election-day-only Cloudflare cron, a single SQLite Durable Object, bounded batches, shared cache, request deduplication, rate limiting, persisted circuit breaker and stale fallback.
+- [x] Browser selects live or daily mode by Taiwan local date; merges valid records by observation timestamp and falls back to GitHub/local data.
+- [x] Implement optional anonymous traffic heartbeat, server-only Firestore counters, App Check enforcement, denied client writes and responsive metrics UI.
+- [ ] Deploy the new Worker with Wrangler >=4.36 after the compatible website rollout; verify cron, bindings, migration, CORS, quota and actual CEC live updates. Keep the existing Worker until rollout is coordinated; old /api/source endpoint is not exposed by the new deployment.
+- [ ] Load-test distributed cache, per-IP rate limits, free-plan request/duration budgets, full council rotation and live-to-daily rollover; adjust batch sizes only within verified platform and CEC limits.
+- [ ] Confirm separate Firebase project, billing budget, privacy notice, anonymous authentication, reCAPTCHA/App Check site registration, Firestore TTL and public web configuration. Do not reuse Skyline Rush production credentials. Install functions dependencies and commit lockfile, run Firebase emulator security/transaction tests, deploy only after approval. Set VITE_TRAFFIC_* repository variables after deployment.
+- [ ] Measure traffic write/read costs under load, verify online count approximation and deduplication across tabs, consider scheduled aggregate/sharded counters if contention is observed.
+- [ ] Verify full latest CI, physical devices and coordinated release/deployment.

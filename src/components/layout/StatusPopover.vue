@@ -29,13 +29,13 @@ const toggle=()=>store.setIntervalSeconds(store.interval?0:store.resumeInterval)
     <!-- Reka hard-wires aria-labelledby to the trigger (the changing status text) and wins over any attr, so drop it and let the fixed aria-label name the dialog. -->
     <PopoverContent :aria-label="t('popover.title')" align="end" :collision-padding="16" class="atlas-status-content w-80 max-w-[calc(100vw-32px)] gap-3 text-sm" @open-auto-focus="unlabel">
       <div class="grid gap-3">
-        <p class="font-semibold">{{ schedule }}<small class="ml-2 font-normal text-muted-foreground">{{ store.interval===60?'':t('popover.defaultHint') }}</small></p>
+        <p class="font-semibold">{{ schedule }}<small class="ml-2 font-normal text-muted-foreground">{{ store.interval===store.defaultInterval?'':t(store.liveMode?'popover.liveDefaultHint':'popover.defaultHint') }}</small></p>
         <dl class="grid gap-1.5">
           <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.lastSuccess') }}</dt><dd class="min-w-0 text-right tabular-nums">{{ store.mayorLast??t('status.neverUpdated') }}</dd></div>
           <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.next') }}</dt><dd class="tabular-nums"><Countdown /></dd></div>
           <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.mayor') }}</dt><dd class="text-right tabular-nums">{{ store.mayorOk===null?t('popover.mayorNever'):t('popover.mayorOk',{ok:store.mayorOk,total:store.counties.length}) }}</dd></div>
           <p class="text-xs text-destructive empty:hidden">{{ store.mayorFail }}</p>
-          <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.council') }}</dt><dd class="text-right">{{ t('popover.councilPaused') }}</dd></div>
+          <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.council') }}</dt><dd class="text-right">{{ t('council.coverage',{received:store.councilReceived,total:store.districtCount,complete:store.councilComplete}) }}<span v-if="store.councilFailures" class="block">{{ t('council.failed',{n:store.councilFailures}) }}</span></dd></div>
         </dl>
         <p class="text-xs text-muted-foreground">{{ t('popover.silent') }}</p>
         <div class="flex gap-2">

@@ -24,6 +24,8 @@
   --input: #51443f;
   --ring: #f3c59b;
   --track: #42363a;
+  --select-hover: #4b3e24;
+  --select-hover-foreground: #fff3d2;
   --chart-grid: #55454a;
   --font-data: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", "Noto Sans TC", monospace;
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -139,9 +141,6 @@
 @media (min-width: 1024px) {
   .atlas-overview { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
 }
-@media (min-width: 1024px) and (max-height: 650px) {
-  .atlas-overview > .atlas-map { position: static; }
-}
 @media (prefers-reduced-motion: reduce) {
   .donut-segment.emphasized, .trend-marker.trend-inspecting { animation: none; }
   .donut-value, .series-row { transition: none; }
@@ -241,3 +240,69 @@ html[data-data-motion="off"] .donut-segment { transition:none; }
 /* Shared readable prose, including long CJK strings on narrow displays. */
 .atlas-reading-text { max-width: 68ch; line-height: 1.85; overflow-wrap: anywhere; text-wrap: pretty; }
 .atlas-monitor-note { overflow-wrap: anywhere; }
+
+/* Select and searchable Combobox share the same neutral amber highlight. */
+[data-slot="select-item"]:not([data-disabled]):is(:focus, [data-highlighted]) {
+  background-color: var(--select-hover);
+  color: var(--select-hover-foreground);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-slot="select-item"]:not([data-disabled]):hover,
+  [data-slot="select-trigger"]:not(:disabled):not([data-disabled]):hover {
+    background-color: var(--select-hover);
+    color: var(--select-hover-foreground);
+  }
+}
+[data-slot="select-item"][data-state="checked"]:not(:is(:focus, [data-highlighted], :hover)) {
+  color: var(--primary);
+}
+
+/* Discoverable horizontal scrolling: actual overflow only, never a page-wide scrollbar. */
+.atlas-table-hint { background: var(--background); }
+.atlas-table-scroll-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--primary);
+  border-radius: .375rem;
+}
+.atlas-table-scroll-button:not(:disabled):is(:hover, :focus-visible) {
+  background: var(--select-hover);
+  color: var(--select-hover-foreground);
+}
+.atlas-table-scroll-button:disabled { opacity: .32; }
+.atlas-table-scroll-button:focus-visible { outline-offset: -2px; }
+.atlas-table-scroll-edge {
+  position: absolute;
+  inset-block: 0;
+  width: 14px;
+  pointer-events: none;
+}
+.atlas-table-scroll-edge-left { left: 0; background: linear-gradient(to right, color-mix(in srgb, var(--background) 86%, transparent), transparent); }
+.atlas-table-scroll-edge-right { right: 0; background: linear-gradient(to left, color-mix(in srgb, var(--background) 86%, transparent), transparent); }
+
+/* County candidate previews: stable geography, clear interactive party tiles, shared data motion. */
+.atlas-inspector-tile { transition: border-color 160ms var(--ease), background-color 160ms var(--ease); }
+.atlas-inspector-tile.atlas-inspector-active { border-color: var(--primary); background: var(--select-hover); }
+.atlas-inspector-tile:focus-visible { outline-offset: 2px; }
+@keyframes atlas-preview-enter { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes atlas-preview-pulse { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: no-preference) {
+ html[data-data-motion="on"] .atlas-preview-enter { animation: atlas-preview-enter 220ms var(--ease) both; }
+ html[data-data-motion="on"] .atlas-preview-skeleton { animation: atlas-preview-pulse 1.2s ease-in-out infinite; }
+}
+html[data-data-motion="off"] .atlas-inspector-tile { transition: none; }
+
+/* Candidate result is semantic, not a party color; badges stay attached to the name even on narrow tables. */
+.atlas-candidate-name { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; max-width: 100%; vertical-align: middle; line-height: 1.35; }
+.atlas-candidate-name > strong { min-width: 0; overflow-wrap: anywhere; font-weight: inherit; }
+.atlas-candidate-name[data-elected="true"] > strong { color: #f6d99a; font-weight: 700; }
+.atlas-result-badge { display: inline-flex; align-items: center; flex-shrink: 0; gap: .25rem; border: 1px solid var(--input); border-radius: .375rem; padding: .15rem .4rem; font-family: var(--font-sans); font-size: .75rem; font-weight: 650; line-height: 1.35; white-space: nowrap; color: var(--muted-foreground); }
+.atlas-result-badge.atlas-result-elected { color: #211b10; background: #f0cc83; border-color: #f0cc83; }
+
+/* Scroll only in response to explicit user actions. Reserve room for sticky header and mobile nav. */
+.atlas-scroll-target { scroll-margin-block-start: 5rem; scroll-margin-block-end: calc(5rem + env(safe-area-inset-bottom)); }
+@media (min-width: 768px), (orientation: landscape) and (max-height: 480px) {
+ .atlas-scroll-target { scroll-margin-block-end: 1rem; }
+}

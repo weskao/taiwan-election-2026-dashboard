@@ -1,0 +1,65 @@
+import type {CecSnapshot} from '../services/cecSnapshot'
+
+const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v)
+const integer=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0
+const rate=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100
+const date=(v:unknown)=>typeof v==='string'&&Number.isFinite(Date.parse(v))
+const name=(v:unknown)=>typeof v==='string'&&v.length>0
+const party=(v:unknown)=>integer(v)&&v<=3
+const statuses=new Set(['elected','reserved','pending','notElected','tie','displaced','belowMinimum'])
+const validMayor=(v:unknown)=>Array.isArray(v)&&(v.length===9||v.length===10)&&name(v[0])&&party(v[1])&&integer(v[2])&&rate(v[3])&&name(v[4])&&party(v[5])&&integer(v[6])&&rate(v[7])&&(v[8]===0||v[8]===1)&&(v.length===9||v[8]===1&&v[9]===1)
+function validCouncil(v:unknown){
+ if(!object(v)||!integer(v.seats)||v.seats===0||!integer(v.sent)||!integer(v.total)||v.total===0||v.sent>v.total||typeof v.marked!=='boolean'||!Array.isArray(v.people)||!v.people.length)return false
+ const numbers=new Set<number>()
+ let elected=0
+ for(const p of v.people){
+  if(!object(p)||!integer(p.number)||p.number===0||numbers.has(p.number)||!name(p.name)||!party(p.party)||typeof p.partyLabel!=='string'||!integer(p.votes)||!rate(p.rate)||typeof p.status!=='string'||!statuses.has(p.status))return false
+  numbers.add(p.number)
+  if(p.status==='elected'||p.status==='reserved')elected++
+ }
+ return elected<=v.seats
+}
+function observations(v:unknown,validate:(v:unknown)=>boolean){
+ return object(v)&&Object.values(v).every(x=>object(x)&&date(x.collectedAt)&&validate(x.result))
+}
+export function validateSnapshot(value:unknown):CecSnapshot{
+ if(!object(value)||value.schemaVersion!==1||!(value.collectedAt===null||date(value.collectedAt))||
+ !observations(value.mayors,validMayor)||!observations(value.council,validCouncil)||
+ !Array.isArray(value.failedKeys)||!value.failedKeys.every(x=>typeof x==='string')||
+ !Array.isArray(value.history)||!value.history.every(x=>object(x)&&integer(x.t)&&Array.isArray(x.v)&&x.v.length===5&&x.v.every(integer)))throw Error('error.snapshot')
+ return value as unknown as CecSnapshot
+}
+
+export function newestValidSnapshot(candidates:readonly unknown[]):CecSnapshot|undefined{
+ let best:CecSnapshot|undefined
+ for(const candidate of candidates){
+  try{
+   const valid=validateSnapshot(candidate)
+   if(!best||Date.parse(valid.collectedAt??'1970-01-01')>Date.parse(best.collectedAt??'1970-01-01'))best=valid
+  }catch{/* Ignore corrupt fallback candidates. */}
+ }
+ return best
+}
+
+/** Combine observations by their own timestamps, not the newest partial round. */
+export function mergeValidSnapshots(candidates:readonly unknown[]):CecSnapshot|undefined{
+ const latest=newestValidSnapshot(candidates)
+ if(!latest)return
+ const merged:CecSnapshot={...latest,mayors:{},council:{},history:[]}
+ const history=new Map<number,{t:number;v:number[]}>()
+ for(const candidate of candidates){
+  let valid:CecSnapshot
+  try{valid=validateSnapshot(candidate)}catch{continue}
+  for(const [key,record] of Object.entries(valid.mayors)){
+   const previous=merged.mayors[key]
+   if(!previous||Date.parse(record.collectedAt)>Date.parse(previous.collectedAt))merged.mayors[key]=record
+  }
+  for(const [key,record] of Object.entries(valid.council)){
+   const previous=merged.council[key]
+   if(!previous||Date.parse(record.collectedAt)>Date.parse(previous.collectedAt))merged.council[key]=record
+  }
+  for(const item of valid.history)if(!history.has(item.t))history.set(item.t,item)
+ }
+ merged.history=[...history.values()].sort((a,b)=>a.t-b.t).slice(-120)
+ return merged
+}

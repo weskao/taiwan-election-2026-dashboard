@@ -1,15 +1,21 @@
 <script setup lang="ts">
-import {onMounted,watchEffect} from 'vue'
+import {onMounted,watch,watchEffect} from 'vue'
+import {useRoute} from 'vue-router'
 // Named import: only the version string is bundled, not the rest of package.json.
 import {version} from '../package.json'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import MonitorBar from '@/components/layout/MonitorBar.vue'
+import TrafficMetrics from '@/components/layout/TrafficMetrics.vue'
 import {useElectionStore} from '@/stores/election'
 import {t} from '@/i18n'
 import {useDisplayStore} from '@/stores/display'
 const store=useElectionStore(),display=useDisplayStore()
 watchEffect(()=>{document.documentElement.dataset.dataMotion=display.effectiveMotion?'on':'off'})
-onMounted(store.start)
+const route=useRoute()
+onMounted(()=>{
+ store.start()
+ watch(()=>route.path,path=>{if(['/overview','/mayor','/council'].includes(path))store.ensureMap()},{immediate:true})
+})
 </script>
 
 <template>
@@ -20,7 +26,8 @@ onMounted(store.start)
     <RouterView />
 
     <MonitorBar class="mt-6" />
-    <footer class="mt-6 flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1 text-center text-xs text-muted-foreground">
+    <TrafficMetrics class="mt-6" />
+    <footer class="mt-3 flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1 text-center text-xs text-muted-foreground">
       <span>{{ t('app.footer') }}</span>
       <span data-testid="app-version" class="shrink-0 whitespace-nowrap tabular-nums" :aria-label="t('app.versionLabel',{version})">{{ t('app.version',{version}) }}</span>
     </footer>

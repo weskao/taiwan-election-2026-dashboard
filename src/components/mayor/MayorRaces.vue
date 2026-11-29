@@ -6,7 +6,7 @@ import {partyFilterOptions} from '@/domain/parties'
 import CandidateVoteRow from '@/components/charts/CandidateVoteRow.vue'
 import {t} from '@/i18n'
 import {fmt,mayorStatus} from '@/domain/format'
-import type {Mayor} from '@/domain/model'
+import {mayorCandidateResult,type Mayor} from '@/domain/model'
 const props=defineProps<{mayors:Mayor[];counties:string[]}>()
 const filter=ref('all'),sort=ref('region')
 const sortOptions=computed(()=>[['region',t('sort.region')],['margin',t('sort.margin')],['rate',t('sort.rateTop')]] as const)
@@ -14,7 +14,7 @@ const partyOptions=computed(()=>partyFilterOptions())
 const races=computed(()=>props.mayors.map((m,i)=>({m,i}))
  .filter(x=>filter.value==='all'||x.m[1]===+filter.value||x.m[5]===+filter.value)
  .sort((a,b)=>sort.value==='margin'?(a.m[2]-a.m[6])-(b.m[2]-b.m[6]):sort.value==='rate'?b.m[3]-a.m[3]:0))
-const candidates=(m:Mayor)=>[{name:m[0],party:m[1],votes:m[2],rate:m[3]},{name:m[4],party:m[5],votes:m[6],rate:m[7]}]
+const candidates=(m:Mayor)=>[{name:m[0],party:m[1],votes:m[2],rate:m[3],result:mayorCandidateResult(m)},{name:m[4],party:m[5],votes:m[6],rate:m[7]}]
 </script>
 
 <template>

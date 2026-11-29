@@ -7,6 +7,7 @@ import AppSelect from '@/components/common/AppSelect.vue'
 import LensToggle from '@/components/common/LensToggle.vue'
 import TaiwanMap from '@/components/map/TaiwanMap.vue'
 import CountySections from '@/components/county/CountySections.vue'
+import CouncilCandidatePreview from '@/components/council/CouncilCandidatePreview.vue'
 import NationalSummary from '@/components/overview/NationalSummary.vue'
 import {isLens,majorityParty,seatCounts,type Lens} from '@/domain/model'
 import {metricKeys,metricValue,metricColor,type Metric} from '@/domain/mapMetrics'
@@ -36,14 +37,14 @@ const countyOptions=computed(()=>[['none',t('overview.chooseCounty')] as const,.
 watch(()=>route.query.lens,q=>{if(isLens(q))store.lens=q;else router.replace({query:{...route.query,lens:store.lens}})},{immediate:true})
 watch(()=>store.lens,l=>{if(route.query.lens!==l)router.replace({query:{...route.query,lens:l}})})
 function select(i:number){picked.value=i;store.selected=i}
-function selectFromList(value:string){hover.value=null;if(value==='none')picked.value=null;else select(Number(value))}
+async function selectFromList(value:string){hover.value=null;if(value==='none'){picked.value=null;return}select(Number(value));await nextTick();reveal(detail()?.querySelector<HTMLElement>('[data-inspector-heading]')??null,false)}
 // Page-level lens switch reveals the detail card without stealing focus from the toggle.
 async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTick();reveal(detail(),false)}}
 </script>
 
 <template>
-  <div class="atlas-overview grid gap-5 lg:items-start">
-    <Card class="atlas-map min-w-0 gap-3 p-4 md:p-5 lg:sticky lg:top-20">
+  <div class="atlas-overview grid gap-5 lg:items-stretch">
+    <Card class="atlas-map min-w-0 gap-3 p-4 md:p-5">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 class="font-serif text-2xl leading-tight tracking-tight md:text-3xl">{{ t('map.title.prefix') }}<span class="text-primary">{{ t('map.title.accent') }}</span><sup class="ml-1 text-sm text-muted-foreground tabular-nums">{{ t('app.year') }}</sup></h1>
@@ -66,24 +67,25 @@ async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTi
       </div>
     </Card>
 
-    <div class="grid min-w-0 content-start gap-5">
+    <div class="atlas-overview-stats grid min-w-0 content-start gap-5 lg:grid-rows-[auto_auto_1fr]">
       <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end lg:hidden">
         <LensToggle :model-value="store.lens" @update:model-value="setLens" />
         <AppSelect v-model="colorBy" :caption="t('overview.colorBy')" :label="t('overview.colorBy')" :options="colorOptions" />
       </div>
       <NationalSummary />
       <div class="hidden lg:block"><LensToggle :model-value="store.lens" @update:model-value="setLens" /></div>
-      <Card data-county-detail class="atlas-statistics scroll-mt-20 scroll-mb-24 gap-3 p-4 md:scroll-mb-4 md:p-5">
+      <Card data-county-detail class="atlas-statistics min-w-0 scroll-mt-20 scroll-mb-24 gap-3 p-4 md:scroll-mb-4 md:p-5">
         <AppSelect :model-value="picked===null?'none':String(picked)" :label="t('county.select')" :caption="t('county.select')" :options="countyOptions" @update:model-value="selectFromList" />
         <template v-if="shown!==null">
           <div class="flex items-baseline justify-between gap-2">
-            <h2 data-inspector-heading tabindex="-1" class="font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ store.counties[shown] }}</h2>
+            <h2 data-inspector-heading tabindex="-1" class="atlas-scroll-target font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ store.counties[shown] }}</h2>
             <small class="text-xs text-muted-foreground">{{ hover!==null&&hover!==picked?t('map.preview'):t('map.selected') }}</small>
           </div>
           <!-- Remount only on explicit selection, not hover or background refresh. -->
           <CountySections :key="picked ?? 'none'" :index="shown" :lens="store.lens" />
+          <CouncilCandidatePreview v-if="store.lens!=='mayor'" :index="shown" :seats="seatCounts(store.data.rows[shown],store.mode)" :preview="hover!==null" load-on-mount />
         </template>
-        <div v-else class="grid justify-items-center gap-2 py-6 text-center text-sm text-muted-foreground">
+        <div v-else class="grid justify-items-center gap-2 py-6 text-center text-sm text-muted-foreground lg:flex-1 lg:content-center">
           <MousePointerClick class="size-6 text-primary" aria-hidden="true" />
           <p data-inspector-heading tabindex="-1" class="outline-none">{{ t('overview.empty') }}</p>
         </div>

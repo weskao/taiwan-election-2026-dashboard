@@ -3,7 +3,7 @@ import CountUp from '@/components/common/CountUp.vue'
 import {computed,useId} from 'vue'
 import {Badge} from '@/components/ui/badge'
 import CandidateVoteRow from '@/components/charts/CandidateVoteRow.vue'
-import {majorityParty,seatCounts,type Lens} from '@/domain/model'
+import {majorityParty,seatCounts,mayorCandidateResult,type Lens} from '@/domain/model'
 import {PARTY_COLORS,partyName,partyShort} from '@/domain/parties'
 import {t} from '@/i18n'
 import {I18nT} from 'vue-i18n'
@@ -21,7 +21,7 @@ const current=computed(()=>store.mode===2?confirmed.value:projected.value)
 const top=computed(()=>majorityParty(current.value))
 const majority=computed(()=>Math.floor(row.value[1]/2)+1)
 const m=computed(()=>store.data.mayors[props.index])
-const candidates=computed(()=>[{name:m.value[0],party:m.value[1],votes:m.value[2],rate:m.value[3]},{name:m.value[4],party:m.value[5],votes:m.value[6],rate:m.value[7]}])
+const candidates=computed(()=>[{name:m.value[0],party:m.value[1],votes:m.value[2],rate:m.value[3],result:mayorCandidateResult(m.value)},{name:m.value[4],party:m.value[5],votes:m.value[6],rate:m.value[7]}])
 const showCouncil=computed(()=>props.lens!=='mayor'),showMayor=computed(()=>props.lens!=='council')
 const expanded=computed(()=>!props.mini&&props.lens!=='all')
 </script>
@@ -62,7 +62,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
         <h4 :id="id+'-c'" class="text-sm font-semibold">{{ t('section.council') }}</h4>
         <I18nT keypath="section.seatsLine" tag="small" class="text-xs text-muted-foreground"><template #n><b class="text-foreground"><CountUp :value="row[1]" /></b></template><template #majority><CountUp :value="majority" /></template></I18nT>
       </div>
-      <!-- Solid = 來源標記當選, faded = 暫居當選／領先, track = 待確認. -->
+      <!-- Solid = 官方當選註記；未取得或未註記席次保留在待確認。 -->
       <div class="relative flex h-3 overflow-hidden rounded-full bg-track" role="img" :aria-label="t('section.aria',{list:projected.slice(0,4).map((n,i)=>t('section.ariaItem',{party:partyName(i),confirmed:confirmed[i],projected:n})).join(t('section.ariaSeparator'))})">
         <template v-for="i in [0,1,2,3]" :key="i">
           <span class="atlas-bar-fill" :style="{width:pct(confirmed[i],row[1]),background:PARTY_COLORS[i]}" />
