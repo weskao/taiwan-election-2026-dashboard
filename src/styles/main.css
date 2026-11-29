@@ -117,6 +117,19 @@
 .atlas-statistics { border-top-color: var(--primary); }
 .atlas-section-title { font-size: .875rem; font-weight: 650; color: var(--foreground); line-height: 1.4; }
 .atlas-map { border: 1px solid var(--border); border-radius: 1rem; background: radial-gradient(ellipse at 50% 35%, #30232a 0%, var(--background) 75%); }
+/* Shared segmented control: persistent selected fill, stable check space, no touch hover. */
+.atlas-toggle-item { background-color: transparent; color: var(--muted-foreground); touch-action: manipulation; }
+.atlas-toggle-item .atlas-lens-check { visibility: hidden; }
+.atlas-toggle-item[data-state="on"] { background-color: var(--primary); color: var(--primary-foreground); }
+.atlas-toggle-item[data-state="on"] .atlas-lens-check { visibility: visible; }
+@media (hover: hover) and (pointer: fine) {
+ .atlas-toggle-item:not([data-state="on"]):not(:disabled):hover { background-color: var(--select-hover); color: var(--select-hover-foreground); }
+}
+.atlas-toggle-item:not([data-state="on"]):not(:disabled):active { background-color: var(--select-hover); color: var(--select-hover-foreground); }
+@media (prefers-reduced-motion: no-preference) {
+ .atlas-toggle-item { transition: background-color 120ms var(--ease), color 120ms var(--ease); }
+}
+html[data-data-motion="off"] .atlas-toggle-item { transition: none; }
 .atlas-national-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; min-width: 0; }
 .atlas-kpi { font-size: clamp(2.5rem, 4.5vw, 3.75rem); letter-spacing: -.045em; }
 .count, .tabular-nums { font-family: var(--font-data); font-variant-numeric: tabular-nums slashed-zero; }
@@ -318,7 +331,7 @@ html[data-data-motion="off"] .atlas-inspector-tile { transition: none; }
 
 /* Scroll only in response to explicit user actions. Reserve room for sticky header and mobile nav. */
 .atlas-scroll-target { scroll-margin-block-start: 5rem; scroll-margin-block-end: calc(5rem + env(safe-area-inset-bottom)); }
-@media (min-width: 768px), (orientation: landscape) and (max-height: 480px) {
+@media (min-width: 768px), (min-width: 640px) and (max-height: 500px) {
  .atlas-scroll-target { scroll-margin-block-end: 1rem; }
 }
 

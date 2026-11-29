@@ -39,8 +39,15 @@ watch(()=>route.query.lens,q=>{if(isLens(q))store.lens=q;else router.replace({qu
 watch(()=>store.lens,l=>{if(route.query.lens!==l)router.replace({query:{...route.query,lens:l}})})
 function select(i:number){picked.value=i;store.selected=i}
 async function selectFromList(value:string){hover.value=null;if(value==='none'){picked.value=null;return}select(Number(value));await nextTick();reveal(detail()?.querySelector<HTMLElement>('[data-inspector-heading]')??null,false)}
-// Page-level lens switch reveals the detail card without stealing focus from the toggle.
-async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTick();reveal(detail()?.querySelector<HTMLElement>('[data-inspector-heading]')??null,false)}}
+// Reveal the relevant heading only when needed; keep focus on the segmented control.
+async function setLens(l:Lens){
+  store.lens=l
+  await nextTick()
+  const target=picked.value!==null
+    ? detail()?.querySelector<HTMLElement>('[data-inspector-heading]')
+    : document.querySelector<HTMLElement>('[data-testid="overview-national"] > :not([style*="display: none"]) [data-summary-heading]')
+  if(target)reveal(target,false)
+}
 </script>
 
 <template>
@@ -69,11 +76,8 @@ async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTi
     </Card>
 
     <div class="atlas-overview-stats grid min-w-0 content-start gap-5 lg:grid-rows-[auto_auto_1fr]">
-      <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end lg:hidden">
-        <LensToggle :model-value="store.lens" @update:model-value="setLens" />
-      </div>
-      <NationalSummary />
-      <div class="hidden lg:block"><LensToggle :model-value="store.lens" @update:model-value="setLens" /></div>
+      <LensToggle :model-value="store.lens" @update:model-value="setLens" />
+      <NationalSummary :lens="store.lens" />
       <Card data-county-detail class="atlas-statistics min-w-0 scroll-mt-20 scroll-mb-24 gap-3 p-4 md:scroll-mb-4 md:p-5">
         <AppSelect :model-value="picked===null?'none':String(picked)" :label="t('county.select')" :caption="t('county.select')" :options="countyOptions" @update:model-value="selectFromList" />
         <template v-if="shown!==null">

@@ -396,3 +396,10 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Suppress native rectangular SVG outlines and tap highlights in the shared seat donut; retain arc emphasis, pointer and keyboard selection, ARIA and party colours.
 - [x] Add a source contract and real painted-arc hover/click/tap/keyboard regressions for overview and council, including both landscape smoke projects.
 - [ ] Verify the latest browser matrix and physical-device visual appearance.
+
+## Mobile and desktop lens feedback
+
+- [x] Use one shared page-level segmented lens, a persistent checked selected state and fine-pointer-only hover.
+- [x] Filter visible national summaries and county details consistently without changing map coloring or data sources.
+- [x] Reuse the shared reveal helper for the relevant heading and preserve keyboard focus; align scroll margins with actual navigation breakpoints.
+- [ ] Verify regression tests, production build, first-tap and unobscured scroll targets across device projects and full exact-HEAD CI; verify physical devices separately.

@@ -15,7 +15,7 @@ const forwarded = useForwardProps(delegatedProps)
     v-slot="slotProps"
     data-slot="toggle-group-item"
     v-bind="forwarded"
-    :class="cn('inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground', props.class)"
+    :class="cn('atlas-toggle-item inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-full px-1.5 text-center text-sm font-semibold leading-tight disabled:opacity-50 sm:px-3', props.class)"
   >
     <slot v-bind="slotProps" />
   </ToggleGroupItem>

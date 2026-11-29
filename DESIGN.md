@@ -131,3 +131,5 @@ Vue 3.5、TypeScript、Vite、Pinia、Vue Router（hash 路由）、Tailwind CSS
 - The year-free illustrated app mark can use decorative multicolor artwork for the map, ballot and analytics. These hues and illustrative map divisions are not official election data or party encodings. The dashboard retains its existing warm theme, semantic controls and real party colors. Reuse the same 192px asset at 32 CSS px in the header; do not maintain separate density copies of identical artwork.
 
 - 新介面須同時考量中英文長度、320px 手機、橫向、平板與桌面，遵循 [.claude/rules/i18n-ui-ux.md](.claude/rules/i18n-ui-ux.md)。
+
+- 資料視角使用單一共用分段控制，總覽在全國摘要之前呈現。選中項目有銅金實色、深色文字及勾選圖示；未選項目保留等寬、44px 以上點擊高度，僅精確指標可 hover，觸控首次點擊立即更新。全部顯示雙摘要；縣市長／議員只顯示對應摘要及縣市詳情，不變更地圖著色設定。主動切換且標題未在可用視窗時，透過共用 reveal 捲至已選縣市或目前全國摘要標題，保留控制焦點；浮動卡及手機面板維持固定框架。
