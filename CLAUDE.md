@@ -104,6 +104,6 @@
 
 - Keep locale key and interpolation parity; use a persistent system/Chinese/English UI preference independent of installation labels. Test every route in both languages on compact, landscape, tablet and desktop layouts. Never truncate essential navigation labels or numeric data.
 
-- Regenerate README screenshots, animated demos and OG images from the real production build with `make media-capture`; do not fabricate data or keep stale public-facing brand media. Capture both supported UI locales for screenshots. Media-only CI writes must be scoped to the authorized feature branch, use fast-forward pushes, and never deploy.
+- Regenerate README screenshots, animated demos and OG images from the real production build with `make media-capture`; do not fabricate data or keep stale public-facing brand media. Capture both supported UI locales for screenshots. Media-only CI writes must be scoped to the explicitly authorized source branch (develop or the brand feature branch), use fast-forward pushes, skip stale revisions, and never deploy.
 
 - Follow [.claude/rules/i18n-ui-ux.md](.claude/rules/i18n-ui-ux.md) for mandatory localization, responsive UI/UX and TDD acceptance on all future UI changes.

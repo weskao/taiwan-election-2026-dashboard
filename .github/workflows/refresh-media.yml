@@ -1,21 +1,21 @@
 name: Refresh Election Watch media
 on:
   push:
-    branches: ['feature/app-name-i18n']
+    branches: [develop]
     paths:
       - 'scripts/capture-media.mjs'
       - '.github/workflows/refresh-media.yml'
-      - 'src/**'
-      - 'index.html'
+      - 'assets/branding/master.webp'
+      - 'public/icon-192.webp'
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: election-watch-media
+  group: election-watch-media-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   capture:
-    if: github.ref == 'refs/heads/feature/app-name-i18n'
+    if: github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/feature/app-name-i18n'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -39,15 +39,16 @@ jobs:
             docs/screenshots/
             docs/videos/
             public/og-image.png
-      - name: Commit refreshed media to the same feature branch
+      - name: Commit refreshed media to the authorized source branch
         shell: bash
         run: |
           set -euo pipefail
-          branch=feature/app-name-i18n
+          branch="$GITHUB_REF_NAME"
+          case "$branch" in develop|feature/app-name-i18n) ;; *) exit 1 ;; esac
           git fetch origin "$branch"
           if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
-            echo "Branch changed; refusing to overwrite a newer revision."
-            exit 1
+            echo "Branch changed; skipping stale media rather than overwriting a newer revision."
+            exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
