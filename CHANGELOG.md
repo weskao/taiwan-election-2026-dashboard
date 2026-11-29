@@ -1,3 +1,17 @@
+## [0.4.1] - 2026-11-29
+
+### 🚀 Features
+
+- **release:** Back-merge verified main release to develop
+
+### 🐛 Bug Fixes
+
+- **release:** Deploy Pages and verify the live version on every release
+- **release:** Match minified version quoting when verifying the live site
+
+### 🧪 Testing
+
+- Require post-deployment develop synchronization and safe git merge behavior
 ## [0.4.0] - 2026-11-29
 
 ### 🚀 Features
