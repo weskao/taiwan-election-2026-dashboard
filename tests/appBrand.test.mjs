@@ -37,3 +37,10 @@ test('static sharing metadata and legacy redirect use the current brand',()=>{
  assert.match(read('index.html'),/<title>選舉觀測站<\/title>/)
  assert.match(read('index.html'),/property="og:title" content="選舉觀測站｜台灣選舉資料與分析"/)
 })
+
+test('both locale manifests reference existing canonical icons',()=>{
+ for(const path of ['public/manifest.webmanifest','public/manifest.zh-TW.webmanifest']){
+  const m=JSON.parse(read(path));assert.deepEqual(m.icons.map(i=>i.src),['icon-192.webp','icon-512.webp','icon-maskable-512.png']);
+  for(const icon of m.icons)assert.ok(readFileSync(new URL('../public/'+icon.src,import.meta.url)).length>0)
+ }
+})

@@ -30,6 +30,7 @@ async function overview(page,locale){
  await page.goto(origin+'/#/overview')
  await page.getByTestId('map').waitFor({state:'visible',timeout:30000})
  await page.getByTestId('tab-bar').waitFor({state:'visible'})
+ await page.waitForFunction(()=>{const img=document.querySelector('header img');return img instanceof HTMLImageElement&&img.complete&&img.naturalWidth>0})
  await page.waitForFunction(value=>document.documentElement.lang===value,locale)
  await page.evaluate(()=>document.fonts.ready)
 }
