@@ -1017,3 +1017,41 @@ test('column scale follows the vertical plot and remains readable on every viewp
  await expect(ticks.last()).toHaveText('0')
  expect(await plot.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true)
 })
+
+test('loaded UI keeps chart controls usable, search focus stable and collapsed controls inaccessible',async({page,hasTouch})=>{
+ await page.goto('/#/council')
+ await page.getByTestId('map').locator('path.county').first().waitFor()
+ const plot=page.getByTestId('seat-columns-plot')
+ await plot.scrollIntoViewIfNeeded()
+ for(const control of await plot.getByTestId('seat-column').all()){
+  const b=(await control.boundingBox())!
+  expect(b.width).toBeGreaterThanOrEqual(44)
+  expect(b.height).toBeGreaterThanOrEqual(44)
+ }
+ const nav=page.getByTestId('tab-bar')
+ const activate=async(control:import('@playwright/test').Locator)=>{if(hasTouch)await control.tap();else await control.click()}
+ await activate(nav.getByRole('link',{name:'名錄',exact:true}))
+ await activate(page.locator('#monitor').getByRole('button',{name:'立即更新',exact:true}))
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
+ const search=page.getByRole('textbox',{name:'姓名或選區搜尋'})
+ await search.fill('不存在的姓名ABC')
+ await activate(page.getByRole('button',{name:'清除搜尋',exact:true}))
+ await expect(search).toHaveValue('')
+ await expect(search).toBeFocused()
+ await expect(page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr')).toHaveCount(100)
+ const toggle=page.getByTestId('monitor-advanced-toggle')
+ const region=page.locator('#monitor-advanced-region')
+ await expect(region).toHaveAttribute('inert','')
+ await activate(toggle)
+ await expect(region).not.toHaveAttribute('inert','')
+ await expect(page.locator('#custom')).toBeVisible()
+ await activate(toggle)
+ await expect(region).toHaveAttribute('inert','')
+ await expect(page.locator('#custom')).toHaveCount(0)
+ for(const name of ['總覽','議員','縣市長','名錄','來源']){
+  await activate(nav.getByRole('link',{name,exact:true}))
+  await expect(page.getByRole('heading',{level:1})).toBeVisible()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name).toBe(true)
+  await page.screenshot({path:test.info().outputPath('loaded-'+name+'.png'),animations:'disabled',fullPage:true})
+ }
+})

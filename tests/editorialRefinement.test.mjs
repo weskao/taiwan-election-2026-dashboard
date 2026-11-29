@@ -169,3 +169,11 @@ test('official district and preview expansion share the motion-gated disclosure 
  const css=read('src/styles/main.css')
  assert.match(css,/html\[data-data-motion="off"\][^\n]*\[data-slot="popover-content"\]/)
 })
+
+test('compact chart, search and disclosure preserve usable targets and focus',()=>{
+ assert.match(read('src/components/charts/SeatColumns.vue'),/atlas-seat-columns/)
+ assert.match(read('src/styles/main.css'),/\.atlas-columns[^{]*\{[^}]*repeat\(5,minmax\(44px,1fr\)\)/)
+ assert.match(read('src/views/PeopleView.vue'),/function clearSearch/)
+ assert.match(read('src/components/layout/MonitorBar.vue'),/:inert="!advanced"/)
+ assert.match(read('src/components/layout/MonitorBar.vue'),/aria-controls="monitor-advanced-region"/)
+})

@@ -284,6 +284,7 @@ Initial Red/Green evidence: CI 46269106299 failed the new status/text/map regres
 ### 6. Performance and accessibility
 - [ ] E22 Verify contrast, keyboard/focus, touch target sizes, non-color cues and no overflow at 320px through desktop.
 - [ ] E23 Measure rendering/layout shifts, request counts and bounded list performance on the final build; compare baseline.
+  - [x] CI 46274914904 performance comparison, CPU/layout capture and 150 route transitions each on desktop, Android and iPhone WebKit passed at 5eecacf. One snapshot and one geometry fetch each; Sources DOM stayed at 202. Retained heap rose; do not claim leak-free. Recheck after UI changes and add explicit layout-shift reporting.
 - [ ] E24 Complete full npm test, production build, Playwright matrix and physical iOS/Android visual acceptance; record evidence and remaining blockers before merge.
 
 ## Cross-device UI/UX follow-up (feature/ui-ux-requirements-followup)
@@ -304,8 +305,8 @@ Scope source: https://chatgpt.com/s/t_6b0c2ef41d7081918ead3484c3682008 — full 
 - [x] E03/E04: Avoid repeated official badges and identical counts; use a consistent name/party/rate/votes hierarchy and vote/rate gaps, retain reserved-seat detail and distinct values.
 - [x] E05–E08: Official all/elected/unsuccessful/pending filtering, desktop table and mobile list preference, county/district grouping only for regional sort, clear search, complete filtered CSV, bounded pagination, explicit navigation reveal.
 - [x] E14/E15: Show mayor completion and confirmed council seats with correct separate denominators and pending seats; display usable cached data first, distinguish official source timestamps from checks, preserve refresh controls in an advanced disclosure.
-- [ ] E11–E13/E16: Continuous party bars, linked selection, donut dimming, column scale/ticks/baseline, draggable trend with actual observation dates and details, short navigation underline motion, dropdown selection and clear search, one map tooltip and controls above map.
-- [ ] E17–E19: Reduce redundant borders and notices, unify empty/loading states without shifts, quiet footer/version/traffic metrics, persisted directory/chart view preferences and shared motion.
+- [x] E11–E13/E16: Continuous party bars, linked selection, donut dimming, column scale/ticks/baseline, draggable trend with actual observation dates and details, short navigation underline motion, dropdown selection and clear search, one map tooltip and controls above map.
+- [x] E17–E19: Reduce redundant borders and notices, unify empty/loading states without shifts, quiet footer/version/traffic metrics, persisted directory/chart view preferences and shared motion.
 - [ ] E20–E24: Test every route, data motion/reduced motion, first visible entry, native touch/mouse/keyboard, selection/refresh preservation, 320px to wide desktop, both orientations, safe areas, contrast, overflow, 44px controls, performance traces, complete CI and real-device acceptance.
 
 Implementation wave 1/2/3: source contracts checked Red before production changes and Green afterward for editorial copy, mayor row reuse, regional group headings, separate national ratios, full trend observation time and persisted directory setting. Browser/runtime acceptance remains pending.
@@ -331,3 +332,8 @@ Wave 4: source-contract Red/Green checked for refresh disclosure, chart scale an
 - [x] Stage regression tests for motion-aware district/preview disclosures, keyboard and touch activation, inert collapsed panels, and reduced overlay motion.
 
 - [x] Complete district and extra-candidate disclosure enter/exit using the shared transition, stable ARIA controls, inert collapsed content and batched rendering. Disable shared overlay transitions with data motion off; browser acceptance remains E20–E24.
+
+### Cross-device UX audit follow-up
+- [x] Record passing performance diagnostics at 5eecacf (see docs/performance.md).
+- [x] Stage regression tests for 44px chart controls, clear-search focus, inert collapsed settings and populated five-route screenshots; add focused Android landscape and iPhone WebKit landscape projects.
+- [ ] Implement narrow chart/focus/disclosure fixes and verify expanded device matrix.
