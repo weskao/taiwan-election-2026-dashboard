@@ -113,6 +113,7 @@
 - [x] Implement and locally exercise the renderer with PNG/WebP inputs, repeat generation, staged converter failure protection and minimal native outputs.
 - [x] Generate and commit the actual derived files from the canonical WebP; remove obsolete SVG and redundant PNG/WebP assets (develop dd407d3, generation run #46290040957).
 - [x] Verify generated icon assets, npm test (120 passed, 1 skipped, 0 failed), and production build on develop dd407d3 ([generation and verification](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46290040957)).
+- [ ] Convert the PWA maskable icon and three Android native launcher images to WebP; verify transparency, opacity, localized manifests, size reduction and remove obsolete PNGs. Keep Apple PNGs and ICO.
 - [ ] Confirm the latest full Playwright CI and real-device PWA installation; native app projects do not exist yet.
 
 - [x] 總覽桌面雙欄等高，右側詳情填滿剩餘空間；加入跨裝置測試。
