@@ -109,3 +109,5 @@
 - Follow [.claude/rules/i18n-ui-ux.md](.claude/rules/i18n-ui-ux.md) for mandatory localization, responsive UI/UX and TDD acceptance on all future UI changes.
 
 - Shared segmented filters must show a persistent non-hover selected state (fill plus check), keep 44px targets and stable geometry, and update visible dependent content even before a county is selected. Keep map coloring independent of the overview lens. For an explicit page-level lens switch, reveal only the relevant selected-county or national-summary heading when obscured by fixed chrome; retain toggle focus, honor reduced motion and match scroll margins to actual navigation breakpoints. Never scroll on hover or background updates.
+
+- Size segmented-control padding by the actual container, not viewport width (a desktop floating card can be narrower than a phone). In compact containers, omit decorative checks from layout while preserving the selected fill, accessible pressed state, centered full labels and 44px targets. Test real English and Traditional Chinese controls inside narrow cards and sheets, not only page-level controls.

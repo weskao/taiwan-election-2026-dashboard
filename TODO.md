@@ -403,3 +403,6 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Filter visible national summaries and county details consistently without changing map coloring or data sources.
 - [x] Reuse the shared reveal helper for the relevant heading and preserve keyboard focus; align scroll margins with actual navigation breakpoints.
 - [ ] Verify regression tests, production build, first-tap and unobscured scroll targets across device projects and full exact-HEAD CI; verify physical devices separately.
+
+- [x] Fix English lens padding using the shared container-width rule, keeping 44px targets and hiding the decorative check only in compact containers. Reconstructed Chromium fixture: baseline overflow reproduced at 198px, 60 viewport/container/selection cases passed after change.
+- [ ] Verify the actual English county floating-card and sheet label bounds in the latest full browser CI and on physical devices.

@@ -118,10 +118,16 @@
 .atlas-section-title { font-size: .875rem; font-weight: 650; color: var(--foreground); line-height: 1.4; }
 .atlas-map { border: 1px solid var(--border); border-radius: 1rem; background: radial-gradient(ellipse at 50% 35%, #30232a 0%, var(--background) 75%); }
 /* Shared segmented control: persistent selected fill, stable check space, no touch hover. */
-.atlas-toggle-item { background-color: transparent; color: var(--muted-foreground); touch-action: manipulation; }
+.atlas-lens-toggle { container: lens / inline-size; }
+.atlas-toggle-item { padding-inline: .5rem; background-color: transparent; color: var(--muted-foreground); touch-action: manipulation; }
 .atlas-toggle-item .atlas-lens-check { visibility: hidden; }
 .atlas-toggle-item[data-state="on"] { background-color: var(--primary); color: var(--primary-foreground); }
 .atlas-toggle-item[data-state="on"] .atlas-lens-check { visibility: visible; }
+/* Card width, not viewport width, determines whether a check fits beside the label. */
+@container lens (max-width: 18rem) {
+ .atlas-toggle-item { padding-inline: .25rem; gap: 0; font-size: .8125rem; }
+ .atlas-toggle-item .atlas-lens-check { display: none; }
+}
 @media (hover: hover) and (pointer: fine) {
  .atlas-toggle-item:not([data-state="on"]):not(:disabled):hover { background-color: var(--select-hover); color: var(--select-hover-foreground); }
 }
