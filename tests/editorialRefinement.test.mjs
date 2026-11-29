@@ -26,3 +26,11 @@ test('map has one accessible tooltip implementation and a single color control',
  const overview=read('src/views/OverviewView.vue')
  assert.equal((overview.match(/v-model="colorBy"/g)||[]).length,1)
 })
+
+import {parsePageNumber} from '../src/domain/peopleSearch.ts'
+test('direct page input rejects invalid numbers and accepts any existing page',()=>{
+ for(const value of ['', '0','-1','16','2.5','1e1','abc','Infinity'])assert.equal(parsePageNumber(value,15),null)
+ assert.equal(parsePageNumber(' 8 ',15),8)
+ assert.equal(parsePageNumber('15',15),15)
+ assert.equal(parsePageNumber('1',1),1)
+})

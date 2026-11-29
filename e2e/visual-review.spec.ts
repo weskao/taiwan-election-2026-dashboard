@@ -872,3 +872,18 @@ test('directory supports official status filtering and a responsive view prefere
  await expect(filter.getByRole('button',{name:'全部',exact:true})).toHaveAttribute('aria-pressed','true')
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
 })
+
+test('directory can jump directly to any valid page and resets on search',async({page})=>{
+ await page.goto('/#/people')
+ const field=page.getByRole('spinbutton',{name:'頁碼',exact:true})
+ await expect(field).toBeVisible()
+ await field.fill('8');await field.press('Enter')
+ await expect(page.getByTestId('directory-page-status')).toContainText('第 8 /')
+ await field.fill('0')
+ await expect(page.getByRole('button',{name:'跳頁',exact:true})).toBeDisabled()
+ await field.fill('2');await page.getByRole('button',{name:'跳頁',exact:true}).click()
+ await expect(page.getByTestId('directory-page-status')).toContainText('第 2 /')
+ await page.getByRole('textbox',{name:'姓名或選區搜尋'}).fill('')
+ await page.getByRole('group',{name:'當選狀態'}).getByRole('button',{name:'當選',exact:true}).click()
+ await expect(field).toHaveValue('1')
+})

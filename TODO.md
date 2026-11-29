@@ -255,7 +255,7 @@
 - [ ] E05 Add elected/all/unsuccessful/pending status filtering using original official status codes; align navigation title, count and CSV with filtered data.
 - [ ] E06 Add responsive list/table preference (automatic mobile list and desktop table), preserve all columns, accessible controls, no duplicate DOM and 100-row pagination.
 - [ ] E07 Group long district candidate lists by county/district where appropriate; preserve explicit sort order and official marks.
-- [ ] E08 Improve pagination with page navigation, explicit reveal and filter reset; keep full filtered CSV independent of page size.
+- [ ] E08 Add direct page-number input with Enter/Go, numeric mobile keyboard, validation, previous/next, explicit reveal and filter reset; keep full filtered CSV independent of page size.
 
 ### 3. Chart and map interactions
 - [ ] E09 Avoid competing native SVG title tooltips and custom map previews; preserve accessible names, desktop hover and mobile first tap.
