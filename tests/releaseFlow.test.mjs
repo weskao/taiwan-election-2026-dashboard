@@ -18,3 +18,12 @@ test('make deploy and the release flow share one verified deploy script', () => 
  assert.match(script, /gh run watch .*--exit-status/)
  assert.match(script, /package\.json/, 'compares the live bundle against the package.json version')
 })
+
+test('release syncs the exact released commit only after verified Pages deployment', () => {
+ const lines = read('scripts/release.sh').split('\n')
+ const deploy = lines.findIndex(l => l.includes('/deploy-pages.sh'))
+ const sync = lines.findIndex(l => l.includes('/sync-develop.sh'))
+ assert.ok(deploy >= 0 && sync > deploy)
+ assert.match(lines[sync], /released_sha/)
+ assert.match(read('scripts/deploy-pages.sh'), /--commit "\$sha"/)
+})
