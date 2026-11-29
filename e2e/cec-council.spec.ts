@@ -1,4 +1,4 @@
-import {councilDistricts,cecCodes} from '../relay/upstreams'
+import {councilDistricts,cecCodes} from './fixtures/sources'
 import {parseCecCouncil} from '../src/services/cecMayor'
 import {test,expect} from '@playwright/test'
 test('official council directory expands district details, distinguishes markers and retains results on failure',async({page})=>{

@@ -1,4 +1,4 @@
-import {cecCodes} from '../relay/upstreams'
+import {cecCodes} from './fixtures/sources'
 import {parseCecCouncil,parseCecMayor} from '../src/services/cecMayor'
 import {readFileSync} from 'node:fs'
 const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'))
