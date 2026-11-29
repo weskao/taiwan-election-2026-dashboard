@@ -364,15 +364,25 @@ test('trend inspection persists across refresh and can return to latest',async({
 
 test('browser favicon and header reuse the same loadable brand icon on the people route',async({page})=>{
  await nav(page,'名錄')
- const favicon=page.locator('head link[rel="icon"]')
+ const favicon=page.locator('head link[rel="icon"][type="image/webp"]')
+ const fallback=page.locator('head link[rel="icon"][type="image/x-icon"]')
+ await expect(page.locator('head link[rel="icon"]')).toHaveCount(2)
  await expect(favicon).toHaveCount(1)
+ await expect(fallback).toHaveCount(1)
  const iconUrl=await favicon.evaluate(el=>(el as HTMLLinkElement).href)
+ expect(new URL(iconUrl).pathname).toMatch(/\/icon-192\.webp$/)
  const logo=page.locator('.atlas-header-inner > a img')
  await expect(logo).toHaveJSProperty('src',iconUrl)
- await expect(logo).toHaveJSProperty('naturalWidth',32)
+ await expect(logo).toHaveJSProperty('naturalWidth',192)
+ await expect(logo).toHaveJSProperty('naturalHeight',192)
  const response=await page.request.get(iconUrl)
  expect(response.ok()).toBe(true)
- expect(response.headers()['content-type']).toContain('image/svg+xml')
+ expect(response.headers()['content-type']).toContain('image/webp')
+ const fallbackUrl=await fallback.evaluate(el=>(el as HTMLLinkElement).href)
+ expect(new URL(fallbackUrl).pathname).toMatch(/\/favicon\.ico$/)
+ const fallbackResponse=await page.request.get(fallbackUrl)
+ expect(fallbackResponse.ok()).toBe(true)
+ expect((await fallbackResponse.body()).subarray(0,4)).toEqual(Buffer.from([0,0,1,0]))
 })
 
 test('non-map routes do not request map geometry until needed; navigation reuses it',async({page})=>{

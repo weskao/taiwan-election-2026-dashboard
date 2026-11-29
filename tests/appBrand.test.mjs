@@ -40,7 +40,7 @@ test('static sharing metadata and legacy redirect use the current brand',()=>{
 
 test('both locale manifests reference existing canonical icons',()=>{
  for(const path of ['public/manifest.webmanifest','public/manifest.zh-TW.webmanifest']){
-  const m=JSON.parse(read(path));assert.deepEqual(m.icons.map(i=>i.src),['icon-192.webp','icon-512.webp','icon-maskable-512.png']);
+  const m=JSON.parse(read(path));assert.deepEqual(m.icons.map(i=>i.src),JSON.parse(read('config/manifest-base.json')).icons.map(i=>i.src));
   for(const icon of m.icons)assert.ok(readFileSync(new URL('../public/'+icon.src,import.meta.url)).length>0)
  }
 })

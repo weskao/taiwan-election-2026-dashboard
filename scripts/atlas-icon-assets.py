@@ -75,10 +75,25 @@ def generate(source, stage):
         shutil.copyfile(source, master)
     else:
         save(im, pending/'master.png')
-    for n in (192,512):
-        save(tile(im,n), pending/f'icon-{n}.png')
+    public = stage/'public'
+    android = stage/'assets/native/android/res'
+    folder = android/'mipmap-xxxhdpi'
+    # Stage all WebP targets together so towebp runs once; preserve only Apple PNGs.
+    targets = [
+        ('icon-192', tile(im,192), public/'icon-192.webp', True),
+        ('icon-512', tile(im,512), public/'icon-512.webp', True),
+        ('icon-maskable-512', inset(im,512), public/'icon-maskable-512.webp', False),
+        ('ic_launcher', tile(im,192), folder/'ic_launcher.webp', True),
+        ('ic_launcher_round', tile(im,192,True), folder/'ic_launcher_round.webp', True),
+        ('ic_launcher_foreground', inset(im,432,True), folder/'ic_launcher_foreground.webp', True),
+    ]
+    for name, image, _, _ in targets:
+        save(image, pending/f'{name}.png')
     convert(pending)
-    for name, n, destination in [('master',1024,master), *[(f'icon-{n}',n,stage/f'public/icon-{n}.webp') for n in (192,512)]]:
+    outputs = [('master',1024,master,None)] + [
+        (name,image.width,destination,alpha) for name,image,destination,alpha in targets
+    ]
+    for name, n, destination, alpha in outputs:
         if name == 'master' and preserve:
             path = master
         else:
@@ -87,21 +102,18 @@ def generate(source, stage):
             check.load()
             if check.format != 'WEBP' or check.size != (n,n):
                 raise ValueError(f'Invalid converted asset: {path}')
+            if alpha is not None:
+                extrema = check.convert('RGBA').getchannel('A').getextrema()
+                if (alpha and extrema != (0,255)) or (not alpha and extrema != (255,255)):
+                    raise ValueError(f'Invalid alpha channel: {path}')
         if path != destination:
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path,destination)
-    public = stage/'public'
-    save(inset(im,512),public/'icon-maskable-512.png')
     save(opaque(im).resize((180,180),R),public/'apple-touch-icon.png')
     tile(im,48).save(public/'favicon.ico',sizes=[(16,16),(32,32),(48,48)])
     ios = stage/'assets/native/ios/AppIcon.appiconset'
     save(opaque(im),ios/'AppIcon-1024.png')
     text(ios/'Contents.json','{"images":[{"filename":"AppIcon-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}\n')
-    android = stage/'assets/native/android/res'
-    folder = android/'mipmap-xxxhdpi'
-    save(tile(im,192),folder/'ic_launcher.png')
-    save(tile(im,192,True),folder/'ic_launcher_round.png')
-    save(inset(im,432,True),folder/'ic_launcher_foreground.png')
     xml = """<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/atlas_launcher_background" />
@@ -127,12 +139,14 @@ def main():
                     dst = ROOT/path.relative_to(stage)
                     dst.parent.mkdir(parents=True,exist_ok=True)
                     shutil.copyfile(path,dst)
-        for old in ('favicon.svg','icon-192.png','icon-512.png','icon-maskable-512.webp', *[f'brand-{n}.{ext}' for n in (32,64,96) for ext in ('png','webp')], *[f'favicon-{n}.{ext}' for n in (16,32,48) for ext in ('png','webp')]):
+        for old in ('favicon.svg','icon-192.png','icon-512.png','icon-maskable-512.png', *[f'brand-{n}.{ext}' for n in (32,64,96) for ext in ('png','webp')], *[f'favicon-{n}.{ext}' for n in (16,32,48) for ext in ('png','webp')]):
             (ROOT/'public'/old).unlink(missing_ok=True)
         (ROOT/'assets/branding/master.png').unlink(missing_ok=True)
-        for density in ('mdpi','hdpi','xhdpi','xxhdpi'):
+        for density in ('mdpi','hdpi','xhdpi','xxhdpi','xxxhdpi'):
             for name in ('ic_launcher','ic_launcher_round','ic_launcher_foreground'):
                 (ROOT/f'assets/native/android/res/mipmap-{density}/{name}.png').unlink(missing_ok=True)
+                if density != 'xxxhdpi':
+                    (ROOT/f'assets/native/android/res/mipmap-{density}/{name}.webp').unlink(missing_ok=True)
     print('Updated shared web, PWA, Apple and native launcher icons.')
 
 if __name__ == '__main__':
