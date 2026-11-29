@@ -565,3 +565,41 @@ test('mayor official winner badge is adjacent to the name across views, without 
  await expect(page.getByTestId('map-inspector').getByTestId('elected-badge')).toBeVisible()
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
 })
+
+
+test('cold touch map opens the correct sheet on the first actual tap without hover side effects',async({page,hasTouch})=>{
+ test.skip(!hasTouch,'native touch regression')
+ // Keep the data request pending: opening a county must not depend on the snapshot network.
+ let release!:()=>void
+ const hold=new Promise<void>(resolve=>{release=resolve})
+ await page.route('**/data/cec.json',async route=>{await hold;await route.fulfill({status:503,body:'unavailable'})})
+ try{
+  for(const route of ['overview','council','mayor']){
+   await page.goto('/#/'+route)
+   const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
+   await expect(county).toBeVisible()
+   const sheet=page.getByTestId('county-sheet')
+   // iOS can emit compatibility mouseenter/focus before click. No preview DOM mutation on touch.
+   await county.dispatchEvent('pointerenter',{pointerType:'touch',isPrimary:true})
+   await county.dispatchEvent('mouseenter')
+   await county.dispatchEvent('focus')
+   if(route==='overview'){
+    await expect(page.locator('[data-county-detail] [data-inspector-heading]')).toHaveCount(0)
+   }else{
+    await expect(page.getByTestId('map-inspector')).not.toContainText('預覽縣市')
+   }
+   await expect(sheet).toHaveCount(0)
+   await county.tap()
+   await expect(sheet).toBeVisible({timeout:2000})
+   await expect(sheet.getByRole('heading',{name:'臺中市',exact:true})).toBeVisible()
+   await sheet.getByRole('button',{name:'關閉',exact:true}).click()
+   await expect(sheet).toHaveCount(0)
+   await expect(page.getByRole('tooltip')).toHaveCount(0)
+   await county.tap()
+   await expect(sheet).toBeVisible({timeout:2000})
+   await expect(sheet.getByRole('heading',{name:'臺中市',exact:true})).toBeVisible()
+   await sheet.getByRole('button',{name:'關閉',exact:true}).click()
+   await expect(sheet).toHaveCount(0)
+  }
+ }finally{release()}
+})
