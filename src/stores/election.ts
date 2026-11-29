@@ -25,13 +25,17 @@ export const useElectionStore=defineStore('election',()=>{
  const data=ref<Snapshot>(baselineData)
  const mode=ref<Mode>(2),selected=ref(3)
  const interval=ref(defaultRefreshSeconds()),resumeInterval=ref(defaultRefreshSeconds()),next=ref(0),clock=ref(Date.now()),busy=ref(false)
- const mayorLastAt=ref(0),councilLastAt=ref(0),lastAttemptAt=ref(0),mayorOk=ref<number|null>(null),mayorFail=ref('')
+ const mayorLastAt=ref(0),councilLastAt=ref(0),lastAttemptAt=ref(0),mayorOk=ref<number|null>(null)
+ const mayorError=shallowRef<unknown>(undefined),failedSourceCount=ref(0)
+ const mayorFail=computed(()=>mayorError.value!==undefined?errorText(mayorError.value):failedSourceCount.value?t('status.partial',{n:failedSourceCount.value}):'')
  const mayorLast=computed(()=>mayorLastAt.value?fullDateTimeOf(mayorLastAt.value):null)
  const councilLast=computed(()=>councilLastAt.value?fullDateTimeOf(councilLastAt.value):null)
  const lastAttempt=computed(()=>lastAttemptAt.value?fullDateTimeOf(lastAttemptAt.value):null)
  // Text in state is a key (or key+params), compared by key and translated only when rendered.
- const liveState=ref('status.snapshot'),message=ref<Msg>({key:'status.message.snapshot'})
- const mapStatus=ref<Msg>({key:'map.status.notLoaded'}),paths=shallowRef<MapPath[]>([])
+ const liveState=ref('status.snapshot'),messageState=ref<Msg>({key:'status.message.snapshot'})
+ const message=computed<Msg>(()=>messageState.value.key==='status.message.failed'?{key:messageState.value.key,params:{detail:mayorFail.value}}:messageState.value)
+ const mapState=ref<Msg>({key:'map.status.notLoaded'}),mapError=shallowRef<unknown>(undefined),paths=shallowRef<MapPath[]>([])
+ const mapStatus=computed<Msg>(()=>mapState.value.key==='map.status.failed'?{key:mapState.value.key,params:{reason:errorText(mapError.value)}}:mapState.value)
  const history=shallowRef<{t:number;v:number[]}[]>([])
  const lens=ref<Lens>('all')
  const councilResults=shallowRef<Record<string,CouncilResult>>({}),councilLoading=ref<Record<number,boolean>>({}),councilErrors=ref<Record<number,number>>({})
@@ -81,12 +85,12 @@ export const useElectionStore=defineStore('election',()=>{
   mapAbort?.abort()
   const controller=new AbortController()
   mapAbort=controller
-  mapStatus.value={key:'map.status.loading'}
+  mapState.value={key:'map.status.loading'}
   try{
    const geometry=await loadMapPaths(file,controller.signal)
    if(request!==mapRequest)return
-   paths.value=geometry;mapStatus.value={key:'map.status.loaded'}
-  }catch(e){if(request===mapRequest)mapStatus.value={key:'map.status.failed',params:{reason:errorText(e)}}}
+   paths.value=geometry;mapState.value={key:'map.status.loaded'}
+  }catch(e){if(request===mapRequest){mapError.value=e;mapState.value={key:'map.status.failed'}}}
   finally{if(mapAbort===controller)mapAbort=undefined}
  }
  function ensureMap(){
@@ -127,12 +131,12 @@ export const useElectionStore=defineStore('election',()=>{
    councilErrors.value[index]=districtsByCounty[index].filter(d=>failures.has(councilKey(d))).length
   }
   mayorOk.value=fallbackError?0:mayorCount
-  mayorFail.value=fallbackError?errorText(fallbackError):failures.size?t('status.partial',{n:failures.size}):''
+  mayorError.value=fallbackError;failedSourceCount.value=failures.size
   if(mayorTime)mayorLastAt.value=mayorTime
   if(councilTime)councilLastAt.value=councilTime
   if(!sameHistory(history.value,snapshot.history))history.value=snapshot.history
   liveState.value=!snapshot.collectedAt?'status.snapshot':fallbackError||failures.size?'status.failed':initial?'status.cached':'status.updated'
-  message.value=!snapshot.collectedAt?{key:'status.message.snapshot'}:fallbackError||failures.size?{key:'status.message.failed',params:{detail:mayorFail.value}}:{key:initial?'status.message.cached':source==='live'?'status.message.live':'status.message.ok'}
+  messageState.value=!snapshot.collectedAt?{key:'status.message.snapshot'}:fallbackError||failures.size?{key:'status.message.failed'}:{key:initial?'status.message.cached':source==='live'?'status.message.live':'status.message.ok'}
  }
 
  // Fetch one published snapshot; never contact an upstream election site from the browser.
@@ -150,9 +154,9 @@ export const useElectionStore=defineStore('election',()=>{
     applySnapshot({snapshot,fallbackError,source})
    }catch(e){
     if(controller.signal.aborted)return
-    mayorOk.value=0;mayorFail.value=errorText(e);liveState.value='status.failed'
+    mayorOk.value=0;mayorError.value=e;failedSourceCount.value=0;liveState.value='status.failed'
     for(const [index] of counties.value.entries())councilErrors.value[index]=districtsByCounty[index].length
-    message.value={key:'status.message.failed',params:{detail:mayorFail.value}}
+    messageState.value={key:'status.message.failed',params:{detail:mayorFail.value}}
    }finally{busy.value=false;councilRefreshing.value=false;next.value=interval.value?Date.now()+interval.value*1000:0;pending=undefined;refreshAbort=undefined}
   })()
   return pending
