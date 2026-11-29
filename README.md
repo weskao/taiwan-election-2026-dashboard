@@ -43,6 +43,8 @@ npx playwright install --with-deps chromium webkit firefox
 npm run test:e2e
 ```
 
-其他指令：`make phone`（實機測試）、`npm run data:collect`（取得官方資料）、`make release version=X.Y.Z`（main 綠燈後發布）、`make deploy`（GitHub Pages）。
+其他指令：`make phone`（實機測試）、`npm run data:collect`（取得官方資料）、`make release version=X.Y.Z`（main 綠燈後發布、驗證 Pages，再回合併 develop）、`make deploy`（GitHub Pages）。
 
 設計規範：[DESIGN.md](DESIGN.md) · 工程規範：[CLAUDE.md](CLAUDE.md) · 驗收：[TODO.md](TODO.md)。
+
+Release synchronization preserves develop-only changes. If a merge conflicts, resolve the reported files on develop and run `bash scripts/sync-develop.sh <released-commit>` again; do not publish the same version again.

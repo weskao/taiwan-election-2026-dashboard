@@ -5,4 +5,6 @@
 set -euo pipefail
 "$(dirname "$0")/release-gate.sh" "$@"
 "$HOME/.claude/scripts/release.sh" "$@"
-"$(dirname "$0")/deploy-pages.sh"
+released_sha=$(git rev-parse HEAD)
+"$(dirname "$0")/deploy-pages.sh" "$released_sha"
+"$(dirname "$0")/sync-develop.sh" "$released_sha"

@@ -53,6 +53,7 @@ deploy: ## `make deploy`: run CI on remote main, deploy to GitHub Pages and conf
 
 # scripts/release.sh gates on a clean main that matches origin/main with a green CI run, then the shared
 # release flow bumps package.json, writes CHANGELOG.md, tags, pushes and creates the GitHub Release.
+# After verified Pages deployment, synchronize the released commit to develop.
 release: node_modules ## `make release version=X.Y.Z`: gated GitHub release (changelog, tag, push, gh release)
 	@test -n "$(version)" || { echo "usage: make release version=X.Y.Z"; exit 1; }
 	scripts/release.sh $(version)

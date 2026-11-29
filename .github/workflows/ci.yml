@@ -44,11 +44,11 @@ jobs:
             test-results/
           if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v5
-        if: github.event_name == 'workflow_dispatch' && inputs.deploy_pages
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.deploy_pages
         with:
           path: dist
   deploy:
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy_pages
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.deploy_pages
     needs: verify
     runs-on: ubuntu-24.04
     permissions:

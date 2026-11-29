@@ -152,3 +152,9 @@
 - [ ] Confirm separate Firebase project, billing budget, privacy notice, anonymous authentication, reCAPTCHA/App Check site registration, Firestore TTL and public web configuration. Do not reuse Skyline Rush production credentials. Install functions dependencies and commit lockfile, run Firebase emulator security/transaction tests, deploy only after approval. Set VITE_TRAFFIC_* repository variables after deployment.
 - [ ] Measure traffic write/read costs under load, verify online count approximation and deduplication across tabs, consider scheduled aggregate/sharded counters if contention is observed.
 - [ ] Verify full latest CI, physical devices and coordinated release/deployment.
+
+## Post-release synchronization
+
+- [x] Back-merge the exact released commit after verified Pages deployment; preserve divergent develop changes and fail safely on conflicts or concurrent remote pushes.
+- [x] Add regression tests for fast-forward, divergent merge, conflict safety and idempotence.
+- [ ] Verify latest CI and the next real release end-to-end.
