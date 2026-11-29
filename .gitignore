@@ -9,3 +9,6 @@ test-results/
 # Cloudflare Wrangler local state and secrets
 .wrangler/
 .dev.vars*
+
+# Local environment (Keychain lookups only, never real secret values)
+.env
