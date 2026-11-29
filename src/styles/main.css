@@ -92,7 +92,11 @@
     vector-effect: non-scaling-stroke; fill-rule: evenodd;
     transition: filter .16s; /* fill is never transitioned: refreshed data swaps in place */
   }
-  .county:hover, .county:focus-visible, .county.chosen { stroke: #fff0d9; stroke-width: 2.6; filter: brightness(1.13); outline: none; }
+  .atlas-map-svg { touch-action: manipulation; }
+  .county:focus-visible, .county.chosen { stroke: #fff0d9; stroke-width: 2.6; filter: brightness(1.13); outline: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .county:hover { stroke: #fff0d9; stroke-width: 2.6; filter: brightness(1.13); outline: none; }
+  }
   .map-label { pointer-events: none; font-size: 11px; fill: #fff3e7; paint-order: stroke; stroke: #23191e; stroke-width: 2.7px; stroke-linejoin: round; }
   .map-label line { stroke: #e0cabc; stroke-width: .65px; }
   .map-label circle { fill: #fff3e7; stroke: #23191e; stroke-width: .8px; }
@@ -122,7 +126,10 @@
 .series-legend { display: grid; min-width: 0; }
 .series-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 44px; min-width: 0; padding: .5rem .25rem; font-size: .875rem; text-align: left; border-bottom: 1px solid var(--border); transition: background-color 160ms var(--ease), color 160ms var(--ease); }
 .series-row:last-child { border-bottom: 0; }
-.series-row:hover, .series-row.series-highlight { background: var(--secondary); }
+.series-row.series-highlight { background: var(--secondary); }
+@media (hover: hover) and (pointer: fine) {
+ .series-row:hover { background: var(--secondary); }
+}
 .series-row[aria-pressed="true"] { box-shadow: inset 2px 0 var(--primary); }
 .series-row b { font-size: .875rem; }
 .atlas-columns { height: clamp(13rem, 34vw, 18rem); }

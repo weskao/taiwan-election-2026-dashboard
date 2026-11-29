@@ -54,7 +54,7 @@ async function toggleExpanded(){
 <template>
   <section ref="panel" data-testid="council-candidate-preview" class="grid min-w-0 gap-3" :aria-labelledby="id">
     <div class="grid grid-cols-2 gap-2 sm:grid-cols-5">
-      <button v-for="(n,i) in seats" :key="i" type="button" :data-testid="'council-preview-party-'+i" :aria-pressed="selected===i" :class="{'atlas-inspector-active':active===i}" class="atlas-inspector-tile grid min-w-0 content-start gap-1 rounded-lg border border-transparent bg-secondary/60 p-2.5 text-left" @pointerenter="$event.pointerType==='mouse'&&inspect(i)" @pointerleave="hover=null" @focus="inspect(i)" @blur="hover=null" @click="select(i)">
+      <button v-for="(n,i) in seats" :key="i" type="button" :data-testid="'council-preview-party-'+i" :aria-pressed="selected===i" :class="{'atlas-inspector-active':active===i}" class="atlas-inspector-tile grid min-w-0 content-start gap-1 rounded-lg border border-transparent bg-secondary/60 p-2.5 text-left" @pointerenter="$event.pointerType==='mouse'&&inspect(i)" @pointerleave="$event.pointerType==='mouse'&&(hover=null)" @focus="($event.currentTarget as Element).matches(':focus-visible')&&inspect(i)" @blur="hover=null" @click="select(i)">
         <small class="flex items-start gap-1.5 text-xs leading-snug text-muted-foreground"><i class="mt-1 size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ partyShort(i) }}</span></small>
         <strong class="text-xl leading-tight tabular-nums">{{ n }}<small class="ml-1 text-xs font-normal text-muted-foreground">{{ t('unit.seat') }}</small></strong>
         <span class="text-xs text-muted-foreground">{{ pct(n,store.data.rows[index][1]) }}</span>
