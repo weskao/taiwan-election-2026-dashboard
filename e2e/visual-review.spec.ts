@@ -875,7 +875,7 @@ test('directory supports official status filtering and a responsive view prefere
 
 test('directory can jump directly to any valid page and resets on search',async({page,hasTouch})=>{
  await page.goto('/#/people')
- const field=page.getByRole('spinbutton',{name:'頁碼',exact:true})
+ const field=page.getByLabel('頁碼',{exact:true})
  const status=page.getByTestId('directory-page-status')
  const jump=page.getByRole('button',{name:'跳頁',exact:true})
  const previous=page.getByRole('button',{name:'上一頁',exact:true})
@@ -895,7 +895,7 @@ test('directory can jump directly to any valid page and resets on search',async(
  await expect(next).toBeDisabled()
  expect(await rows.count()).toBeGreaterThan(0)
  expect(await rows.count()).toBeLessThanOrEqual(100)
- for(const invalid of ['','0','-1','1.5',String(total+1)]){
+ for(const invalid of ['','0','-1','1.5','2.0','1e0','+2','abc',String(total+1)]){
   await field.fill(invalid)
   await expect(jump).toBeDisabled()
   await field.press('Enter')

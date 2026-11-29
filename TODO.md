@@ -285,3 +285,16 @@ Initial Red/Green evidence: CI 46269106299 failed the new status/text/map regres
 - [ ] E22 Verify contrast, keyboard/focus, touch target sizes, non-color cues and no overflow at 320px through desktop.
 - [ ] E23 Measure rendering/layout shifts, request counts and bounded list performance on the final build; compare baseline.
 - [ ] E24 Complete full npm test, production build, Playwright matrix and physical iOS/Android visual acceptance; record evidence and remaining blockers before merge.
+
+## Cross-device UI/UX follow-up (feature/ui-ux-requirements-followup)
+
+Scope source: https://chatgpt.com/s/t_6b0c2ef41d7081918ead3484c3682008 — content could not be retrieved. The confirmed directory requirements below are tracked separately; reconcile the shared response before treating the scope as complete.
+
+- [ ] Obtain the shared response and enumerate every additional requirement without duplicating existing E01–E24 tasks.
+- [x] Record existing direct navigation implementation: previous/next, current/total page, direct input, Enter/Go, filter/sort reset, 100-row limit, full filtered CSV and explicit reveal.
+- [ ] Preserve raw page input for integer validation, including scientific notation and fractional spellings, with a numeric mobile keyboard.
+- [ ] Verify regression tests for first/last page, invalid input, native touch, mouse, keyboard and search/status reset.
+- [ ] Verify all new UI across 320px phones, portrait/landscape, Android Chromium, iOS WebKit, tablets, desktop Chromium/Firefox and wide screens; maintain native first tap, hover, keyboard focus, 44px targets, safe areas, no clipping/overlap or document overflow.
+- [ ] Verify both persisted data-motion settings and OS reduced motion for changed animated UI; avoid data loss, focus loss and unexpected scroll during refresh.
+- [ ] Run and verify npm test, production build and full Playwright CI; record actual results and resolve regressions.
+- [ ] Complete physical iOS and Android validation separately; do not mark unverified acceptance complete.

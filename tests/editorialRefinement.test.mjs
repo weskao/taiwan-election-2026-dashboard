@@ -48,3 +48,10 @@ test('candidate comparisons keep vote data in the same right-aligned group',()=>
 test('equivalent council seat modes do not require a redundant selector',()=>{
  assert.match(read('src/views/CouncilView.vue'),/v-if="distinctModes" v-model="mode"/)
 })
+
+test('page input preserves raw text for strict validation and requests a numeric mobile keyboard',()=>{
+ assert.match(read('src/views/PeopleView.vue'),/<Input\b[^>]*\btype="text"[^>]*\binputmode="numeric"[^>]*t\('people\.pageInput'\)/)
+ assert.equal(parsePageNumber('1e1',15),null)
+ assert.equal(parsePageNumber('2.0',15),null)
+ assert.equal(parsePageNumber('10',15),10)
+})
