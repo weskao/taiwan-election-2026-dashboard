@@ -311,7 +311,11 @@ test('county dropdown replays shared data motion for every selection and respect
    const state=await page.evaluate(()=>(window as any).__countyMotion)
    expect(state.replaced,name).toBe(true)
    expect(state.first,name).toBe(on?'0':state.target)
-   expect(state.animation,name).toBe(on?'atlas-bar-grow':'none')
+   // County seat bars now wait for their first visible intersection.
+   const plot=detail.getByTestId('county-seat-bar')
+   await plot.scrollIntoViewIfNeeded()
+   await expect(plot).toHaveAttribute('data-entered','true')
+   await expect(plot.locator('.atlas-bar-fill').first()).toHaveCSS('animation-name',on?'atlas-bar-grow':'none')
    await expect(detail.getByTestId('section-council').locator('.count').first()).toHaveText(state.target)
  }
  for(const name of names)await select(name,true)

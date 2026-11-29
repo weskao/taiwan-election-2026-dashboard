@@ -178,3 +178,6 @@
 - [x] Share expandable elected-candidate rows across county details and full map panels; keep compact hover tooltips unchanged.
 - [x] Add motion-gated open/close transitions and English-only engineering rules for all disclosures.
 - [ ] Verify full latest CI and physical mobile/desktop behavior.
+
+- [x] Link county seat bar segments and party disclosures with native hover/tap, true proportions, inline preview and lighter rounded layout.
+- [ ] Verify latest browser CI and physical-device visual review.

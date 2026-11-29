@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import {computed,ref,useId,watch} from 'vue'
+import {computed,ref,useId,watch,onMounted} from 'vue'
+import {useIntersectionObserver} from '@vueuse/core'
 import {ChevronDown} from '@lucide/vue'
 import CountUp from '@/components/common/CountUp.vue'
 import CouncilCandidateRow from '@/components/council/CouncilCandidateRow.vue'
@@ -9,10 +10,17 @@ import {councilDistricts,councilKey} from '../../../relay/upstreams'
 import {useElectionStore} from '@/stores/election'
 import {useDisplayStore} from '@/stores/display'
 import {t} from '@/i18n'
+import {fmt,pct} from '@/domain/format'
 
-const props=defineProps<{index:number;seats:number[];confirmed?:number[]}>()
+const props=defineProps<{index:number;seats:number[];confirmed?:number[];showMajority?:boolean}>()
 const store=useElectionStore(),display=useDisplayStore()
-const id=useId(),open=ref<number|null>(null)
+const id=useId(),open=ref<number|null>(null),hover=ref<number|null>(null)
+const active=computed(()=>hover.value??open.value)
+const plot=ref<HTMLDivElement|null>(null),entered=ref(false)
+const {stop,isSupported}=useIntersectionObserver(plot,entries=>{
+ if(entries.some(e=>e.isIntersecting)){entered.value=true;stop()}
+},{threshold:.15})
+onMounted(()=>{if(!isSupported.value)entered.value=true})
 const total=computed(()=>store.data.rows[props.index][1])
 const districts=computed(()=>councilDistricts.filter(d=>d.county===props.index))
 const results=computed(()=>districts.value.flatMap(d=>{
@@ -24,28 +32,52 @@ const winners=computed(()=>results.value.flatMap(({district,result})=>result.sen
  result.people.filter(isElected).map(p=>({district,p})):[]))
 // Keep each party's content stable while its leave transition runs.
 const members=computed(()=>PARTY_COLORS.map((_,i)=>winners.value.filter(({p})=>p.party===i).sort((a,b)=>a.district-b.district||b.p.votes-a.p.votes||a.p.number-b.p.number)))
-const items=computed(()=>props.seats.slice(0,props.confirmed?4:5))
-watch(()=>props.index,()=>{open.value=null})
+const items=computed(()=>props.seats)
+const majority=computed(()=>Math.floor(total.value/2)+1)
+const previewNames=computed(()=>active.value===null?'':members.value[active.value].slice(0,2).map(({p})=>p.name).join('、'))
+watch(()=>props.index,()=>{open.value=null;hover.value=null})
+function preview(e:PointerEvent,i:number|null){if(e.pointerType==='mouse')hover.value=i}
+function focus(e:FocusEvent,i:number){if((e.currentTarget as Element).matches(':focus-visible'))hover.value=i}
 function toggle(i:number){
+ hover.value=null
  open.value=open.value===i?null:i
  if(open.value!==null)void store.ensureCouncilCounty(props.index)
 }
 </script>
 
 <template>
-  <ul data-testid="county-party-seats" class="grid min-w-0 gap-1 text-sm">
-    <li v-for="(n,i) in items" :key="i" class="atlas-party-disclosure min-w-0 rounded-lg border border-transparent" :class="{'atlas-party-disclosure-open':open===i}">
-      <button :id="id+'-trigger-'+i" type="button" :data-testid="'county-party-toggle-'+i" :aria-expanded="open===i" :aria-controls="id+'-panel-'+i" class="atlas-party-toggle grid min-h-11 w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-2 py-2 text-left" @click="toggle(i)">
+  <div class="grid min-w-0 gap-1">
+  <div ref="plot" data-testid="county-seat-bar" :data-entered="entered" role="group" :aria-label="t('partyDisclosure.barLabel')" class="atlas-county-seat-bar relative flex min-w-0 items-stretch">
+    <template v-for="(n,i) in seats" :key="i">
+      <button v-if="n>0" type="button" :data-testid="'county-seat-segment-'+i" :aria-label="t('columns.aria',{party:partyName(i),n,pct:pct(n,total)})" :aria-pressed="open===i" :data-active="active===i" :style="{width:pct(n,total),'--party-color':PARTY_COLORS[i]}" class="atlas-county-seat-segment relative flex min-w-0 shrink-0 items-center" @pointerenter="preview($event,i)" @pointerleave="preview($event,null)" @focus="focus($event,i)" @blur="hover=null" @click="toggle(i)">
+        <span class="atlas-county-seat-fill atlas-bar-fill flex w-full overflow-hidden" aria-hidden="true">
+          <span :style="{width:pct(confirmed?.[i]??n,n),background:PARTY_COLORS[i]}" />
+          <span :style="{width:pct(n-(confirmed?.[i]??n),n),background:PARTY_COLORS[i]}" class="opacity-45" />
+        </span>
+      </button>
+    </template>
+    <span v-if="showMajority" class="atlas-county-majority pointer-events-none absolute" :style="{left:pct(majority,total)}" :title="t('county.majorityTitle')" aria-hidden="true" />
+  </div>
+  <div data-testid="county-seat-preview" class="atlas-county-seat-preview min-w-0" aria-live="off">
+    <div class="flex min-w-0 items-center justify-between gap-2 text-xs">
+      <span class="flex min-w-0 items-center gap-1.5 font-medium"><i v-if="active!==null" class="size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[active]}" aria-hidden="true"/><span class="min-w-0 break-words">{{ active===null?t('partyDisclosure.barHint'):partyName(active) }}</span></span>
+      <b class="shrink-0 tabular-nums text-foreground">{{ active===null?t('columns.total',{n:fmt(total)}):fmt(seats[active])+' '+t('unit.seat')+' · '+pct(seats[active],total) }}</b>
+    </div>
+    <p class="mt-1 truncate text-xs text-muted-foreground" :title="previewNames||undefined">{{ active===null?t('partyDisclosure.barDetail'):active===4?t('partyDisclosure.pending'):previewNames?t('partyDisclosure.previewNames',{names:previewNames,n:members[active].length}):t('partyDisclosure.empty') }}</p>
+  </div>
+  <ul data-testid="county-party-seats" class="atlas-party-list grid min-w-0 text-sm">
+    <li v-for="(n,i) in items" :key="i" class="atlas-party-disclosure min-w-0" :class="{'atlas-party-disclosure-open':open===i}" :style="{'--party-color':PARTY_COLORS[i]}">
+      <button :id="id+'-trigger-'+i" type="button" :data-testid="'county-party-toggle-'+i" :aria-expanded="open===i" :aria-controls="id+'-panel-'+i" class="atlas-party-toggle grid min-h-11 w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-2 py-2 text-left" :data-active="active===i" @pointerenter="preview($event,i)" @pointerleave="preview($event,null)" @focus="focus($event,i)" @blur="hover=null" @click="toggle(i)">
         <span class="flex min-w-0 items-center gap-1.5"><i class="size-2.5 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ partyName(i) }}</span></span>
         <span class="flex shrink-0 items-center gap-2">
-          <span class="text-right tabular-nums leading-snug"><b><CountUp :value="confirmed?.[i]??n" :replay-key="index" /></b><small v-if="confirmed" class="text-muted-foreground"> / <CountUp :value="n" :replay-key="index" /></small><small v-else class="ml-0.5 font-normal text-muted-foreground">{{ t('unit.seat') }}</small><small class="block text-muted-foreground"><CountUp :value="total?n/total*100:0" :decimals="1" suffix="%" :replay-key="index" /></small></span>
-          <ChevronDown class="atlas-party-chevron size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span class="text-right tabular-nums leading-snug"><b><CountUp :value="confirmed?.[i]??n" :replay-key="index" :ready="entered" /></b><small v-if="confirmed" class="text-muted-foreground"> / <CountUp :value="n" :replay-key="index" :ready="entered" /></small><small v-else class="ml-0.5 font-normal text-muted-foreground">{{ t('unit.seat') }}</small><small class="block text-muted-foreground"><CountUp :value="total?n/total*100:0" :decimals="1" suffix="%" :replay-key="index" :ready="entered" /></small></span>
+          <span class="atlas-party-chevron-wrap"><ChevronDown class="atlas-party-chevron size-4 shrink-0 text-muted-foreground" aria-hidden="true" /></span>
         </span>
       </button>
       <Transition name="atlas-party-fold" :css="display.effectiveMotion">
         <div v-if="open===i" :id="id+'-panel-'+i" :data-testid="'county-party-panel-'+i" role="region" :aria-labelledby="id+'-trigger-'+i" class="atlas-party-panel">
           <div class="min-h-0 min-w-0 overflow-hidden">
-            <div class="mx-2 mb-2 grid min-w-0 gap-1 rounded-md border-t bg-background/40 px-2 pt-2 pb-1">
+            <div class="atlas-party-names mx-2 mb-3 grid min-w-0 gap-1 pl-3 pr-1 pt-2 pb-1">
               <div class="flex flex-wrap items-center justify-between gap-1 text-xs text-muted-foreground">
                 <strong class="font-medium text-foreground">{{ t(i===4?'partyDisclosure.pending':'partyDisclosure.winners',{n:members[i].length}) }}</strong>
                 <span>{{ t('inspector.coverage',{received:results.length,total:districts.length}) }}</span>
@@ -62,4 +94,5 @@ function toggle(i:number){
       </Transition>
     </li>
   </ul>
+  </div>
 </template>

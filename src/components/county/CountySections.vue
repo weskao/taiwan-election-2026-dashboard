@@ -63,15 +63,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
         <h4 :id="id+'-c'" class="text-sm font-semibold">{{ t('section.council') }}</h4>
         <I18nT keypath="section.seatsLine" tag="small" class="text-xs text-muted-foreground"><template #n><b class="text-foreground"><CountUp :value="row[1]" /></b></template><template #majority><CountUp :value="majority" /></template></I18nT>
       </div>
-      <!-- Solid = 官方當選註記；未取得或未註記席次保留在待確認。 -->
-      <div class="relative flex h-3 overflow-hidden rounded-full bg-track" role="img" :aria-label="t('section.aria',{list:projected.slice(0,4).map((n,i)=>t('section.ariaItem',{party:partyName(i),confirmed:confirmed[i],projected:n})).join(t('section.ariaSeparator'))})">
-        <template v-for="i in [0,1,2,3]" :key="i">
-          <span class="atlas-bar-fill" :style="{width:pct(confirmed[i],row[1]),background:PARTY_COLORS[i]}" />
-          <span :style="{width:pct(projected[i]-confirmed[i],row[1]),background:PARTY_COLORS[i]}" class="atlas-bar-fill opacity-45" />
-        </template>
-        <span v-if="expanded" class="absolute inset-y-0 w-0.5 bg-foreground" :style="{left:pct(majority,row[1])}" :title="t('county.majorityTitle')" />
-      </div>
-      <CountyPartySeats :index="index" :seats="projected" :confirmed="confirmed" />
+      <CountyPartySeats :key="index" :index="index" :seats="projected" :confirmed="confirmed" :show-majority="expanded" />
       <small class="text-xs text-muted-foreground">{{ t('section.footer',{n:projected[4],extra:confirmed[4]!==projected[4]?t('section.confirmedOnly',{n:confirmed[4]}):''}) }}</small>
     </section>
   </div>

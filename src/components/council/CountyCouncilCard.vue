@@ -7,9 +7,7 @@ import {Button} from '@/components/ui/button'
 import {Card} from '@/components/ui/card'
 import AppSelect from '@/components/common/AppSelect.vue'
 import CountyPartySeats from '@/components/council/CountyPartySeats.vue'
-import {PARTY_COLORS} from '@/domain/parties'
 import {t} from '@/i18n'
-import {pct} from '@/domain/format'
 import type {Row} from '@/domain/model'
 import {councilSource} from '../../../relay/upstreams'
 const props=defineProps<{row:Row;seats:number[];counties:string[]}>()
@@ -29,14 +27,8 @@ const majority=computed(()=>Math.floor(props.row[1]/2)+1)
       <h3 ref="heading" data-inspector-heading tabindex="-1" class="atlas-scroll-target font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ row[0] }}</h3>
       <div class="atlas-detail-kpi leading-tight"><CountUp :value="row[1]" :replay-key="row[0]" /><small class="ml-1 text-base text-muted-foreground">{{ t('unit.seat') }}</small></div>
     </div>
-    <div>
-      <p class="mb-1.5 text-xs text-muted-foreground">{{ t('county.majority',{n:majority}) }}</p>
-      <div class="relative flex h-3 overflow-hidden rounded-full bg-track">
-        <span v-for="(n,i) in seats" :key="row[0]+i" class="atlas-bar-fill h-full" :style="{width:pct(n,row[1]),background:PARTY_COLORS[i]}" />
-        <span class="absolute inset-y-0 w-0.5 bg-foreground" :style="{left:pct(majority,row[1])}" :title="t('county.majorityTitle')" />
-      </div>
-    </div>
-    <CountyPartySeats :index="selected" :seats="seats" />
+    <p class="text-xs text-muted-foreground">{{ t('county.majority',{n:majority}) }}</p>
+    <CountyPartySeats :key="selected" :index="selected" :seats="seats" show-majority />
     <Button variant="secondary" class="h-11 w-full" @click="emit('people')">{{ t('county.viewPeople') }}<ArrowRight aria-hidden="true" /></Button>
     <a class="inline-flex min-h-11 items-center gap-1 text-sm text-primary underline-offset-4 hover:underline" :href="councilSource" target="_blank" rel="noopener">{{ t('county.sourceLink') }}<ExternalLink class="size-3.5" aria-hidden="true" /></a>
   </Card>
