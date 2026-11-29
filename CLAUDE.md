@@ -107,3 +107,5 @@
 - Regenerate README screenshots, animated demos and OG images from the real production build with `make media-capture`; do not fabricate data or keep stale public-facing brand media. Capture both supported UI locales for screenshots. Media-only CI writes must be scoped to the explicitly authorized source branch (develop or the brand feature branch), use fast-forward pushes, skip stale revisions, and never deploy.
 
 - Follow [.claude/rules/i18n-ui-ux.md](.claude/rules/i18n-ui-ux.md) for mandatory localization, responsive UI/UX and TDD acceptance on all future UI changes.
+
+- Shared segmented filters must show a persistent non-hover selected state (fill plus check), keep 44px targets and stable geometry, and update visible dependent content even before a county is selected. Keep map coloring independent of the overview lens. For an explicit page-level lens switch, reveal only the relevant selected-county or national-summary heading when obscured by fixed chrome; retain toggle focus, honor reduced motion and match scroll margins to actual navigation breakpoints. Never scroll on hover or background updates.
