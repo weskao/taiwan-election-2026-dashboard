@@ -9,9 +9,9 @@
 - [x] 60 秒預設更新、自訂頻率、暫停、錯誤保留快照（已由每日 JSON 架構取代，預設 3600 秒）
 - [x] 已確認席次不得超過含暫居席次的回歸測試（本地 Red → Green）
 - [x] UI 整合版 f5af4390：CI 單元測試 21/21、正式建置成功、Playwright 130 通過／8 條件式略過，0 失敗（[CI #46172825122](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46172825122)）。
-- [ ] GitHub Pages 設定改為 GitHub Actions 來源，部署 dist
+- [x] GitHub Pages 已由 GitHub Actions 部署正式 Vite dist；v0.7.0 [CI 46284202405](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46284202405) 的 artifact upload 和 deploy 均成功。
 - [ ] GitHub About metadata（連接器無寫入操作）
-- [ ] 真實外部開票來源連線與解析驗證
+- [x] 真實外部開票來源連線與解析驗證：已保存 22 縣市首長、221 議員選區的官方快照，failedKeys 為空（快照 2026-11-29 05:59:33 UTC+8）；每日收集 [CI 46272445025](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46272445025) 成功。
 - [x] 官方 JSON 已涵蓋 221 選區、919 席及 1,493 筆候選人資料（2026-11-29 首次完整收集）
 - [ ] 實際 Safari / iOS 實機驗收
 
@@ -43,7 +43,7 @@
 - [x] 已整合 UI 的 main f5af4390 通過完整 CI（#46172825122）；保留 main 的 phone 指令、CI 每分支取消舊 run 規則。
 - [x] 同步 main 後 HEAD 3d00c27：21 單元測試、130 E2E 通過／8 條件式略過、0 失敗（[CI #46173189057](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46173189057)）。
 - [x] 統一互動控制、停用狀態、文字輸入與圖表的語意游標；加入跨裝置游標回歸測試。
-- [ ] 游標修正後最新 HEAD 完整 CI 驗收。
+- [x] 游標修正後的 v0.7.0 完整 CI 驗收：[CI 46285458760](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46285458760) 單元測試、build、Playwright 均成功；最新 HEAD 另列。
 - [ ] 實體裝置驗收（下列清單；WebKit 模擬不等同 iOS 實機）。
 
 
@@ -64,7 +64,7 @@
 - [ ] Android Chrome 實機。
 - [ ] iPad Safari 實機（包含 Split View）。
 - [ ] 記錄實機結果並修正發現的回歸，再確認 CI。
-- [ ] 正式發布：本輪不執行。
+- [ ] 本輪實體裝置驗收後的發布決策（歷史驗收範圍；v0.7.0 已另行正式發布，不代表實機驗收通過）。
 
 已知範圍：CI 使用模擬裝置及測試資料，不代表真實外部開票來源或實體裝置全部通過。新增測試的 Red CI 曾被後續提交取消，不宣稱完整 Red → Green 證據。
 
@@ -91,7 +91,7 @@
 - [ ] 最新完整 CI 與跨裝置視覺驗收。
 
 - [x] 縣市長 hover、固定詳情、手機 sheet、地圖摘要、縣市長清單與縣市詳情顯示其他候選人姓名、政黨、票數及得票率，共用 CandidateVoteRow，以較低視覺權重區分。
-- [ ] 驗證最新 CI；前次 7854072 E2E 155 通過、34 失敗、11 略過，仍須修正搜尋選單及跨裝置浮窗等回歸。
+- [x] 先前 7854072 的搜尋選單、跨裝置浮窗等回歸已由後續 v0.7.0 完整矩陣驗證（[CI 46285458760](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46285458760)）；包含縣市框架、候選人預覽與選單測試。
 
 - [x] 頁尾顯示 package.json 版本；全站共用、窄視窗可換行，加入五頁與各裝置版本字串及邊界回歸驗證。
 - [ ] 版本號最新 HEAD CI 與實機驗收。
@@ -139,7 +139,7 @@
 - [x] Reuse unchanged district results, batch directory updates, defer map geometry and paginate candidate rows.
 - [x] Validate published snapshot records before mutating application state.
 - [ ] Recollect mayor results with the explicit official elected-marker parser and verify the new snapshot.
-- [ ] Latest full CI and production deployment verification.
+- [x] v0.7.0 full CI and production deployment job verified ([CI 46285458760](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46285458760); [CI 46284202405](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46284202405)). Current develop HEAD recheck tracked below.
 - [ ] Physical device review and measured performance benchmark.
 
 ## Election-day live mode and optional traffic metrics
@@ -165,7 +165,7 @@
 
 - [x] Back-merge the exact released commit after verified Pages deployment; preserve divergent develop changes and fail safely on conflicts or concurrent remote pushes.
 - [x] Add regression tests for fast-forward, divergent merge, conflict safety and idempotence.
-- [ ] Verify latest CI and the next real release end-to-end.
+- [x] Verify the v0.7.0 release CI, successful Pages deployment and synchronization: released main and the subsequent develop checkpoint both use ebc92fa248c2 ([CI 46285458760](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46285458760); [CI 46284202405](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46284202405)). Independent live-version inspection remains separate.
 
 ## Cross-device first-activation regression
 
@@ -195,7 +195,7 @@
 ### P0–P2 deep performance checklist
 
 - [x] Fix the paused-snapshot disclosure test setup and move user-requested list expansion off the animation frame scheduler; 101-row completion/cancellation regression observed Red/Green, 26/26 targeted tests passed. Added browser regression with animation frames unavailable.
-- [ ] Verify the 12 prior browser failures are resolved on the next full CI (10 disclosure fixture failures, 2 WebKit incomplete expansions).
+- [x] Verify the prior 12 browser failures through the later integrated full CI: [CI 46280552646](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46280552646) and [CI 46285458760](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46285458760) passed the configured Playwright matrix after fixture/expansion fixes.
 
 - [x] Preserve unchanged merged snapshot identity, avoid serializing history for comparison and scope observer cleanup to the exact registration. Three local Red/Green regressions; 23/23 targeted Node tests passed.
 - [x] Consolidate generic performance rules into `.claude/rules/performance.md` and link from `CLAUDE.md`.
@@ -216,7 +216,7 @@
 - [x] P0 browser acceptance: Delayed remote, cross-tab and pagehide persistence regressions passed in CI 46250684720; final HEAD rerun remains required.
 - [x] P1 implementation: Bound and progressively render large DOM lists without truncating search/export; 100-row pagination retained and four-district expansion batches. Unit Red/Green, npm test and build verified on f3572da.
 - [x] P1 test coverage: Add browser regressions for district and candidate-preview expansion/collapse, cancellation and full CSV export.
-- [ ] P1 browser acceptance: Run and verify the above regressions.
+- [x] P1 browser acceptance: integrated v0.7.0 Playwright matrix passed ([CI 46285458760](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46285458760)); covers district/candidate disclosure and directory regressions. Current HEAD recheck tracked below.
 - [x] P1 implementation: Share numeric animation frame scheduling; queue unit Red/Green, npm test and build verified on f3572da.
 - [x] P1 implementation: Defer offscreen CountUp, donut, trend and shared progress/rank bars until first viewport entry; shared observer unit Red/Green, npm test and build verified on f3572da.
 - [ ] P1 browser acceptance: Verify every chart family, motion switch, viewport entry, reduced motion and no replay; include the final candidate/column bars and finite skeleton pulse. Previous traces showed offscreen zero-value regression; fix and dedicated test added, rerun required.
@@ -294,10 +294,10 @@ Scope source: https://chatgpt.com/s/t_6b0c2ef41d7081918ead3484c3682008 — full 
 - [x] Obtain the shared response and reconcile its six phases with E01–E24.
 - [x] Record existing direct navigation implementation: previous/next, current/total page, direct input, Enter/Go, filter/sort reset, 100-row limit, full filtered CSV and explicit reveal.
 - [x] Preserve raw page input for integer validation, including scientific notation and fractional spellings, with a numeric mobile keyboard. Source contract checked Red before implementation and Green after; full runtime CI remains pending.
-- [ ] Verify regression tests for first/last page, invalid input, native touch, mouse, keyboard and search/status reset.
+- [x] Verify directory page-jump regression in the v0.7.0 configured browser matrix ([CI 46285458760](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46285458760)); physical mobile keyboard remains separately open.
 - [ ] Verify all new UI across 320px phones, portrait/landscape, Android Chromium, iOS WebKit, tablets, desktop Chromium/Firefox and wide screens; maintain native first tap, hover, keyboard focus, 44px targets, safe areas, no clipping/overlap or document overflow.
 - [ ] Verify both persisted data-motion settings and OS reduced motion for changed animated UI; avoid data loss, focus loss and unexpected scroll during refresh.
-- [ ] Run and verify npm test, production build and full Playwright CI; record actual results and resolve regressions.
+- [x] Run and verify npm test, production build and full configured Playwright CI for v0.7.0 ([CI 46285458760](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46285458760)); latest post-release icon revision requires a separate rerun.
 - [ ] Complete physical iOS and Android validation separately; do not mark unverified acceptance complete.
 
 ### Detailed acceptance criteria (mapped to existing E-items)
@@ -318,7 +318,7 @@ Wave 4: source-contract Red/Green checked for refresh disclosure, chart scale an
 ### Latest regression repair
 - [x] CI 46272471401: npm test and production build passed; Playwright 508 passed, 50 failed, 30 skipped. Diagnose failures before changing code: legacy table-only selectors, missing explicit snapshot initialization in directory tests, one portrait map overflow and one refresh test sampling initial count-up.
 - [x] Repair responsive directory test setup (published fixture, explicit refresh, table preference for table-only test), preserve row bounds across list/table, allow initial count-up to settle before refresh assertions, reduce portrait map viewport budget. Existing failed browser tests are the Red evidence; rerun required for Green.
-- [ ] Verify repaired tests and full matrix at latest HEAD.
+- [x] Verify repaired tests and full matrix at integrated v0.7.0 ([CI 46280552646](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46280552646); [CI 46285458760](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46285458760)); latest post-release HEAD recheck tracked below.
 
 - [x] Stage regression coverage for contiguous bar reveal, source-empty retry, accessible page hints, motion-aware scrolling, quiet footer, persisted chart preference and rapid disclosures.
 
@@ -337,7 +337,7 @@ Wave 4: source-contract Red/Green checked for refresh disclosure, chart scale an
 - [x] Record passing performance diagnostics at 5eecacf (see docs/performance.md).
 - [x] Stage regression tests for 44px chart controls, clear-search focus, inert collapsed settings and populated five-route screenshots; add focused Android landscape and iPhone WebKit landscape projects.
 - [x] Implement narrow chart/focus/disclosure fixes: 44px minimum column width, compact spacing, restore input focus, stable aria-controls and inert collapsed settings. Source contracts Red → Green.
-- [ ] Verify expanded 12-project browser matrix and populated UI screenshots; resolve any remaining failures.
+- [x] Verify expanded 12-project configured browser matrix at v0.7.0 ([CI 46285458760](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46285458760)); populated UI regression passed. Independent visual inspection of screenshot artifacts remains open.
 
 ### CI 46276020565 follow-up
 - [x] Diagnose iPhone WebKit long-session failure: 29 of 30 Sources checkpoints were 203 DOM nodes, cycle 27 sampled 1643 while the route-specific content was not awaited; the shared monitor existed on every route. Desktop and Android passed; normal comparison and CPU/layout capture passed.
@@ -348,9 +348,29 @@ Wave 4: source-contract Red/Green checked for refresh disclosure, chart scale an
 ### Integration checkpoint
 - [x] CI 46277104857: unit tests, build, performance comparison, CPU/layout capture and all three 150-transition profiles passed. Full E2E: 607 passed, 15 failed, 30 skipped.
 - [x] Address reported failures: compare identical DOM text representation for the 12 page-jump cases; align explicit expansion scroll after animation and to safe viewport margins; prevent closing overlays from intercepting taps and centre map target for native compact-phone tap.
-- [ ] Verify these corrections on the integrated develop revision; preserve all E20–E24 acceptance gates and physical-device checks.
+- [x] Verify integrated corrections on 540a64d5efc2 and v0.7.0 ([CI 46280552646](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46280552646); [CI 46285458760](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46285458760)); retain E20–E24 physical and performance gates.
 
 ### Develop CI 46279698373
 - [x] Diagnose the failing editorial source contract: the preview transition retained its required name and motion binding but added an after-enter hook, which the exact closing-angle assertion rejected.
 - [x] Correct the contract to check both required attributes on the same Transition regardless of extra attributes or their ordering; assert the guarded after-enter reveal as well. Validate negative cases with incorrect or missing motion/name bindings.
-- [ ] Verify full develop CI, including the 15 previously repaired browser failures and all device projects; keep physical-device acceptance separate.
+- [x] Verify full develop CI after 46279698373: [CI 46280552646](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46280552646) and [CI 46285458760](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46285458760) succeeded, including the configured browser/device projects. Physical-device acceptance remains separate.
+
+## 2026-11-30 evidence reconciliation
+
+### README media
+- [x] Store the desktop and mobile MP4 files in `docs/videos/` without modifying the original blobs (d3d236f20ba6).
+- [x] Upload both recordings as native GitHub video attachments in [README media issue #1](https://github.com/weskao/taiwan-election-2026-dashboard/issues/1) and embed both standalone attachment URLs in README (bc59c6f85689; confirmed on 76ad17a72f45).
+- [ ] Manually verify actual playback of both embedded videos in GitHub's rendered README.
+
+### Release and CI
+- [x] v0.7.0 integrated browser verification: npm test, production build and configured 12-project Playwright matrix passed on ebc92fa248c2 ([CI 46285458760](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46285458760)). Conditional skips are not physical-device acceptance.
+- [x] v0.7.0 main Pages artifact upload and deployment succeeded ([CI 46284202405](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46284202405)); [release](https://github.com/weskao/taiwan-election-2026-dashboard/releases/tag/v0.7.0).
+- [ ] Verify live deployed version independently; complete current develop CI after the icon workflow changes. [CI 46286908980](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46286908980) failed at npm test on 3d0f767cd14b; build and E2E were skipped. At audit time [CI 46288863758](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46288863758) on 76ad17a72f45 was queued. Do not treat the historical green release as current HEAD acceptance.
+
+### Brand and performance follow-up
+- [x] Add multi-platform icon generator, installation/update scripts, brand/native export documentation and asset contract tests (3d0f767cd14b).
+- [ ] Supply and install the final brand source and generated assets, pass icon contract tests, and verify all actual browser/native icon surfaces. The audited tree lacks `assets/branding/master.png` and generated native icon files; generator implementation alone is not acceptance.
+- [x] Integrated feature CI 46277104857 performance comparison, CPU/layout capture and three 150-transition browser sessions passed, as recorded in the integration checkpoint.
+- [ ] Review screenshot artifacts and final CPU/layout traces, remeasure after subsequent changes and investigate retained heap growth. Do not infer memory-leak absence or physical-device results from the emulated profiles.
+
+Historical verification is scoped to the cited revisions. Remaining physical-device, Firebase/Worker deployment, visual acceptance, latest HEAD and final performance gates stay open.
