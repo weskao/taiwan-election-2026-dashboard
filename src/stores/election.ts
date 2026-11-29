@@ -5,7 +5,8 @@ import initial from '@/snapshot.json'
 import {validInterval,shouldAutoRefresh,type Lens,type Mode,type Snapshot} from '@/domain/model'
 import {makePaths,type MapPath} from '@/domain/geo'
 import {now} from '@/domain/format'
-import {loadCecSnapshot} from '@/services/cecSnapshot'
+import {initialCecSnapshot,loadCecSnapshot} from '@/services/cecSnapshot'
+import type {SnapshotLoad} from '@/domain/liveFallback'
 import {defaultRefreshSeconds,isElectionDay} from '@/domain/updatePolicy'
 import {errorText,t,type Msg} from '@/i18n'
 import type {CouncilResult} from '@/services/cecMayor'
@@ -81,6 +82,49 @@ export const useElectionStore=defineStore('election',()=>{
   if(!paths.value.length&&mapStatus.value.key!=='map.status.loading')void loadMap()
  }
 
+ // Use the same aggregation and validation-backed observations for startup and refresh.
+ function applySnapshot({snapshot,fallbackError,source}:SnapshotLoad,initial=false){
+  let mayorCount=0,mayorTime=0,councilTime=0
+  cecCodes.forEach((code,i)=>{
+   const record=snapshot.mayors[code]
+   if(!record)return
+   mayorCount++;mayorTime=Math.max(mayorTime,Date.parse(record.collectedAt))
+   if(record.result.length!==data.value.mayors[i].length||record.result.some((v,k)=>v!==data.value.mayors[i][k]))data.value.mayors[i]=record.result
+  })
+  const changed=new Set<number>()
+  const results={...councilResults.value}
+  for(const d of councilDistricts){
+   const record=snapshot.council[cecCodes[d.county]+'-'+d.district]
+   if(record&&record.result.seats===d.seats){
+    const key=councilKey(d),result=reconcileCouncilResult(results[key],record.result)
+    if(result!==results[key]){results[key]=result;changed.add(d.county)}
+    councilTime=Math.max(councilTime,Date.parse(record.collectedAt))
+   }
+  }
+  if(changed.size){
+   councilResults.value=results
+   const peopleByCounty=new Map<string,Snapshot['people']>()
+   for(const person of data.value.people){
+    const group=peopleByCounty.get(person[0])
+    if(group)group.push(person);else peopleByCounty.set(person[0],[person])
+   }
+   for(const index of changed)peopleByCounty.set(counties.value[index],applyCouncilCounty(index))
+   data.value.people=counties.value.flatMap(county=>peopleByCounty.get(county)??[])
+  }
+  const failures=new Set(snapshot.failedKeys)
+  for(const [index] of counties.value.entries()){
+   councilErrors.value[index]=districtsByCounty[index].filter(d=>failures.has(councilKey(d))).length
+  }
+  mayorOk.value=fallbackError?0:mayorCount
+  mayorFail.value=fallbackError?errorText(fallbackError):failures.size?t('status.partial',{n:failures.size}):''
+  const format=(ms:number)=>new Date(ms).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})
+  if(mayorTime){mayorLastAt.value=mayorTime;mayorLast.value=format(mayorTime)}
+  if(councilTime)councilLast.value=format(councilTime)
+  if(JSON.stringify(history.value)!==JSON.stringify(snapshot.history))history.value=snapshot.history
+  liveState.value=!snapshot.collectedAt?'status.snapshot':fallbackError||failures.size?'status.failed':initial?'status.cached':'status.updated'
+  message.value=!snapshot.collectedAt?{key:'status.message.snapshot'}:fallbackError||failures.size?{key:'status.message.failed',params:{detail:mayorFail.value}}:{key:initial?'status.message.cached':source==='live'?'status.message.live':'status.message.ok'}
+ }
+
  // Fetch one published snapshot; never contact an upstream election site from the browser.
  let pending:Promise<void>|undefined
  function refresh(){
@@ -90,45 +134,7 @@ export const useElectionStore=defineStore('election',()=>{
   pending=(async()=>{
    try{
     const {snapshot,fallbackError,source}=await loadCecSnapshot()
-    let mayorCount=0,mayorTime=0,councilTime=0
-    cecCodes.forEach((code,i)=>{
-     const record=snapshot.mayors[code]
-     if(!record)return
-     mayorCount++;mayorTime=Math.max(mayorTime,Date.parse(record.collectedAt))
-     if(record.result.length!==data.value.mayors[i].length||record.result.some((v,k)=>v!==data.value.mayors[i][k]))data.value.mayors[i]=record.result
-    })
-    const changed=new Set<number>()
-    const results={...councilResults.value}
-    for(const d of councilDistricts){
-     const record=snapshot.council[cecCodes[d.county]+'-'+d.district]
-     if(record&&record.result.seats===d.seats){
-      const key=councilKey(d),result=reconcileCouncilResult(results[key],record.result)
-      if(result!==results[key]){results[key]=result;changed.add(d.county)}
-      councilTime=Math.max(councilTime,Date.parse(record.collectedAt))
-     }
-    }
-    if(changed.size){
-     councilResults.value=results
-     const peopleByCounty=new Map<string,Snapshot['people']>()
-     for(const person of data.value.people){
-      const group=peopleByCounty.get(person[0])
-      if(group)group.push(person);else peopleByCounty.set(person[0],[person])
-     }
-     for(const index of changed)peopleByCounty.set(counties.value[index],applyCouncilCounty(index))
-     data.value.people=counties.value.flatMap(county=>peopleByCounty.get(county)??[])
-    }
-    const failures=new Set(snapshot.failedKeys)
-    for(const [index] of counties.value.entries()){
-     councilErrors.value[index]=districtsByCounty[index].filter(d=>failures.has(councilKey(d))).length
-    }
-    mayorOk.value=fallbackError?0:mayorCount
-    mayorFail.value=fallbackError?errorText(fallbackError):failures.size?t('status.partial',{n:failures.size}):''
-    const format=(ms:number)=>new Date(ms).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})
-    if(mayorTime){mayorLastAt.value=mayorTime;mayorLast.value=format(mayorTime)}
-    if(councilTime)councilLast.value=format(councilTime)
-    if(JSON.stringify(history.value)!==JSON.stringify(snapshot.history))history.value=snapshot.history
-    liveState.value=!snapshot.collectedAt?'status.snapshot':fallbackError||failures.size?'status.failed':'status.updated'
-    message.value=!snapshot.collectedAt?{key:'status.message.snapshot'}:fallbackError||failures.size?{key:'status.message.failed',params:{detail:mayorFail.value}}:{key:source==='live'?'status.message.live':'status.message.ok'}
+    applySnapshot({snapshot,fallbackError,source})
    }catch(e){
     mayorOk.value=0;mayorFail.value=errorText(e);liveState.value='status.failed'
     for(const [index] of counties.value.entries())councilErrors.value[index]=districtsByCounty[index].length
@@ -152,6 +158,10 @@ export const useElectionStore=defineStore('election',()=>{
   },1000)
   if(n){if(document.hidden)next.value=Date.now();else void refresh()}
  }
+
+ // Hydrate synchronously before any route mounts, even when automatic updates are paused.
+ const baseline=initialCecSnapshot()
+ if(baseline)applySnapshot({snapshot:baseline,source:'snapshot'},true)
 
  return {data,mode,selected,lens,councilResults,councilLoading,councilErrors,councilLast,councilRefreshing,councilReceived,councilFailures,councilComplete,districtCount,liveMode,defaultInterval,loadCouncilCounty,ensureCouncilCounty,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,ensureMap,refresh,start}
 })
