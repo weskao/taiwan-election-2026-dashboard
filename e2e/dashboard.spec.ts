@@ -1,5 +1,5 @@
 import {test,expect,type Page} from '@playwright/test'
-import {cecCodes} from '../relay/upstreams'
+import {cecCodes} from './fixtures/sources'
 import {parseCecMayor} from '../src/services/cecMayor'
 import {mayorSeatCounts} from '../src/domain/model'
 import {cecFragment} from '../tests/fixtures/cecFragment.mjs'

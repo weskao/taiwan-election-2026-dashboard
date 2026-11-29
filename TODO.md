@@ -165,3 +165,10 @@
 - [x] Gate map, donut, party legend and candidate preview by pointer type and keyboard-visible focus; restrict map and legend hover CSS to fine hover-capable pointers and retain native click activation.
 - [x] Add actual touch-tap regression on overview, council and mayor with pending data, reopening after close, party legend and candidate tiles.
 - [ ] Confirm latest browser CI and physical iOS/Android first-tap behavior, including desktop hover and keyboard preservation; publish through the normal release flow after verification.
+
+## Interactive national seat columns
+
+- [x] Interactive desktop hover, native mobile tap, keyboard selection, county breakdown and responsive detail layout.
+- [x] First visible plot reveal through existing data-motion settings and deferred CountUp; document global motion contract.
+- [x] Add regression tests for first viewport entry, no replay on return, persisted switch, hover and tap.
+- [ ] Verify latest complete CI and real desktop/mobile visual review; integrate only after approval.

@@ -118,3 +118,8 @@ Vue 3.5、TypeScript、Vite、Pinia、Vue Router（hash 路由）、Tailwind CSS
 - 當選姓名使用暖金色粗體及緊鄰的實色「✓ 當選」徽章（#f0cc83／深色文字）；婦女保障註記保留原有詳細說明，最高票及領先用低調外框標籤，不使用政黨色區別是否當選。手機換行時標籤不可截斷，無閃爍或持續動畫。
 
 - 候選人篩選點擊、展開名單、選區展開與縣市下拉選擇僅在新內容不可完整見到時捲至首個相關項目，不將整個長清單強制置頂。既有 hover 預覽、資料刷新不得觸發自動頁面捲動。
+
+## Interactive national seat columns
+
+- Five native button columns with consistent baseline and max-category scale, full-name accessible labels, party colors only for data, restrained amber selection, and a normal-flow details panel. Hover is transient; click/tap toggles a persistent category; keyboard focus/activation remains available. Show real seats, percentage of all elected seats, and up to three categories/counties with actual nonzero seats; no inferred results. Pending remains a separate category.
+- Reveal numbers and columns only on first plot intersection using shared data-motion preference and CountUp; retain final geometry on return scroll and update values in place. No moving tooltips or forced horizontal scrolling on small screens. Global data motion policy in CLAUDE.md applies to all chart types.
