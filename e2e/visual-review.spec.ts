@@ -1048,8 +1048,15 @@ test('loaded UI keeps chart controls usable, search focus stable and collapsed c
  await activate(toggle)
  await expect(region).toHaveAttribute('inert','')
  await expect(page.locator('#custom')).toHaveCount(0)
- for(const name of ['總覽','議員','縣市長','名錄','來源']){
+ for(const [name,path] of [['總覽','overview'],['議員','council'],['縣市長','mayor'],['名錄','people'],['來源','sources']]){
   await activate(nav.getByRole('link',{name,exact:true}))
+  await expect(page).toHaveURL(new RegExp('#/'+path+'(?:[?]|$)'))
+  if(path==='overview')await expect(page.getByTestId('overview-national')).toBeVisible()
+  if(path==='council')await expect(page.getByTestId('seat-columns')).toBeVisible()
+  if(path==='mayor')await expect(page.getByTestId('race')).toHaveCount(22)
+  if(['overview','council','mayor'].includes(path))await expect(page.getByTestId('map').locator('path.county')).toHaveCount(22)
+  if(path==='people')await expect(page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr')).toHaveCount(100)
+  if(path==='sources')await expect(page.getByTestId('sources-article')).toBeVisible()
   await expect(page.getByRole('heading',{level:1})).toBeVisible()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name).toBe(true)
   await page.screenshot({path:test.info().outputPath('loaded-'+name+'.png'),animations:'disabled',fullPage:true})

@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {attributeLongTasks} from '../scripts/profile-summary.mjs'
 
 type Task={startTime:number;duration:number}
-type ProfileWindow=Window&{__profileTasks?:Task[];__profileObserver?:PerformanceObserver;__profileLongTaskSupported?:boolean;__profileFrames?:number[];__profileFrameId?:number}
+type ProfileWindow=Window&{__profileTasks?:Task[];__profileObserver?:PerformanceObserver;__profileLongTaskSupported?:boolean;__profileFrames?:number[];__profileFrameId?:number;__layoutObserver?:PerformanceObserver;__layoutShiftScore?:number}
 const routes=[['總覽','overview'],['議員','council'],['縣市長','mayor'],['名錄','people'],['來源','sources']] as const
 
 // This spec is also runnable on the base revision: copy this file into a base worktree
@@ -27,6 +27,12 @@ test('production navigation and long-session performance sample',async({page,has
   const w=window as ProfileWindow
   w.__profileTasks=[]
   w.__profileFrames=[]
+  // Raw cumulative unexpected shifts for the whole scripted session (not a Core Web Vitals CLS window).
+  if(typeof PerformanceObserver!=='undefined'&&PerformanceObserver.supportedEntryTypes?.includes('layout-shift')){
+   w.__layoutShiftScore=0
+   w.__layoutObserver=new PerformanceObserver(list=>{for(const entry of list.getEntries() as (PerformanceEntry&{value:number;hadRecentInput:boolean})[])if(!entry.hadRecentInput)w.__layoutShiftScore!+=entry.value})
+   w.__layoutObserver.observe({type:'layout-shift',buffered:true})
+  }
   let last:number|undefined
   function frame(time:number){
    if(last!==undefined&&w.__profileFrames!.length<10000)w.__profileFrames!.push(time-last)
@@ -63,9 +69,18 @@ test('production navigation and long-session performance sample',async({page,has
    const begin=Date.now(),link=navigation.getByRole('link',{name,exact:true})
    if(hasTouch)await link.tap();else await link.click()
    await expect(page).toHaveURL(new RegExp('#/'+path+'(?:[?]|$)'))
+   // The hash and global monitor can update before the route component finishes mounting.
+   // Each checkpoint waits for its own content, not the previous route's shared map/heading.
+   if(path==='overview')await expect(page.getByTestId('overview-national')).toBeVisible()
+   if(path==='council')await expect(page.getByTestId('seat-columns')).toBeVisible()
+   if(path==='mayor')await expect(page.getByTestId('race')).toHaveCount(22)
    if(['overview','council','mayor'].includes(path))await expect(page.getByTestId('map').locator('path.county')).toHaveCount(22)
    if(path==='people')await expect(page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr')).toHaveCount(100)
-   if(path==='sources')await expect(page.getByTestId('monitor-note')).toBeVisible()
+   if(path==='sources'){
+    await expect(page.getByTestId('sources-article')).toBeVisible()
+    await expect(page.getByTestId('map')).toHaveCount(0)
+    await expect(page.locator('[data-testid="directory-list"],[data-testid="directory-table"]')).toHaveCount(0)
+   }
    const ms=Date.now()-begin
    const checkpoint=await page.evaluate(()=>({end:performance.now(),domNodes:document.querySelectorAll('*').length,heapBytes:(performance as Performance&{memory?:{usedJSHeapSize:number}}).memory?.usedJSHeapSize??null}))
    phases.push({name:path,start:phaseStart,end:checkpoint.end})
@@ -83,11 +98,13 @@ test('production navigation and long-session performance sample',async({page,has
   const tasks=w.__profileTasks??[]
   for(const e of w.__profileObserver?.takeRecords()??[])tasks.push({startTime:e.startTime,duration:e.duration})
   w.__profileObserver?.disconnect()
+  for(const entry of (w.__layoutObserver?.takeRecords()??[]) as (PerformanceEntry&{value:number;hadRecentInput:boolean})[])if(!entry.hadRecentInput)w.__layoutShiftScore!+=entry.value
+  w.__layoutObserver?.disconnect()
   if(w.__profileFrameId!==undefined)cancelAnimationFrame(w.__profileFrameId)
   const intervals=[...(w.__profileFrames??[])].sort((a,b)=>a-b)
   const frameIntervalP95Ms=intervals.length?intervals[Math.ceil(intervals.length*.95)-1]:null
   const heap=(performance as Performance&{memory?:{usedJSHeapSize:number}}).memory?.usedJSHeapSize
-  return {tasks:w.__profileLongTaskSupported?tasks:null,frameIntervalP95Ms,longTasksSupported:!!w.__profileLongTaskSupported,longTaskCount:w.__profileLongTaskSupported?tasks.length:null,maxLongTaskMs:w.__profileLongTaskSupported?Math.max(0,...tasks.map(t=>t.duration)):null,totalLongTaskMs:w.__profileLongTaskSupported?tasks.reduce((sum,t)=>sum+t.duration,0):null,heapBytes:heap??null,resources:performance.getEntriesByType('resource').length}
+  return {tasks:w.__profileLongTaskSupported?tasks:null,layoutShiftScore:w.__layoutShiftScore??null,frameIntervalP95Ms,longTasksSupported:!!w.__profileLongTaskSupported,longTaskCount:w.__profileLongTaskSupported?tasks.length:null,maxLongTaskMs:w.__profileLongTaskSupported?Math.max(0,...tasks.map(t=>t.duration)):null,totalLongTaskMs:w.__profileLongTaskSupported?tasks.reduce((sum,t)=>sum+t.duration,0):null,heapBytes:heap??null,resources:performance.getEntriesByType('resource').length}
  })
  const {tasks,...metrics}=diagnostics
  const longTasksByPhase=attributeLongTasks(tasks,phases)

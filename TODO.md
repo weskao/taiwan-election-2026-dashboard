@@ -338,3 +338,9 @@ Wave 4: source-contract Red/Green checked for refresh disclosure, chart scale an
 - [x] Stage regression tests for 44px chart controls, clear-search focus, inert collapsed settings and populated five-route screenshots; add focused Android landscape and iPhone WebKit landscape projects.
 - [x] Implement narrow chart/focus/disclosure fixes: 44px minimum column width, compact spacing, restore input focus, stable aria-controls and inert collapsed settings. Source contracts Red → Green.
 - [ ] Verify expanded 12-project browser matrix and populated UI screenshots; resolve any remaining failures.
+
+### CI 46276020565 follow-up
+- [x] Diagnose iPhone WebKit long-session failure: 29 of 30 Sources checkpoints were 203 DOM nodes, cycle 27 sampled 1643 while the route-specific content was not awaited; the shared monitor existed on every route. Desktop and Android passed; normal comparison and CPU/layout capture passed.
+- [x] Require actual route-specific content before timing/DOM/screenshot checkpoints and explicitly assert absence of the old map and directory on Sources. Keep the original DOM budget and 150 transitions. Existing failing browser CI is Red evidence; Green requires rerun.
+- [x] Add explicit session-wide unexpected layout-shift metric to the profiling observer and summary, retaining null when unsupported (not the standardized CLS session-window score).
+- [ ] Verify the latest full matrix and long-session Green; investigate any residual DOM growth or UI failures. Physical-device acceptance remains separate.

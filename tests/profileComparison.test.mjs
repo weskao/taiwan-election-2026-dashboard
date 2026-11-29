@@ -33,3 +33,10 @@ test('comparison includes last-route DOM counts and worker lifecycle diagnostics
  assert.deepEqual(result.warmRouteDomNodes.people,{baseline:200,candidate:100,deltaPercent:-50})
  assert.deepEqual(result.peakCheckpointWorkers,{baseline:1,candidate:0,deltaPercent:-100})
 })
+
+test('profile comparison includes layout-shift observations without inventing unsupported values',()=>{
+ const a=sample('desktop',100,80),b=sample('desktop',90,70)
+ a.diagnostics.layoutShiftScore=.2;b.diagnostics.layoutShiftScore=.1
+ assert.deepEqual(comparison.compareProfiles([a],[b]).desktop.layoutShiftScore,{baseline:.2,candidate:.1,deltaPercent:-50})
+ assert.deepEqual(comparison.compareProfiles([sample('iPhone WebKit',100,null)],[sample('iPhone WebKit',100,null)])['iPhone WebKit'].layoutShiftScore,{baseline:null,candidate:null,deltaPercent:null})
+})
