@@ -26,3 +26,11 @@ test('explicit lens selection reveals a relevant heading without stealing focus'
  assert.match(summary,/data-summary-heading="mayor"/)
  assert.match(summary,/data-summary-heading="council"/)
 })
+
+test('lens padding responds to container rather than viewport width',()=>{
+ assert.match(read('src/components/common/LensToggle.vue'),/atlas-lens-toggle/)
+ assert.doesNotMatch(read('src/components/ui/toggle-group/ToggleGroupItem.vue'),/sm:px-/)
+ const css=read('src/styles/main.css')
+ assert.match(css,/\.atlas-lens-toggle\s*\{[^}]*container:\s*lens\s*\/\s*inline-size/)
+ assert.match(css,/@container lens \(max-width: 18rem\)\s*\{[\s\S]*?\.atlas-toggle-item \.atlas-lens-check\s*\{\s*display:\s*none/)
+})
