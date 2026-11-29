@@ -289,6 +289,11 @@ test('a background refresh swaps numbers in place: no skeleton, no count-up, pin
  await expect(page.getByTestId('national-total').locator('.count')).toHaveText('919')
  await nav(page,'縣市長')
  await expect(page.getByTestId('race')).toHaveCount(22)
+ // The total is below the fold on narrow screens. Complete its first-entry animation
+ // before recording the background-refresh invariants, then restore the inspection position.
+ const mayorTotal=page.getByTestId('national-total').locator('.count')
+ await mayorTotal.scrollIntoViewIfNeeded()
+ await expect(mayorTotal).toHaveText('22')
  const canHover=await page.evaluate(()=>matchMedia('(hover: hover)').matches)
  const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
  if(canHover){await county.click();await expect(page.getByRole('dialog',{name:'臺中市 縣市資訊'})).toBeVisible()}
@@ -317,7 +322,7 @@ test('a background refresh swaps numbers in place: no skeleton, no count-up, pin
  expect(after.same).toBe(true)
  expect(after.scroll).toBe(before.scroll)
  await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0)
- await expect(page.getByTestId('national-total').locator('.count')).toHaveText('22')
+ await expect(mayorTotal).toHaveText('22')
  await expect(county).toHaveAttribute('aria-pressed','true')
  if(canHover)await expect(page.getByRole('dialog',{name:'臺中市 縣市資訊'})).toBeVisible()
 })
