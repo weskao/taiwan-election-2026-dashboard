@@ -410,3 +410,6 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Centralize responsive segmented and wrapping filter controls, selected styling, label wrapping and touch-safe feedback in the shared primitives; migrate council map and people status filters and reuse the label style in route navigation.
 - [x] Document the common control contract in CLAUDE.md, DESIGN.md and .claude/rules/i18n-ui-ux.md; add bilingual shared-filter regression tests.
 - [ ] Verify the integrated exact-HEAD full CI and physical Android/iOS devices before closing acceptance.
+
+- [x] Separate inspector pointer preview and keyboard focus from committed selection, clear hover on group exit and remove selected-tile color transitions. Local reconstructed Chromium event fixture reproduced A → B → A → B before and A → B → B → B after, including hover exit and keyboard selection.
+- [ ] Verify the actual inspector regression and all shared-filter E2E on exact-HEAD CI.

@@ -18,8 +18,9 @@ const id=useId()
 const panel=ref<HTMLElement|null>(null)
 const heading=()=>panel.value?.querySelector<HTMLElement>('[data-testid="council-preview-heading"]')??null
 const candidate=(i:number)=>panel.value?.querySelectorAll<HTMLElement>('[data-testid="council-candidate-row"]')[i]??null
-const selected=ref<number|null>(null),hover=ref<number|null>(null),expanded=ref(false)
-const active=computed(()=>hover.value??selected.value)
+const selected=ref<number|null>(null),hover=ref<number|null>(null),focused=ref<number|null>(null),expanded=ref(false)
+// A mouse press blurs the previously focused tile before click; it must not clear the new hover preview.
+const active=computed(()=>hover.value??focused.value??selected.value)
 const county=computed(()=>store.counties[props.index])
 const districts=computed(()=>councilDistricts.filter(d=>d.county===props.index))
 const results=computed(()=>districts.value.flatMap(d=>{
@@ -38,7 +39,7 @@ const title=computed(()=>active.value===null?t('inspector.all'):active.value===4
 const loading=computed(()=>!!store.councilLoading[props.index])
 const errors=computed(()=>store.councilErrors[props.index]??0)
 const request=()=>{void store.ensureCouncilCounty(props.index)}
-watch(()=>props.index,()=>{selected.value=null;hover.value=null;collapse()})
+watch(()=>props.index,()=>{selected.value=null;hover.value=null;focused.value=null;collapse()})
 watch(active,collapse)
 watch([()=>props.index,()=>props.preview],([index,preview],old,onCleanup)=>{
  if(!preview&&!props.loadOnMount&&old?.[0]===undefined)return
@@ -47,8 +48,10 @@ watch([()=>props.index,()=>props.preview],([index,preview],old,onCleanup)=>{
  onCleanup(()=>clearTimeout(timer))
 },{immediate:true})
 function inspect(i:number){hover.value=i;request()}
+function inspectFocus(i:number){focused.value=i;request()}
+function clearFocus(i:number){if(focused.value===i)focused.value=null}
 async function select(i:number|null){
- selected.value=i;hover.value=null;request()
+ selected.value=i;hover.value=null;focused.value=null;request()
  await nextTick();reveal(candidate(0)??heading(),false)
 }
 async function toggleExpanded(){
@@ -74,8 +77,8 @@ async function toggleExpanded(){
 
 <template>
   <section ref="panel" data-testid="council-candidate-preview" class="grid min-w-0 gap-3" :aria-labelledby="id">
-    <div class="grid grid-cols-2 gap-2 sm:grid-cols-5">
-      <button v-for="(n,i) in seats" :key="i" type="button" :data-testid="'council-preview-party-'+i" :aria-pressed="selected===i" :class="{'atlas-inspector-active':active===i}" class="atlas-inspector-tile grid min-w-0 content-start gap-1 rounded-lg border border-transparent bg-secondary/60 p-2.5 text-left" @pointerenter="$event.pointerType==='mouse'&&inspect(i)" @pointerleave="$event.pointerType==='mouse'&&(hover=null)" @focus="($event.currentTarget as Element).matches(':focus-visible')&&inspect(i)" @blur="hover=null" @click="select(i)">
+    <div class="grid grid-cols-2 gap-2 sm:grid-cols-5" @pointerleave="$event.pointerType==='mouse'&&(hover=null)">
+      <button v-for="(n,i) in seats" :key="i" type="button" :data-testid="'council-preview-party-'+i" :aria-pressed="selected===i" :class="{'atlas-inspector-active':active===i}" class="atlas-inspector-tile grid min-w-0 content-start gap-1 rounded-lg border border-transparent bg-secondary/60 p-2.5 text-left" @pointerenter="$event.pointerType==='mouse'&&inspect(i)" @focus="($event.currentTarget as Element).matches(':focus-visible')&&inspectFocus(i)" @blur="clearFocus(i)" @click="select(i)">
         <small class="flex items-start gap-1.5 text-xs leading-snug text-muted-foreground"><i class="mt-1 size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ partyShort(i) }}</span></small>
         <strong class="text-xl leading-tight tabular-nums">{{ n }}<small class="ml-1 text-xs font-normal text-muted-foreground">{{ t('unit.seat') }}</small></strong>
         <span class="text-xs text-muted-foreground">{{ pct(n,store.data.rows[index][1]) }}</span>

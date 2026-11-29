@@ -326,7 +326,8 @@ html[data-data-motion="off"] .donut-segment { transition:none; }
 .atlas-table-scroll-edge-right { right: 0; background: linear-gradient(to left, color-mix(in srgb, var(--background) 86%, transparent), transparent); }
 
 /* County candidate previews: stable geography, clear interactive party tiles, shared data motion. */
-.atlas-inspector-tile { transition: border-color 160ms var(--ease), background-color 160ms var(--ease); }
+/* Selection feedback is discrete: the old tile must never retain a fading selected color. */
+.atlas-inspector-tile { transition: none; }
 .atlas-inspector-tile.atlas-inspector-active { border-color: var(--primary); background: var(--select-hover); }
 .atlas-inspector-tile:focus-visible { outline-offset: 2px; }
 @keyframes atlas-preview-enter { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -335,7 +336,6 @@ html[data-data-motion="off"] .donut-segment { transition:none; }
  html[data-data-motion="on"] .atlas-preview-enter[data-reveal="entered"] { animation: atlas-preview-enter 220ms var(--ease) both; }
  html[data-data-motion="on"] [data-reveal="entered"] .atlas-preview-skeleton, html[data-data-motion="on"] .atlas-shared-skeleton { animation: atlas-preview-pulse 1.2s ease-in-out 2; }
 }
-html[data-data-motion="off"] .atlas-inspector-tile { transition: none; }
 
 /* Candidate result is semantic, not a party color; badges stay attached to the name even on narrow tables. */
 .atlas-candidate-name { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; max-width: 100%; vertical-align: middle; line-height: 1.35; }
