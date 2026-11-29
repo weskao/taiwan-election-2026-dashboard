@@ -83,3 +83,7 @@ export function createSnapshotBaseline(bundled:unknown){
   }
  }
 }
+
+export function parseSnapshot(text:string):CecSnapshot{
+ return validateSnapshot(JSON.parse(text))
+}

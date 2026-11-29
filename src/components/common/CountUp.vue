@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed,ref,watch,onMounted,onBeforeUnmount} from 'vue'
 import {currentLocale} from '@/i18n'
+import {animationFrames} from '@/lib/performance'
 import {numberFormatter} from '@/domain/numberFormat'
 import {useDisplayStore} from '@/stores/display'
 const props=withDefaults(defineProps<{value:number;decimals?:number;suffix?:string;replayKey?:string|number|null;ready?:boolean}>(),{suffix:'',ready:true})
@@ -11,19 +12,19 @@ const formatter=computed(()=>numberFormatter(currentLocale(),digits.value))
 const format=(n:number)=>formatter.value.format(n)+props.suffix
 const formatted=computed(()=>format(display.value))
 const accessibleValue=computed(()=>format(props.value))
-let frame=0
-function settle(){cancelAnimationFrame(frame);frame=0;display.value=props.ready||!settings.effectiveMotion?props.value:0}
+let cancelFrame:(()=>void)|undefined
+function settle(){cancelFrame?.();cancelFrame=undefined;display.value=props.ready||!settings.effectiveMotion?props.value:0}
 function play(){
- cancelAnimationFrame(frame)
+ cancelFrame?.()
  if(!props.ready||!settings.effectiveMotion||props.value===0||!Number.isFinite(props.value)){settle();return}
  display.value=0
  const target=props.value,start=performance.now()
  function step(t:number){
   const progress=Math.max(0,Math.min(1,(t-start)/650))
   display.value=progress===1?target:target*(1-Math.pow(1-progress,3))
-  frame=progress<1?requestAnimationFrame(step):0
+  cancelFrame=progress<1?animationFrames.request(step):undefined
  }
- frame=requestAnimationFrame(step)
+ cancelFrame=animationFrames.request(step)
 }
 onMounted(play)
 watch([()=>props.value,()=>props.replayKey,()=>props.ready],([,key,ready],[,oldKey,oldReady])=>ready&&(!oldReady||key!==oldKey)?play():settle())

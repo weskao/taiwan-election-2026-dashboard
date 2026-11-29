@@ -1,7 +1,9 @@
 import type {Mayor} from '../domain/model'
 import type {CouncilResult} from './cecMayor'
 import config from '../../config/sources.json'
-import {validateSnapshot,mergeValidSnapshots,createSnapshotBaseline} from '../domain/snapshotValidation'
+import {mergeValidSnapshots,createSnapshotBaseline} from '../domain/snapshotValidation'
+import {parseSnapshotInBackground} from './snapshotParser'
+import {latestTask,scheduleIdle} from '../lib/performance'
 import {createLiveGate,isElectionDay} from '../domain/updatePolicy'
 import {loadWithLiveFallback,type SnapshotLoad} from '../domain/liveFallback'
 export type Observation<T>={collectedAt:string;result:T}
@@ -21,14 +23,23 @@ const baselineCache=createSnapshotBaseline(bundledSnapshot)
 function savedSnapshot():string|null{
  try{return localStorage.getItem(CACHE_KEY)}catch{return null}
 }
+const persistSnapshot=latestTask<CecSnapshot>(scheduleIdle,snapshot=>{
+ try{
+  const raw=savedSnapshot(),latest=baselineCache.read(raw)
+  const merged=latest===snapshot?snapshot:mergeValidSnapshots([latest,snapshot])!
+  const json=JSON.stringify(merged)
+  if(raw!==json)localStorage.setItem(CACHE_KEY,json)
+  baselineCache.remember(merged,json)
+ }catch{/* Storage may be unavailable or full. */}
+})
 function saveSnapshot(snapshot:CecSnapshot){
  baselineCache.remember(snapshot)
- try{const json=JSON.stringify(snapshot);if(savedSnapshot()!==json)localStorage.setItem(CACHE_KEY,json);baselineCache.remember(snapshot,json)}catch{/* Storage may be unavailable or full. */}
+ persistSnapshot(snapshot)
 }
 async function request(url:string,timeout:number):Promise<SnapshotLoad>{
  const response=await fetch(url,{signal:AbortSignal.timeout(timeout),cache:'no-cache'})
  if(!response.ok)throw new Error('error.http',{cause:{status:response.status}})
- return {snapshot:validateSnapshot(await response.json()),fallbackError:response.headers.get('X-Snapshot-Stale')==='1'?new Error('error.snapshot'):undefined}
+ return {snapshot:await parseSnapshotInBackground(await response.text()),fallbackError:response.headers.get('X-Snapshot-Stale')==='1'?new Error('error.snapshot'):undefined}
 }
 // The published build carries the same official JSON as its static fallback.
 // Local development/preview retains request-based fixture and collector workflows.

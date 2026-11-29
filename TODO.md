@@ -191,3 +191,18 @@
 - [ ] Audit snapshot parsing/persistence, chart rendering, visibility-based animations and large lists with a production performance trace.
 - [ ] Measure cold and warm navigation, long tasks, frame timing, memory, request count and responsiveness on desktop and physical iOS/Android; publish before/after evidence.
 - [ ] Full npm test, production build and Playwright CI on the final HEAD; do not merge until verified.
+
+### P0–P2 deep performance checklist
+
+- [ ] P0: Parse and validate remote snapshot JSON in a bounded Worker; parser unit Red/Green verified, browser integration pending.
+- [ ] P0: Record production Long Task analysis with repeatable traces.
+- [ ] P0: Coalesce background cache persistence; scheduler unit Red/Green verified, browser persistence and refresh ordering pending.
+- [ ] P1: Bound and progressively render large DOM lists without truncating search/export.
+- [ ] P1: Share numeric animation frame scheduling; queue unit Red/Green verified, browser integration pending.
+- [ ] P1: Defer offscreen charts and stop their animation work.
+- [ ] P1: Reduce deep reactive work on immutable large collections.
+- [ ] P1: Optimize candidate search/sorting/filtering.
+- [ ] P2: Evaluate IndexedDB against the synchronous startup contract and cache size.
+- [ ] P2: Idle prefetch route resources without extra data polling.
+- [ ] P2: Verify bounded memory and long-session lifecycle.
+- [ ] P2: Physical iOS Safari and Android performance review.
