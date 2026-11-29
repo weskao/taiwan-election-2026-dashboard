@@ -78,3 +78,7 @@ npm run test:e2e
 設計規範：[DESIGN.md](DESIGN.md) · 工程規範：[CLAUDE.md](CLAUDE.md) · 驗收：[TODO.md](TODO.md)。
 
 Release synchronization preserves develop-only changes. If a merge conflicts, resolve the reported files on develop and run `bash scripts/sync-develop.sh <released-commit>` again; do not publish the same version again.
+
+## 品牌圖示
+
+`make icons ICON_SOURCE="$HOME/Downloads/new-icon.webp"` 可從 PNG 或 WebP 原圖重新產生網站、PWA、Android 與 iOS 所需的圖示；詳見 [品牌圖示維護說明](assets/branding/README.md)。

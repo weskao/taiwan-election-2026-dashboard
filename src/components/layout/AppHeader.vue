@@ -3,7 +3,7 @@ import {t} from '@/i18n'
 import {BookOpenText,Landmark,LayoutDashboard,Users,Vote} from '@lucide/vue'
 import StatusPopover from './StatusPopover.vue'
 import DisplaySettings from './DisplaySettings.vue'
-const brandIcon=import.meta.env.BASE_URL+'favicon.svg'
+const brandIcon=import.meta.env.BASE_URL+'icon-192.webp'
 // Short labels so five equal-width phone tabs never clip at the screen edges.
 const links=[{to:'/overview',label:'tab.overview',icon:LayoutDashboard},{to:'/mayor',label:'tab.mayor',icon:Vote},{to:'/council',label:'tab.council',icon:Landmark},{to:'/people',label:'tab.people',icon:Users},{to:'/sources',label:'tab.sources',icon:BookOpenText}]
 </script>

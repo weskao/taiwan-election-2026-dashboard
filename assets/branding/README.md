@@ -1,10 +1,18 @@
 # Election Atlas brand artwork
 
-The source is `master.png`: a square 1024px, year-free, illustrated map, ballot and analytics mark. Its rainbow artwork is decorative, not a party legend or an election result; the dashboard's existing theme and real party colors are unchanged.
+The canonical source is `master.webp` (1024 × 1024), supplied in commit fa71f931. The illustrative map, ballot and analytics are decorative, not actual results, district boundaries or party colors.
 
-## Regenerate
+## Update from one file
 
-Install Pillow in a local Python environment if necessary (no project runtime dependency):
+```sh
+make icons ICON_SOURCE="$HOME/Downloads/new-icon.png"
+# or use an already converted WebP:
+make icons ICON_SOURCE="$HOME/Downloads/new-icon.webp"
+npm test
+npm run build
+```
+
+Use a square image at least 512px, ideally 1024px; no presentation background or year text. Without ICON_SOURCE, the committed master is used. A 1024px WebP input is retained byte-for-byte. The renderer requires Python 3.9+ and Pillow (development only); if needed:
 
 ```sh
 python3 -m venv "$HOME/.venvs/atlas-icons"
@@ -12,22 +20,23 @@ python3 -m venv "$HOME/.venvs/atlas-icons"
 export ICON_PYTHON="$HOME/.venvs/atlas-icons/bin/python"
 ```
 
-Run from the repository root:
+The default converter is your `towebp` command, accepting a temporary directory and producing same-basename WebP files; executable or interactive macOS zsh function/alias works. It may delete staged PNGs without affecting native PNG outputs. For portable CI or development without the personal command, explicitly run `ICON_CONVERTER=pillow make icons`. The script checks converted images before publishing; no automatic Git commit, push or deployment. The HTML, Vue and manifest use fixed filenames, so future changes need no code edits.
+
+## Minimal asset family
+
+| Path | Use |
+| --- | --- |
+| public/icon-192.webp | Shared header (32 CSS px), browser favicon, PWA 192px |
+| public/icon-512.webp | PWA 512px |
+| public/icon-maskable-512.png | Opaque inset PWA maskable icon |
+| public/apple-touch-icon.png | Opaque 180px iOS home-screen icon |
+| public/favicon.ico | 16/32/48px fallback in one file |
+| assets/native/ | Minimal Android launcher, round, adaptive resources and iOS 1024px AppIcon |
+
+Do not add separate 1x/2x/3x header assets or duplicate PNG/WebP variants without a platform requirement. The browser and launcher scale the supplied images. The shared header supports GitHub Pages base paths and all hash routes. Clear existing cached favicons or reinstall the PWA if an older icon remains visible.
 
 ```sh
-make icons ICON_SOURCE="$HOME/Downloads/new-icon.png"
-npm test
-npm run build
+git add -A -- public assets/branding assets/native
+git commit -m "chore(branding): refresh Election Atlas icons"
+git push origin develop
 ```
-
-Input must be a square PNG (at least 512px; 1024px recommended), without external presentation padding or text. `make icons` without a source uses the committed master. The script renders PNGs to a temporary directory, invokes the user's existing `towebp "$STAGE/convert"` command, verifies every WebP decodes at the expected size, then copies assets. It also supports a `towebp` alias or function defined in interactive macOS zsh. It does not commit or push automatically. The converter must output same-basename `.webp` files next to its inputs. PNG inputs can be removed by the converter because they are staged separately.
-
-## Outputs
-
-- Header: WebP 32/64/96px, selected by pixel density; 32 CSS px.
-- Tabs/bookmarks: WebP and PNG 16/32/48px, plus multi-size ICO fallback.
-- PWA: WebP and PNG 192/512px, opaque 512px maskable version with inset art. Apple touch icon: opaque PNG 180px.
-- iOS: opaque 1024px PNG and modern Xcode universal AppIcon catalog.
-- Android: PNG launcher/round and adaptive foregrounds (mdpi through xxxhdpi), adaptive XML and background color. See `assets/native/README.md`.
-
-The site uses Vite base-relative header URLs and Vite-processed favicon links. Installed icons can remain cached by the OS/browser; reinstall or clear the icon cache for review. All five routes share the header. A favicon may appear visually simplified at 16px due to resolution. Verify on actual launchers and browsers; the export generator does not perform native builds.

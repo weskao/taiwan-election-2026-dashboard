@@ -1,8 +1,9 @@
 # Native icon exports
 
-This repository is a Vue/Vite PWA, not a native application. These resources are not included in the web bundle. To integrate them later:
+Election Atlas currently ships a Vue/Vite PWA, not a native Android/iOS application. Native resources are outside public/ and do not affect the web build.
 
-- Android: copy the contents of `android/res/` into `app/src/main/res/` after checking conflicts. In AndroidManifest.xml set `android:icon="@mipmap/ic_launcher"` and `android:roundIcon="@mipmap/ic_launcher_round"`. API 26+ uses adaptive foreground/background. Android 13+ themed monochrome icon is not provided.
-- iOS: import `ios/AppIcon.appiconset` into the native target's `Assets.xcassets`, select AppIcon in target settings and verify/archive in Xcode. Older targets may require individual sizes.
+Android: copy android/res into app/src/main/res in a native target, preserving unrelated resources. Set android:icon="@mipmap/ic_launcher" and android:roundIcon="@mipmap/ic_launcher_round". A single xxxhdpi 192px legacy/round pair and 432px adaptive foreground allow Android to scale to other densities; API 26+ uses the adaptive XML and separate background color. Android 13+ themed monochrome is not supplied. Native PNG files are intentional; no WebP conversion is required.
 
-Run `make icons ICON_SOURCE=/path/master.png` to regenerate. Native resources use PNG, not WebP. Physical-device installation has not been verified.
+iOS: copy ios/AppIcon.appiconset into Assets.xcassets and select AppIcon in target settings. The universal 1024px RGB PNG is opaque; older targets may require expanded sizes.
+
+Regenerate all exports using make icons ICON_SOURCE=/path/icon.webp. Native compilation, launcher mask review and physical installation remain unverified.

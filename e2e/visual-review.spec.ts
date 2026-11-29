@@ -55,6 +55,12 @@ test('all five pages fit and keep the final content accessible',async({page})=>{
   for(const route of ['overview','council','mayor','people','sources']){
     await page.goto('/#/'+route)
     await expect(page.getByRole('heading',{level:1})).toBeVisible()
+    const brand=page.locator('header img[aria-hidden="true"][width="32"][height="32"]')
+    await expect(brand).toBeVisible()
+    await expect.poll(()=>brand.evaluate((image:HTMLImageElement)=>image.complete&&image.naturalWidth===192&&new URL(image.currentSrc).pathname.endsWith('/icon-192.webp'))).toBe(true)
+    const brandBox=await brand.boundingBox()
+    expect(brandBox?.width).toBe(32)
+    expect(brandBox?.height).toBe(32)
     if(['overview','council','mayor'].includes(route))await expect(page.getByTestId('map').locator('path.county')).toHaveCount(22)
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' width').toBe(true)
     const nav=page.getByTestId('tab-bar')
