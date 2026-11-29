@@ -75,3 +75,7 @@ i18n-sync: ## Regenerate localized installation and native metadata
 
 i18n-check: ## Check generated localization metadata is up to date
 	node scripts/sync-app-metadata.mjs --check
+
+.PHONY: media-capture
+media-capture: build ## Capture updated website screenshots, OG and demos
+	npm run media:capture

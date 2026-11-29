@@ -13,19 +13,24 @@
 
 ## 操作展示
 
-### 網站操作示範
-
-以下為先前錄製的操作示範，可直接在 GitHub 播放。
-
-https://github.com/user-attachments/assets/b65ee4dc-7d49-43de-90e6-3de79ad6b9a0
+以下素材由網站正式建置版本透過 Playwright 實際瀏覽及錄製，使用內建中選會資料快照。
 
 ### 桌面版操作展示
 
-https://github.com/user-attachments/assets/6e52476b-e7bb-4d46-ae72-93d587aaa3ef
+[![桌面版操作預覽](docs/videos/desktop-demo.gif)](docs/videos/desktop-demo.mp4)
 
 ### 手機版操作展示
 
-https://github.com/user-attachments/assets/cf91aa17-faa3-4274-aadd-2cc405a56cd9
+[![手機版操作預覽](docs/videos/mobile-demo.gif)](docs/videos/mobile-demo.mp4)
+
+### English UI
+
+<p align="center">
+  <img src="docs/screenshots/desktop-en.jpeg" alt="Election Watch desktop overview in English" width="72%">
+  <img src="docs/screenshots/mobile-en.jpeg" alt="Election Watch mobile overview in English" width="22%">
+</p>
+
+重新產生素材：`make media-capture`（需要 Chromium、FFmpeg 及支援繁體中文的字型）。
 
 ## 功能
 

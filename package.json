@@ -14,7 +14,8 @@
     "test:e2e": "playwright test",
     "data:collect": "node --experimental-strip-types scripts/collect-cec.mjs",
     "i18n:sync": "node scripts/sync-app-metadata.mjs",
-    "i18n:check": "node scripts/sync-app-metadata.mjs --check"
+    "i18n:check": "node scripts/sync-app-metadata.mjs --check",
+    "media:capture": "node scripts/capture-media.mjs"
   },
   "dependencies": {
     "@floating-ui/vue": "2.0.1",

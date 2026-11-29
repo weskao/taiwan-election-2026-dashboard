@@ -364,4 +364,4 @@ Wave 4: source-contract Red/Green checked for refresh disclosure, chart scale an
 - [ ] Verify unit tests, production build and browser E2E on latest HEAD (including app-brand locale and route title tests); confirm localization/install behavior on physical iOS and Android devices.
 - [ ] Integrate generated Android and iOS resources into native projects if native shells are introduced; verify system-language launcher labels and upgrade identity.
 - [ ] Verify full English UI translation, locale key parity, system/manual language selection, persistence and all-route RWD.
-- [ ] Review raster OG/banner/screenshots for historical brand text; regenerate if needed.
+- [ ] Regenerate and verify raster OG (1200×630), desktop/mobile screenshots in both languages, and desktop/mobile MP4/GIF demos from the built website. Verify the media capture workflow and commit, and inspect the actual rendered media. Keep source icons unchanged unless they contain outdated text.

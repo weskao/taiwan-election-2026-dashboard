@@ -102,3 +102,5 @@
 - Route tab titles use translated navigation labels and the current UI brand. Keep election data, identifiers and official candidate names unchanged. Do not confuse localized install labels with full UI language support or claim native integration until native projects and devices are verified.
 
 - Keep locale key and interpolation parity; use a persistent system/Chinese/English UI preference independent of installation labels. Test every route in both languages on compact, landscape, tablet and desktop layouts. Never truncate essential navigation labels or numeric data.
+
+- Regenerate README screenshots, animated demos and OG images from the real production build with `make media-capture`; do not fabricate data or keep stale public-facing brand media. Capture both supported UI locales for screenshots. Media-only CI writes must be scoped to the authorized feature branch, use fast-forward pushes, and never deploy.
