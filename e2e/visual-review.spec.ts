@@ -762,12 +762,34 @@ test('county party seat lists expand only counted official winners and animate d
  const segment=detail.getByTestId('county-seat-segment-0')
  const preview=detail.getByTestId('county-seat-preview')
  await expect(segment).toBeVisible()
+ const bar=detail.getByTestId('county-seat-bar')
+ const fills=bar.locator('.atlas-county-seat-fill')
+ const geometry=()=>fills.evaluateAll(elements=>elements.map(el=>{
+  const r=el.getBoundingClientRect(),style=getComputedStyle(el)
+  return {left:r.left,right:r.right,height:r.height,tl:parseFloat(style.borderTopLeftRadius),tr:parseFloat(style.borderTopRightRadius),bl:parseFloat(style.borderBottomLeftRadius),br:parseFloat(style.borderBottomRightRadius),shadow:style.boxShadow}
+ }))
+ const initial=await geometry()
+ expect(initial.length).toBeGreaterThan(1)
+ expect(initial[0].tl).toBeGreaterThan(0)
+ expect(initial[0].bl).toBeGreaterThan(0)
+ expect(initial.at(-1)!.tr).toBeGreaterThan(0)
+ expect(initial.at(-1)!.br).toBeGreaterThan(0)
+ for(let i=0;i<initial.length;i++){
+  expect(initial[i].shadow).toBe('none')
+  expect(initial[i].height).toBe(initial[0].height)
+  if(i>0){
+   expect(Math.abs(initial[i-1].right-initial[i].left)).toBeLessThan(1)
+   expect([initial[i-1].tr,initial[i-1].br,initial[i].tl,initial[i].bl]).toEqual([0,0,0,0])
+  }
+ }
+ expect((await bar.boundingBox())!.height).toBeGreaterThanOrEqual(44)
  if(!hasTouch){
   await segment.hover()
   await expect(preview).toContainText('民主進步黨')
   await expect(preview).toContainText('測試當選甲')
   await expect(dpp).toHaveAttribute('data-active','true')
   await expect(dpp).toHaveAttribute('aria-expanded','false')
+  await expect(segment.locator('.atlas-county-seat-fill')).toHaveCSS('height',initial[0].height+'px')
   await detail.getByRole('heading',{level:2}).hover()
   await expect(dpp).toHaveAttribute('data-active','false')
  }else{
@@ -778,6 +800,7 @@ test('county party seat lists expand only counted official winners and animate d
  await expect(dpp).toHaveAttribute('aria-expanded','true')
  await expect(detail.getByTestId('county-party-panel-0')).toContainText('測試當選甲')
  await expect(segment).toHaveAttribute('aria-pressed','true')
+ await expect(segment.locator('.atlas-county-seat-fill')).toHaveCSS('height',initial[0].height+'px')
  if(hasTouch)await segment.tap();else await segment.click()
  await expect(dpp).toHaveAttribute('aria-expanded','false')
  await expect(detail.getByTestId('county-party-panel-0')).toHaveCount(0)
