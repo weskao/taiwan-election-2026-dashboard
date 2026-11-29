@@ -1,0 +1,536 @@
+{
+  "app": {
+    "name": "Election Watch",
+    "shortName": "VoteWatch",
+    "storeName": "Taiwan Election Watch",
+    "description": "Taiwan election results and analysis: mayoral races, council seats and candidate information.",
+    "pageTitle": "{page} | {name}",
+    "defaultTitle": "{name}",
+    "ogTitle": "{name} | Taiwan election data and analysis",
+    "ogImageAlt": "{name}: interactive maps and seat statistics",
+    "legacy": "The previous site has moved to {name}. Use the new site to view CEC data.",
+    "footer": "{name} · Unofficial · Refer to official CEC results",
+    "year": "2026",
+    "version": "v{version}",
+    "versionLabel": "Website version {version}"
+  },
+  "nav": {
+    "label": "Analysis sections",
+    "overview": "Overview",
+    "council": "Council seats",
+    "mayor": "Mayors",
+    "people": "Candidates",
+    "sources": "Sources"
+  },
+  "header": {
+    "home": "{name} home",
+    "tagline": "2026 · Taiwan local elections",
+    "refreshNow": "Refresh data",
+    "nextRefresh": "Next update: {countdown}"
+  },
+  "common": {
+    "all": "All",
+    "close": "Close",
+    "csv": "Export CSV",
+    "searchOptions": "Search options",
+    "noOptions": "No matching options",
+    "tableScrollHint": "Scroll sideways to see more columns",
+    "tableScrollLeft": "Scroll columns left",
+    "tableScrollRight": "Scroll columns right",
+    "clearSearch": "Clear search"
+  },
+  "tab": {
+    "overview": "Overview",
+    "council": "Council",
+    "mayor": "Mayors",
+    "people": "People",
+    "sources": "Sources"
+  },
+  "lens": {
+    "label": "Data view"
+  },
+  "sheet": {
+    "close": "Close county details",
+    "description": "County details · Unofficial results"
+  },
+  "unit": {
+    "seat": "seats",
+    "vote": "votes"
+  },
+  "count": {
+    "seats": "{n} seats",
+    "seatsSpaced": "{n} seats",
+    "votes": "{n} votes",
+    "partySeats": "{party}: {n} seats"
+  },
+  "col": {
+    "county": "County / city",
+    "district": "District",
+    "name": "Name",
+    "party": "Party",
+    "votes": "Votes",
+    "rate": "Vote share",
+    "status": "Status",
+    "seats": "Total seats",
+    "seatsShort": "Seats",
+    "margin": "Margin",
+    "complete": "Count complete",
+    "highestVotesCandidate": "Top candidate",
+    "otherCandidate": "Other candidate"
+  },
+  "sort": {
+    "label": "Sort",
+    "region": "By county / city",
+    "vote": "By votes",
+    "rate": "By vote share",
+    "margin": "Smallest margin",
+    "rateTop": "Highest vote share"
+  },
+  "filter": {
+    "allParties": "All parties",
+    "allCounties": "All counties / cities",
+    "share": "{party} share"
+  },
+  "control": {
+    "basis": "Counting basis",
+    "mode": "Counting mode",
+    "mapView": "Map view",
+    "mapColor": "Map view"
+  },
+  "party": {
+    "name": {
+      "dpp": "Democratic Progressive Party",
+      "kmt": "Kuomintang",
+      "tpp": "Taiwan People's Party",
+      "other": "Others & independents",
+      "pending": "Pending"
+    },
+    "short": {
+      "dpp": "DPP",
+      "kmt": "KMT",
+      "tpp": "TPP",
+      "other": "Others / Ind.",
+      "pending": "Pending"
+    },
+    "mayorPending": "Counting incomplete"
+  },
+  "status": {
+    "snapshot": "Historical snapshot",
+    "cached": "Snapshot loaded",
+    "updating": "Updating",
+    "updated": "Updated",
+    "failed": "Some or all updates failed",
+    "neverUpdated": "No successful update",
+    "neverAttempted": "Not yet checked",
+    "failedShort": "Update failed",
+    "updatedAt": "Updated {time}",
+    "message": {
+      "snapshot": "Bundled mayoral data has not been independently verified; council results await CEC data. Official results take precedence.",
+      "cached": "Latest valid CEC snapshot loaded. Refer to official results.",
+      "ok": "Daily CEC snapshot loaded. Refer to official results.",
+      "failed": "{detail}. Showing the latest valid data.",
+      "live": "Election-day snapshot loaded. Districts update in batches. Refer to official results."
+    },
+    "partial": "{n} sources failed during the last fetch"
+  },
+  "countdown": {
+    "paused": "Paused",
+    "seconds": "{n} sec",
+    "minutes": "{n} min",
+    "hours": "{n} hr"
+  },
+  "popover": {
+    "title": "Update information",
+    "schedule": "Auto-refresh every {interval}",
+    "paused": "Auto-refresh paused",
+    "defaultHint": "Checks hourly by default",
+    "lastSuccess": "Data updated",
+    "next": "Next update",
+    "mayor": "Mayors (CEC)",
+    "mayorOk": "{ok}/{total} counties / cities successful",
+    "mayorNever": "Not yet updated",
+    "council": "Council (CEC)",
+    "silent": "Background updates replace numbers without interrupting browsing",
+    "resume": "Resume",
+    "liveDefaultHint": "Checks every minute on election day"
+  },
+  "monitor": {
+    "region": "Data update settings",
+    "countdown": "Next snapshot check",
+    "interval": "Update frequency",
+    "default": "Checks the static snapshot hourly; official data is collected daily",
+    "custom": "Custom seconds (30–3600)",
+    "apply": "Apply",
+    "pause": "Pause",
+    "refreshNow": "Refresh now",
+    "lastAttempt": "Last check",
+    "liveDefault": "Checks the live snapshot every minute on election day; council districts rotate",
+    "title": "Data updates",
+    "advanced": "Advanced update settings",
+    "mayorDataTime": "Mayoral data updated",
+    "councilDataTime": "Council data updated",
+    "cachedFailure": "Update failed. The latest valid data is still available.",
+    "bundledFailure": "Update failed. Showing bundled data; refer to official CEC results."
+  },
+  "error": {
+    "http403": "Source blocked automated access (HTTP 403)",
+    "http": "HTTP {status}",
+    "geometryHttp": "Map data HTTP {status}",
+    "geo": {
+      "timeout": "Map processing timed out. Try again.",
+      "notCollection": "Map data is not a GeoJSON FeatureCollection",
+      "badGeometry": "Invalid administrative geometry",
+      "duplicate": "Duplicate county boundary",
+      "partial": "Map recognizes only {n} / 22 counties and cities",
+      "empty": "Missing boundary for {county}"
+    },
+    "cec": {
+      "cells": "Unexpected candidate column count",
+      "name": "Invalid candidate name",
+      "votes": "Invalid vote count",
+      "rate": "Invalid vote share",
+      "county": "County does not match the page",
+      "stations": "Polling station progress not found",
+      "progress": "Inconsistent polling station progress",
+      "table": "Candidate table not found",
+      "none": "No candidate data",
+      "seats": "Seat count does not match the CEC announcement"
+    },
+    "summary": {
+      "one": "{county}: {reason}",
+      "many": "{reason} ({n} items)",
+      "separator": "; "
+    },
+    "snapshot": "Invalid snapshot format"
+  },
+  "map": {
+    "title": {
+      "prefix": "Taiwan",
+      "accent": "Election map"
+    },
+    "header": "{subtitle} · 22 counties and cities · Election results",
+    "footnote": "{status} · Kinmen and Matsu are insets. Boundaries use simplified government open data. Warm gray indicates pending or tied results.",
+    "aria": "Taiwan administrative map",
+    "legend": "Map legend",
+    "partyFilter": "Map party filter",
+    "preview": "Preview",
+    "selected": "Selected",
+    "insetKinmen": "Kinmen · Inset",
+    "insetMatsu": "Matsu · Inset",
+    "cardLabel": "{county} details",
+    "missing": {
+      "title": "Administrative map not loaded",
+      "hint": "Retry or import GeoJSON. No fabricated boundaries are used.",
+      "retry": "Retry",
+      "import": "Import GeoJSON"
+    },
+    "status": {
+      "notLoaded": "Not loaded",
+      "loading": "Loading",
+      "loaded": "Official boundaries for 22 counties and cities loaded",
+      "failed": "Map data could not load: {reason}"
+    }
+  },
+  "float": {
+    "clickHint": "Click for full details",
+    "details": "View details"
+  },
+  "section": {
+    "council": "Council",
+    "mayor": "Mayor",
+    "miniCouncil": "Council · {n} seats",
+    "noLeader": "No single largest party",
+    "topSeats": "{party}: {n} seats",
+    "seatsLine": "{n} seats · Majority {majority}",
+    "aria": "Council seats: {list}",
+    "ariaItem": "{party}: confirmed {confirmed}, incl. leading {projected}",
+    "ariaSeparator": ", ",
+    "footer": "Official marks · {n} pending seats{extra} · CEC",
+    "confirmedOnly": " (confirmed only: {n} seats)",
+    "rateGap": "Vote share gap",
+    "points": "{n} percentage points"
+  },
+  "overview": {
+    "subtitle": "Overview · Mayors and councils · 22 counties and cities · Results",
+    "colorBy": "Map view",
+    "color": {
+      "mayor": "Leading mayoral party",
+      "council": "Largest council party",
+      "mayorRate": "Leading mayoral vote share",
+      "mayorMargin": "Top two mayoral vote share gap",
+      "mayorComplete": "Mayoral count status",
+      "dppShare": "DPP council seat share",
+      "kmtShare": "KMT council seat share",
+      "tppShare": "TPP council seat share",
+      "otherShare": "Other and independent seat share",
+      "councilLargest": "Largest council party seat share",
+      "councilConfirmed": "Confirmed council seat share",
+      "councilPending": "Pending council seat share"
+    },
+    "describe": {
+      "mayor": "{county} · Mayoral leader: {name} {party}",
+      "council": "{county} · Largest council party: {party}",
+      "tie": "Tied or pending"
+    },
+    "legendTie": "Tied / pending",
+    "empty": "Select a county or city on the map to view mayoral results and council seats.",
+    "done": "Counting complete {done} / {total}",
+    "mayorAria": "Confirmed {confirmed}, incl. leading {leading}",
+    "mayorNote": "Solid colors show completed counts; lighter colors show current leaders.",
+    "chooseCounty": "Select a county / city",
+    "metricMissing": "No data",
+    "metricPoints": " percentage points",
+    "metricComplete": "Count complete",
+    "metricIncomplete": "Counting incomplete",
+    "metricBasis": "Council data uses official elected marks; mayors use available vote counts. Warm gray indicates missing data.",
+    "mayorProgress": "Mayoral counts complete",
+    "councilProgress": "Confirmed council seats"
+  },
+  "county": {
+    "details": "County / city details",
+    "select": "Select county / city",
+    "majority": "Majority threshold: {n} seats",
+    "majorityTitle": "Majority threshold",
+    "viewPeople": "View candidates",
+    "sourceLink": "CEC council results"
+  },
+  "national": {
+    "total": "Seats available",
+    "progress": "Confirmation progress",
+    "pending": "{n} seats pending",
+    "breakdown": "Seat breakdown by party",
+    "hint": "Select a segment or legend item for details. Results are unofficial."
+  },
+  "donut": {
+    "group": "Interactive seat chart",
+    "svg": "Seat share by category",
+    "total": "Total seats",
+    "segment": "{label}: {n} seats ({pct}%)"
+  },
+  "columns": {
+    "title": "National seat chart",
+    "aria": "{party}: {n} seats, {pct}",
+    "hint": "Hover to preview; select for details.",
+    "total": "{n} seats total",
+    "scale": "Vertical axis: seats, starting at zero; scale rounded up from the largest category.",
+    "detail": "Seat details",
+    "summary": "National seat overview",
+    "summaryTag": "National",
+    "reset": "Clear",
+    "confirmed": "Confirmed seats",
+    "seats": "Category seats",
+    "share": "Share of all seats",
+    "categoryBreakdown": "Top 3 categories by seats",
+    "countyBreakdown": "Top 3 counties / cities by seats",
+    "empty": "No seats to display."
+  },
+  "trend": {
+    "aria": "{title} time series",
+    "viewLog": "View update history",
+    "empty": "Waiting for two complete updates ({n} so far).",
+    "latest": "Return to latest",
+    "following": "Showing the latest successful update.",
+    "inspecting": "Viewing a historical record; new data will not change the selected time."
+  },
+  "ranks": {
+    "title": "County and city seat comparison",
+    "tableLabel": "County and city seat table, horizontally scrollable",
+    "segmentTitle": "{party}: {n} seats / {pct}",
+    "legend": "County seat party legend",
+    "rowLabel": "{county}, {total} seats, {breakdown}"
+  },
+  "council": {
+    "national": "National council seats",
+    "freshness": "CEC council data · {time}",
+    "mode": {
+      "confirmed": "Confirmed elected",
+      "projected": "Official marks (no projections)"
+    },
+    "modeLabel": {
+      "confirmed": "Confirmed elected",
+      "projected": "Official marks (no projections)",
+      "official": "Official elected marks"
+    },
+    "confirmedLabel": "Confirmed elected",
+    "metric": {
+      "leader": "Largest seat category"
+    },
+    "overview": {
+      "title": "Overall picture",
+      "basisConfirmed": "Comparing seats marked elected by the source",
+      "basisProjected": "Using official elected marks only, without projections",
+      "note": "{basis}; not an official election declaration.",
+      "leader": "{party} is currently the largest category with {n} seats, {gap} ahead of the next category.",
+      "blueGreen": "KMT + DPP",
+      "kmtTpp": "KMT + TPP",
+      "footnote": "Others and independents are a combined category, not a single party. Council and mayoral results are separate; totals do not imply political alliances."
+    },
+    "coverage": "CEC districts received {received}/{total}; complete elected marks in {complete} districts",
+    "failed": "{n} districts failed to update",
+    "refreshing": "Updating council districts"
+  },
+  "mayor": {
+    "national": "Mayors nationwide",
+    "freshness": "Data time: {time}",
+    "sourceLink": "Original CEC results",
+    "mode": {
+      "complete": "Completed counts only",
+      "leading": "Include leaders"
+    },
+    "status": {
+      "done": "Count complete",
+      "leading": "Leading / counting"
+    },
+    "trend": {
+      "title": "Mayoral seat changes",
+      "description": "Only complete successful updates across all 22 counties and cities are recorded; no backfilled history."
+    },
+    "noCandidateData": "No candidate data yet"
+  },
+  "races": {
+    "title": "Mayoral vote comparison",
+    "partyFilter": "Filter by party",
+    "margin": "Margin: {n} votes"
+  },
+  "people": {
+    "title": "Council candidates",
+    "count": "{n} candidates · Refer to official CEC results",
+    "searchLabel": "Search name or district",
+    "searchPlaceholder": "Search name, county or district",
+    "matched": "{n} matches; a dash indicates unavailable data.",
+    "empty": {
+      "title": "No matching results",
+      "hint": "Try another search or change filters.",
+      "clear": "Clear filters",
+      "unavailable": "Candidate data unavailable",
+      "sourceHint": "Reload the latest valid official data."
+    },
+    "tableLabel": "Council candidate directory, horizontally scrollable",
+    "officialTitle": "CEC district candidate votes",
+    "officialHint": "Daily CEC snapshot. Only official elected marks count toward seats; missing or unmarked seats remain pending.",
+    "officialChoose": "Select a county or city to see available official district data.",
+    "officialUnavailable": "No district data available.",
+    "officialLoad": "Load CEC data",
+    "officialReload": "Reload CEC data",
+    "officialLoading": "Loading CEC data",
+    "officialFailed": "{n} districts failed to load; previous valid data retained.",
+    "officialReady": "Loaded {n} / {total} districts",
+    "officialSource": "View original CEC page",
+    "officialDistrict": "District {n}",
+    "officialSeats": "{n} seats available",
+    "officialStations": "Polling stations {sent}/{total}",
+    "officialMarked": "{n} official marks",
+    "officialExpand": "Expand all",
+    "officialCollapse": "Collapse all",
+    "officialStatus": {
+      "elected": "Elected",
+      "reserved": "Elected (women's quota)",
+      "pending": "Pending",
+      "notElected": "Not elected",
+      "tie": "Tie, pending draw",
+      "displaced": "Displaced",
+      "belowMinimum": "Below minimum votes"
+    },
+    "officialNoMark": "Without an official elected mark, vote counts are not used to infer winners.",
+    "resultsTitle": "Official candidate directory",
+    "pagination": "Directory pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page} / {total}",
+    "statusFilter": "Election status",
+    "view": "Directory view",
+    "viewAuto": "Auto",
+    "viewList": "List",
+    "viewTable": "Table",
+    "pageInput": "Page number",
+    "jump": "Go",
+    "pageRange": "Enter a whole page number from 1 to {total}",
+    "status": {
+      "all": "All",
+      "elected": "Elected",
+      "unsuccessful": "Not elected",
+      "pending": "Pending"
+    },
+    "districtGroup": "{county} · {district}"
+  },
+  "sources": {
+    "title": "Sources and methods",
+    "mayor": {
+      "title": "Mayoral election results",
+      "link": "Central Election Commission results",
+      "source": "Mayoral data is obtained from the Central Election Commission results website under the Government Open Data License, version 1.",
+      "validation": "GitHub Actions collects and validates county names, vote totals and shares daily. The website reads static snapshots and retains the previous valid data on failure.",
+      "result": "Count complete means all polling stations reported and the top vote total is unique. Official elected results are determined by the CEC."
+    },
+    "council": {
+      "title": "Council seats and candidates",
+      "snapshot": "Council results come from CEC general, plains Indigenous and mountain Indigenous districts. Districts and seat totals for all 22 counties and cities follow the CEC announcement of August 20, 2026.",
+      "coverage": "Seats are aggregated using official elected marks only, not vote rankings. Missing districts remain pending; failed updates retain previous valid official data.",
+      "officialLink": "CEC council results",
+      "announcement": "CEC district and seat announcement"
+    },
+    "method": {
+      "title": "Map data and calculations",
+      "link": "GeoJSON map data",
+      "legacy": "Back to overview",
+      "geometry": "Administrative boundaries use simplified government open GeoJSON data.",
+      "denominator": "Council seat shares use available seats in each county or city; mayoral shares use 22 counties and cities nationwide. Vote shares and seat shares are separate measures."
+    }
+  },
+  "settings": {
+    "title": "Display settings",
+    "dataMotion": "Data animation",
+    "dataMotionHint": "Animate numbers and charts on first entry. Turn off to show actual values immediately.",
+    "reducedMotion": "System reduced motion is enabled; data animations are paused.",
+    "seatChartView": "Seat chart view",
+    "chartAndLegend": "Donut and details",
+    "legendOnly": "Details only",
+    "language": "Language",
+    "systemLanguage": "System default"
+  },
+  "inspector": {
+    "all": "All candidates",
+    "pending": "Pending candidates",
+    "coverage": "CEC data · {received}/{total} districts received",
+    "order": "Official elected marks first, then district and votes. Votes are not ranked across districts.",
+    "pendingNote": "Only available pending or tied candidates are shown; missing seats are not assigned names.",
+    "noData": "No candidate data for this county or city yet.",
+    "noMatch": "No candidates match this category in the available districts.",
+    "retry": "Retry",
+    "expand": "Show all candidates",
+    "collapse": "Collapse candidates",
+    "directory": "View full council directory"
+  },
+  "result": {
+    "label": {
+      "elected": "Elected",
+      "reserved": "Elected",
+      "complete": "Top votes",
+      "leading": "Leading"
+    },
+    "description": {
+      "elected": "Marked elected by the CEC; refer to official results",
+      "reserved": "Marked elected under the women's quota; refer to official results",
+      "complete": "Count complete with the most votes, but no official elected mark",
+      "leading": "Currently leading, not confirmed elected"
+    }
+  },
+  "traffic": {
+    "title": "Website traffic",
+    "online": "Online (last 3 min)",
+    "visits": "Total visits",
+    "unavailable": "Metrics not enabled",
+    "stale": "Metrics not updated"
+  },
+  "partyDisclosure": {
+    "winners": "{n} confirmed elected",
+    "pending": "Pending seats",
+    "pendingNote": "Missing or unmarked seats are not assigned candidate names.",
+    "empty": "No confirmed elected candidates in this category among available districts.",
+    "partial": "Some districts are missing; the list may be incomplete.",
+    "barLabel": "Council seat share, select a party",
+    "barHint": "Seat distribution",
+    "barDetail": "Select a segment to view elected candidates",
+    "previewNames": "{names} · {n} confirmed"
+  }
+}

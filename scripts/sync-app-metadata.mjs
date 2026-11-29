@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url'
 const root=path=>fileURLToPath(new URL('../'+path,import.meta.url))
 const read=path=>readFileSync(root(path),'utf8')
 const json=path=>JSON.parse(read(path))
-const zh=json('src/i18n/zh-TW.json').app,en=json('config/app-brand.en.json')
+const zh=json('src/i18n/zh-TW.json').app,en=json('src/i18n/en.json').app
 const base=json('config/manifest-base.json')
 for(const brand of [zh,en]){
  for(const key of ['name','shortName','storeName','description'])if(typeof brand[key]!=='string'||!brand[key].trim())throw new Error('Missing brand metadata: '+key)

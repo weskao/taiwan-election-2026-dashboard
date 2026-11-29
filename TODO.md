@@ -363,5 +363,5 @@ Wave 4: source-contract Red/Green checked for refresh disclosure, chart scale an
 - [ ] Generate shared-identity PWA manifests and native localization resource templates; add Chinese-language resolution and fallback tests.
 - [ ] Verify unit tests, production build and browser E2E on latest HEAD (including app-brand locale and route title tests); confirm localization/install behavior on physical iOS and Android devices.
 - [ ] Integrate generated Android and iOS resources into native projects if native shells are introduced; verify system-language launcher labels and upgrade identity.
-- [ ] Complete English UI translation and locale key parity before exposing an English UI locale; current UI remains Traditional Chinese.
+- [ ] Verify full English UI translation, locale key parity, system/manual language selection, persistence and all-route RWD.
 - [ ] Review raster OG/banner/screenshots for historical brand text; regenerate if needed.

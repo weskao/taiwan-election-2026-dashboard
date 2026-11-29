@@ -6,7 +6,7 @@ test('app branding uses localized names without a fixed election year',()=>{
  const zh=JSON.parse(read('src/i18n/zh-TW.json'))
  assert.equal(zh.app.name,'選舉觀測站')
  assert.equal(zh.app.shortName,'選舉觀測站')
- const en=JSON.parse(read('config/app-brand.en.json'))
+ const en=JSON.parse(read('src/i18n/en.json')).app
  assert.equal(en.name,'Election Watch')
  assert.equal(en.shortName,'VoteWatch')
 })

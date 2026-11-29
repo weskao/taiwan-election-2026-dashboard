@@ -17,7 +17,7 @@ const links=[{to:'/overview',label:'tab.overview',icon:LayoutDashboard},{to:'/ma
       </RouterLink>
       <nav :aria-label="t('nav.label')" data-testid="tab-bar" class="atlas-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] md:static md:mx-auto md:flex md:gap-1 md:bg-transparent">
         <RouterLink v-for="l in links" :key="l.to" :to="l.to" class="atlas-nav-link flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-xs text-muted-foreground no-underline transition-colors hover:text-foreground aria-[current=page]:text-primary md:min-h-11 md:flex-row md:gap-2 md:px-3 md:text-sm md:rounded-none lg:px-4">
-          <component :is="l.icon" class="size-5 shrink-0 md:size-4" aria-hidden="true" /><span class="max-w-full truncate">{{ t(l.label) }}</span>
+          <component :is="l.icon" class="size-5 shrink-0 md:size-4" aria-hidden="true" /><span class="max-w-full text-center leading-tight break-words">{{ t(l.label) }}</span>
         </RouterLink>
       </nav>
       <div class="ml-auto flex shrink-0 items-center gap-2"><StatusPopover /><DisplaySettings /></div>

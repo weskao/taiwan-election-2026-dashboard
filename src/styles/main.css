@@ -389,3 +389,9 @@ html[data-data-motion="off"] :is([data-slot="popover-content"],[data-slot="selec
 
 /* A closing portal may remain mounted during its exit animation; it must not intercept the next tap. */
 [data-slot="popover-content"][data-state="closed"], [data-slot="select-content"][data-state="closed"] { pointer-events: none; }
+
+/* Longer localized labels may wrap; preserve navigation hit areas and page geometry. */
+.atlas-nav-link span { overflow-wrap: anywhere; }
+html[lang="en"] .atlas-header-inner > a { flex-shrink: 1; }
+html[lang="en"] .atlas-nav-link { min-width: 0; }
+html[lang="en"] .atlas-nav-link span { font-size: .75rem; }

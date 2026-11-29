@@ -5,9 +5,10 @@ import AppSelect from '@/components/common/AppSelect.vue'
 import {SwitchRoot,SwitchThumb} from 'reka-ui'
 import {Button} from '@/components/ui/button'
 import {Popover,PopoverContent,PopoverTrigger} from '@/components/ui/popover'
-import {t} from '@/i18n'
+import {t,localePreference,setLocalePreference} from '@/i18n'
 import {useDisplayStore} from '@/stores/display'
 const settings=useDisplayStore()
+const languageOptions=computed(()=>[['system',t('settings.systemLanguage')],['zh-TW','繁體中文'],['en','English']] as const)
 const chartOptions=computed(()=>[['chart',t('settings.chartAndLegend')],['legend',t('settings.legendOnly')]] as const)
 const directoryOptions=computed(()=>[['auto',t('people.viewAuto')],['list',t('people.viewList')],['table',t('people.viewTable')]] as const)
 </script>
@@ -32,7 +33,7 @@ const directoryOptions=computed(()=>[['auto',t('people.viewAuto')],['list',t('pe
       </div>
       <p v-if="settings.reducedMotion" class="mt-3 text-xs text-muted-foreground">{{ t('settings.reducedMotion') }}</p>
       <div class="mt-3 border-t pt-3">
-        <div class="grid gap-3"><AppSelect v-model="settings.directoryView" :caption="t('people.view')" :label="t('people.view')" :options="directoryOptions" /><AppSelect v-model="settings.seatChartView" :caption="t('settings.seatChartView')" :label="t('settings.seatChartView')" :options="chartOptions" /></div>
+        <div class="grid gap-3"><AppSelect :model-value="localePreference" @update:model-value="setLocalePreference" :caption="t('settings.language')" :label="t('settings.language')" :options="languageOptions" /><AppSelect v-model="settings.directoryView" :caption="t('people.view')" :label="t('people.view')" :options="directoryOptions" /><AppSelect v-model="settings.seatChartView" :caption="t('settings.seatChartView')" :label="t('settings.seatChartView')" :options="chartOptions" /></div>
       </div>
     </PopoverContent>
   </Popover>

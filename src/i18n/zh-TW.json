@@ -484,7 +484,9 @@
     "reducedMotion": "系統已啟用減少動態效果，目前暫停數據動畫。",
     "seatChartView": "席次圖表檢視",
     "chartAndLegend": "圓環圖與明細",
-    "legendOnly": "僅明細"
+    "legendOnly": "僅明細",
+    "language": "語言",
+    "systemLanguage": "跟隨系統"
   },
   "inspector": {
     "all": "全部候選人",

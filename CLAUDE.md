@@ -96,7 +96,9 @@
 
 ## App identity and localization
 
-- Keep localized brand names in locale resources (`src/i18n/zh-TW.json` and `config/app-brand.en.json` for English installation metadata until full English UI translation is supported). Use interpolation in translated UI copy; never hardcode brand names or years in components.
+- Keep localized brand names in locale resources (`src/i18n/zh-TW.json` and `src/i18n/en.json`). Use interpolation in translated UI copy; never hardcode brand names or years in components.
 - Chinese language tags, regardless of script or region, and Cantonese/Mandarin aliases resolve to Traditional Chinese installation names; all other language tags use English. Do not infer language from the device region alone.
 - Generate installation manifests, HTML metadata and native resource templates with `make i18n-sync`; CI verifies generated files and brand fallback. Retain the same PWA ID, scope, start URL, repository path, and shared text-free icon assets.
 - Route tab titles use translated navigation labels and the current UI brand. Keep election data, identifiers and official candidate names unchanged. Do not confuse localized install labels with full UI language support or claim native integration until native projects and devices are verified.
+
+- Keep locale key and interpolation parity; use a persistent system/Chinese/English UI preference independent of installation labels. Test every route in both languages on compact, landscape, tablet and desktop layouts. Never truncate essential navigation labels or numeric data.
