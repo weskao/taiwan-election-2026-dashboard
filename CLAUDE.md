@@ -90,3 +90,5 @@
 
 - Responsive directory views must preserve a single set of at most 100 rendered candidates; tests must explicitly choose the table when checking horizontal scrolling and use a validated snapshot rather than depending on remote timing. Treat source-unavailable and filtered-empty states differently. Do not use numeric inputs that silently normalize invalid page spellings; retain raw text and a numeric keyboard.
 - Animate contiguous stacked charts as a single reveal, not independent segments that create temporary gaps. Keep party widths and colors exact, show true vertical column ticks, and preserve percentages in legend-only views. Use native pointer capture and a keyboard-operable range for trend inspection; vertical touch scrolling remains available.
+
+- For source-contract regressions, assert required bindings and semantics independently of incidental attribute ordering, whitespace or added event hooks. Keep behavioral Playwright coverage; run unit tests after every template change, including integration fixes, before declaring CI green.
