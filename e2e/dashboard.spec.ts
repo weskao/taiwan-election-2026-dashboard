@@ -40,11 +40,13 @@ test('map first, 22 county paths, keyboard selection, charts and no horizontal o
  await nav(page,'縣市長')
  await expect(page.getByTestId('race')).toHaveCount(22)
  await nav(page,'名錄')
+ await refresh(page)
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
  const search=page.getByRole('textbox',{name:'姓名或選區搜尋'})
  await expect(search).toBeVisible()
  await search.fill('不存在的姓名ABC')
- await expect(page.locator('tbody tr')).toHaveCount(0)
- await expect(page.getByRole('status')).toContainText('沒有符合條件的資料')
+ await expect(page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr')).toHaveCount(0)
+ await expect(page.getByTestId('directory-empty')).toContainText('沒有符合條件的資料')
  expect(await noOverflow(page)).toBe(true)
 })
 
@@ -61,6 +63,7 @@ test('refresh requests exactly one static snapshot and never calls an upstream r
 })
 
 test('refresh interval persists and a failed upstream preserves the snapshot',async({page})=>{
+ await page.getByTestId('monitor-advanced-toggle').click()
  await pick(page,'更新頻率','30 秒')
  await expect.poll(()=>page.evaluate(()=>localStorage.getItem('election-refresh-seconds'))).toBe('30')
  await pick(page,'更新頻率','暫停')
@@ -68,7 +71,8 @@ test('refresh interval persists and a failed upstream preserves the snapshot',as
  await page.route('**/data/cec.json',r=>r.fulfill({status:503,body:'unavailable'}))
  await refresh(page)
  await expect(page.getByTestId('live-status')).toContainText('更新失敗')
- await expect(page.getByTestId('monitor-note')).toContainText('HTTP 503')
+ await expect(page.getByTestId('monitor-note')).toContainText('更新未成功')
+ await expect(page.getByTestId('monitor-error-detail')).toContainText('HTTP 503')
  await expect(page.locator('path.county')).toHaveCount(22)
 })
 
@@ -80,7 +84,8 @@ test('source-wide 403 is explained once and the 1-minute default is hinted',asyn
  await expect(page.getByRole('dialog',{name:'更新資訊'})).toBeHidden()
  await page.route('**/data/cec.json',r=>r.fulfill({status:403,body:'blocked'}))
  await refresh(page)
- const note=page.getByTestId('monitor-note')
+ await page.getByTestId('monitor-advanced-toggle').click()
+ const note=page.getByTestId('monitor-error-detail')
  await expect(note).toContainText('HTTP 403')
  expect((await note.textContent())!.split('HTTP 403').length).toBe(2)
 })
@@ -299,8 +304,8 @@ test('a background refresh swaps numbers in place: no skeleton, no count-up, pin
  if(canHover){await county.click();await expect(page.getByRole('dialog',{name:'臺中市 縣市資訊'})).toBeVisible()}
  await expect(county).toHaveAttribute('aria-pressed','true')
  await page.evaluate(()=>window.scrollTo(0,150))
- // Let the optional initial presentation finish before observing silent background updates.
- await page.clock.fastForward(1000)
+ // First-entry counters may start on the next observer delivery after scrolling. Let them settle before recording refresh-only mutations.
+ await expect.poll(async()=>{await page.clock.runFor(750);return page.locator('main .count[data-count-phase="running"]').count()}).toBe(0)
  // Record every text any counter ever shows, and tag DOM nodes to prove nothing is re-created.
  const before=await page.evaluate(()=>{
   const w=window as any,main=document.querySelector('main')!,els=[...main.querySelectorAll('.count')]
@@ -336,6 +341,17 @@ test('trend inspection persists across refresh and can return to latest',async({
  await refresh(page)
  const slider=page.locator('#trend-time')
  await expect(slider).toHaveAttribute('max','1')
+ const chart=page.getByTestId('trend')
+ await chart.scrollIntoViewIfNeeded()
+ // The plot itself, not only its slider, must support dragging between observations.
+ if(await page.evaluate(()=>matchMedia('(pointer: fine)').matches)){
+  const rect=(await chart.boundingBox())!
+  await page.mouse.move(rect.x+rect.width*.9,rect.y+rect.height*.5)
+  await page.mouse.down()
+  await page.mouse.move(rect.x+rect.width*.1,rect.y+rect.height*.5,{steps:5})
+  await expect(slider).toHaveValue('0')
+  await page.mouse.up()
+ }
  await slider.focus()
  await slider.press('Home')
  await expect(slider).toHaveValue('0')

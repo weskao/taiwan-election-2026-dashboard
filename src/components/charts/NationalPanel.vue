@@ -8,7 +8,9 @@ import SeatDonut from './SeatDonut.vue'
 import PartyLegend from './PartyLegend.vue'
 import {PARTY_COLORS} from '@/domain/parties'
 import {pct} from '@/domain/format'
+import {useDisplayStore} from '@/stores/display'
 const props=defineProps<{title:string;values:number[];labels:string[];total:number;confirmed:number;modeLabel:string;confirmedLabel:string}>()
+const display=useDisplayStore()
 const selected=ref<number|null>(null),hover=ref<number|null>(null)
 const active=computed(()=>hover.value??selected.value)
 function select(i:number){selected.value=selected.value===i?null:i;hover.value=null}
@@ -28,7 +30,7 @@ const share=(n:number)=>props.total?n/props.total*100:0
       </div>
       <div class="flex justify-between text-xs text-muted-foreground"><span>{{ t('national.pending',{n:total-confirmed}) }}</span><strong class="text-foreground"><CountUp :value="share(confirmed)" :decimals="1" suffix="%" /></strong></div>
     </div>
-    <SeatDonut :values="values" :labels="labels" :colors="PARTY_COLORS" :active="active" :selected="selected" @preview="hover=$event" @select="select" />
+    <SeatDonut v-if="display.seatChartView==='chart'" :values="values" :labels="labels" :colors="PARTY_COLORS" :active="active" :selected="selected" @preview="hover=$event" @select="select" />
     <PartyLegend :values="values" :labels="labels" :total="total" :active="active" :selected="selected" @preview="hover=$event" @select="select" />
     <small class="text-xs text-muted-foreground">{{ t('national.hint') }}</small>
   </Card>

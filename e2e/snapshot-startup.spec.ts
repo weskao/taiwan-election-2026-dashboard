@@ -41,7 +41,7 @@ for(const paused of [false,true]){
      await expect(page.getByTestId('race')).toHaveCount(22)
      await expect(map.locator('path.county:not([fill="#a69b90"])').first()).toBeVisible()
     }
-    if(name==='名錄')await expect(page.locator('tbody tr').first()).toBeVisible()
+    if(name==='名錄')await expect(page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr').first()).toBeVisible()
     if(name==='來源')await expect(page.getByTestId('monitor-note')).toContainText(coverage)
     if(name==='議員'){
      await expect(page.getByRole('note')).toContainText(coverage)

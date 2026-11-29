@@ -8,11 +8,11 @@ import PartyLegend from '@/components/charts/PartyLegend.vue'
 import {mayorSeatCounts,totals} from '@/domain/model'
 import {PARTY_COLORS,partyShort} from '@/domain/parties'
 import {t} from '@/i18n'
-import {I18nT} from 'vue-i18n'
 import {pct} from '@/domain/format'
 import {useElectionStore} from '@/stores/election'
+import {useDisplayStore} from '@/stores/display'
 // Overview national summary: mayors by party before council seats (donut) (confirmed vs leading).
-const store=useElectionStore()
+const store=useElectionStore(),display=useDisplayStore()
 const labels=[0,1,2,3,4].map(i=>partyShort(i))
 const seats=computed(()=>totals(store.data.rows,store.mode))
 const confirmed=computed(()=>mayorSeatCounts(store.data.mayors,2))
@@ -24,14 +24,16 @@ const finePointer=useMediaQuery('(hover: hover) and (pointer: fine)')
 function preview(i:number|null){hover.value=i;if(i===null&&finePointer.value)picked.value=null}
 function pick(i:number){picked.value=picked.value===i?null:i;if(!finePointer.value)hover.value=null;else if(picked.value===null)hover.value=null}
 const seatTotal=computed(()=>seats.value.reduce((a,b)=>a+b,0))
+const confirmedSeats=computed(()=>totals(store.data.rows,2).slice(0,4).reduce((a,b)=>a+b,0))
 </script>
 
 <template>
   <div data-testid="overview-national" class="atlas-national-grid">
     <Card class="atlas-statistics min-w-0 gap-3 p-4">
-      <div class="flex items-baseline justify-between gap-2">
-        <h2 class="atlas-section-title">{{ t('mayor.national') }}</h2>
-        <I18nT keypath="overview.done" tag="small" class="text-xs text-muted-foreground"><template #done><b class="text-foreground tabular-nums"><CountUp :value="done" /></b></template><template #total><CountUp :value="store.data.mayors.length" /></template></I18nT>
+      <h2 class="atlas-section-title">{{ t('mayor.national') }}</h2>
+      <div data-testid="overview-mayor-progress" class="grid gap-1 border-b pb-3">
+        <span class="text-xs text-muted-foreground">{{ t('overview.mayorProgress') }}</span>
+        <div class="flex flex-wrap items-baseline justify-between gap-2"><b class="text-2xl tabular-nums"><CountUp :value="done" /> / {{ store.data.mayors.length }}</b><strong class="text-sm tabular-nums text-primary">{{ pct(done,store.data.mayors.length) }}</strong></div>
       </div>
       <ul class="grid gap-4 text-sm">
         <li v-for="i in [1,0,2,3]" :key="i" class="grid gap-1">
@@ -49,9 +51,14 @@ const seatTotal=computed(()=>seats.value.reduce((a,b)=>a+b,0))
     </Card>
     <Card class="atlas-statistics min-w-0 gap-2 p-4">
       <h2 class="atlas-section-title">{{ t('council.national') }}</h2>
+      <div data-testid="overview-council-progress" class="grid gap-1 border-b pb-3">
+        <span class="text-xs text-muted-foreground">{{ t('overview.councilProgress') }}</span>
+        <div class="flex flex-wrap items-baseline justify-between gap-2"><b class="text-2xl tabular-nums"><CountUp :value="confirmedSeats" /> / {{ seatTotal }}</b><strong class="text-sm tabular-nums text-primary">{{ pct(confirmedSeats,seatTotal) }}</strong></div>
+        <small class="text-xs text-muted-foreground">{{ t('national.pending',{n:seatTotal-confirmedSeats}) }}</small>
+      </div>
       <p class="text-xs leading-relaxed text-muted-foreground">{{ t('council.coverage',{received:store.councilReceived,total:store.districtCount,complete:store.councilComplete}) }}</p>
-      <div class="mx-auto w-full max-w-[280px]"><SeatDonut :values="seats" :labels="labels" :colors="PARTY_COLORS" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" /></div>
-      <PartyLegend prefix="overview-series" :show-share="false" :values="seats" :labels="labels" :total="seatTotal" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" />
+      <div v-if="display.seatChartView==='chart'" class="mx-auto w-full max-w-[280px]"><SeatDonut :values="seats" :labels="labels" :colors="PARTY_COLORS" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" /></div>
+      <PartyLegend prefix="overview-series" :show-share="display.seatChartView==='legend'" :values="seats" :labels="labels" :total="seatTotal" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" />
     </Card>
   </div>
 </template>

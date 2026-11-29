@@ -246,16 +246,16 @@
 ## UX/UI editorial refinement (feature/ux-ui-editorial-refinement)
 
 ### 1. Text and information cleanup
-- [ ] E01 Simplify UI copy, sorting, map labels, status, source notices and export labels; preserve official result semantics and the existing data-motion setting name.
-- [ ] E02 Remove duplicate confirmed/projected council mode controls where equivalent; preserve mayor mode and all data definitions.
-- [ ] E03 Collapse identical seat counts (29 / 29 to 29), avoid duplicated county headings and status labels; retain distinctions when values differ.
-- [ ] E04 Refine candidate rows: name and elected badge, party identification, right-aligned percentage and votes, subtle dividers, no ordinal labels.
+- [x] E01 Simplify UI copy, sorting, map labels, status, source notices and export labels; preserve official result semantics; rename the visible data-motion label without changing its persisted preference. (Implementation: UI copy and data-motion name; browser acceptance tracked in E24.)
+- [x] E02 Remove duplicate confirmed/projected council mode controls where equivalent; preserve mayor mode and all data definitions. (Implementation: Equivalent council mode control already hidden without changing definitions; browser acceptance tracked in E24.)
+- [x] E03 Collapse identical seat counts (29 / 29 to 29), avoid duplicated county headings and status labels; retain distinctions when values differ. (Implementation: Collapse identical seat counts and remove repeated elected text, preserve reserved-seat semantics and distinct values; browser acceptance tracked separately.)
+- [x] E04 Refine candidate rows: name and elected badge, party identification, right-aligned percentage and votes, subtle dividers, no ordinal labels. (Implementation: Shared mayor comparison hierarchy and gaps; browser acceptance tracked in E24.)
 
 ### 2. Candidate and directory UX
-- [ ] E05 Add elected/all/unsuccessful/pending status filtering using original official status codes; align navigation title, count and CSV with filtered data.
-- [ ] E06 Add responsive list/table preference (automatic mobile list and desktop table), preserve all columns, accessible controls, no duplicate DOM and 100-row pagination.
-- [ ] E07 Group long district candidate lists by county/district where appropriate; preserve explicit sort order and official marks.
-- [ ] E08 Add direct page-number input with Enter/Go, numeric mobile keyboard, validation, previous/next, explicit reveal and filter reset; keep full filtered CSV independent of page size.
+- [x] E05 Add elected/all/unsuccessful/pending status filtering using original official status codes; align navigation title, count and CSV with filtered data. (Implementation: Official status filtering and complete filtered CSV; browser acceptance tracked in E24.)
+- [x] E06 Add responsive list/table preference (automatic mobile list and desktop table), preserve all columns, accessible controls, no duplicate DOM and 100-row pagination. (Implementation: Responsive directory list/table preference; browser acceptance tracked in E24.)
+- [x] E07 Group long district candidate lists by county/district where appropriate; preserve explicit sort order and official marks. (Implementation: Region-sorted mobile directory group headings; explicit vote/rate sorting retained; browser acceptance tracked in E24.)
+- [x] E08 Add direct page-number input with Enter/Go, numeric mobile keyboard, validation, previous/next, explicit reveal and filter reset; keep full filtered CSV independent of page size. (Implementation: Direct-page input and bounded rendering; browser acceptance tracked in E24.)
 
 Initial Red/Green evidence: CI 46269106299 failed the new status/text/map regressions, 46269293855 failed before direct-page parser existed; CI 46269556291 passed unit tests and production build at 0fa8899. Browser/physical validation remains E24.
 - [x] E05 status-filter logic and E08 direct-page parser: targeted unit tests passed; UI acceptance remains open.
@@ -265,17 +265,17 @@ Initial Red/Green evidence: CI 46269106299 failed the new status/text/map regres
 ### 3. Chart and map interactions
 - [x] E09 Avoid competing native SVG title tooltips and custom map previews; preserve accessible names, desktop hover and mobile first tap.
 - [x] E10 Place map color controls before the plot on mobile and desktop; avoid duplicate controls.
-- [ ] E11 Refine contiguous proportional bars and linked preview/selection, exact widths, zero-seat fallback controls.
-- [ ] E12 Refine donut selection emphasis, column scale/ticks, selection hints and accessible values.
-- [ ] E13 Audit trend dragging, time labels and data details; improve without inventing historical observations.
-- [ ] E14 Consolidate national KPI hierarchy (mayor completion, council confirmed/pending); remove duplicate data without mixing denominators.
+- [x] E11 Refine contiguous proportional bars and linked preview/selection, exact widths, zero-seat fallback controls. (Implementation: Shared continuous stacked-bar reveal; linked party controls retain zero-seat fallback; browser acceptance tracked separately.)
+- [x] E12 Refine donut selection emphasis, column scale/ticks, selection hints and accessible values. (Implementation: Existing donut selection and column scale values; browser acceptance tracked in E24.)
+- [x] E13 Audit trend dragging, time labels and data details; improve without inventing historical observations. (Implementation: Existing draggable native slider with date/time labels and real observation data; browser acceptance tracked in E24.)
+- [x] E14 Consolidate national KPI hierarchy (mayor completion, council confirmed/pending); remove duplicate data without mixing denominators. (Implementation: Separate national KPI ratios and pending count; browser acceptance tracked in E24.)
 
 ### 4. Design system and update status
-- [ ] E15 Simplify refresh status UI, distinguish source data time from last check and retain usable cached data on failure; move advanced refresh settings into a disclosure.
-- [ ] E16 Improve nav transition/active state, dropdown selected check and search clear action.
-- [ ] E17 Reduce repeated borders, improve responsive spacing, typography, action labels and footer/source notice hierarchy.
-- [ ] E18 Unify empty/loading/skeleton states and clear/retry controls; avoid layout shifts.
-- [ ] E19 Add useful persisted chart/directory view preferences without duplicate motion settings.
+- [x] E15 Simplify refresh status UI, distinguish source data time from last check and retain usable cached data on failure; move advanced refresh settings into a disclosure. (Implementation: Summary and motion-gated advanced refresh disclosure, distinct source collection/check times; browser acceptance tracked in E24.)
+- [x] E16 Improve nav transition/active state, dropdown selected check and search clear action. (Implementation: Navigation underline, searchable dropdown checks and clear actions; browser acceptance tracked in E24.)
+- [x] E17 Reduce repeated borders, improve responsive spacing, typography, action labels and footer/source notice hierarchy. (Implementation: Simplify duplicate dividers and official notices; shared footer and quiet monitor layout; browser acceptance tracked separately.)
+- [x] E18 Unify empty/loading/skeleton states and clear/retry controls; avoid layout shifts. (Implementation: Distinguish unavailable source from no matches, retry or clear action, shared finite skeleton; browser acceptance tracked separately.)
+- [x] E19 Add useful persisted chart/directory view preferences without duplicate motion settings. (Implementation: Persisted directory and seat chart/legend view settings; browser acceptance tracked in E24.)
 
 ### 5. Motion and responsive audit
 - [ ] E20 Audit every chart/indicator for shared first-visible motion, switch and reduced motion; preserve state on refresh and re-entry.
@@ -284,4 +284,68 @@ Initial Red/Green evidence: CI 46269106299 failed the new status/text/map regres
 ### 6. Performance and accessibility
 - [ ] E22 Verify contrast, keyboard/focus, touch target sizes, non-color cues and no overflow at 320px through desktop.
 - [ ] E23 Measure rendering/layout shifts, request counts and bounded list performance on the final build; compare baseline.
+  - [x] CI 46274914904 performance comparison, CPU/layout capture and 150 route transitions each on desktop, Android and iPhone WebKit passed at 5eecacf. One snapshot and one geometry fetch each; Sources DOM stayed at 202. Retained heap rose; do not claim leak-free. Recheck after UI changes and add explicit layout-shift reporting.
 - [ ] E24 Complete full npm test, production build, Playwright matrix and physical iOS/Android visual acceptance; record evidence and remaining blockers before merge.
+
+## Cross-device UI/UX follow-up (feature/ui-ux-requirements-followup)
+
+Scope source: https://chatgpt.com/s/t_6b0c2ef41d7081918ead3484c3682008 — full requirements supplied in chat; E01–E24 above remain the single implementation ledger. Use this section for additional acceptance criteria.
+
+- [x] Obtain the shared response and reconcile its six phases with E01–E24.
+- [x] Record existing direct navigation implementation: previous/next, current/total page, direct input, Enter/Go, filter/sort reset, 100-row limit, full filtered CSV and explicit reveal.
+- [x] Preserve raw page input for integer validation, including scientific notation and fractional spellings, with a numeric mobile keyboard. Source contract checked Red before implementation and Green after; full runtime CI remains pending.
+- [ ] Verify regression tests for first/last page, invalid input, native touch, mouse, keyboard and search/status reset.
+- [ ] Verify all new UI across 320px phones, portrait/landscape, Android Chromium, iOS WebKit, tablets, desktop Chromium/Firefox and wide screens; maintain native first tap, hover, keyboard focus, 44px targets, safe areas, no clipping/overlap or document overflow.
+- [ ] Verify both persisted data-motion settings and OS reduced motion for changed animated UI; avoid data loss, focus loss and unexpected scroll during refresh.
+- [ ] Run and verify npm test, production build and full Playwright CI; record actual results and resolve regressions.
+- [ ] Complete physical iOS and Android validation separately; do not mark unverified acceptance complete.
+
+### Detailed acceptance criteria (mapped to existing E-items)
+- [x] E01: Use concise labels for completion (not elected), official elected markers, pending, selection/preview, official data time versus last check, sorting, map display, statistics, CSV, refresh, data animation, and loaded district coverage; preserve original result codes and source definitions.
+- [x] E03/E04: Avoid repeated official badges and identical counts; use a consistent name/party/rate/votes hierarchy and vote/rate gaps, retain reserved-seat detail and distinct values.
+- [x] E05–E08: Official all/elected/unsuccessful/pending filtering, desktop table and mobile list preference, county/district grouping only for regional sort, clear search, complete filtered CSV, bounded pagination, explicit navigation reveal.
+- [x] E14/E15: Show mayor completion and confirmed council seats with correct separate denominators and pending seats; display usable cached data first, distinguish official source timestamps from checks, preserve refresh controls in an advanced disclosure.
+- [x] E11–E13/E16: Continuous party bars, linked selection, donut dimming, column scale/ticks/baseline, draggable trend with actual observation dates and details, short navigation underline motion, dropdown selection and clear search, one map tooltip and controls above map.
+- [x] E17–E19: Reduce redundant borders and notices, unify empty/loading states without shifts, quiet footer/version/traffic metrics, persisted directory/chart view preferences and shared motion.
+- [ ] E20–E24: Test every route, data motion/reduced motion, first visible entry, native touch/mouse/keyboard, selection/refresh preservation, 320px to wide desktop, both orientations, safe areas, contrast, overflow, 44px controls, performance traces, complete CI and real-device acceptance.
+
+Implementation wave 1/2/3: source contracts checked Red before production changes and Green afterward for editorial copy, mayor row reuse, regional group headings, separate national ratios, full trend observation time and persisted directory setting. Browser/runtime acceptance remains pending.
+
+- [x] Wave 4 regression tests staged for the advanced refresh disclosure, chart scale/preferences and shared skeleton motion.
+
+Wave 4: source-contract Red/Green checked for refresh disclosure, chart scale and preference, shared finite skeleton motion. Full browser verification remains open. Earlier wave Green evidence: CI 46272187967 completed npm test and npm run build successfully before a newer commit superseded the run.
+
+### Latest regression repair
+- [x] CI 46272471401: npm test and production build passed; Playwright 508 passed, 50 failed, 30 skipped. Diagnose failures before changing code: legacy table-only selectors, missing explicit snapshot initialization in directory tests, one portrait map overflow and one refresh test sampling initial count-up.
+- [x] Repair responsive directory test setup (published fixture, explicit refresh, table preference for table-only test), preserve row bounds across list/table, allow initial count-up to settle before refresh assertions, reduce portrait map viewport budget. Existing failed browser tests are the Red evidence; rerun required for Green.
+- [ ] Verify repaired tests and full matrix at latest HEAD.
+
+- [x] Stage regression coverage for contiguous bar reveal, source-empty retry, accessible page hints, motion-aware scrolling, quiet footer, persisted chart preference and rapid disclosures.
+
+- [x] Implement single continuous stack reveal, explicit source-empty retry, page hint, motion-aware reveal scroll and shared footer. Source checks observed Red then Green. Browser regressions and all device acceptance remain open.
+- [x] Schedule same-runner baseline/candidate profiles, CPU/layout and 30-cycle heap diagnostics for this feature branch via existing performance comparison job.
+
+- [x] Add regressions for vertical chart ticks, pointer-drag trend inspection, legend-only percentages and warm theme contrast; update existing selectors to reflect the shared stack and explicit snapshot load.
+
+- [x] Implement vertical integer axis ticks aligned with column tracks, retain percentage data in legend-only mode, and add native pointer-captured trend drag while preserving vertical touch scrolling and the keyboard slider. Source-contract checks Red/Green; browser acceptance pending.
+
+- [x] Stage regression tests for motion-aware district/preview disclosures, keyboard and touch activation, inert collapsed panels, and reduced overlay motion.
+
+- [x] Complete district and extra-candidate disclosure enter/exit using the shared transition, stable ARIA controls, inert collapsed content and batched rendering. Disable shared overlay transitions with data motion off; browser acceptance remains E20–E24.
+
+### Cross-device UX audit follow-up
+- [x] Record passing performance diagnostics at 5eecacf (see docs/performance.md).
+- [x] Stage regression tests for 44px chart controls, clear-search focus, inert collapsed settings and populated five-route screenshots; add focused Android landscape and iPhone WebKit landscape projects.
+- [x] Implement narrow chart/focus/disclosure fixes: 44px minimum column width, compact spacing, restore input focus, stable aria-controls and inert collapsed settings. Source contracts Red → Green.
+- [ ] Verify expanded 12-project browser matrix and populated UI screenshots; resolve any remaining failures.
+
+### CI 46276020565 follow-up
+- [x] Diagnose iPhone WebKit long-session failure: 29 of 30 Sources checkpoints were 203 DOM nodes, cycle 27 sampled 1643 while the route-specific content was not awaited; the shared monitor existed on every route. Desktop and Android passed; normal comparison and CPU/layout capture passed.
+- [x] Require actual route-specific content before timing/DOM/screenshot checkpoints and explicitly assert absence of the old map and directory on Sources. Keep the original DOM budget and 150 transitions. Existing failing browser CI is Red evidence; Green requires rerun.
+- [x] Add explicit session-wide unexpected layout-shift metric to the profiling observer and summary, retaining null when unsupported (not the standardized CLS session-window score).
+- [ ] Verify the latest full matrix and long-session Green; investigate any residual DOM growth or UI failures. Physical-device acceptance remains separate.
+
+### Integration checkpoint
+- [x] CI 46277104857: unit tests, build, performance comparison, CPU/layout capture and all three 150-transition profiles passed. Full E2E: 607 passed, 15 failed, 30 skipped.
+- [x] Address reported failures: compare identical DOM text representation for the 12 page-jump cases; align explicit expansion scroll after animation and to safe viewport margins; prevent closing overlays from intercepting taps and centre map target for native compact-phone tap.
+- [ ] Verify these corrections on the integrated develop revision; preserve all E20–E24 acceptance gates and physical-device checks.

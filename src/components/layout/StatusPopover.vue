@@ -31,7 +31,9 @@ const toggle=()=>store.setIntervalSeconds(store.interval?0:store.resumeInterval)
       <div class="grid gap-3">
         <p class="font-semibold">{{ schedule }}<small class="ml-2 font-normal text-muted-foreground">{{ store.interval===store.defaultInterval?'':t(store.liveMode?'popover.liveDefaultHint':'popover.defaultHint') }}</small></p>
         <dl class="grid gap-1.5">
-          <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.lastSuccess') }}</dt><dd class="min-w-0 text-right tabular-nums">{{ store.mayorLast??t('status.neverUpdated') }}</dd></div>
+          <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('monitor.mayorDataTime') }}</dt><dd class="min-w-0 text-right tabular-nums">{{ store.mayorLast??t('status.neverUpdated') }}</dd></div>
+          <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('monitor.councilDataTime') }}</dt><dd class="min-w-0 text-right tabular-nums">{{ store.councilLast??t('status.neverUpdated') }}</dd></div>
+          <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('monitor.lastAttempt') }}</dt><dd class="min-w-0 text-right tabular-nums">{{ store.lastAttempt??t('status.neverAttempted') }}</dd></div>
           <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.next') }}</dt><dd class="tabular-nums"><Countdown /></dd></div>
           <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.mayor') }}</dt><dd class="text-right tabular-nums">{{ store.mayorOk===null?t('popover.mayorNever'):t('popover.mayorOk',{ok:store.mayorOk,total:store.counties.length}) }}</dd></div>
           <p class="text-xs text-destructive empty:hidden">{{ store.mayorFail }}</p>

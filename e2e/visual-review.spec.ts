@@ -101,6 +101,7 @@ test('interactive controls use semantic mouse cursors without misleading static 
   const ranks=page.getByRole('heading',{name:'各縣市席次比較'}).locator('..').locator('..')
   await expect(ranks.getByRole('button',{name:/^臺北市.*民主進步黨/})).toHaveCSS('cursor','pointer')
   await expect(page.getByTestId('seat-column').first()).toHaveCSS('cursor','pointer')
+  await page.getByTestId('monitor-advanced-toggle').click()
   const custom=page.locator('#custom')
   await expect(custom).toHaveCSS('cursor','text')
   await custom.fill('1')
@@ -140,7 +141,7 @@ test('data animation starts at zero, settles, and can be disabled persistently',
   const settings=page.getByRole('button',{name:'顯示設定',exact:true})
   await expect(settings).toHaveText('')
   await settings.click()
-  const toggle=page.getByRole('switch',{name:'數據動態呈現',exact:true})
+  const toggle=page.getByRole('switch',{name:'數據動畫',exact:true})
   await expect(toggle).toHaveAttribute('aria-checked','true')
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-checked','false')
@@ -236,7 +237,7 @@ test('national donut and mayor bars share the data motion switch',async({page})=
  await bar.locator('..').scrollIntoViewIfNeeded()
  await expect(bar).toHaveCSS('animation-name','atlas-bar-grow')
  await page.getByRole('button',{name:'顯示設定',exact:true}).click()
- const toggle=page.getByRole('switch',{name:'數據動態呈現',exact:true})
+ const toggle=page.getByRole('switch',{name:'數據動畫',exact:true})
  await toggle.click()
  await expect(ring).toHaveCSS('animation-name','none')
  await expect(bar).toHaveCSS('animation-name','none')
@@ -319,7 +320,7 @@ test('county dropdown replays shared data motion for every selection and respect
          const section=document.querySelector('[data-county-detail] [data-testid="section-council"]')
          if(heading?.textContent!==name||!section)return
          const count=section.querySelector('.count')
-         const bar=section.querySelector('.atlas-bar-fill')
+         const bar=section.querySelector('.atlas-stacked-reveal')
          if(!count||!bar)return
          observer.disconnect()
          resolve({replaced:old!==section,first:count.textContent,target:count.getAttribute('data-value'),animation:getComputedStyle(bar).animationName})
@@ -337,14 +338,14 @@ test('county dropdown replays shared data motion for every selection and respect
    const plot=detail.getByTestId('county-seat-bar'),count=detail.getByTestId('section-council').locator('.count').first()
    await plot.scrollIntoViewIfNeeded()
    await expect(plot).toHaveAttribute('data-entered','true')
-   await expect(plot.locator('.atlas-bar-fill').first()).toHaveCSS('animation-name',on?'atlas-bar-grow':'none')
+   await expect(plot).toHaveCSS('animation-name',on?'atlas-bar-grow':'none')
    // CountUp also waits for its own first entry.
    await count.scrollIntoViewIfNeeded()
    await expect(count).toHaveText(state.target)
  }
  for(const name of names)await select(name,true)
  await page.getByRole('button',{name:'顯示設定',exact:true}).click()
- await page.getByRole('switch',{name:'數據動態呈現',exact:true}).click()
+ await page.getByRole('switch',{name:'數據動畫',exact:true}).click()
  await page.keyboard.press('Escape')
  for(const name of ['金門縣','臺中市'])await select(name,false)
 })
@@ -516,6 +517,8 @@ test('wide tables disclose horizontal scrolling only when columns are hidden',as
 
 test('official people directory inherits the same table scroll affordance without per-page styling',async({page})=>{
  await page.setViewportSize({width:320,height:740})
+ // Explicitly exercise table mode on a narrow viewport; automatic mode uses a list.
+ await page.addInitScript(()=>localStorage.setItem('election-directory-view','table'))
  // The production directory starts empty; supply one validated official district.
  await page.route('**/data/cec.json',r=>r.fulfill({json:fixtureSnapshot('<b>臺中市 直轄市議員選舉 第2選舉區 候選人得票數</b>應選人數: 5 已送投票所數/總投票所數: 20/20 <table><tbody><tr><td class="electmark">◎</td><td>1</td><td>測試甲</td><td>女</td><td>1,200</td><td>60.00</td><td>中國國民黨</td></tr></tbody></table>')}))
  await page.goto('/#/people?county=臺中市')
@@ -730,7 +733,7 @@ test('columns reveal on first viewport entry and respect the shared motion toggl
  await expect(plot).toHaveAttribute('data-entered','true')
  expect(await fill.evaluate(e=>e.getAnimations().length)).toBe(0)
  await page.getByRole('button',{name:'顯示設定',exact:true}).click()
- await page.getByRole('switch',{name:'數據動態呈現',exact:true}).click()
+ await page.getByRole('switch',{name:'數據動畫',exact:true}).click()
  await expect(fill).toHaveCSS('animation-name','none')
  await expect.poll(()=>page.evaluate(()=>localStorage.getItem('election-data-motion'))).toBe('false')
  await page.keyboard.press('Escape')
@@ -824,7 +827,7 @@ test('county party seat lists expand only counted official winners and animate d
  await kmt.press('Space')
  await expect(kmt).toHaveAttribute('aria-expanded','false')
  await page.getByRole('button',{name:'顯示設定',exact:true}).click()
- await page.getByRole('switch',{name:'數據動態呈現',exact:true}).click()
+ await page.getByRole('switch',{name:'數據動畫',exact:true}).click()
  await page.keyboard.press('Escape')
  if(hasTouch)await dpp.tap();else await dpp.click()
  await expect(panel).toBeVisible()
@@ -832,7 +835,7 @@ test('county party seat lists expand only counted official winners and animate d
  await dpp.press('Enter')
  await expect(panel).toHaveCount(0)
  await page.getByRole('button',{name:'顯示設定',exact:true}).click()
- await page.getByRole('switch',{name:'數據動態呈現',exact:true}).click()
+ await page.getByRole('switch',{name:'數據動畫',exact:true}).click()
  await page.keyboard.press('Escape')
  await page.emulateMedia({reducedMotion:'reduce'})
  await dpp.press('Enter')
@@ -841,7 +844,10 @@ test('county party seat lists expand only counted official winners and animate d
  await dpp.press('Enter')
  await expect(panel).toHaveCount(0)
  // The map dialog shares the same disclosure, while hover-only tooltips remain noninteractive.
+ await expect(page.getByRole('dialog',{name:'顯示設定'})).toHaveCount(0)
  const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
+ // Centre the SVG target between the sticky header and fixed phone navigation.
+ await county.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
  if(hasTouch)await county.tap();else await county.press('Enter')
  const dialog=page.getByRole('dialog',{name:/^臺中市/})
  const dialogToggle=dialog.getByTestId('county-party-toggle-0')
@@ -852,8 +858,16 @@ test('county party seat lists expand only counted official winners and animate d
 })
 
 
-test('directory supports official status filtering and a responsive view preference',async({page,hasTouch})=>{
+async function loadDirectoryFixture(page:import('@playwright/test').Page){
+ const snapshot=JSON.parse(readFileSync(new URL('../public/data/cec.json',import.meta.url),'utf8'))
+ await page.route('**/data/cec.json',route=>route.fulfill({json:snapshot}))
  await page.goto('/#/people')
+ await page.locator('#monitor').getByRole('button',{name:'立即更新',exact:true}).click()
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
+}
+
+test('directory supports official status filtering and a responsive view preference',async({page,hasTouch})=>{
+ await loadDirectoryFixture(page)
  const filter=page.getByRole('group',{name:'當選狀態'})
  await filter.getByRole('button',{name:'當選',exact:true}).click()
  await expect(filter.getByRole('button',{name:'當選',exact:true})).toHaveAttribute('aria-pressed','true')
@@ -874,8 +888,8 @@ test('directory supports official status filtering and a responsive view prefere
 })
 
 test('directory can jump directly to any valid page and resets on search',async({page,hasTouch})=>{
- await page.goto('/#/people')
- const field=page.getByRole('spinbutton',{name:'頁碼',exact:true})
+ await loadDirectoryFixture(page)
+ const field=page.getByLabel('頁碼',{exact:true})
  const status=page.getByTestId('directory-page-status')
  const jump=page.getByRole('button',{name:'跳頁',exact:true})
  const previous=page.getByRole('button',{name:'上一頁',exact:true})
@@ -886,7 +900,7 @@ test('directory can jump directly to any valid page and resets on search',async(
  const total=Number((await status.innerText()).match(/\/ (\d+) 頁/)?.[1])
  expect(total).toBeGreaterThan(2)
  await expect(rows).toHaveCount(100)
- const first=await rows.first().innerText()
+ const first=(await rows.first().textContent())!
  await field.fill('2');await field.press('Enter')
  await expect(status).toHaveText('第 2 / '+total+' 頁')
  await expect(rows.first()).not.toHaveText(first)
@@ -895,7 +909,7 @@ test('directory can jump directly to any valid page and resets on search',async(
  await expect(next).toBeDisabled()
  expect(await rows.count()).toBeGreaterThan(0)
  expect(await rows.count()).toBeLessThanOrEqual(100)
- for(const invalid of ['','0','-1','1.5',String(total+1)]){
+ for(const invalid of ['','0','-1','1.5','2.0','1e0','+2','abc',String(total+1)]){
   await field.fill(invalid)
   await expect(jump).toBeDisabled()
   await field.press('Enter')
@@ -926,4 +940,128 @@ test('directory can jump directly to any valid page and resets on search',async(
   expect(box.x+box.width).toBeLessThanOrEqual(page.viewportSize()!.width+1)
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+})
+
+test('advanced refresh options open with native activation and remain keyboard accessible',async({page,hasTouch})=>{
+ await page.goto('/#/overview')
+ const toggle=page.getByTestId('monitor-advanced-toggle')
+ const input=page.locator('#custom')
+ await expect(toggle).toHaveAttribute('aria-expanded','false')
+ await expect(input).toHaveCount(0)
+ if(hasTouch)await toggle.tap();else await toggle.press('Enter')
+ await expect(input).toBeVisible()
+ await expect(toggle).toHaveAttribute('aria-expanded','true')
+ await input.fill('60')
+ await expect(page.getByRole('button',{name:'套用',exact:true})).toBeEnabled()
+ if(hasTouch)await toggle.tap();else await toggle.press('Space')
+ await expect(input).toHaveCount(0)
+ await expect(toggle).toHaveAttribute('aria-expanded','false')
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+})
+
+test('directory unavailable source has a retry action instead of an irrelevant clear filter',async({page,hasTouch})=>{
+ await page.route('**/data/cec.json',route=>route.fulfill({status:503,body:'unavailable'}))
+ await page.goto('/#/people')
+ const empty=page.getByTestId('directory-empty')
+ await expect(empty).toContainText('尚未取得候選人資料')
+ const retry=empty.getByRole('button',{name:'重新載入',exact:true})
+ const request=page.waitForRequest('**/data/cec.json')
+ if(hasTouch)await retry.tap();else await retry.press('Enter')
+ await request
+ await expect(empty).toContainText('尚未取得候選人資料')
+})
+test('chart preference is persistent and legend remains operable without a donut',async({page})=>{
+ await page.goto('/#/overview')
+ const settings=page.getByRole('button',{name:'顯示設定',exact:true})
+ await settings.click()
+ const picker=page.getByRole('combobox',{name:'席次圖表檢視'})
+ await picker.click()
+ await page.getByRole('option',{name:'僅明細',exact:true}).click()
+ await page.keyboard.press('Escape')
+ const national=page.getByTestId('overview-national')
+ await expect(national.getByTestId('chart-selection')).toHaveCount(0)
+ const legend=national.getByTestId('overview-series-0')
+ await expect(legend).toBeVisible()
+ await legend.press('Enter')
+ await expect(legend).toHaveAttribute('aria-pressed','true')
+ await page.reload()
+ await expect(page.getByTestId('overview-national').getByTestId('chart-selection')).toHaveCount(0)
+})
+test('advanced disclosure remains stable during rapid activation with motion on and off',async({page,hasTouch})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.goto('/#/overview')
+ const toggle=page.getByTestId('monitor-advanced-toggle')
+ const activate=async()=>{if(hasTouch)await toggle.tap();else await toggle.press('Enter')}
+ for(const enabled of [true,false]){
+  if(!enabled){
+   await page.getByRole('button',{name:'顯示設定',exact:true}).click()
+   await page.getByRole('switch',{name:'數據動畫',exact:true}).click()
+   await page.keyboard.press('Escape')
+  }
+  for(let i=0;i<3;i++){await activate();await activate()}
+  await expect(toggle).toHaveAttribute('aria-expanded','false')
+  await expect(page.locator('#monitor-advanced')).toHaveCount(0)
+  await activate()
+  await expect(page.locator('#custom')).toBeVisible()
+  await activate()
+  await expect(toggle).toHaveAttribute('aria-expanded','false')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+ }
+})
+
+test('column scale follows the vertical plot and remains readable on every viewport',async({page})=>{
+ await page.goto('/#/council')
+ const plot=page.getByTestId('seat-columns-plot')
+ await plot.scrollIntoViewIfNeeded()
+ const ticks=plot.getByTestId('column-scale').locator('span')
+ await expect(ticks).toHaveCount(5)
+ const boxes=await ticks.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right}}))
+ for(let i=1;i<boxes.length;i++)expect(boxes[i].top).toBeGreaterThan(boxes[i-1].top)
+ await expect(ticks.last()).toHaveText('0')
+ expect(await plot.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true)
+})
+
+test('loaded UI keeps chart controls usable, search focus stable and collapsed controls inaccessible',async({page,hasTouch})=>{
+ await page.goto('/#/council')
+ await page.getByTestId('map').locator('path.county').first().waitFor()
+ const plot=page.getByTestId('seat-columns-plot')
+ await plot.scrollIntoViewIfNeeded()
+ for(const control of await plot.getByTestId('seat-column').all()){
+  const b=(await control.boundingBox())!
+  expect(b.width).toBeGreaterThanOrEqual(44)
+  expect(b.height).toBeGreaterThanOrEqual(44)
+ }
+ const nav=page.getByTestId('tab-bar')
+ const activate=async(control:import('@playwright/test').Locator)=>{if(hasTouch)await control.tap();else await control.click()}
+ await activate(nav.getByRole('link',{name:'名錄',exact:true}))
+ await activate(page.locator('#monitor').getByRole('button',{name:'立即更新',exact:true}))
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
+ const search=page.getByRole('textbox',{name:'姓名或選區搜尋'})
+ await search.fill('不存在的姓名ABC')
+ await activate(page.getByRole('button',{name:'清除搜尋',exact:true}))
+ await expect(search).toHaveValue('')
+ await expect(search).toBeFocused()
+ await expect(page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr')).toHaveCount(100)
+ const toggle=page.getByTestId('monitor-advanced-toggle')
+ const region=page.locator('#monitor-advanced-region')
+ await expect(region).toHaveAttribute('inert','')
+ await activate(toggle)
+ await expect(region).not.toHaveAttribute('inert','')
+ await expect(page.locator('#custom')).toBeVisible()
+ await activate(toggle)
+ await expect(region).toHaveAttribute('inert','')
+ await expect(page.locator('#custom')).toHaveCount(0)
+ for(const [name,path] of [['總覽','overview'],['議員','council'],['縣市長','mayor'],['名錄','people'],['來源','sources']]){
+  await activate(nav.getByRole('link',{name,exact:true}))
+  await expect(page).toHaveURL(new RegExp('#/'+path+'(?:[?]|$)'))
+  if(path==='overview')await expect(page.getByTestId('overview-national')).toBeVisible()
+  if(path==='council')await expect(page.getByTestId('seat-columns')).toBeVisible()
+  if(path==='mayor')await expect(page.getByTestId('race')).toHaveCount(22)
+  if(['overview','council','mayor'].includes(path))await expect(page.getByTestId('map').locator('path.county')).toHaveCount(22)
+  if(path==='people')await expect(page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr')).toHaveCount(100)
+  if(path==='sources')await expect(page.getByTestId('sources-article')).toBeVisible()
+  await expect(page.getByRole('heading',{level:1})).toBeVisible()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name).toBe(true)
+  await page.screenshot({path:test.info().outputPath('loaded-'+name+'.png'),animations:'disabled',fullPage:true})
+ }
 })
