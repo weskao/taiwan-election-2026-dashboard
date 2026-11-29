@@ -20,29 +20,38 @@ function webp(path,n){
   }
   assert.equal(w,n,path);assert.equal(h,n,path)
 }
-test('header has DPR-aware WebP and stable geometry',()=>{
+test('header and browser share the 192px WebP with stable 32px layout',()=>{
   const header=read('src/components/layout/AppHeader.vue').toString()
-  for(const n of [32,64,96]){assert.ok(header.includes(`brand-${n}.webp`));webp(`public/brand-${n}.webp`,n)}
-  assert.match(header,/:srcset="brandIconSrcset"/);assert.match(header,/width="32"/);assert.match(header,/height="32"/);assert.ok(header.includes('import.meta.env.BASE_URL'))
+  assert.match(header,/import\.meta\.env\.BASE_URL\s*\+\s*['"]icon-192\.webp['"]/)
+  assert.match(header,/width="32"/);assert.match(header,/height="32"/)
+  const html=read('index.html').toString()
+  assert.match(html,/rel="icon"[^>]*href="\/icon-192\.webp"/)
+  assert.ok(html.includes('/favicon.ico'));assert.ok(html.includes('/apple-touch-icon.png'))
+  assert.ok(!html.includes('favicon.svg'))
+  webp('public/icon-192.webp',192)
 })
-test('browser favicons and PWA references resolve to matching files',()=>{
-  const html=read('index.html').toString();assert.ok(html.includes('/favicon.ico'));assert.ok(html.includes('/apple-touch-icon.png'));assert.ok(!html.includes('favicon.svg'))
-  const ico=read('public/favicon.ico');assert.equal(ico.readUInt16LE(2),1);assert.equal(ico.readUInt16LE(4),3)
-  for(const n of [16,32,48]){for(const fmt of ['png','webp'])assert.ok(html.includes(`/favicon-${n}.${fmt}`));png(`public/favicon-${n}.png`,n);webp(`public/favicon-${n}.webp`,n)}
+test('PWA has shared WebP icons, dedicated opaque maskable PNG and Apple/ICO fallback',()=>{
+  const m=JSON.parse(read('public/manifest.webmanifest'))
+  assert.deepEqual(m.icons.map(i=>[i.src,i.sizes,i.type,i.purpose]),[
+    ['icon-192.webp','192x192','image/webp','any'],
+    ['icon-512.webp','512x512','image/webp','any'],
+    ['icon-maskable-512.png','512x512','image/png','maskable']
+  ])
+  webp('public/icon-512.webp',512);png('public/icon-maskable-512.png',512,true)
   png('public/apple-touch-icon.png',180,true)
-  const manifest=JSON.parse(read('public/manifest.webmanifest'));assert.equal(manifest.icons.length,6)
-  for(const fmt of ['png','webp'])for(const [name,n,purpose] of [['icon-192',192,'any'],['icon-512',512,'any'],['icon-maskable-512',512,'maskable']]){
-    const src=`${name}.${fmt}`;assert.ok(manifest.icons.some(i=>i.src===src&&i.sizes===`${n}x${n}`&&i.type===`image/${fmt}`&&i.purpose===purpose),src)
-    if(fmt==='png')png('public/'+src,n,purpose==='maskable');else webp('public/'+src,n)
-  }
-  assert.equal(existsSync(new URL('public/favicon.svg',root)),false)
+  const ico=read('public/favicon.ico');assert.equal(ico.readUInt16LE(2),1);assert.equal(ico.readUInt16LE(4),3)
+  for(const path of ['public/favicon.svg','public/brand-32.webp','public/brand-64.webp','public/brand-96.webp','public/icon-192.png','public/icon-512.png','public/icon-maskable-512.webp','scripts/install-icon-wiring.py']) assert.equal(existsSync(new URL(path,root)),false,path)
 })
-test('native launchers cover iOS and all Android densities',()=>{
-  png('assets/branding/master.png',1024,true);const base='assets/native/'
+test('single master and minimal native exports are present',()=>{
+  webp('assets/branding/master.webp',1024)
+  const base='assets/native/'
   png(base+'ios/AppIcon.appiconset/AppIcon-1024.png',1024,true)
   const catalog=JSON.parse(read(base+'ios/AppIcon.appiconset/Contents.json'));assert.ok(catalog.images.some(i=>i.filename==='AppIcon-1024.png'&&i.size==='1024x1024'))
-  for(const [d,n,f] of [['mdpi',48,108],['hdpi',72,162],['xhdpi',96,216],['xxhdpi',144,324],['xxxhdpi',192,432]]){
-    const p=base+'android/res/mipmap-'+d+'/';png(p+'ic_launcher.png',n);png(p+'ic_launcher_round.png',n);png(p+'ic_launcher_foreground.png',f)
+  for(const name of ['ic_launcher','ic_launcher_round']) {
+    png(base+'android/res/mipmap-xxxhdpi/'+name+'.png',192)
+    const xml=read(base+'android/res/mipmap-anydpi-v26/'+name+'.xml').toString()
+    assert.match(xml,/@mipmap\/ic_launcher_foreground/);assert.match(xml,/@color\/atlas_launcher_background/)
   }
-  for(const name of ['ic_launcher','ic_launcher_round']){const xml=read(base+`android/res/mipmap-anydpi-v26/${name}.xml`).toString();assert.match(xml,/@mipmap\/ic_launcher_foreground/);assert.match(xml,/@color\/atlas_launcher_background/)}
+  png(base+'android/res/mipmap-xxxhdpi/ic_launcher_foreground.png',432)
+  assert.match(read('Makefile').toString(),/^icons:/m)
 })
