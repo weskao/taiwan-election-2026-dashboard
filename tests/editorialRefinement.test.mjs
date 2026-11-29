@@ -110,3 +110,26 @@ test('shared skeleton animation is finite and follows the common motion gate',()
  assert.doesNotMatch(read('src/components/ui/skeleton/Skeleton.vue'),/animate-pulse/)
  assert.match(read('src/styles/main.css'),/html\[data-data-motion="on"\][^\n]*atlas-shared-skeleton/)
 })
+
+test('continuous stacked bars reveal as a single visual rather than separate gaps',()=>{
+ const county=read('src/components/council/CountyPartySeats.vue')
+ const ranks=read('src/components/council/CountyRanks.vue')
+ const css=read('src/styles/main.css')
+ assert.match(county,/atlas-county-seat-bar atlas-stacked-reveal/)
+ assert.match(ranks,/atlas-stacked-reveal/)
+ assert.match(css,/\.atlas-stacked-reveal\[data-reveal="entered"\]/)
+ assert.doesNotMatch(county,/atlas-county-seat-fill atlas-bar-fill/)
+})
+test('directory distinguishes unavailable source data from an empty filtered result',()=>{
+ const s=read('src/views/PeopleView.vue')
+ assert.match(s,/data-testid="directory-empty"/)
+ assert.match(s,/store\.refresh/)
+ assert.match(s,/data\.people\.length/)
+ assert.match(s,/aria-describedby="directory-page-hint"/)
+})
+test('explicit scrolling follows the shared effective motion switch',()=>{
+ assert.match(read('src/lib/reveal.ts'),/document\.documentElement\.dataset\.dataMotion/)
+})
+test('footer groups traffic metrics and attribution without a separate raised panel',()=>{
+ assert.match(read('src/App.vue'),/<footer[\s\S]*<TrafficMetrics[\s\S]*<\/footer>/)
+})

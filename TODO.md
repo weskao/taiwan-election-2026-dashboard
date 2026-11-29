@@ -318,3 +318,5 @@ Wave 4: source-contract Red/Green checked for refresh disclosure, chart scale an
 - [x] CI 46272471401: npm test and production build passed; Playwright 508 passed, 50 failed, 30 skipped. Diagnose failures before changing code: legacy table-only selectors, missing explicit snapshot initialization in directory tests, one portrait map overflow and one refresh test sampling initial count-up.
 - [x] Repair responsive directory test setup (published fixture, explicit refresh, table preference for table-only test), preserve row bounds across list/table, allow initial count-up to settle before refresh assertions, reduce portrait map viewport budget. Existing failed browser tests are the Red evidence; rerun required for Green.
 - [ ] Verify repaired tests and full matrix at latest HEAD.
+
+- [x] Stage regression coverage for contiguous bar reveal, source-empty retry, accessible page hints, motion-aware scrolling, quiet footer, persisted chart preference and rapid disclosures.

@@ -338,7 +338,7 @@ test('county dropdown replays shared data motion for every selection and respect
    const plot=detail.getByTestId('county-seat-bar'),count=detail.getByTestId('section-council').locator('.count').first()
    await plot.scrollIntoViewIfNeeded()
    await expect(plot).toHaveAttribute('data-entered','true')
-   await expect(plot.locator('.atlas-bar-fill').first()).toHaveCSS('animation-name',on?'atlas-bar-grow':'none')
+   await expect(plot).toHaveCSS('animation-name',on?'atlas-bar-grow':'none')
    // CountUp also waits for its own first entry.
    await count.scrollIntoViewIfNeeded()
    await expect(count).toHaveText(state.target)
@@ -954,4 +954,54 @@ test('advanced refresh options open with native activation and remain keyboard a
  await expect(input).toHaveCount(0)
  await expect(toggle).toHaveAttribute('aria-expanded','false')
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+})
+
+test('directory unavailable source has a retry action instead of an irrelevant clear filter',async({page,hasTouch})=>{
+ await page.route('**/data/cec.json',route=>route.fulfill({status:503,body:'unavailable'}))
+ await page.goto('/#/people')
+ const empty=page.getByTestId('directory-empty')
+ await expect(empty).toContainText('尚未取得候選人資料')
+ const retry=empty.getByRole('button',{name:'重新載入',exact:true})
+ const request=page.waitForRequest('**/data/cec.json')
+ if(hasTouch)await retry.tap();else await retry.press('Enter')
+ await request
+ await expect(empty).toContainText('尚未取得候選人資料')
+})
+test('chart preference is persistent and legend remains operable without a donut',async({page})=>{
+ await page.goto('/#/overview')
+ const settings=page.getByRole('button',{name:'顯示設定',exact:true})
+ await settings.click()
+ const picker=page.getByRole('combobox',{name:'席次圖表檢視'})
+ await picker.click()
+ await page.getByRole('option',{name:'僅明細',exact:true}).click()
+ await page.keyboard.press('Escape')
+ const national=page.getByTestId('overview-national')
+ await expect(national.getByTestId('chart-selection')).toHaveCount(0)
+ const legend=national.getByTestId('overview-series-0')
+ await expect(legend).toBeVisible()
+ await legend.press('Enter')
+ await expect(legend).toHaveAttribute('aria-pressed','true')
+ await page.reload()
+ await expect(page.getByTestId('overview-national').getByTestId('chart-selection')).toHaveCount(0)
+})
+test('advanced disclosure remains stable during rapid activation with motion on and off',async({page,hasTouch})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.goto('/#/overview')
+ const toggle=page.getByTestId('monitor-advanced-toggle')
+ const activate=async()=>{if(hasTouch)await toggle.tap();else await toggle.press('Enter')}
+ for(const enabled of [true,false]){
+  if(!enabled){
+   await page.getByRole('button',{name:'顯示設定',exact:true}).click()
+   await page.getByRole('switch',{name:'數據動畫',exact:true}).click()
+   await page.keyboard.press('Escape')
+  }
+  for(let i=0;i<3;i++){await activate();await activate()}
+  await expect(toggle).toHaveAttribute('aria-expanded','false')
+  await expect(page.locator('#monitor-advanced')).toHaveCount(0)
+  await activate()
+  await expect(page.locator('#custom')).toBeVisible()
+  await activate()
+  await expect(toggle).toHaveAttribute('aria-expanded','false')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+ }
 })
