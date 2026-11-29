@@ -133,3 +133,26 @@ test('explicit scrolling follows the shared effective motion switch',()=>{
 test('footer groups traffic metrics and attribution without a separate raised panel',()=>{
  assert.match(read('src/App.vue'),/<footer[\s\S]*<TrafficMetrics[\s\S]*<\/footer>/)
 })
+
+test('column axis is vertical and legend-only mode retains shares',()=>{
+ assert.match(read('src/components/charts/SeatColumns.vue'),/data-testid="column-scale" class="atlas-column-axis/)
+ assert.match(read('src/components/overview/NationalSummary.vue'),/:show-share="display.seatChartView==='legend'"/)
+})
+test('trend supports pointer capture while keeping native range input',()=>{
+ const s=read('src/components/charts/TrendChart.vue')
+ assert.match(s,/setPointerCapture/)
+ assert.match(s,/@pointermove="moveInspect"/)
+ assert.match(s,/@pointercancel="stopInspect"/)
+ assert.match(s,/type="range"/)
+})
+test('warm theme text and party palette have readable contrast without changing data colors',()=>{
+ const css=read('src/styles/main.css')
+ const color=name=>css.match(new RegExp('--'+name+':\\s*(#[a-f0-9]{6})','i'))[1]
+ const lum=hex=>hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)
+ const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05)
+ for(const fg of ['foreground','muted-foreground','primary','destructive'])for(const bg of ['background','card','popover'])assert.ok(ratio(color(fg),color(bg))>=4.5,fg+' on '+bg)
+ assert.ok(ratio(color('primary-foreground'),color('primary'))>=4.5)
+ const parties=read('src/domain/parties.ts').match(/PARTY_COLORS=\[([^\]]+)\]/)[1].match(/#[a-f0-9]{6}/gi)
+ assert.equal(parties.length,5)
+ for(const party of parties)assert.ok(ratio(party,color('card'))>=4.5,party+' on card')
+})

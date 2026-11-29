@@ -320,7 +320,7 @@ test('county dropdown replays shared data motion for every selection and respect
          const section=document.querySelector('[data-county-detail] [data-testid="section-council"]')
          if(heading?.textContent!==name||!section)return
          const count=section.querySelector('.count')
-         const bar=section.querySelector('.atlas-bar-fill')
+         const bar=section.querySelector('.atlas-stacked-reveal')
          if(!count||!bar)return
          observer.disconnect()
          resolve({replaced:old!==section,first:count.textContent,target:count.getAttribute('data-value'),animation:getComputedStyle(bar).animationName})
@@ -1004,4 +1004,16 @@ test('advanced disclosure remains stable during rapid activation with motion on 
   await expect(toggle).toHaveAttribute('aria-expanded','false')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
  }
+})
+
+test('column scale follows the vertical plot and remains readable on every viewport',async({page})=>{
+ await page.goto('/#/council')
+ const plot=page.getByTestId('seat-columns-plot')
+ await plot.scrollIntoViewIfNeeded()
+ const ticks=plot.getByTestId('column-scale').locator('span')
+ await expect(ticks).toHaveCount(5)
+ const boxes=await ticks.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right}}))
+ for(let i=1;i<boxes.length;i++)expect(boxes[i].top).toBeGreaterThan(boxes[i-1].top)
+ await expect(ticks.last()).toHaveText('0')
+ expect(await plot.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true)
 })

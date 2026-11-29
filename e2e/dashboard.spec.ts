@@ -40,11 +40,13 @@ test('map first, 22 county paths, keyboard selection, charts and no horizontal o
  await nav(page,'縣市長')
  await expect(page.getByTestId('race')).toHaveCount(22)
  await nav(page,'名錄')
+ await refresh(page)
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
  const search=page.getByRole('textbox',{name:'姓名或選區搜尋'})
  await expect(search).toBeVisible()
  await search.fill('不存在的姓名ABC')
- await expect(page.locator('tbody tr')).toHaveCount(0)
- await expect(page.getByRole('status')).toContainText('沒有符合條件的資料')
+ await expect(page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr')).toHaveCount(0)
+ await expect(page.getByTestId('directory-empty')).toContainText('沒有符合條件的資料')
  expect(await noOverflow(page)).toBe(true)
 })
 
@@ -339,6 +341,17 @@ test('trend inspection persists across refresh and can return to latest',async({
  await refresh(page)
  const slider=page.locator('#trend-time')
  await expect(slider).toHaveAttribute('max','1')
+ const chart=page.getByTestId('trend')
+ await chart.scrollIntoViewIfNeeded()
+ // The plot itself, not only its slider, must support dragging between observations.
+ if(await page.evaluate(()=>matchMedia('(pointer: fine)').matches)){
+  const rect=(await chart.boundingBox())!
+  await page.mouse.move(rect.x+rect.width*.9,rect.y+rect.height*.5)
+  await page.mouse.down()
+  await page.mouse.move(rect.x+rect.width*.1,rect.y+rect.height*.5,{steps:5})
+  await expect(slider).toHaveValue('0')
+  await page.mouse.up()
+ }
  await slider.focus()
  await slider.press('Home')
  await expect(slider).toHaveValue('0')

@@ -323,3 +323,5 @@ Wave 4: source-contract Red/Green checked for refresh disclosure, chart scale an
 
 - [x] Implement single continuous stack reveal, explicit source-empty retry, page hint, motion-aware reveal scroll and shared footer. Source checks observed Red then Green. Browser regressions and all device acceptance remain open.
 - [x] Schedule same-runner baseline/candidate profiles, CPU/layout and 30-cycle heap diagnostics for this feature branch via existing performance comparison job.
+
+- [x] Add regressions for vertical chart ticks, pointer-drag trend inspection, legend-only percentages and warm theme contrast; update existing selectors to reflect the shared stack and explicit snapshot load.
