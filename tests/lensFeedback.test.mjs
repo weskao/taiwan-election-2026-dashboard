@@ -13,7 +13,7 @@ test('national summary reacts to the lens without discarding mounted charts',()=
  assert.match(summary,/<Card v-show="lens!=='mayor'"/)
 })
 test('shared lens has a visible selected check and uses touch-safe hover',()=>{
- assert.match(read('src/components/common/LensToggle.vue'),/<Check class="atlas-lens-check/)
+ assert.match(read('src/components/ui/toggle-group/ToggleGroupItem.vue'),/<Check class="atlas-toggle-check/)
  const css=read('src/styles/main.css')
  assert.match(css,/\.atlas-toggle-item\[data-state="on"\]\s*\{[^}]*background-color:\s*var\(--primary\)/)
  assert.match(css,/@media \(hover: hover\) and \(pointer: fine\)\s*\{\s*\.atlas-toggle-item:not\(\[data-state="on"\]\):not\(:disabled\):hover/)
@@ -28,9 +28,26 @@ test('explicit lens selection reveals a relevant heading without stealing focus'
 })
 
 test('lens padding responds to container rather than viewport width',()=>{
- assert.match(read('src/components/common/LensToggle.vue'),/atlas-lens-toggle/)
+ assert.match(read('src/components/ui/toggle-group/ToggleGroup.vue'),/atlas-toggle-group/)
  assert.doesNotMatch(read('src/components/ui/toggle-group/ToggleGroupItem.vue'),/sm:px-/)
  const css=read('src/styles/main.css')
- assert.match(css,/\.atlas-lens-toggle\s*\{[^}]*container:\s*lens\s*\/\s*inline-size/)
- assert.match(css,/@container lens \(max-width: 18rem\)\s*\{[\s\S]*?\.atlas-toggle-item \.atlas-lens-check\s*\{\s*display:\s*none/)
+ assert.match(css,/\.atlas-toggle-group\[data-layout="segmented"\]\s*\{[^}]*container:\s*segmented\s*\/\s*inline-size/)
+ assert.match(css,/@container segmented \(max-width: 18rem\)\s*\{[\s\S]*?\.atlas-toggle-item \.atlas-toggle-check\s*\{\s*display:\s*none/)
+})
+
+test('all ordinary segmented filters use the shared primitives and the wrap layout when labels are long',()=>{
+ const lens=read('src/components/common/LensToggle.vue')
+ assert.doesNotMatch(lens,/atlas-toggle-|<Check|<span/)
+ for(const path of ['src/views/CouncilView.vue','src/views/PeopleView.vue']){
+  const page=read(path)
+  assert.match(page,/<ToggleGroup type="single" layout="wrap"/)
+  assert.match(page,/<ToggleGroupItem/)
+  assert.doesNotMatch(page,/aria-pressed:bg-primary/)
+ }
+ const root=read('src/components/ui/toggle-group/ToggleGroup.vue')
+ assert.match(root,/layout\?: "segmented" \| "wrap"/)
+ const css=read('src/styles/main.css')
+ assert.match(css,/\.atlas-toggle-group\[data-layout="wrap"\] \.atlas-toggle-item/)
+ assert.match(css,/\.atlas-control-label\s*\{[^}]*overflow-wrap:\s*anywhere/)
+ assert.match(read('src/components/layout/AppHeader.vue'),/class="atlas-control-label/)
 })

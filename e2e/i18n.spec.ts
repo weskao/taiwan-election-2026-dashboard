@@ -42,7 +42,7 @@ test.describe('English UI',()=>{
     const box=el.getBoundingClientRect(),css=getComputedStyle(el),range=document.createRange()
     range.selectNodeContents(el.querySelector('span')!)
     const label=range.getBoundingClientRect()
-    const compact=getComputedStyle(el.querySelector('.atlas-lens-check')!).display==='none'
+    const compact=getComputedStyle(el.querySelector('.atlas-toggle-check')!).display==='none'
     return {text:el.textContent,fit:label.left>=box.left+parseFloat(css.paddingLeft)-1&&label.right<=box.right-parseFloat(css.paddingRight)+1&&range.getClientRects().length===1,height:box.height,center:Math.abs((label.left+label.right-box.left-box.right)/2),compact}
    }))
    for(const m of measurements){
@@ -74,5 +74,42 @@ test.describe('English UI',()=>{
   await expect(page.getByTestId('tab-bar')).toContainText('總覽')
   await page.reload()
   await expect(page).toHaveTitle('議員名錄｜選舉觀測站')
+ })
+})
+
+for(const locale of ['zh-TW','en-US'] as const)test.describe('shared filters '+locale,()=>{
+ test.use({locale})
+ test('first actual tap shared filters keep full labels and one selected item',async({page,hasTouch})=>{
+  await page.addInitScript(()=>{localStorage.setItem('election-refresh-seconds','0');localStorage.setItem('election-ui-locale','system')})
+  const en=locale==='en-US'
+  for(const [route,group,options,reset] of [
+   ['council',en?'Map party filter':'地圖政黨篩選',en?['Democratic Progressive Party','Kuomintang','Taiwan People\'s Party','Others & independents']:['民主進步黨','中國國民黨','台灣民眾黨','其他及無黨籍'],true],
+   ['people',en?'Election status':'當選狀態',en?['Elected','Not elected','Pending']:['當選','未當選','待確認'],false]
+  ] as const){
+   await page.goto('/#/'+route)
+   const tabs=page.getByRole('group',{name:group,exact:true})
+   await expect(tabs).toHaveAttribute('data-layout','wrap')
+   const activate=async(label:string)=>{
+    const button=tabs.getByRole('button',{name:label,exact:true})
+    await button.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
+    if(hasTouch)await button.tap();else await button.click()
+    return button
+   }
+   for(const label of options){
+    const active=await activate(label)
+    await expect(active).toHaveAttribute('aria-pressed','true')
+    await expect(active).toHaveCSS('background-color','rgb(230, 174, 131)')
+    await expect(tabs.getByRole('button',{pressed:true})).toHaveCount(1)
+    const bounds=await tabs.getByRole('button').evaluateAll(items=>items.map(el=>{
+     const b=el.getBoundingClientRect(),s=getComputedStyle(el),range=document.createRange()
+     range.selectNodeContents(el.querySelector('.atlas-control-label')!)
+     return b.height>=44&&b.left>=-1&&b.right<=innerWidth+1&&[...range.getClientRects()].every(r=>r.left>=b.left+parseFloat(s.paddingLeft)-1&&r.right<=b.right-parseFloat(s.paddingRight)+1)
+    }))
+    expect(bounds.every(Boolean)).toBe(true)
+    await activate(label)
+    await expect(reset?tabs.getByRole('button',{name:en?'All':'全部',exact:true}):active).toHaveAttribute('aria-pressed','true')
+   }
+   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  }
  })
 })
