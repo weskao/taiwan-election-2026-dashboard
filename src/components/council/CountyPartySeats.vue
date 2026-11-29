@@ -34,6 +34,9 @@ const winners=computed(()=>results.value.flatMap(({district,result})=>result.sen
 const members=computed(()=>PARTY_COLORS.map((_,i)=>winners.value.filter(({p})=>p.party===i).sort((a,b)=>a.district-b.district||b.p.votes-a.p.votes||a.p.number-b.p.number)))
 const items=computed(()=>props.seats)
 const majority=computed(()=>Math.floor(total.value/2)+1)
+// Keep segment geometry exact; pending is always a single neutral segment.
+const width=(n:number,d:number)=>d?100*n/d+'%':'0%'
+const confirmedPart=(i:number,n:number)=>i===4?n:Math.min(n,props.confirmed?.[i]??n)
 const previewNames=computed(()=>active.value===null?'':members.value[active.value].slice(0,2).map(({p})=>p.name).join('、'))
 watch(()=>props.index,()=>{open.value=null;hover.value=null})
 function preview(e:PointerEvent,i:number|null){if(e.pointerType==='mouse')hover.value=i}
@@ -49,14 +52,14 @@ function toggle(i:number){
   <div class="grid min-w-0 gap-1">
   <div ref="plot" data-testid="county-seat-bar" :data-entered="entered" role="group" :aria-label="t('partyDisclosure.barLabel')" class="atlas-county-seat-bar relative flex min-w-0 items-stretch">
     <template v-for="(n,i) in seats" :key="i">
-      <button v-if="n>0" type="button" :data-testid="'county-seat-segment-'+i" :aria-label="t('columns.aria',{party:partyName(i),n,pct:pct(n,total)})" :aria-pressed="open===i" :data-active="active===i" :style="{width:pct(n,total),'--party-color':PARTY_COLORS[i]}" class="atlas-county-seat-segment relative flex min-w-0 shrink-0 items-center" @pointerenter="preview($event,i)" @pointerleave="preview($event,null)" @focus="focus($event,i)" @blur="hover=null" @click="toggle(i)">
+      <button v-if="n>0" type="button" :data-testid="'county-seat-segment-'+i" :aria-label="t('columns.aria',{party:partyName(i),n,pct:pct(n,total)})" :aria-pressed="open===i" :aria-expanded="open===i" :aria-controls="id+'-panel-'+i" :data-active="active===i" :style="{width:width(n,total),'--party-color':PARTY_COLORS[i]}" class="atlas-county-seat-segment relative flex min-w-0 shrink-0 items-center" @pointerenter="preview($event,i)" @pointerleave="preview($event,null)" @focus="focus($event,i)" @blur="hover=null" @click="toggle(i)">
         <span class="atlas-county-seat-fill atlas-bar-fill flex w-full overflow-hidden" aria-hidden="true">
-          <span :style="{width:pct(confirmed?.[i]??n,n),background:PARTY_COLORS[i]}" />
-          <span :style="{width:pct(n-(confirmed?.[i]??n),n),background:PARTY_COLORS[i]}" class="opacity-45" />
+          <span :style="{width:width(confirmedPart(i,n),n),background:PARTY_COLORS[i]}" />
+          <span :style="{width:width(n-confirmedPart(i,n),n),background:PARTY_COLORS[i]}" class="opacity-45" />
         </span>
       </button>
     </template>
-    <span v-if="showMajority" class="atlas-county-majority pointer-events-none absolute" :style="{left:pct(majority,total)}" :title="t('county.majorityTitle')" aria-hidden="true" />
+    <span v-if="showMajority" class="atlas-county-majority pointer-events-none absolute" :style="{left:width(majority,total)}" :title="t('county.majorityTitle')" aria-hidden="true" />
   </div>
   <div data-testid="county-seat-preview" class="atlas-county-seat-preview min-w-0" aria-live="off">
     <div class="flex min-w-0 items-center justify-between gap-2 text-xs">
