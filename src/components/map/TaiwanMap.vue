@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {countyLabel} from '@/domain/localizedElection'
 import {t} from '@/i18n'
 import {computed,nextTick,ref,shallowRef,watch} from 'vue'
 import {useFloating,offset,flip,shift} from '@floating-ui/vue'
@@ -20,7 +21,7 @@ const emit=defineEmits<{select:[number];hover:[number|null];retry:[];import:[Fil
 const sheetMode=useMediaQuery('(pointer: coarse), (max-width: 639px)')
 const sheetOpen=ref(false),sheetIndex=ref<number|null>(null)
 let toDetails=false
-const labels=computed(()=>props.paths.map(p=>{const [dx,dy]=LABEL_OFFSETS[p.i]??[0,0];return {i:p.i,name:props.counties[p.i],x:p.lx,y:p.ly,dx,dy}}))
+const labels=computed(()=>props.paths.map(p=>{const [dx,dy]=LABEL_OFFSETS[p.i]??[0,0];return {i:p.i,name:countyLabel(props.counties[p.i],true),x:p.lx,y:p.ly,dx,dy}}))
 function onFile(e:Event){const f=(e.target as HTMLInputElement).files?.[0];if(f)emit('import',f)}
 
 // Floating county card: follows the mouse while hovering; pins at the county centroid on click, tap, Enter or Space.
@@ -160,11 +161,11 @@ function sheetClosed(e:Event){
         <Button variant="outline" class="h-11" as="label"><Upload aria-hidden="true" />{{ t('map.missing.import') }}<input type="file" accept=".json,.geojson" class="sr-only" @change="onFile"></Button>
       </div>
       <div class="grid w-full grid-cols-3 gap-1.5 sm:grid-cols-4">
-        <button v-for="(c,i) in counties" :key="c" type="button" class="min-h-11 rounded-lg border-2 bg-secondary px-1 text-sm" :style="{borderColor:fill(i)}" @click="emit('select',i)">{{ c }}</button>
+        <button v-for="(c,i) in counties" :key="c" type="button" class="min-h-11 rounded-lg border-2 bg-secondary px-1 text-sm" :style="{borderColor:fill(i)}" @click="emit('select',i)">{{ countyLabel(c,true) }}</button>
       </div>
     </div>
     <Transition enter-from-class="opacity-0" leave-to-class="opacity-0">
-      <div v-if="paths.length&&active!==null" ref="card" data-testid="county-card" :role="pinned?'dialog':'tooltip'" :aria-label="t('map.cardLabel',{county:counties[active]})" :tabindex="pinned?-1:undefined"
+      <div v-if="paths.length&&active!==null" ref="card" data-testid="county-card" :role="pinned?'dialog':'tooltip'" :aria-label="t('map.cardLabel',{county:countyLabel(counties[active])})" :tabindex="pinned?-1:undefined"
         class="atlas-map-float z-20 max-w-[calc(100%-16px)] rounded-xl border border-border/70 text-card-foreground shadow-xl shadow-black/40 tabular-nums transition-opacity duration-150 motion-reduce:transition-none"
         :class="pinned?'pointer-events-auto overflow-hidden bg-card':'pointer-events-none w-64 bg-card/90 p-3 backdrop-blur-md'" :style="pinned?pinnedStyles:floatingStyles">
         <CountyFloatCard v-model:lens="lens" :index="active" :pinned="pinned" :lens-control="lensControl" @details="details" @close="close(true)" />

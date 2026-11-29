@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {countyLabel} from '@/domain/localizedElection'
 import CountUp from '@/components/common/CountUp.vue'
 import {computed,ref,nextTick} from 'vue'
 import {reveal} from '@/lib/reveal'
@@ -15,7 +16,7 @@ const selected=defineModel<number>({required:true})
 const heading=ref<HTMLElement|null>(null)
 async function revealSelection(){await nextTick();reveal(heading.value,false)}
 const emit=defineEmits<{people:[]}>()
-const options=computed(()=>props.counties.map((c,i)=>[i,c] as const))
+const options=computed(()=>props.counties.map((c,i)=>[i,countyLabel(c)] as const))
 const majority=computed(()=>Math.floor(props.row[1]/2)+1)
 </script>
 
@@ -24,7 +25,7 @@ const majority=computed(()=>Math.floor(props.row[1]/2)+1)
     <h2 class="text-sm font-semibold tracking-wide text-muted-foreground">{{ t('county.details') }}</h2>
     <AppSelect v-model="selected" @update:model-value="revealSelection" :label="t('county.select')" :options="options" />
     <div class="flex items-end justify-between gap-2">
-      <h3 ref="heading" data-inspector-heading tabindex="-1" class="atlas-scroll-target font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ row[0] }}</h3>
+      <h3 ref="heading" data-inspector-heading tabindex="-1" class="atlas-scroll-target font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ countyLabel(row[0]) }}</h3>
       <div class="atlas-detail-kpi leading-tight"><CountUp :value="row[1]" :replay-key="row[0]" /><small class="ml-1 text-base text-muted-foreground">{{ t('unit.seat') }}</small></div>
     </div>
     <p class="text-xs text-muted-foreground">{{ t('county.majority',{n:majority}) }}</p>

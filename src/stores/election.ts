@@ -4,7 +4,7 @@ import {computed,ref,shallowRef,markRaw,onScopeDispose} from 'vue'
 import initial from '@/snapshot.json'
 import {validInterval,shouldAutoRefresh,type Lens,type Mode,type Snapshot} from '@/domain/model'
 import type {MapPath} from '@/domain/geo'
-import {dateTimeOf} from '@/domain/format'
+import {fullDateTimeOf} from '@/domain/format'
 import zh from '@/i18n/zh-TW.json'
 import {initialCecSnapshot,loadCecSnapshot} from '@/services/cecSnapshot'
 import type {SnapshotLoad} from '@/domain/liveFallback'
@@ -26,9 +26,9 @@ export const useElectionStore=defineStore('election',()=>{
  const mode=ref<Mode>(2),selected=ref(3)
  const interval=ref(defaultRefreshSeconds()),resumeInterval=ref(defaultRefreshSeconds()),next=ref(0),clock=ref(Date.now()),busy=ref(false)
  const mayorLastAt=ref(0),councilLastAt=ref(0),lastAttemptAt=ref(0),mayorOk=ref<number|null>(null),mayorFail=ref('')
- const mayorLast=computed(()=>mayorLastAt.value?dateTimeOf(mayorLastAt.value):null)
- const councilLast=computed(()=>councilLastAt.value?dateTimeOf(councilLastAt.value):null)
- const lastAttempt=computed(()=>lastAttemptAt.value?dateTimeOf(lastAttemptAt.value):null)
+ const mayorLast=computed(()=>mayorLastAt.value?fullDateTimeOf(mayorLastAt.value):null)
+ const councilLast=computed(()=>councilLastAt.value?fullDateTimeOf(councilLastAt.value):null)
+ const lastAttempt=computed(()=>lastAttemptAt.value?fullDateTimeOf(lastAttemptAt.value):null)
  // Text in state is a key (or key+params), compared by key and translated only when rendered.
  const liveState=ref('status.snapshot'),message=ref<Msg>({key:'status.message.snapshot'})
  const mapStatus=ref<Msg>({key:'map.status.notLoaded'}),paths=shallowRef<MapPath[]>([])

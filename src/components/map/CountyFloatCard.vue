@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {countyLabel} from '@/domain/localizedElection'
 import {ArrowRight,X} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
 import {t} from '@/i18n'
@@ -17,7 +18,7 @@ const store=useElectionStore()
   <div :class="pinned?'flex h-full min-h-0 flex-col':'grid gap-3'">
     <div :class="pinned?'shrink-0 space-y-2 border-b px-3 pt-2 pb-2':''">
       <div class="flex items-center justify-between gap-2">
-        <strong class="min-w-0 font-serif text-lg leading-tight">{{ store.counties[index] }}</strong>
+        <strong class="min-w-0 font-serif text-lg leading-tight">{{ countyLabel(store.counties[index]) }}</strong>
         <button v-if="pinned" type="button" class="grid size-11 shrink-0 place-items-center rounded-full hover:bg-secondary" :aria-label="t('sheet.close')" @click="emit('close')"><X class="size-4" aria-hidden="true" /></button>
         <small v-else class="text-xs text-muted-foreground">{{ t('float.clickHint') }}</small>
       </div>

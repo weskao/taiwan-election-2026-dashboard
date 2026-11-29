@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {countyLabel} from '@/domain/localizedElection'
 import CountUp from '@/components/common/CountUp.vue'
 import {computed,nextTick,ref} from 'vue'
 import {useRouter} from 'vue-router'
@@ -43,8 +44,8 @@ const fill=(i:number)=>PARTY_COLORS[metric.value==='all'?majorityParty(seats.val
 // A rank row selects a county; on narrow layouts the detail card sits far above, so bring it into view.
 async function pickRank(i:number){selected.value=i;await nextTick();reveal(document.querySelector<HTMLElement>('[data-county-detail]'))}
 const opacity=(i:number)=>metric.value==='all'?1:.18+.82*seats.value[i][+metric.value]/rows.value[i][1]
-const describe=(i:number)=>rows.value[i][0]+' · '+seats.value[i].map((n,j)=>t('count.partySeats',{party:partyName(j),n})).join(' / ')
-const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'),...names.value],...rows.value.map((r,i)=>[r[0],r[1],...seats.value[i]])])
+const describe=(i:number)=>countyLabel(rows.value[i][0])+' · '+seats.value[i].map((n,j)=>t('count.partySeats',{party:partyName(j),n})).join(' / ')
+const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'),...names.value],...rows.value.map((r,i)=>[countyLabel(r[0]),r[1],...seats.value[i]])])
 </script>
 
 <template>
@@ -68,7 +69,7 @@ const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'
         </template>
         <TaiwanMap lens="council" :paths="paths" :fill="fill" :opacity="opacity" :describe="describe" :selected="selected" :counties="counties" @select="selected=$event;store.ensureCouncilCounty($event)" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
         <template #inspector>
-          <MapInspector v-if="paths.length" :title="rows[shown][0]" :caption="hover!==null?t('map.preview'):t('map.selected')" :badge="t('count.seatsSpaced',{n:rows[shown][1]})" :color="fill(shown)">
+          <MapInspector v-if="paths.length" :title="countyLabel(rows[shown][0])" :caption="hover!==null?t('map.preview'):t('map.selected')" :badge="t('count.seatsSpaced',{n:rows[shown][1]})" :color="fill(shown)">
             <CouncilCandidatePreview :index="shown" :seats="seats[shown]" :preview="hover!==null" />
           </MapInspector>
         </template>

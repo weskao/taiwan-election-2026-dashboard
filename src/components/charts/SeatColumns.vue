@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {countyLabel} from '@/domain/localizedElection'
 import CountUp from '@/components/common/CountUp.vue'
 import {computed,nextTick,onMounted,onBeforeUnmount,ref} from 'vue'
 import {onFirstEntry} from '@/lib/performance'
@@ -20,7 +21,7 @@ const activeSeats=computed(()=>active.value===null?confirmed.value:props.values[
 const breakdown=computed(()=>{
  const i=active.value
  const rows=i===null?props.values.map((n,j)=>({name:partyName(j),n,color:PARTY_COLORS[j]})):
- props.countySeats.map((seats,j)=>({name:props.counties[j],n:seats[i]??0,color:PARTY_COLORS[i]}))
+ props.countySeats.map((seats,j)=>({name:countyLabel(props.counties[j]),n:seats[i]??0,color:PARTY_COLORS[i]}))
  return rows.filter(r=>r.n>0).sort((a,b)=>b.n-a.n).slice(0,3)
 })
 let stopEntry:(()=>void)|undefined

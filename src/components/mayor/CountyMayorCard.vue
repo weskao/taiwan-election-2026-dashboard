@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {countyLabel} from '@/domain/localizedElection'
 import {computed,ref,nextTick} from 'vue'
 import {reveal} from '@/lib/reveal'
 import {ExternalLink} from '@lucide/vue'
@@ -13,14 +14,14 @@ const props=defineProps<{race:Mayor;county:string;counties:string[]}>()
 const selected=defineModel<number>({required:true})
 const heading=ref<HTMLElement|null>(null)
 async function revealSelection(){await nextTick();reveal(heading.value,false)}
-const options=computed(()=>props.counties.map((c,i)=>[i,c] as const))
+const options=computed(()=>props.counties.map((c,i)=>[i,countyLabel(c)] as const))
 </script>
 
 <template>
   <Card class="gap-4 p-4 md:p-5">
     <h2 class="text-sm font-semibold tracking-wide text-muted-foreground">{{ t('county.details') }}</h2>
     <AppSelect v-model="selected" @update:model-value="revealSelection" :label="t('county.select')" :options="options" />
-    <div class="flex items-center justify-between gap-2"><h3 ref="heading" class="atlas-scroll-target font-serif text-2xl">{{ county }}</h3><Badge :variant="race[8]?'default':'outline'">{{ mayorStatus(race[8]) }}</Badge></div>
+    <div class="flex items-center justify-between gap-2"><h3 ref="heading" class="atlas-scroll-target font-serif text-2xl">{{ countyLabel(county) }}</h3><Badge :variant="race[8]?'default':'outline'">{{ mayorStatus(race[8]) }}</Badge></div>
     <CandidateVoteRow :key="county" :name="race[0]" :party="race[1]" :votes="race[2]" :rate="race[3]" :result="mayorCandidateResult(race)" />
     <CandidateVoteRow :key="county+'-other'" :name="race[4]" :party="race[5]" :votes="race[6]" :rate="race[7]" secondary />
     <dl class="grid gap-2 text-sm">

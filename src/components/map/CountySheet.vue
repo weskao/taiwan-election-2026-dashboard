@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {countyLabel} from '@/domain/localizedElection'
 import {ArrowRight} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
 import {Sheet,SheetContent,SheetDescription,SheetTitle} from '@/components/ui/sheet'
@@ -19,7 +20,7 @@ const store=useElectionStore()
   <Sheet v-model:open="open">
     <SheetContent v-if="index!==null" data-testid="county-sheet" class="atlas-county-sheet" :close-label="t('sheet.close')" @close-auto-focus="emit('closeFocus',$event)">
       <div class="grid shrink-0 gap-1 px-4 pb-2 pt-2 pr-14">
-        <SheetTitle>{{ store.counties[index] }}</SheetTitle>
+        <SheetTitle>{{ countyLabel(store.counties[index]) }}</SheetTitle>
         <SheetDescription>{{ t('sheet.description') }}</SheetDescription>
       </div>
       <div v-if="lensControl" class="shrink-0 px-4 pb-2"><LensToggle v-model="lens" /></div>

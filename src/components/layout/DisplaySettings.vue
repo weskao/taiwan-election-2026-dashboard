@@ -8,7 +8,7 @@ import {Popover,PopoverContent,PopoverTrigger} from '@/components/ui/popover'
 import {t,localePreference,setLocalePreference} from '@/i18n'
 import {useDisplayStore} from '@/stores/display'
 const settings=useDisplayStore()
-const languageOptions=computed(()=>[['system',t('settings.systemLanguage')],['zh-TW','繁體中文'],['en','English']] as const)
+const languageOptions=computed(()=>[['system',t('settings.systemLanguage')],['zh-TW',t('settings.languageNames.zh-TW')],['en',t('settings.languageNames.en')]] as const)
 const chartOptions=computed(()=>[['chart',t('settings.chartAndLegend')],['legend',t('settings.legendOnly')]] as const)
 const directoryOptions=computed(()=>[['auto',t('people.viewAuto')],['list',t('people.viewList')],['table',t('people.viewTable')]] as const)
 </script>

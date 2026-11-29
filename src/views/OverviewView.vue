@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {countyLabel} from '@/domain/localizedElection'
 import {computed,nextTick,ref,watch} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {MousePointerClick} from '@lucide/vue'
@@ -29,9 +30,9 @@ const value=(i:number)=>metric.value?metricValue(metric.value,store.data.rows[i]
 const formatted=(i:number)=>{const n=value(i);return n===null?t('overview.metricMissing'):metric.value==='mayorComplete'?t(n===100?'overview.metricComplete':'overview.metricIncomplete'):n.toFixed(1)+(metric.value==='mayorMargin'?t('overview.metricPoints'):'%')}
 const party=(i:number)=>colorBy.value==='mayor'?store.data.mayors[i][1]:majorityParty(seatCounts(store.data.rows[i],store.mode))
 const fill=(i:number)=>metric.value?metricColor(value(i),ceiling.value,palette.value):PARTY_COLORS[party(i)]
-const describe=(i:number)=>metric.value?store.counties[i]+' · '+t('overview.color.'+metric.value)+' '+formatted(i):colorBy.value==='mayor'?t('overview.describe.mayor',{county:store.counties[i],name:store.data.mayors[i][0],party:partyName(store.data.mayors[i][1])}):t('overview.describe.council',{county:store.counties[i],party:party(i)===4?t('overview.describe.tie'):partyName(party(i))})
+const describe=(i:number)=>metric.value?countyLabel(store.counties[i])+' · '+t('overview.color.'+metric.value)+' '+formatted(i):colorBy.value==='mayor'?t('overview.describe.mayor',{county:countyLabel(store.counties[i]),name:store.data.mayors[i][0],party:partyName(store.data.mayors[i][1])}):t('overview.describe.council',{county:countyLabel(store.counties[i]),party:party(i)===4?t('overview.describe.tie'):partyName(party(i))})
 const detail=()=>document.querySelector<HTMLElement>('[data-county-detail]')
-const countyOptions=computed(()=>[['none',t('overview.chooseCounty')] as const,...store.counties.map((c,i)=>[String(i),c] as const)])
+const countyOptions=computed(()=>[['none',t('overview.chooseCounty')] as const,...store.counties.map((c,i)=>[String(i),countyLabel(c)] as const)])
 
 // ?lens= is the source of truth on this page; a missing or invalid value is replaced by the current lens.
 watch(()=>route.query.lens,q=>{if(isLens(q))store.lens=q;else router.replace({query:{...route.query,lens:store.lens}})},{immediate:true})
@@ -56,7 +57,7 @@ async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTi
         <li v-for="i in [0,1,2,3,4]" :key="i" class="flex items-center gap-1.5"><i class="size-2 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ i===4&&colorBy==='council'?t('overview.legendTie'):partyShort(i) }}</li>
       </ul>
       <div v-else data-testid="metric-legend" class="grid gap-1 text-xs text-muted-foreground" :aria-label="t('map.legend')">
-        <div class="flex flex-wrap items-baseline justify-between gap-x-3"><strong class="text-foreground">{{ t('overview.color.'+metric) }}</strong><span v-if="shown!==null">{{ store.counties[shown] }} · {{ formatted(shown) }}</span></div>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-3"><strong class="text-foreground">{{ t('overview.color.'+metric) }}</strong><span v-if="shown!==null">{{ countyLabel(store.counties[shown]) }} · {{ formatted(shown) }}</span></div>
         <div v-if="metric==='mayorComplete'" class="flex gap-3"><span>{{ t('overview.metricIncomplete') }}</span><span class="text-primary">{{ t('overview.metricComplete') }}</span></div>
         <template v-else><div class="h-2 rounded-full" :style="{background:'linear-gradient(90deg,#42363a,'+palette+')'}"/><div class="flex justify-between"><span>0{{ metric==='mayorMargin'?t('overview.metricPoints'):'%' }}</span><span>{{ ceiling }}{{ metric==='mayorMargin'?t('overview.metricPoints')+'+':'%' }}</span></div></template>
         <span>{{ t('overview.metricBasis') }}</span>
@@ -77,7 +78,7 @@ async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTi
         <AppSelect :model-value="picked===null?'none':String(picked)" :label="t('county.select')" :caption="t('county.select')" :options="countyOptions" @update:model-value="selectFromList" />
         <template v-if="shown!==null">
           <div class="flex items-baseline justify-between gap-2">
-            <h2 data-inspector-heading tabindex="-1" class="atlas-scroll-target font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ store.counties[shown] }}</h2>
+            <h2 data-inspector-heading tabindex="-1" class="atlas-scroll-target font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ countyLabel(store.counties[shown]) }}</h2>
             <small class="text-xs text-muted-foreground">{{ hover!==null&&hover!==picked?t('map.preview'):t('map.selected') }}</small>
           </div>
           <!-- Remount only on explicit selection, not hover or background refresh. -->

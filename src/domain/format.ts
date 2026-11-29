@@ -17,3 +17,5 @@ export function summarize(errors:{county:string;reason:string}[]){
 export const toCsv=(lines:readonly (readonly (string|number|null)[])[])=>'﻿'+lines.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')
 // CEC has no elected marker while counting; "complete" only means every polling station reported.
 export const mayorStatus=(complete:number)=>t(complete?'mayor.status.done':'mayor.status.leading')
+
+export const fullDateTimeOf=(ms:number)=>new Date(ms).toLocaleString(currentLocale(),{timeZone:'Asia/Taipei',hour12:false})
