@@ -1,3 +1,54 @@
+## [0.7.0] - 2026-11-29
+
+### 🚀 Features
+
+- **directory:** Official status filters, responsive view and validated direct pagination
+- **editorial:** Refine copy, candidate hierarchy, directory and national progress
+- **ui:** Simplify refresh controls and add chart view preferences
+- **ui:** Unify stacked reveals, empty state, footer and motion-aware navigation
+- **charts:** Align vertical ticks and enable native trend dragging
+- **ui:** Unify district and preview disclosure transitions
+
+### 🐛 Bug Fixes
+
+- **ui:** Remove ordinal candidate labels and simplify mayor comparison layout
+- **ux:** Simplify map controls and copy, preserve explicit table test coverage
+- **people:** Preserve raw integer page input on desktop and mobile
+- **ui:** Address directory fixture and portrait regression failures
+- **ui:** Preserve compact chart touch targets and keyboard focus
+- **ci:** Sample mounted routes and measure unexpected layout shifts
+- **ui:** Address remaining page-jump and disclosure browser regressions
+- **ci:** Verify disclosure transition bindings without brittle tag matching
+
+### 💼 Other
+
+- **ui:** Simplify equal seat counts and candidate hierarchy without changing election semantics
+
+### 📚 Documentation
+
+- Showcase desktop and mobile demo videos in README
+- Restore native GitHub video embed in README
+- Embed desktop and mobile demo videos
+
+### 🧪 Testing
+
+- Remove ordinal labels from mayor comparisons without losing candidate data
+- **plan:** Track 24 editorial UX tasks and specify initial regressions
+- Specify validated direct directory page entry
+- Require concise candidate summaries and hide equivalent council mode controls
+- **people:** Cover direct page navigation across input devices
+- **ui:** Track cross-device scope and reject non-integer page text
+- **editorial:** Reconcile full UI requirements and stage regressions
+- **ui:** Cover advanced updates, chart preferences and finite skeletons
+- **ui:** Cover final motion, empty state and accessibility contracts
+- **charts:** Verify real axis geometry, trend drag and contrast
+- **ui:** Cover motion-aware official district disclosures
+- **ui:** Expand populated device review and record performance evidence
+
+### ⚙️ Miscellaneous Tasks
+
+- **release:** Bump version to 0.6.0
+- Add desktop and mobile demo videos
 ## [0.6.0] - 2026-11-29
 
 ### 🚀 Features
