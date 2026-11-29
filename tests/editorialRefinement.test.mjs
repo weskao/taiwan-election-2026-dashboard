@@ -34,3 +34,17 @@ test('direct page input rejects invalid numbers and accepts any existing page',(
  assert.equal(parsePageNumber('15',15),15)
  assert.equal(parsePageNumber('1',1),1)
 })
+
+test('identical council and mayor counts are not repeated in visible summaries',()=>{
+ assert.match(read('src/components/council/CountyPartySeats.vue'),/v-if="confirmed&&confirmed\[i\]!==n"/)
+ assert.match(read('src/components/overview/NationalSummary.vue'),/v-if="confirmed\[i\]!==leading\[i\]"/)
+})
+test('candidate comparisons keep vote data in the same right-aligned group',()=>{
+ const row=read('src/components/charts/CandidateVoteRow.vue')
+ assert.match(row,/class="shrink-0 text-right tabular-nums"/)
+ assert.match(row,/background:PARTY_COLORS\[party\]/)
+ assert.match(row,/t\('unit.vote'\)/)
+})
+test('equivalent council seat modes do not require a redundant selector',()=>{
+ assert.match(read('src/views/CouncilView.vue'),/v-if="distinctModes" v-model="mode"/)
+})

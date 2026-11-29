@@ -257,9 +257,12 @@
 - [ ] E07 Group long district candidate lists by county/district where appropriate; preserve explicit sort order and official marks.
 - [ ] E08 Add direct page-number input with Enter/Go, numeric mobile keyboard, validation, previous/next, explicit reveal and filter reset; keep full filtered CSV independent of page size.
 
+Initial Red/Green evidence: CI 46269106299 failed the new status/text/map regressions, 46269293855 failed before direct-page parser existed; CI 46269556291 passed unit tests and production build at 0fa8899. Browser/physical validation remains E24.
+- [x] E05 status-filter logic and E08 direct-page parser: targeted unit tests passed; UI acceptance remains open.
+
 ### 3. Chart and map interactions
-- [ ] E09 Avoid competing native SVG title tooltips and custom map previews; preserve accessible names, desktop hover and mobile first tap.
-- [ ] E10 Place map color controls before the plot on mobile and desktop; avoid duplicate controls.
+- [x] E09 Avoid competing native SVG title tooltips and custom map previews; preserve accessible names, desktop hover and mobile first tap.
+- [x] E10 Place map color controls before the plot on mobile and desktop; avoid duplicate controls.
 - [ ] E11 Refine contiguous proportional bars and linked preview/selection, exact widths, zero-seat fallback controls.
 - [ ] E12 Refine donut selection emphasis, column scale/ticks, selection hints and accessible values.
 - [ ] E13 Audit trend dragging, time labels and data details; improve without inventing historical observations.
