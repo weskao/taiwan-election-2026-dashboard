@@ -55,7 +55,7 @@ test('all ordinary segmented filters use the shared primitives and the wrap layo
 test('party tile preview has independent pointer and keyboard state and no fading selection',()=>{
  const preview=read('src/components/council/CouncilCandidatePreview.vue')
  assert.match(preview,/const active=computed\(\(\)=>hover\.value\?\?focused\.value\?\?selected\.value\)/)
- assert.match(preview,/<div[^>]*@pointerleave="[^"]*hover=null"/)
+ assert.match(preview,/<div[^>]*@pointerleave="[^"]*hover=null[^"]*"/)
  assert.doesNotMatch(preview,/<button[^>]*@pointerleave=/)
  assert.match(preview,/@blur="clearFocus\(i\)"/)
  assert.match(preview,/function clearFocus\(i:number\)\{if\(focused\.value===i\)focused\.value=null\}/)
