@@ -278,6 +278,12 @@ test('mayor preview and details show the runner-up with secondary visual weight'
   await expect(dialog.getByTestId('mayor-leader')).toContainText('何欣純')
   const second=dialog.getByTestId('mayor-runner-up')
   await expect(second).toContainText('江啟臣')
+  // Short landscape sheets scroll internally; each counter starts on its own visible entry.
+  const rate=second.locator('.count').first(),votes=second.locator('.count').last()
+  await rate.scrollIntoViewIfNeeded()
+  await expect(rate).toHaveText('48.4%')
+  await votes.scrollIntoViewIfNeeded()
+  await expect(votes).toHaveText('741,230')
   await expect(second).toContainText('48.4%')
   await expect(second).toContainText('741,230')
   await expect(second).toContainText('第二名')
