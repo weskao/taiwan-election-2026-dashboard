@@ -116,7 +116,9 @@
 - [x] Convert PWA maskable and Android launcher assets to WebP; verify opacity, transparency, size reduction, localized manifests and remove obsolete PNGs. Keep Apple PNGs and ICO. Four assets: 382286 → 65092 bytes (83.0% reduction).
 - [x] Verify WebP conversion, repeatable generation, metadata synchronization, production build, 132 unit tests passed (1 skipped), and 72 cross-browser installation-brand tests passed ([CI #46292828568](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46292828568)).
 - [x] Center the README header, reuse the 512px WebP at 200px, and retain existing screenshots and demos (develop 074ad93).
-- [ ] Confirm the latest full Playwright CI after integration and real-device PWA installation; native app projects do not exist yet.
+- [x] Confirm full integrated Playwright CI on develop: [#46294817120](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46294817120) (6f1fdc6) and [#46304044727](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46304044727) (43fe33a); unit tests, build and browser E2E passed. README retains centered 200 × 200px WebP.
+- [ ] Verify PWA installation, launcher icon and launch appearance on physical Android devices.
+- [ ] Verify Add to Home Screen, Apple touch icon and launch appearance on physical iOS devices. Browser emulation is not physical-device acceptance; native app projects do not exist yet.
 
 - [x] 總覽桌面雙欄等高，右側詳情填滿剩餘空間；加入跨裝置測試。
 - [x] 一般與搜尋式下拉選單共用深琥珀棕 hover 和鍵盤高亮，保留選取勾選標記。
