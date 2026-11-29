@@ -1,6 +1,6 @@
 // The only layer that calls services: owns the snapshot, refresh scheduling and status reporting.
 import {defineStore} from 'pinia'
-import {computed,ref,shallowRef,markRaw} from 'vue'
+import {computed,ref,shallowRef,markRaw,onScopeDispose} from 'vue'
 import initial from '@/snapshot.json'
 import {validInterval,shouldAutoRefresh,type Lens,type Mode,type Snapshot} from '@/domain/model'
 import type {MapPath} from '@/domain/geo'
@@ -151,6 +151,7 @@ export const useElectionStore=defineStore('election',()=>{
  }
 
  let ticker:ReturnType<typeof setInterval>|undefined
+ onScopeDispose(()=>{if(ticker!==undefined)clearInterval(ticker);ticker=undefined;mapAbort?.abort()})
  function start(){
   if(ticker)return
   let n=defaultRefreshSeconds()

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import {computed,ref,watch,useId,nextTick} from 'vue'
+import {computed,ref,watch,useId,nextTick,onBeforeUnmount} from 'vue'
+import {animationFrames,renderBatches} from '@/lib/performance'
 import {reveal} from '@/lib/reveal'
 import {ArrowUpRight,ChevronDown,RefreshCw} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
@@ -26,13 +27,17 @@ const results=computed(()=>districts.value.flatMap(d=>{
 }))
 const candidates=computed(()=>results.value.flatMap(({district,result})=>result.people.map(p=>({district,p}))).sort((a,b)=>Number(isElected(b.p))-Number(isElected(a.p))||a.district-b.district||b.p.votes-a.p.votes||a.p.number-b.p.number))
 const matches=computed(()=>candidates.value.filter(({p})=>active.value===null?true:active.value===4?p.status==='pending'||p.status==='tie':p.party===active.value))
-const visible=computed(()=>expanded.value?matches.value:matches.value.slice(0,4))
+const visibleLimit=ref(4)
+let cancelExpansion:(()=>void)|undefined
+const visible=computed(()=>matches.value.slice(0,visibleLimit.value))
+function collapse(){cancelExpansion?.();expanded.value=false;visibleLimit.value=4}
+onBeforeUnmount(()=>cancelExpansion?.())
 const title=computed(()=>active.value===null?t('inspector.all'):active.value===4?t('inspector.pending'):partyName(active.value))
 const loading=computed(()=>!!store.councilLoading[props.index])
 const errors=computed(()=>store.councilErrors[props.index]??0)
 const request=()=>{void store.ensureCouncilCounty(props.index)}
-watch(()=>props.index,()=>{selected.value=null;hover.value=null;expanded.value=false})
-watch(active,()=>{expanded.value=false})
+watch(()=>props.index,()=>{selected.value=null;hover.value=null;collapse()})
+watch(active,collapse)
 watch([()=>props.index,()=>props.preview],([index,preview],old,onCleanup)=>{
  if(!preview&&!props.loadOnMount&&old?.[0]===undefined)return
  // A brief hover does not trigger network requests; cancelling the timer never cancels shared fetches.
@@ -46,7 +51,19 @@ async function select(i:number|null){
 }
 async function toggleExpanded(){
  const previous=visible.value.length
- expanded.value=!expanded.value
+ if(expanded.value)collapse()
+ else{
+  expanded.value=true
+  const remaining=matches.value.slice(previous)
+  if(!remaining.length)visibleLimit.value=Infinity
+  else{
+   let rendered=previous
+   cancelExpansion=renderBatches(remaining,12,run=>animationFrames.request(run),batch=>{
+    rendered+=batch.length
+    visibleLimit.value=rendered>=previous+remaining.length?Infinity:rendered
+   })
+  }
+ }
  await nextTick();reveal(expanded.value?candidate(previous)??heading():heading(),false)
 }
 </script>
@@ -73,10 +90,10 @@ async function toggleExpanded(){
         <span v-if="loading">{{ t('people.officialLoading') }}</span>
         <span v-else-if="errors">{{ t('people.officialFailed',{n:errors}) }}</span>
       </div>
-      <div v-if="loading&&!results.length" class="grid gap-3 py-3" aria-hidden="true">
+      <div v-if="loading&&!results.length" v-data-reveal class="grid gap-3 py-3" aria-hidden="true">
         <div v-for="n in 2" :key="n" class="atlas-preview-skeleton grid gap-2 rounded-lg bg-secondary/50 p-3"><div class="h-3 w-2/5 rounded bg-track"/><div class="h-2 w-4/5 rounded bg-track"/></div>
       </div>
-      <div v-else-if="visible.length" :key="county+'-'+active" class="atlas-preview-enter min-w-0">
+      <div v-else-if="visible.length" v-data-reveal :key="county+'-'+active" class="atlas-preview-enter min-w-0">
         <CouncilCandidateRow v-for="{district,p} in visible" :key="district+'-'+p.number" :candidate="p" :district="district" />
       </div>
       <div v-else class="grid justify-items-start gap-2 py-4 text-sm text-muted-foreground">

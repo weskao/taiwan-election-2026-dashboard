@@ -31,4 +31,5 @@ For a base worktree, copy the profile spec and the corresponding project configu
 - Local targeted Red/Green: parser, coalesced persistence scheduler, shared frame queue, candidate index, first-entry observer, bounded expansion and prefetch policy (seven new tests; 14 targeted tests total).
 - CI run 46247372369: unit suite passed, build failed on old CountUp frame variable. Fixed in d9ba240.
 - CI run 46247566770 (d9ba240): unit suite and production build passed; full browser suite not confirmed before superseding commit.
+- CI run 46248005308 (f3572da): complete npm test and production build passed; browser test and profile pending at this checkpoint.
 - Final HEAD profile, full CI, and physical-device before/after evidence: pending. Do not interpret these harnesses as measured improvements until results are available.
