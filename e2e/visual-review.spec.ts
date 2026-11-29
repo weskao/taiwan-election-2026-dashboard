@@ -1107,3 +1107,44 @@ test('donut arc hover, native tap and keyboard focus never draw a rectangular ou
   await expect(segment).toHaveCSS('stroke-width','29px')
  }
 })
+
+test('first actual tap switches lens, visible national summary and safe scroll target',async({page,hasTouch})=>{
+ await page.goto('/#/overview?lens=all')
+ const tabs=page.getByTestId('lens').filter({visible:true})
+ await expect(tabs).toHaveCount(1)
+ const mayor=page.getByTestId('overview-mayor-progress'),council=page.getByTestId('overview-council-progress')
+ await expect(mayor).toBeVisible()
+ await expect(council).toBeVisible()
+ const original=(await tabs.boundingBox())!
+ for(const [value,label] of [['council','議員'],['mayor','縣市長'],['all','全部']] as const){
+  const button=tabs.getByRole('button',{name:label,exact:true})
+  await button.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
+  if(hasTouch)await button.tap();else await button.click()
+  await expect(button).toHaveAttribute('aria-pressed','true')
+  await expect(tabs.getByRole('button',{pressed:true})).toHaveCount(1)
+  await expect(button).toHaveCSS('background-color','rgb(230, 174, 131)')
+  await expect(button.locator('.atlas-lens-check')).toHaveCSS('visibility','visible')
+  for(const inactive of await tabs.getByRole('button',{pressed:false}).all()){
+   await expect(inactive).not.toHaveCSS('background-color','rgb(230, 174, 131)')
+   await expect(inactive.locator('.atlas-lens-check')).toHaveCSS('visibility','hidden')
+  }
+  await expect(page).toHaveURL(new RegExp('lens='+value+'$'))
+  if(value==='council')await expect(mayor).toBeHidden();else await expect(mayor).toBeVisible()
+  if(value==='mayor')await expect(council).toBeHidden();else await expect(council).toBeVisible()
+  const heading=page.getByTestId('overview-national').locator('[data-summary-heading]:visible').first()
+  await expect.poll(()=>heading.evaluate(el=>{
+   const r=el.getBoundingClientRect(),header=document.querySelector('header')!.getBoundingClientRect()
+   const nav=document.querySelector('[data-testid="tab-bar"]')!
+   const bottom=getComputedStyle(nav).position==='fixed'?nav.getBoundingClientRect().top:innerHeight
+   return r.top>=header.bottom-1&&r.bottom<=bottom+1
+  })).toBe(true)
+  const box=(await tabs.boundingBox())!
+  expect(Math.abs(box.width-original.width)).toBeLessThanOrEqual(1)
+  expect(Math.abs(box.height-original.height)).toBeLessThanOrEqual(1)
+  for(const item of await tabs.getByRole('button').all()){
+   expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+   expect(await item.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true)
+  }
+  if(!hasTouch)await expect(button).toBeFocused()
+ }
+})

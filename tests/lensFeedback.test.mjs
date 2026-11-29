@@ -1,0 +1,26 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
+test('one page-level lens precedes the filtered national summary',()=>{
+ const overview=read('src/views/OverviewView.vue')
+ assert.equal((overview.match(/<LensToggle\b/g)||[]).length,1)
+ assert.match(overview,/<LensToggle[\s\S]*?<NationalSummary :lens="store\.lens" \/>/)
+})
+test('national summary reacts to the lens without discarding mounted charts',()=>{
+ const summary=read('src/components/overview/NationalSummary.vue')
+ assert.match(summary,/<Card v-show="lens!=='council'"/)
+ assert.match(summary,/<Card v-show="lens!=='mayor'"/)
+})
+test('shared lens has a visible selected check and uses touch-safe hover',()=>{
+ assert.match(read('src/components/common/LensToggle.vue'),/<Check class="atlas-lens-check/)
+ const css=read('src/styles/main.css')
+ assert.match(css,/\.atlas-toggle-item\[data-state="on"\]\s*\{[^}]*background-color:\s*var\(--primary\)/)
+ assert.match(css,/@media \(hover: hover\) and \(pointer: fine\)\s*\{\s*\.atlas-toggle-item:not\(\[data-state="on"\]\):not\(:disabled\):hover/)
+})
+test('explicit lens selection reveals a relevant heading without stealing focus',()=>{
+ const overview=read('src/views/OverviewView.vue')
+ assert.match(overview,/await nextTick\(\)[\s\S]*?reveal\(target,false\)/)
+ assert.match(overview,/overview-national.*data-summary-heading/)
+ assert.match(read('src/components/overview/NationalSummary.vue'),/data-summary-heading/)
+})
