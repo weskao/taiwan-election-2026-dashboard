@@ -22,7 +22,8 @@ const results=computed(()=>districts.value.flatMap(d=>{
 // Match aggregateCouncil: no ranking-based winners or uncompleted district counts.
 const winners=computed(()=>results.value.flatMap(({district,result})=>result.sent===result.total&&result.marked?
  result.people.filter(isElected).map(p=>({district,p})):[]))
-const members=computed(()=>winners.value.filter(({p})=>p.party===open.value).sort((a,b)=>a.district-b.district||b.p.votes-a.p.votes||a.p.number-b.p.number))
+// Keep each party's content stable while its leave transition runs.
+const members=computed(()=>PARTY_COLORS.map((_,i)=>winners.value.filter(({p})=>p.party===i).sort((a,b)=>a.district-b.district||b.p.votes-a.p.votes||a.p.number-b.p.number)))
 const items=computed(()=>props.seats.slice(0,props.confirmed?4:5))
 watch(()=>props.index,()=>{open.value=null})
 function toggle(i:number){
@@ -46,13 +47,13 @@ function toggle(i:number){
           <div class="min-h-0 min-w-0 overflow-hidden">
             <div class="mx-2 mb-2 grid min-w-0 gap-1 rounded-md border-t bg-background/40 px-2 pt-2 pb-1">
               <div class="flex flex-wrap items-center justify-between gap-1 text-xs text-muted-foreground">
-                <strong class="font-medium text-foreground">{{ t(i===4?'partyDisclosure.pending':'partyDisclosure.winners',{n:members.length}) }}</strong>
+                <strong class="font-medium text-foreground">{{ t(i===4?'partyDisclosure.pending':'partyDisclosure.winners',{n:members[i].length}) }}</strong>
                 <span>{{ t('inspector.coverage',{received:results.length,total:districts.length}) }}</span>
               </div>
               <p v-if="i===4" class="py-2 text-xs leading-relaxed text-muted-foreground">{{ t('partyDisclosure.pendingNote') }}</p>
               <template v-else>
-                <CouncilCandidateRow v-for="{district,p} in members" :key="district+'-'+p.number" :candidate="p" :district="district" />
-                <p v-if="!members.length" role="status" class="py-3 text-xs leading-relaxed text-muted-foreground">{{ t(store.busy?'people.officialLoading':results.length?'partyDisclosure.empty':'inspector.noData') }}</p>
+                <CouncilCandidateRow v-for="{district,p} in members[i]" :key="district+'-'+p.number" :candidate="p" :district="district" />
+                <p v-if="!members[i].length" role="status" class="py-3 text-xs leading-relaxed text-muted-foreground">{{ t(store.busy?'people.officialLoading':results.length?'partyDisclosure.empty':'inspector.noData') }}</p>
                 <p v-if="results.length<districts.length" class="pb-2 text-xs leading-relaxed text-muted-foreground">{{ t('partyDisclosure.partial') }}</p>
               </template>
             </div>
