@@ -18,7 +18,7 @@
 
 - Donuts, columns, trends and all data progress indicators share motion settings and reduced-motion support. On desktop, leaving an overview donut party clears the selection; touch retains a dismissible preview. Quantitative map coloring must match legends, units and real data.
 
-- Mayor previews and details show the top two candidates, with lower visual emphasis but complete information for the runner-up. Reuse candidate rows and motion settings; hover displays static real values.
+- Mayor previews and details show the top two candidates with lower visual emphasis but complete information for the secondary candidate. Do not display ordinal rank labels beside candidate names; communicate hierarchy through spacing, dividers, typography and the official elected badge. Keep CSV headers descriptive rather than ordinal. Reuse candidate rows and motion settings; hover displays static real values.
 
 - Read the site version only from package.json. Use a shared, quiet footer without adding fixed layout or hard-coded versions; allow wrapping on narrow viewports but never clip the version string.
 

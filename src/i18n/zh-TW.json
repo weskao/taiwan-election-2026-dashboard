@@ -64,10 +64,10 @@
     "status": "狀態",
     "seats": "總席次",
     "seatsShort": "總席",
-    "first": "第一名",
-    "second": "第二名",
     "margin": "票差",
-    "complete": "開票完成"
+    "complete": "開票完成",
+    "highestVotesCandidate": "最高票候選人",
+    "otherCandidate": "其他候選人"
   },
   "sort": {
     "label": "排序",
@@ -367,7 +367,7 @@
       "title": "縣市長版圖變化",
       "description": "只記錄本次開啟後 22 縣市全數抓取成功的更新，不回填歷史。"
     },
-    "noRunnerUp": "尚無第二名候選人資料"
+    "noCandidateData": "尚無候選人資料"
   },
   "races": {
     "title": "首長候選人票數比較",

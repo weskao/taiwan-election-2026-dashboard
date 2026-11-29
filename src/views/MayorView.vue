@@ -28,7 +28,7 @@ const confirmed=computed(()=>mayors.value.filter(m=>m[8]).length)
 const shown=computed(()=>hover.value??selected.value)
 const fill=(i:number)=>{const m=mayors.value[i];return PARTY_COLORS[mode.value===3||m[8]?m[1]:4]}
 const describe=(i:number)=>{const m=mayors.value[i];return counties.value[i]+' · '+m[0]+' '+partyName(m[1])+' · '+mayorStatus(m[8])}
-const csv=()=>downloadCsv('election-mayor.csv',[[t('col.county'),t('col.first'),t('col.party'),t('col.votes'),t('col.rate'),t('col.second'),t('col.party'),t('col.votes'),t('col.rate'),t('col.complete')],...mayors.value.map((m,i)=>[counties.value[i],m[0],partyName(m[1]),m[2],m[3],m[4],partyName(m[5]),m[6],m[7],m[8]])])
+const csv=()=>downloadCsv('election-mayor.csv',[[t('col.county'),t('col.highestVotesCandidate'),t('col.party'),t('col.votes'),t('col.rate'),t('col.otherCandidate'),t('col.party'),t('col.votes'),t('col.rate'),t('col.complete')],...mayors.value.map((m,i)=>[counties.value[i],m[0],partyName(m[1]),m[2],m[3],m[4],partyName(m[5]),m[6],m[7],m[8]])])
 </script>
 
 <template>

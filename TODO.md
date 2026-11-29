@@ -90,7 +90,7 @@
 - [x] 補齊全國圓環與趨勢圖揭露、全國縣市長數值、地圖著色指標及總覽 hover 離開恢復總席次。
 - [ ] 最新完整 CI 與跨裝置視覺驗收。
 
-- [x] 縣市長 hover、固定詳情、手機 sheet、地圖摘要、縣市長清單與縣市詳情顯示第二名姓名、政黨、票數及得票率，共用 CandidateVoteRow，第二名採較低視覺權重。
+- [x] 縣市長 hover、固定詳情、手機 sheet、地圖摘要、縣市長清單與縣市詳情顯示其他候選人姓名、政黨、票數及得票率，共用 CandidateVoteRow，以較低視覺權重區分。
 - [ ] 驗證最新 CI；前次 7854072 E2E 155 通過、34 失敗、11 略過，仍須修正搜尋選單及跨裝置浮窗等回歸。
 
 - [x] 頁尾顯示 package.json 版本；全站共用、窄視窗可換行，加入五頁與各裝置版本字串及邊界回歸驗證。
@@ -239,3 +239,6 @@
 
 - [x] Link county seat bar segments and party disclosures with native hover/tap, true proportions, inline preview and lighter rounded layout.
 - [ ] Verify latest browser CI and physical-device visual review.
+
+- [x] Remove ordinal candidate labels and obsolete translations across mayor comparisons and CSV; preserve all candidate data and responsive hierarchy.
+- [ ] Verify latest complete CI for the updated comparison layout.
