@@ -83,7 +83,9 @@ test('newer observations written by another tab during refresh survive pagehide 
  const code=config.cec.countyCodes[0]
  const remoteAt=new Date(Date.parse(published.collectedAt)+60_000).toISOString()
  const newerAt=new Date(Date.parse(remoteAt)+60_000).toISOString()
- const remote={...published,collectedAt:remoteAt}
+ const other=config.cec.countyCodes[1]
+ const otherResult=[...published.mayors[other].result];otherResult[0]='遠端新快照候選人'
+ const remote={...published,collectedAt:remoteAt,mayors:{...published.mayors,[other]:{collectedAt:remoteAt,result:otherResult}}}
  const result=[...published.mayors[code].result];result[0]='跨頁新快照候選人'
  const newer={...published,collectedAt:newerAt,mayors:{...published.mayors,[code]:{collectedAt:newerAt,result}}}
  // Delay idle callbacks to exercise the pagehide flush path deterministically.
@@ -103,9 +105,13 @@ test('newer observations written by another tab during refresh survive pagehide 
   await page.evaluate(({key,newer})=>localStorage.setItem(key,JSON.stringify(newer)),{key,newer})
   release()
   await expect(page.getByTestId('race').first()).toContainText('跨頁新快照候選人')
+  await expect(page.getByTestId('race').nth(1)).toContainText('遠端新快照候選人')
+  const before=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),key)
+  expect(before.mayors[other].result[0]).not.toBe('遠端新快照候選人')
   await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')))
   const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),key)
   expect(saved.mayors[code].result[0]).toBe('跨頁新快照候選人')
+  expect(saved.mayors[other].result[0]).toBe('遠端新快照候選人')
   expect(Object.keys(saved.council).length).toBe(Object.keys(published.council).length)
  }finally{release()}
 })

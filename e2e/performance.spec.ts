@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test'
+import {readFileSync} from 'node:fs'
 
 test('large candidate directory limits visible rows without limiting search',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
@@ -129,4 +130,43 @@ test('all-district expansion can collapse and reopen without leaving stale rows'
  if(hasTouch)await collapse.tap();else await collapse.click()
  await expect(page.locator('details[data-testid^="official-district-"][open]')).toHaveCount(0)
  await expect(page.getByTestId('council-candidate-row')).toHaveCount(0)
+})
+
+test('candidate CSV contains the entire filtered result, not just the visible page',async({page,hasTouch})=>{
+ await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+ await page.goto('/#/people')
+ const refresh=page.getByRole('button',{name:'立即更新',exact:true})
+ if(!(await refresh.isVisible()))await page.getByTestId('live-status').click()
+ if(hasTouch)await refresh.tap();else await refresh.click()
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
+ await expect(page.locator('tbody tr')).toHaveCount(100)
+ const fixture=JSON.parse(readFileSync(new URL('../public/data/cec.json',import.meta.url),'utf8')) as {council:Record<string,{result:{people:unknown[]}}> }
+ const expected=Object.values(fixture.council).reduce((sum,d)=>sum+d.result.people.length,0)
+ const downloadPromise=page.waitForEvent('download')
+ const button=page.getByRole('button',{name:'CSV',exact:true})
+ if(hasTouch)await button.tap();else await button.click()
+ const download=await downloadPromise
+ expect(download.suggestedFilename()).toBe('election-people.csv')
+ const path=await download.path()
+ expect(readFileSync(path!,'utf8').trimEnd().split(/\r?\n/)).toHaveLength(expected+1)
+})
+test('county candidate preview expands all matching results and collapses to four',async({page,hasTouch})=>{
+ await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+ await page.goto('/#/council')
+ const refresh=page.getByRole('button',{name:'立即更新',exact:true})
+ if(!(await refresh.isVisible()))await page.getByTestId('live-status').click()
+ if(hasTouch)await refresh.tap();else await refresh.click()
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
+ const panel=page.getByTestId('map-inspector').getByTestId('council-candidate-preview')
+ const rows=panel.getByTestId('council-candidate-row')
+ await expect(rows).toHaveCount(4)
+ const fixture=JSON.parse(readFileSync(new URL('../public/data/cec.json',import.meta.url),'utf8')) as {council:Record<string,{result:{people:unknown[]}}> }
+ const config=JSON.parse(readFileSync(new URL('../config/sources.json',import.meta.url),'utf8'))
+ const expected=Object.entries(fixture.council).filter(([k])=>k.startsWith(config.cec.countyCodes[3]+'-')).reduce((sum,[,d])=>sum+d.result.people.length,0)
+ const expand=panel.getByRole('button',{name:'展開全部候選人',exact:true})
+ if(hasTouch)await expand.tap();else await expand.click()
+ await expect(rows).toHaveCount(expected)
+ const collapse=panel.getByRole('button',{name:'收合名單',exact:true})
+ if(hasTouch)await collapse.tap();else await collapse.click()
+ await expect(rows).toHaveCount(4)
 })

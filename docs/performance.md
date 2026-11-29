@@ -52,3 +52,16 @@ Source: CI run [46248005308](https://github.com/weskao/taiwan-election-2026-dash
 | Council wall time, last cycle (ms) | 202 | 209 |
 
 The single-request and worker-release checks held in these samples. Council has the largest DOM tree; it remains a priority for actual browser CPU/layout tracing. Long tasks above 50 ms persist, so this result is not a no-jank or INP claim. The same run reported offscreen CountUp values remaining at zero; traces identified this regression and the counter now preserves real data until the actual entrance animation starts. A full rerun, baseline comparison and physical device profile remain open.
+
+### Same-runner baseline comparison
+
+Run from a clean feature branch with the baseline revision present locally:
+
+```bash
+git fetch origin develop
+bash scripts/profile-compare.sh "$(git merge-base HEAD origin/develop)"
+```
+
+The branch CI also runs this independently of the full verification job. Both production builds use byte-identical snapshot and map fixtures, the same Playwright version and browser engine installation, one worker, three repeats per project, and the same runner. The temporary baseline worktree is removed afterward. The output directory contains exact revisions and SHA-256 fixture checksums, raw logs and a median comparison JSON. Missing/unsupported metrics remain null; timing comparisons are diagnostic, not a pass threshold or a real-device INP result. The updated profile additionally samples p95 requestAnimationFrame intervals; these are frame intervals during the scripted session, not input delay. Browser DevTools tracing remains necessary to attribute the remaining long tasks to specific script/layout call stacks.
+
+This comparison is queued by branch CI; no result is asserted until the artifact is available.

@@ -105,3 +105,5 @@
 - Validate untrusted network/storage input once at the boundary. Only typed, already validated, replacement-only snapshots may use the internal merge path; never bypass validation on imported or persisted raw data. Coalesced persistence must flush the latest pending value on pagehide and ignore obsolete callbacks. Observer generations must not act on registrations from a newer observer.
 
 - Propagate request cancellation through network reads and snapshot Workers. Store disposal must abort active requests, release workers and timers, and prevent late results from mutating disposed state. Re-read the latest valid cross-tab cache before applying a remote refresh; never replace newer observations with an older request.
+
+- Compare performance using the same runner, byte-identical data/map fixtures, pinned browser version, sequential samples and repeated medians. Keep raw evidence and exact revisions; unsupported values are null and no cross-runner speedup or physical-device conclusion may be inferred.

@@ -47,6 +47,27 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.deploy_pages
         with:
           path: dist
+  performance-compare:
+    if: github.ref == 'refs/heads/feature/dashboard-performance'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Compare production profiles against the integrated develop baseline
+        env:
+          PROFILE_INSTALL_DEPS: '1'
+        run: bash scripts/profile-compare.sh "$(git merge-base HEAD origin/develop)" performance-results
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: performance-comparison
+          path: performance-results/
+          if-no-files-found: ignore
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.deploy_pages
     needs: verify

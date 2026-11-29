@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test'
 import {readFileSync} from 'node:fs'
 
 type Task={startTime:number;duration:number}
-type ProfileWindow=Window&{__profileTasks?:Task[];__profileObserver?:PerformanceObserver;__profileLongTaskSupported?:boolean}
+type ProfileWindow=Window&{__profileTasks?:Task[];__profileObserver?:PerformanceObserver;__profileLongTaskSupported?:boolean;__profileFrames?:number[];__profileFrameId?:number}
 const routes=[['總覽','overview'],['議員','council'],['縣市長','mayor'],['名錄','people'],['來源','sources']] as const
 
 // This spec is also runnable on the base revision: copy this file into a base worktree
@@ -15,6 +15,13 @@ test('production navigation and long-session performance sample',async({page,has
   localStorage.setItem('election-data-motion','false')
   const w=window as ProfileWindow
   w.__profileTasks=[]
+  w.__profileFrames=[]
+  let last:number|undefined
+  function frame(time:number){
+   if(last!==undefined&&w.__profileFrames!.length<10000)w.__profileFrames!.push(time-last)
+   last=time;w.__profileFrameId=requestAnimationFrame(frame)
+  }
+  w.__profileFrameId=requestAnimationFrame(frame)
   w.__profileLongTaskSupported=typeof PerformanceObserver!=='undefined'&&PerformanceObserver.supportedEntryTypes?.includes('longtask')
   if(w.__profileLongTaskSupported){
    w.__profileObserver=new PerformanceObserver(list=>{
@@ -54,8 +61,11 @@ test('production navigation and long-session performance sample',async({page,has
   const tasks=w.__profileTasks??[]
   for(const e of w.__profileObserver?.takeRecords()??[])tasks.push({startTime:e.startTime,duration:e.duration})
   w.__profileObserver?.disconnect()
+  if(w.__profileFrameId!==undefined)cancelAnimationFrame(w.__profileFrameId)
+  const intervals=[...(w.__profileFrames??[])].sort((a,b)=>a-b)
+  const frameIntervalP95Ms=intervals.length?intervals[Math.ceil(intervals.length*.95)-1]:null
   const heap=(performance as Performance&{memory?:{usedJSHeapSize:number}}).memory?.usedJSHeapSize
-  return {longTasksSupported:!!w.__profileLongTaskSupported,longTaskCount:w.__profileLongTaskSupported?tasks.length:null,maxLongTaskMs:w.__profileLongTaskSupported?Math.max(0,...tasks.map(t=>t.duration)):null,totalLongTaskMs:w.__profileLongTaskSupported?tasks.reduce((sum,t)=>sum+t.duration,0):null,heapBytes:heap??null,resources:performance.getEntriesByType('resource').length}
+  return {frameIntervalP95Ms,longTasksSupported:!!w.__profileLongTaskSupported,longTaskCount:w.__profileLongTaskSupported?tasks.length:null,maxLongTaskMs:w.__profileLongTaskSupported?Math.max(0,...tasks.map(t=>t.duration)):null,totalLongTaskMs:w.__profileLongTaskSupported?tasks.reduce((sum,t)=>sum+t.duration,0):null,heapBytes:heap??null,resources:performance.getEntriesByType('resource').length}
  })
  const data={project:info.project.name,fixtureBytes:readFileSync(new URL('../public/data/cec.json',import.meta.url)).length,coldDirectoryMs,snapshots,maps,samples,diagnostics}
  console.log('PERFORMANCE_PROFILE '+JSON.stringify(data))
