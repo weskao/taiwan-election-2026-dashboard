@@ -14,8 +14,12 @@ type Storage={get<T>(key:string):Promise<T|undefined>;put<T>(key:string,value:T)
 type Env={LIVE:{idFromName(name:string):unknown;get(id:unknown):{fetch(request:Request):Promise<Response>}};RATE_LIMIT:{limit(input:{key:string}):Promise<{success:boolean}>}}
 const settings=config.live
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, OPTIONS','X-Content-Type-Options':'nosniff','Access-Control-Expose-Headers':'X-Snapshot-Stale, Retry-After'}
-export function liveBatch(cursor:number){
- const count=Math.min(settings.batchSize-mayorKeys.length,councilKeys.length)
+const clamp=(value:number,min:number,max:number)=>Number.isFinite(value)?Math.max(min,Math.min(max,Math.floor(value))):min
+export function collectionLimits(input:{batchSize:number;concurrency:number;roundTimeoutSeconds?:number}){
+ return {batchSize:clamp(input.batchSize,mayorKeys.length,48),concurrency:clamp(input.concurrency,1,4),roundTimeoutSeconds:clamp(input.roundTimeoutSeconds??45,1,45)}
+}
+export function liveBatch(cursor:number,batchSize=settings.batchSize){
+ const count=Math.min(clamp(batchSize,mayorKeys.length,48)-mayorKeys.length,councilKeys.length)
  return {keys:[...mayorKeys,...Array.from({length:count},(_,i)=>councilKeys[(cursor+i)%councilKeys.length])],cursor:(cursor+count)%councilKeys.length}
 }
 export async function mapBounded<T>(items:readonly T[],limit:number,run:(item:T)=>Promise<void>){
@@ -25,11 +29,14 @@ export async function mapBounded<T>(items:readonly T[],limit:number,run:(item:T)
 export async function collect(previous:CecSnapshot|undefined,cursor:number,ms:number){
  const snapshot=structuredClone(previous??validateSnapshot(seed)),batch=liveBatch(cursor),collectedAt=new Date(ms).toISOString()
  let successes=0
+ const limits=collectionLimits(settings)
+ const roundSignal=AbortSignal.timeout(limits.roundTimeoutSeconds*1000)
  const failures=new Set(snapshot.failedKeys)
- await mapBounded(batch.keys,settings.concurrency,async key=>{
+ await mapBounded(batch.keys,limits.concurrency,async key=>{
   const [,index,district]=key.split('-'),county=initial.rows[Number(index)][0]
   try{
-   const response=await fetch(upstream(key)!,{signal:AbortSignal.timeout(settings.upstreamTimeoutSeconds*1000),redirect:'manual'})
+   roundSignal.throwIfAborted()
+   const response=await fetch(upstream(key)!,{signal:AbortSignal.any([roundSignal,AbortSignal.timeout(settings.upstreamTimeoutSeconds*1000)]),redirect:'manual'})
    if(!response.ok){await response.body?.cancel();throw Error('Upstream HTTP '+response.status)}
    const html=await response.text()
    if(district){
