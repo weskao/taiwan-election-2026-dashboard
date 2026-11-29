@@ -170,3 +170,24 @@ test('county candidate preview expands all matching results and collapses to fou
  if(hasTouch)await collapse.tap();else await collapse.click()
  await expect(rows).toHaveCount(4)
 })
+
+test('candidate expansion completes even when animation frames stop',async({page,hasTouch})=>{
+ await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+ await page.goto('/#/council')
+ const refresh=page.getByRole('button',{name:'立即更新',exact:true})
+ if(!(await refresh.isVisible()))await page.getByTestId('live-status').click()
+ if(hasTouch)await refresh.tap();else await refresh.click()
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
+ const panel=page.getByTestId('map-inspector').getByTestId('council-candidate-preview')
+ const rows=panel.getByTestId('council-candidate-row')
+ await expect(rows).toHaveCount(4)
+ const expand=panel.getByRole('button',{name:'展開全部候選人',exact:true})
+ // Invoke the actual user control while the animation clock is intentionally unavailable.
+ await expand.evaluate(el=>{
+  const original=window.requestAnimationFrame
+  window.requestAnimationFrame=()=>0
+  ;(el as HTMLElement).click()
+  setTimeout(()=>{window.requestAnimationFrame=original},6000)
+ })
+ await expect(rows).toHaveCount(101)
+})

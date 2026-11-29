@@ -194,6 +194,9 @@
 
 ### P0–P2 deep performance checklist
 
+- [x] Fix the paused-snapshot disclosure test setup and move user-requested list expansion off the animation frame scheduler; 101-row completion/cancellation regression observed Red/Green, 26/26 targeted tests passed. Added browser regression with animation frames unavailable.
+- [ ] Verify the 12 prior browser failures are resolved on the next full CI (10 disclosure fixture failures, 2 WebKit incomplete expansions).
+
 - [x] Preserve unchanged merged snapshot identity, avoid serializing history for comparison and scope observer cleanup to the exact registration. Three local Red/Green regressions; 23/23 targeted Node tests passed.
 - [x] Consolidate generic performance rules into `.claude/rules/performance.md` and link from `CLAUDE.md`.
 
@@ -206,7 +209,8 @@
 - [x] P0 initial analysis: Record candidate desktop/phone production profile; 11/10 long tasks, max 110/90 ms; one snapshot/map request each. See docs/performance.md and CI 46248005308.
 - [x] P0 instrumentation: Add same-runner baseline comparison, identical fixture checksums, three repeated profiles and median summary; two local Red/Green tests, 20/20 targeted tests pass.
 - [x] P0 instrumentation: Attribute Long Tasks by cold/route phase and provide optional Chromium CPU profile; two more targeted Red/Green tests, 25/25 targeted Node tests passed.
-- [ ] P0 final analysis: Read baseline/candidate comparison artifact, inspect CPU/layout traces and verify measured improvements.
+- [x] P0 measured comparison: Same-runner baseline/candidate comparison completed in CI 46250684720; desktop/Android Long Task totals fell 44.65%/18.90%, with mixed route timing results. Recorded in docs/performance.md.
+- [ ] P0 final analysis: Inspect CPU/layout traces and remeasure the final candidate, especially cold startup and council rendering.
 - [x] P0 implementation: Coalesce background cache persistence; scheduler unit Red/Green, npm test and build verified on f3572da.
 - [ ] P0 browser acceptance: Verify persistence and refresh ordering; added delayed remote, cross-tab and pagehide regression.
 - [x] P1 implementation: Bound and progressively render large DOM lists without truncating search/export; 100-row pagination retained and four-district expansion batches. Unit Red/Green, npm test and build verified on f3572da.

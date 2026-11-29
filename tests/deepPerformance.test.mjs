@@ -101,3 +101,19 @@ test('stale observer cleanup cannot remove a replacement registration',()=>{
  assert.deepEqual(calls,['new'])
  current()
 })
+
+test('user-requested batches finish without animation frames and cancel pending work',async()=>{
+ assert.equal(typeof perf.scheduleRenderBatch,'function')
+ const rows=Array.from({length:101},(_,i)=>i),rendered=[]
+ await new Promise(resolve=>{
+  perf.renderBatches(rows,12,perf.scheduleRenderBatch,batch=>{
+   rendered.push(...batch)
+   if(rendered.length===rows.length)resolve()
+  })
+ })
+ assert.deepEqual(rendered,rows)
+ let called=false
+ const stop=perf.scheduleRenderBatch(()=>{called=true});stop()
+ await new Promise(resolve=>setTimeout(resolve,30))
+ assert.equal(called,false)
+})

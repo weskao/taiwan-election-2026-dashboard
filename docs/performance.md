@@ -78,3 +78,24 @@ PROFILE_CYCLES=30 PROFILE_CPU_TRACE=1 npx playwright test e2e/performance-profil
 ```
 
 Open the attached `navigation.cpuprofile` in DevTools Performance or the JavaScript profiler to inspect hot functions. The CPU profile does not measure all browser layout/paint costs; use native Performance/Memory traces on real devices for those. Heap samples without forced GC and active-worker checkpoint counts are diagnostic only and do not prove absence of memory leaks. WebKit does not provide this Chromium CDP capture. Standard baseline comparison remains three cycles with no CPU profiler.
+
+### Same-runner results (b6da762)
+
+CI [46250684720](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46250684720), performance-compare job passed. Integrated develop baseline `24c1d18`, candidate `b6da762`, three samples per project, same runner, identical fixtures. Medians:
+
+| Metric | Desktop baseline → candidate | Android emulation baseline → candidate | iPhone WebKit baseline → candidate |
+|---|---:|---:|---:|
+| Cold directory (ms) | 527 → 504 | 545 → 533 | 760 → 769 |
+| Long Task count | 6 → 3 | 4 → 3 | unsupported |
+| Long Task total (ms) | 374 → 207 | 254 → 206 | unsupported |
+| Maximum Long Task (ms) | 79 → 73 | 74 → 73 | unsupported |
+| Warm overview (ms) | 77 → 84 | 100 → 93 | 129 → 143 |
+| Warm council (ms) | 155 → 157 | 150 → 165 | 228 → 236 |
+| Warm mayor (ms) | 126 → 114 | 162 → 161 | 211 → 205 |
+| Warm people (ms) | 144 → 135 | 152 → 157 | 187 → 181 |
+| Warm sources (ms) | 67 → 61 | 86 → 95 | 100 → 115 |
+| P95 frame interval (ms, rounded) | 33.3 → 33.3 | 16.8 → 16.8 | 176 → 166 |
+
+The desktop/Android Long Task totals fell 44.65%/18.90%, and the people-phase median count fell to zero in both Chromium profiles. Some warm routes regressed; no universal speedup is claimed. Council remains a target: 68 ms/65 ms max phase task in desktop/Android and 1,676 DOM nodes in the last Android/WebKit council checkpoint. Startup still has two Long Tasks on both Chromium profiles. No active workers at navigation checkpoints. Heap median stayed 18.2 MB in Chromium; not a leak proof. This baseline already includes integrated non-performance features, not the original project before every optimization.
+
+The independent verify job passed 88 unit tests (one skipped) and production build, but failed 12 browser cases (506 passed, 30 skipped): the disclosure test asserted nonzero fixture seats before requesting data while auto-refresh was paused, and two WebKit candidate expansion tests reached 100/101 rows within the assertion window. The follow-up explicitly requests the fixture and schedules data batches independently of animation frames; the full browser rerun is required. CPU/layout stack attribution and physical-device checks remain open.

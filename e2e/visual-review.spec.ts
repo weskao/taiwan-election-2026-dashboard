@@ -737,6 +737,13 @@ test('county party seat lists expand only counted official winners and animate d
  await page.addInitScript(()=>localStorage.setItem('election-data-motion','true'))
  await page.route('**/data/cec.json',r=>r.fulfill({json:fixtureSnapshot('<b>臺中市 直轄市議員選舉 第2選舉區 候選人得票數</b>應選人數: 5 已送投票所數/總投票所數: 20/20 <table><tbody><tr><td>◎</td><td>1</td><td>測試當選甲</td><td>女</td><td>1200</td><td>40.00</td><td>民主進步黨</td></tr><tr><td>●</td><td>2</td><td>測試當選乙</td><td>女</td><td>900</td><td>30.00</td><td>中國國民黨</td></tr><tr><td></td><td>3</td><td>測試待確認甲</td><td>男</td><td>600</td><td>20.00</td><td>民主進步黨</td></tr></tbody></table>')}))
  await page.goto('/#/council')
+ // Auto-refresh is paused by beforeEach; explicitly load the mocked official snapshot.
+ const status=page.getByTestId('live-status')
+ if(hasTouch)await status.tap();else await status.click()
+ const refresh=page.getByRole('dialog',{name:'更新資訊'}).getByRole('button',{name:'立即更新',exact:true})
+ if(hasTouch)await refresh.tap();else await refresh.click()
+ await expect(status).toContainText('已更新')
+ await page.keyboard.press('Escape')
  const list=page.locator('[data-county-detail]').getByTestId('county-party-seats')
  const dpp=list.getByTestId('county-party-toggle-0'),kmt=list.getByTestId('county-party-toggle-1')
  await expect(dpp).toHaveAttribute('aria-expanded','false')

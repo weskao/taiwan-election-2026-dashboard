@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import CouncilCandidateRow from '@/components/council/CouncilCandidateRow.vue'
 import {computed,ref,watch,nextTick,onBeforeUnmount} from 'vue'
-import {animationFrames,renderBatches} from '@/lib/performance'
+import {scheduleRenderBatch,renderBatches} from '@/lib/performance'
 import {reveal} from '@/lib/reveal'
 import {ChevronDown,ExternalLink} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
@@ -23,7 +23,7 @@ async function all(open:boolean){
  cancelExpansion?.()
  if(!open){expanded.value=new Set();return}
  const missing=results.value.map(d=>d.key).filter(key=>!expanded.value.has(key))
- cancelExpansion=renderBatches(missing,4,run=>animationFrames.request(run),batch=>{expanded.value=new Set([...expanded.value,...batch])})
+ cancelExpansion=renderBatches(missing,4,scheduleRenderBatch,batch=>{expanded.value=new Set([...expanded.value,...batch])})
  await nextTick();reveal(section.value?.querySelector<HTMLElement>('[data-testid="council-candidate-row"]')??null,false)
 }
 async function openDistrict(key:string,event:MouseEvent){

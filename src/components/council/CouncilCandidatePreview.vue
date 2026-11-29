@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed,ref,watch,useId,nextTick,onBeforeUnmount} from 'vue'
-import {animationFrames,renderBatches} from '@/lib/performance'
+import {scheduleRenderBatch,renderBatches} from '@/lib/performance'
 import {reveal} from '@/lib/reveal'
 import {ArrowUpRight,ChevronDown,RefreshCw} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
@@ -58,7 +58,7 @@ async function toggleExpanded(){
   if(!remaining.length)visibleLimit.value=Infinity
   else{
    let rendered=previous
-   cancelExpansion=renderBatches(remaining,12,run=>animationFrames.request(run),batch=>{
+   cancelExpansion=renderBatches(remaining,12,scheduleRenderBatch,batch=>{
     rendered+=batch.length
     visibleLimit.value=rendered>=previous+remaining.length?Infinity:rendered
    })

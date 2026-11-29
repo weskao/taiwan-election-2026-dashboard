@@ -26,3 +26,5 @@
 - Preserve reference identity when immutable snapshot observations and bounded history have not changed. Compare structured history points directly instead of serializing arrays for equality. Cleanup callbacks must be scoped to the exact registration they own, not merely the element or resource identifier.
 
 - Attribute performance samples to specific user flows. Preserve raw timing evidence, report unassigned Long Tasks, and keep CPU profiling separate from normal timing comparisons. Heap samples without controlled GC are diagnostic only, not proof of leak freedom. Do not impose candidate-only optimized resource budgets on baseline measurements.
+
+- User-requested data rendering must not depend on requestAnimationFrame. Use cancellable bounded task batches that can finish even when animation frames are throttled. Keep requestAnimationFrame for visual animation only. When tests pause automatic updates, explicitly load their mocked snapshot before asserting nonzero official data; never weaken data assertions or fabricate a nonzero segment to satisfy a test.
