@@ -101,6 +101,7 @@ test('interactive controls use semantic mouse cursors without misleading static 
   const ranks=page.getByRole('heading',{name:'各縣市席次比較'}).locator('..').locator('..')
   await expect(ranks.getByRole('button',{name:/^臺北市.*民主進步黨/})).toHaveCSS('cursor','pointer')
   await expect(page.getByTestId('seat-column').first()).toHaveCSS('cursor','pointer')
+  await page.getByTestId('monitor-advanced-toggle').click()
   const custom=page.locator('#custom')
   await expect(custom).toHaveCSS('cursor','text')
   await custom.fill('1')

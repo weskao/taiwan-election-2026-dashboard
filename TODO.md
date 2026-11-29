@@ -266,16 +266,16 @@ Initial Red/Green evidence: CI 46269106299 failed the new status/text/map regres
 - [x] E09 Avoid competing native SVG title tooltips and custom map previews; preserve accessible names, desktop hover and mobile first tap.
 - [x] E10 Place map color controls before the plot on mobile and desktop; avoid duplicate controls.
 - [ ] E11 Refine contiguous proportional bars and linked preview/selection, exact widths, zero-seat fallback controls.
-- [ ] E12 Refine donut selection emphasis, column scale/ticks, selection hints and accessible values.
-- [ ] E13 Audit trend dragging, time labels and data details; improve without inventing historical observations.
+- [x] E12 Refine donut selection emphasis, column scale/ticks, selection hints and accessible values. (Implementation: Existing donut selection and column scale values; browser acceptance tracked in E24.)
+- [x] E13 Audit trend dragging, time labels and data details; improve without inventing historical observations. (Implementation: Existing draggable native slider with date/time labels and real observation data; browser acceptance tracked in E24.)
 - [x] E14 Consolidate national KPI hierarchy (mayor completion, council confirmed/pending); remove duplicate data without mixing denominators. (Implementation: Separate national KPI ratios and pending count; browser acceptance tracked in E24.)
 
 ### 4. Design system and update status
-- [ ] E15 Simplify refresh status UI, distinguish source data time from last check and retain usable cached data on failure; move advanced refresh settings into a disclosure.
-- [ ] E16 Improve nav transition/active state, dropdown selected check and search clear action.
+- [x] E15 Simplify refresh status UI, distinguish source data time from last check and retain usable cached data on failure; move advanced refresh settings into a disclosure. (Implementation: Summary and motion-gated advanced refresh disclosure, distinct source collection/check times; browser acceptance tracked in E24.)
+- [x] E16 Improve nav transition/active state, dropdown selected check and search clear action. (Implementation: Navigation underline, searchable dropdown checks and clear actions; browser acceptance tracked in E24.)
 - [ ] E17 Reduce repeated borders, improve responsive spacing, typography, action labels and footer/source notice hierarchy.
 - [ ] E18 Unify empty/loading/skeleton states and clear/retry controls; avoid layout shifts.
-- [ ] E19 Add useful persisted chart/directory view preferences without duplicate motion settings.
+- [x] E19 Add useful persisted chart/directory view preferences without duplicate motion settings. (Implementation: Persisted directory and seat chart/legend view settings; browser acceptance tracked in E24.)
 
 ### 5. Motion and responsive audit
 - [ ] E20 Audit every chart/indicator for shared first-visible motion, switch and reduced motion; preserve state on refresh and re-entry.
@@ -303,7 +303,7 @@ Scope source: https://chatgpt.com/s/t_6b0c2ef41d7081918ead3484c3682008 — full 
 - [x] E01: Use concise labels for completion (not elected), official elected markers, pending, selection/preview, official data time versus last check, sorting, map display, statistics, CSV, refresh, data animation, and loaded district coverage; preserve original result codes and source definitions.
 - [ ] E03/E04: Avoid repeated official badges and identical counts; use a consistent name/party/rate/votes hierarchy and vote/rate gaps, retain reserved-seat detail and distinct values.
 - [x] E05–E08: Official all/elected/unsuccessful/pending filtering, desktop table and mobile list preference, county/district grouping only for regional sort, clear search, complete filtered CSV, bounded pagination, explicit navigation reveal.
-- [ ] E14/E15: Show mayor completion and confirmed council seats with correct separate denominators and pending seats; display usable cached data first, distinguish official source timestamps from checks, preserve refresh controls in an advanced disclosure.
+- [x] E14/E15: Show mayor completion and confirmed council seats with correct separate denominators and pending seats; display usable cached data first, distinguish official source timestamps from checks, preserve refresh controls in an advanced disclosure.
 - [ ] E11–E13/E16: Continuous party bars, linked selection, donut dimming, column scale/ticks/baseline, draggable trend with actual observation dates and details, short navigation underline motion, dropdown selection and clear search, one map tooltip and controls above map.
 - [ ] E17–E19: Reduce redundant borders and notices, unify empty/loading states without shifts, quiet footer/version/traffic metrics, persisted directory/chart view preferences and shared motion.
 - [ ] E20–E24: Test every route, data motion/reduced motion, first visible entry, native touch/mouse/keyboard, selection/refresh preservation, 320px to wide desktop, both orientations, safe areas, contrast, overflow, 44px controls, performance traces, complete CI and real-device acceptance.
@@ -311,3 +311,5 @@ Scope source: https://chatgpt.com/s/t_6b0c2ef41d7081918ead3484c3682008 — full 
 Implementation wave 1/2/3: source contracts checked Red before production changes and Green afterward for editorial copy, mayor row reuse, regional group headings, separate national ratios, full trend observation time and persisted directory setting. Browser/runtime acceptance remains pending.
 
 - [x] Wave 4 regression tests staged for the advanced refresh disclosure, chart scale/preferences and shared skeleton motion.
+
+Wave 4: source-contract Red/Green checked for refresh disclosure, chart scale and preference, shared finite skeleton motion. Full browser verification remains open. Earlier wave Green evidence: CI 46272187967 completed npm test and npm run build successfully before a newer commit superseded the run.

@@ -14,6 +14,7 @@ const plot=ref<HTMLDivElement|null>(null),detail=ref<HTMLElement|null>(null)
 const entered=ref(false),selected=ref<number|null>(null),hover=ref<number|null>(null)
 const active=computed(()=>hover.value??selected.value)
 const max=computed(()=>Math.max(1,...props.values))
+const ticks=computed(()=>[0,.25,.5,.75,1].map(f=>fmt(Math.round(max.value*f))))
 const confirmed=computed(()=>props.values.slice(0,4).reduce((a,b)=>a+b,0))
 const activeSeats=computed(()=>active.value===null?confirmed.value:props.values[active.value]??0)
 const breakdown=computed(()=>{
@@ -54,7 +55,10 @@ async function select(i:number|null){
         <small class="atlas-column-label flex w-full items-start justify-center gap-0.5 text-[.7rem] leading-snug"><Check v-if="selected===i" class="size-3 shrink-0 text-primary" aria-hidden="true" /><span class="min-w-0 break-words">{{ partyShort(i) }}</span></small>
       </button>
     </div>
-    <p class="-mt-2 text-right text-[.7rem] text-muted-foreground">{{ t('columns.scale') }}</p>
+    <div data-testid="column-scale" class="grid gap-1 text-[.7rem] text-muted-foreground">
+      <div class="flex justify-between gap-1 border-t pt-1 tabular-nums" aria-hidden="true"><span v-for="(tick,i) in ticks" :key="i">{{ tick }}</span></div>
+      <p class="text-right">{{ t('columns.scale') }}</p>
+    </div>
     <section ref="detail" data-testid="seat-column-detail" class="atlas-scroll-target min-w-0 rounded-xl border bg-background/50 p-3 sm:p-4" :aria-label="t('columns.detail')">
       <div class="flex min-w-0 items-center justify-between gap-2">
         <div class="flex min-w-0 items-center gap-2">

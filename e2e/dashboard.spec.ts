@@ -61,6 +61,7 @@ test('refresh requests exactly one static snapshot and never calls an upstream r
 })
 
 test('refresh interval persists and a failed upstream preserves the snapshot',async({page})=>{
+ await page.getByTestId('monitor-advanced-toggle').click()
  await pick(page,'更新頻率','30 秒')
  await expect.poll(()=>page.evaluate(()=>localStorage.getItem('election-refresh-seconds'))).toBe('30')
  await pick(page,'更新頻率','暫停')
@@ -68,7 +69,8 @@ test('refresh interval persists and a failed upstream preserves the snapshot',as
  await page.route('**/data/cec.json',r=>r.fulfill({status:503,body:'unavailable'}))
  await refresh(page)
  await expect(page.getByTestId('live-status')).toContainText('更新失敗')
- await expect(page.getByTestId('monitor-note')).toContainText('HTTP 503')
+ await expect(page.getByTestId('monitor-note')).toContainText('更新未成功')
+ await expect(page.getByTestId('monitor-error-detail')).toContainText('HTTP 503')
  await expect(page.locator('path.county')).toHaveCount(22)
 })
 
@@ -80,7 +82,8 @@ test('source-wide 403 is explained once and the 1-minute default is hinted',asyn
  await expect(page.getByRole('dialog',{name:'更新資訊'})).toBeHidden()
  await page.route('**/data/cec.json',r=>r.fulfill({status:403,body:'blocked'}))
  await refresh(page)
- const note=page.getByTestId('monitor-note')
+ await page.getByTestId('monitor-advanced-toggle').click()
+ const note=page.getByTestId('monitor-error-detail')
  await expect(note).toContainText('HTTP 403')
  expect((await note.textContent())!.split('HTTP 403').length).toBe(2)
 })

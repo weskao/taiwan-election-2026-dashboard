@@ -10,8 +10,9 @@ import {PARTY_COLORS,partyShort} from '@/domain/parties'
 import {t} from '@/i18n'
 import {pct} from '@/domain/format'
 import {useElectionStore} from '@/stores/election'
+import {useDisplayStore} from '@/stores/display'
 // Overview national summary: mayors by party before council seats (donut) (confirmed vs leading).
-const store=useElectionStore()
+const store=useElectionStore(),display=useDisplayStore()
 const labels=[0,1,2,3,4].map(i=>partyShort(i))
 const seats=computed(()=>totals(store.data.rows,store.mode))
 const confirmed=computed(()=>mayorSeatCounts(store.data.mayors,2))
@@ -56,7 +57,7 @@ const confirmedSeats=computed(()=>totals(store.data.rows,2).slice(0,4).reduce((a
         <small class="text-xs text-muted-foreground">{{ t('national.pending',{n:seatTotal-confirmedSeats}) }}</small>
       </div>
       <p class="text-xs leading-relaxed text-muted-foreground">{{ t('council.coverage',{received:store.councilReceived,total:store.districtCount,complete:store.councilComplete}) }}</p>
-      <div class="mx-auto w-full max-w-[280px]"><SeatDonut :values="seats" :labels="labels" :colors="PARTY_COLORS" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" /></div>
+      <div v-if="display.seatChartView==='chart'" class="mx-auto w-full max-w-[280px]"><SeatDonut :values="seats" :labels="labels" :colors="PARTY_COLORS" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" /></div>
       <PartyLegend prefix="overview-series" :show-share="false" :values="seats" :labels="labels" :total="seatTotal" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" />
     </Card>
   </div>
