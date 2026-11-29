@@ -30,7 +30,9 @@ site=$(gh api "repos/{owner}/{repo}/pages" --jq .html_url)
 # The minifier may quote the version with " ' or a backtick. A fresh query string bypasses the Pages CDN cache; retry while the new deploy propagates.
 for _ in $(seq 20); do
   index=$(curl -fsS "$site?v=$RANDOM")
-  if for js in $(grep -oE 'assets/[^"]+\.js' <<<"$index" | sort -u); do curl -fsS "$site$js"; done | grep -qE "[\"'\`]${version//./\\.}[\"'\`]"; then
+  # Collect first: `grep -q` exiting early would SIGPIPE curl and, under pipefail, turn a match into a failure.
+  bundle=$(for js in $(grep -oE 'assets/[^"]+\.js' <<<"$index" | sort -u); do curl -fsS "$site$js"; done)
+  if grep -qE "[\"'\`]${version//./\\.}[\"'\`]" <<<"$bundle"; then
     echo "deploy-pages: live site serves v$version ($site)"
     exit 0
   fi
