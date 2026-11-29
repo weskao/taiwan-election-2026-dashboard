@@ -79,3 +79,9 @@ export function prefetchTarget(candidates:readonly string[],loaded:ReadonlySet<s
  if(hidden||connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType??''))return
  return candidates.find(path=>!loaded.has(path))
 }
+
+// Data expansion must progress even when the browser throttles animation frames.
+export function scheduleRenderBatch(run:()=>void){
+ const timer=setTimeout(run,0)
+ return ()=>clearTimeout(timer)
+}

@@ -170,3 +170,26 @@ test('county candidate preview expands all matching results and collapses to fou
  if(hasTouch)await collapse.tap();else await collapse.click()
  await expect(rows).toHaveCount(4)
 })
+
+test('candidate expansion completes even when animation frames stop',async({page,hasTouch})=>{
+ await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+ await page.goto('/#/council')
+ const refresh=page.getByRole('button',{name:'立即更新',exact:true})
+ if(!(await refresh.isVisible()))await page.getByTestId('live-status').click()
+ if(hasTouch)await refresh.tap();else await refresh.click()
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
+ const panel=page.getByTestId('map-inspector').getByTestId('council-candidate-preview')
+ const rows=panel.getByTestId('council-candidate-row')
+ await expect(rows).toHaveCount(4)
+ const expand=panel.getByRole('button',{name:'展開全部候選人',exact:true})
+ // Invoke the actual user control while the animation clock is intentionally unavailable.
+ const fixture=JSON.parse(readFileSync(new URL('../public/data/cec.json',import.meta.url),'utf8')) as {council:Record<string,{result:{people:unknown[]}}> }
+ const config=JSON.parse(readFileSync(new URL('../config/sources.json',import.meta.url),'utf8'))
+ const expected=Object.entries(fixture.council).filter(([key])=>key.startsWith(config.cec.countyCodes[3]+'-')).reduce((sum,[,d])=>sum+d.result.people.length,0)
+ await expand.evaluate(el=>{
+  // This isolated page is discarded at test teardown; do not resume its animation clock.
+  window.requestAnimationFrame=()=>0
+  ;(el as HTMLElement).click()
+ })
+ await expect(rows).toHaveCount(expected)
+})

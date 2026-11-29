@@ -13,9 +13,14 @@ test('production navigation and long-session performance sample',async({page,has
  const cycles=Number(process.env.PROFILE_CYCLES??3)
  if(!Number.isInteger(cycles)||cycles<3||cycles>30)throw Error('PROFILE_CYCLES must be an integer from 3 to 30')
  test.setTimeout(cycles>3?600000:120000)
- // CPU profiling is opt-in; keep the standard comparison free of profiler overhead.
- const cpu=process.env.PROFILE_CPU_TRACE==='1'&&browserName==='chromium'?await page.context().newCDPSession(page):undefined
- if(cpu){await cpu.send('Profiler.enable');await cpu.send('Profiler.start')}
+ // Diagnostic CDP capture is separate from the standard timing comparison.
+ const captureCPU=process.env.PROFILE_CPU_TRACE==='1'&&browserName==='chromium'
+ const captureLayout=process.env.PROFILE_LAYOUT_TRACE==='1'&&browserName==='chromium'
+ const captureHeap=process.env.PROFILE_HEAP_GC==='1'&&browserName==='chromium'
+ const cdp=captureCPU||captureLayout||captureHeap?await page.context().newCDPSession(page):undefined
+ if(cdp&&captureCPU){await cdp.send('Profiler.enable');await cdp.send('Profiler.start')}
+ if(cdp&&captureLayout)await cdp.send('Tracing.start',{categories:'devtools.timeline,blink.user_timing,disabled-by-default-devtools.timeline',transferMode:'ReturnAsStream'})
+ const retainedHeap:{cycle:number;usedBytes:number}[]=[]
  await page.addInitScript(()=>{
   localStorage.setItem('election-refresh-seconds','0')
   localStorage.setItem('election-data-motion','false')
@@ -65,6 +70,12 @@ test('production navigation and long-session performance sample',async({page,has
    const checkpoint=await page.evaluate(()=>({end:performance.now(),domNodes:document.querySelectorAll('*').length,heapBytes:(performance as Performance&{memory?:{usedJSHeapSize:number}}).memory?.usedJSHeapSize??null}))
    phases.push({name:path,start:phaseStart,end:checkpoint.end})
    samples.push({cycle,route:path,ms,domNodes:checkpoint.domNodes,workers:page.workers().length,heapBytes:checkpoint.heapBytes})
+   // Only separate diagnostic sessions use forced GC; never perturb standard timings.
+   if(cdp&&captureHeap&&path==='sources'&&(cycle===0||cycle===cycles-1)){
+    await cdp.send('HeapProfiler.collectGarbage')
+    const {usedSize}=await cdp.send('Runtime.getHeapUsage')
+    retainedHeap.push({cycle,usedBytes:usedSize})
+   }
   }
  }
  const diagnostics=await page.evaluate(()=>{
@@ -80,8 +91,20 @@ test('production navigation and long-session performance sample',async({page,has
  })
  const {tasks,...metrics}=diagnostics
  const longTasksByPhase=attributeLongTasks(tasks,phases)
- if(cpu){const {profile}=await cpu.send('Profiler.stop');await info.attach('navigation.cpuprofile',{body:JSON.stringify(profile),contentType:'application/json'});await cpu.detach()}
- const data={project:info.project.name,fixtureBytes:readFileSync(new URL('../public/data/cec.json',import.meta.url)).length,coldDirectoryMs,snapshots,maps,samples,diagnostics:metrics,longTasksByPhase}
+ if(cdp&&captureCPU){const {profile}=await cdp.send('Profiler.stop');await info.attach('navigation.cpuprofile',{body:JSON.stringify(profile),contentType:'application/json'})}
+ if(cdp&&captureLayout){
+  const complete=new Promise<{stream?:string}>(resolve=>cdp.once('Tracing.tracingComplete',resolve))
+  await cdp.send('Tracing.end')
+  const {stream}=await complete
+  if(!stream)throw Error('Chromium layout trace stream is unavailable')
+  const chunks:Buffer[]=[]
+  try{
+   for(;;){const part=await cdp.send('IO.read',{handle:stream});chunks.push(Buffer.from(part.data,part.base64Encoded?'base64':'utf8'));if(part.eof)break}
+  }finally{await cdp.send('IO.close',{handle:stream})}
+  await info.attach('navigation.trace.json',{body:Buffer.concat(chunks),contentType:'application/json'})
+ }
+ await cdp?.detach()
+ const data={project:info.project.name,fixtureBytes:readFileSync(new URL('../public/data/cec.json',import.meta.url)).length,coldDirectoryMs,snapshots,maps,samples,diagnostics:metrics,longTasksByPhase,retainedHeap}
  console.log('PERFORMANCE_PROFILE '+JSON.stringify(data))
  await info.attach('performance-profile.json',{body:JSON.stringify({...data,phases,longTasks:tasks},null,2),contentType:'application/json'})
  // Record baseline behavior as-is; only the candidate enforces optimized resource budgets.
@@ -91,5 +114,5 @@ test('production navigation and long-session performance sample',async({page,has
  await expect.poll(()=>page.workers().length).toBe(0)
  // A stable final route must not accumulate a second tree after repeatedly navigating.
  const sourceCounts=samples.filter(s=>s.route==='sources').map(s=>s.domNodes)
- expect(sourceCounts.at(-1)!).toBeLessThanOrEqual(sourceCounts[0]+20)
+ expect(Math.max(...sourceCounts)).toBeLessThanOrEqual(sourceCounts[0]+20)
 })
