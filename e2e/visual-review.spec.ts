@@ -272,6 +272,7 @@ test('mayor preview and details show the runner-up with secondary visual weight'
     await expect(tip.getByTestId('mayor-runner-up')).toContainText('江啟臣')
     await expect(tip.getByTestId('mayor-runner-up')).toContainText('48.4%')
     await expect(tip.getByTestId('mayor-runner-up')).toContainText('741,230')
+    await expect(tip).not.toContainText('第二名')
   }
   await county.press('Enter')
   const dialog=page.getByRole('dialog',{name:/^臺中市/})
@@ -286,13 +287,15 @@ test('mayor preview and details show the runner-up with secondary visual weight'
   await expect(votes).toHaveText('741,230')
   await expect(second).toContainText('48.4%')
   await expect(second).toContainText('741,230')
-  await expect(second).toContainText('第二名')
+  await expect(second).not.toContainText('第二名')
   await expect(second).toHaveClass(/atlas-candidate-secondary/)
   await page.keyboard.press('Escape')
   await page.goto('/#/mayor')
   const raceRunnerUp=page.getByTestId('race').nth(3).getByTestId('mayor-runner-up')
   await raceRunnerUp.scrollIntoViewIfNeeded()
   await expect(raceRunnerUp).toContainText('741,230')
+  await expect(page.locator('body')).not.toContainText('第二名')
+  await expect(page.getByTestId('map-inspector').getByTestId('mayor-runner-up')).toBeVisible()
 })
 
 test('county dropdown replays shared data motion for every selection and respects the switch',async({page},info)=>{
