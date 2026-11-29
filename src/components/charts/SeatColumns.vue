@@ -36,7 +36,7 @@ async function select(i:number|null){
 </script>
 
 <template>
-  <Card data-testid="seat-columns" class="atlas-statistics min-w-0 gap-4 p-4 md:p-5">
+  <Card data-testid="seat-columns" class="atlas-statistics atlas-seat-columns min-w-0 gap-4 p-4 md:p-5">
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div class="min-w-0">
         <h2 class="flex items-center gap-2 font-semibold"><ChartColumnIncreasing class="size-4 shrink-0 text-primary" aria-hidden="true" />{{ t('columns.title') }}</h2>

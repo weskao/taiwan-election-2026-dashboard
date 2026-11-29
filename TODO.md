@@ -336,4 +336,5 @@ Wave 4: source-contract Red/Green checked for refresh disclosure, chart scale an
 ### Cross-device UX audit follow-up
 - [x] Record passing performance diagnostics at 5eecacf (see docs/performance.md).
 - [x] Stage regression tests for 44px chart controls, clear-search focus, inert collapsed settings and populated five-route screenshots; add focused Android landscape and iPhone WebKit landscape projects.
-- [ ] Implement narrow chart/focus/disclosure fixes and verify expanded device matrix.
+- [x] Implement narrow chart/focus/disclosure fixes: 44px minimum column width, compact spacing, restore input focus, stable aria-controls and inert collapsed settings. Source contracts Red → Green.
+- [ ] Verify expanded 12-project browser matrix and populated UI screenshots; resolve any remaining failures.

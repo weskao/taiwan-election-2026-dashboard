@@ -47,6 +47,10 @@ async function go(n:number|null){
  page.value=n;pageInput.value=String(n)
  await nextTick();reveal(heading.value,false)
 }
+function clearSearch(event:MouseEvent){
+ query.value=''
+ ;(event.currentTarget as HTMLElement).parentElement?.querySelector('input')?.focus()
+}
 const clear=()=>{query.value='';county.value='all';party.value='all';status.value='all';sort.value='region'}
 const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.district'),t('col.name'),t('col.party'),t('col.votes'),t('col.rate'),t('col.status')],...people.value.map(p=>[p[0],p[1],p[2],p[7]??partyName(p[3]),p[4],p[5],p[6]])])
 </script>
@@ -60,7 +64,7 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
     <div class="flex flex-wrap items-end gap-2">
       <div class="relative min-w-0 flex-1 basis-56">
         <Input v-model="query" :aria-label="t('people.searchLabel')" :placeholder="t('people.searchPlaceholder')" class="h-11 w-full pr-12" />
-        <button v-if="query" type="button" :aria-label="t('common.clearSearch')" class="absolute inset-y-0 right-0 grid size-11 place-items-center rounded-md text-muted-foreground hover:text-foreground" @click="query=''"><X class="size-4" aria-hidden="true" /></button>
+        <button v-if="query" type="button" :aria-label="t('common.clearSearch')" class="absolute inset-y-0 right-0 grid size-11 place-items-center rounded-md text-muted-foreground hover:text-foreground" @click="clearSearch"><X class="size-4" aria-hidden="true" /></button>
       </div>
       <AppSelect v-model="county" :label="t('col.county')" :options="countyOptions" />
       <AppSelect v-model="party" :label="t('col.party')" :options="partyOptions" />

@@ -136,7 +136,7 @@
 }
 .series-row[aria-pressed="true"] { box-shadow: inset 2px 0 var(--primary); }
 .series-row b { font-size: .875rem; }
-.atlas-columns { height: clamp(13rem, 34vw, 18rem); grid-template-columns: 2rem repeat(5,minmax(0,1fr)); }
+.atlas-columns { height: clamp(13rem, 34vw, 18rem); grid-template-columns: 2rem repeat(5,minmax(44px,1fr)); }
 .atlas-column-axis,.atlas-column-control { display:grid; grid-template-rows:1.75rem 1rem minmax(0,1fr) 2.5rem; gap:.25rem; align-items:stretch; padding-block:.5rem; }
 .atlas-column-axis { border:1px solid transparent; font-size:.625rem; line-height:1; color:var(--muted-foreground); }
 @media (min-width: 640px) { .atlas-columns { column-gap:.25rem; } }
@@ -378,3 +378,11 @@ html[data-data-motion="off"] .atlas-column-control { transition: none; }
 
 /* Data-motion off also settles shared overlays and disclosure icons immediately. */
 html[data-data-motion="off"] :is([data-slot="popover-content"],[data-slot="select-content"],[data-slot="sheet-content"],[data-slot="sheet-overlay"],.atlas-search-select,.atlas-map-float,.atlas-disclosure-icon,.series-row,.donut-value) { animation:none !important; transition:none !important; }
+
+/* Preserve real 44px targets and room for percentage labels on compact phones. */
+@media (max-width: 359px) {
+ .atlas-seat-columns { padding-inline: .75rem; }
+ .atlas-columns { grid-template-columns: 1.625rem repeat(5,minmax(44px,1fr)); }
+ .atlas-column-control { padding-inline: 0; }
+ .atlas-column-control > small:not(.atlas-column-label) { font-size: .625rem; }
+}

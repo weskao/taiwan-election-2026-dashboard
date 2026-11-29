@@ -46,11 +46,12 @@ const apply=(n:number)=>store.setIntervalSeconds(n)
         </div>
       </dl>
     </div>
-    <button type="button" data-testid="monitor-advanced-toggle" id="monitor-advanced-toggle" aria-controls="monitor-advanced" :aria-expanded="advanced" class="atlas-party-toggle flex min-h-11 items-center justify-between gap-2 rounded-md border-t px-2 text-left text-sm font-medium" @click="advanced=!advanced">
+    <button type="button" data-testid="monitor-advanced-toggle" id="monitor-advanced-toggle" aria-controls="monitor-advanced-region" :aria-expanded="advanced" class="atlas-party-toggle flex min-h-11 items-center justify-between gap-2 rounded-md border-t px-2 text-left text-sm font-medium" @click="advanced=!advanced">
       {{ t('monitor.advanced') }}<ChevronDown class="atlas-party-chevron size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
     </button>
+    <div id="monitor-advanced-region" role="region" aria-labelledby="monitor-advanced-toggle" :aria-hidden="!advanced" :inert="!advanced">
     <Transition name="atlas-party-fold" :css="display.effectiveMotion">
-      <div v-if="advanced" id="monitor-advanced" class="atlas-party-panel" role="region" aria-labelledby="monitor-advanced-toggle">
+      <div v-if="advanced" id="monitor-advanced" class="atlas-party-panel">
         <div class="min-h-0 min-w-0 overflow-hidden">
           <div class="grid gap-3 pb-2 sm:grid-cols-2">
             <div class="grid min-w-0 gap-1.5">
@@ -66,5 +67,6 @@ const apply=(n:number)=>store.setIntervalSeconds(n)
         </div>
       </div>
     </Transition>
+    </div>
   </Card>
 </template>
