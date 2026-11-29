@@ -349,3 +349,8 @@ Wave 4: source-contract Red/Green checked for refresh disclosure, chart scale an
 - [x] CI 46277104857: unit tests, build, performance comparison, CPU/layout capture and all three 150-transition profiles passed. Full E2E: 607 passed, 15 failed, 30 skipped.
 - [x] Address reported failures: compare identical DOM text representation for the 12 page-jump cases; align explicit expansion scroll after animation and to safe viewport margins; prevent closing overlays from intercepting taps and centre map target for native compact-phone tap.
 - [ ] Verify these corrections on the integrated develop revision; preserve all E20–E24 acceptance gates and physical-device checks.
+
+### Develop CI 46279698373
+- [x] Diagnose the failing editorial source contract: the preview transition retained its required name and motion binding but added an after-enter hook, which the exact closing-angle assertion rejected.
+- [x] Correct the contract to check both required attributes on the same Transition regardless of extra attributes or their ordering; assert the guarded after-enter reveal as well. Validate negative cases with incorrect or missing motion/name bindings.
+- [ ] Verify full develop CI, including the 15 previously repaired browser failures and all device projects; keep physical-device acceptance separate.
