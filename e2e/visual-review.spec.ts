@@ -584,7 +584,9 @@ test('cold touch map opens the correct sheet on the first actual tap without hov
    await county.dispatchEvent('mouseenter')
    await county.dispatchEvent('focus')
    if(route==='overview'){
-    await expect(page.locator('[data-county-detail] [data-inspector-heading]')).toHaveCount(0)
+    // The empty-state paragraph is also a focus target, but is not a county heading.
+    await expect(page.locator('[data-county-detail] p[data-inspector-heading]')).toBeVisible()
+    await expect(page.locator('[data-county-detail] h2[data-inspector-heading]')).toHaveCount(0)
    }else{
     await expect(page.getByTestId('map-inspector')).not.toContainText('預覽縣市')
    }
@@ -680,7 +682,10 @@ test('national columns preview on mouse hover and select on first native activat
 test('columns reveal on first viewport entry and respect the shared motion toggle',async({page})=>{
  await page.setViewportSize({width:390,height:740})
  await page.emulateMedia({reducedMotion:'no-preference'})
- await page.addInitScript(()=>localStorage.setItem('election-data-motion','true'))
+ await page.addInitScript(()=>{
+  // Seed only a fresh context; reloading must preserve the user's actual preference.
+  if(localStorage.getItem('election-data-motion')===null)localStorage.setItem('election-data-motion','true')
+ })
  await page.goto('/#/council')
  const plot=page.getByTestId('seat-columns-plot')
  const fill=plot.locator('.atlas-column-fill').first()
@@ -698,9 +703,11 @@ test('columns reveal on first viewport entry and respect the shared motion toggl
  await page.getByRole('button',{name:'顯示設定',exact:true}).click()
  await page.getByRole('switch',{name:'數據動態呈現',exact:true}).click()
  await expect(fill).toHaveCSS('animation-name','none')
+ await expect.poll(()=>page.evaluate(()=>localStorage.getItem('election-data-motion'))).toBe('false')
  await page.keyboard.press('Escape')
  await page.evaluate(()=>scrollTo(0,0))
  await page.reload()
+ await expect.poll(()=>page.evaluate(()=>localStorage.getItem('election-data-motion'))).toBe('false')
  await expect(plot).toHaveAttribute('data-entered','false')
  await plot.scrollIntoViewIfNeeded()
  await expect(plot).toHaveAttribute('data-entered','true')
