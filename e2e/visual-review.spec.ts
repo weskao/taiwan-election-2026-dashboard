@@ -572,7 +572,7 @@ test('cold touch map opens the correct sheet on the first actual tap without hov
  // Keep the data request pending: opening a county must not depend on the snapshot network.
  let release!:()=>void
  const hold=new Promise<void>(resolve=>{release=resolve})
- await page.route('**/data/cec.json',async route=>{await hold;await route.fulfill({status:503,body:'unavailable'})})
+ await page.route('**/data/cec.json',async route=>{await hold;await route.fulfill({status:503,body:'unavailable'}).catch(()=>{})})
  try{
   for(const route of ['overview','council','mayor']){
    await page.goto('/#/'+route)
@@ -592,14 +592,34 @@ test('cold touch map opens the correct sheet on the first actual tap without hov
    await county.tap()
    await expect(sheet).toBeVisible({timeout:2000})
    await expect(sheet.getByRole('heading',{name:'臺中市',exact:true})).toBeVisible()
-   await sheet.getByRole('button',{name:'關閉',exact:true}).click()
+   await sheet.getByRole('button',{name:'關閉縣市資訊',exact:true}).click()
    await expect(sheet).toHaveCount(0)
    await expect(page.getByRole('tooltip')).toHaveCount(0)
    await county.tap()
    await expect(sheet).toBeVisible({timeout:2000})
    await expect(sheet.getByRole('heading',{name:'臺中市',exact:true})).toBeVisible()
-   await sheet.getByRole('button',{name:'關閉',exact:true}).click()
+   await sheet.getByRole('button',{name:'關閉縣市資訊',exact:true}).click()
    await expect(sheet).toHaveCount(0)
   }
  }finally{release()}
+})
+
+test('touch chart legend and candidate tiles activate on the first tap, not on compatibility hover',async({page,hasTouch})=>{
+ test.skip(!hasTouch,'native touch regression')
+ await page.route('**/data/cec.json',r=>r.fulfill({json:fixtureSnapshot('<b>臺中市 直轄市議員選舉 第2選舉區 候選人得票數</b>應選人數: 5 已送投票所數/總投票所數: 20/20 <table><tbody><tr><td>◎</td><td>1</td><td>測試候選人</td><td>女</td><td>1200</td><td>60.00</td><td>民主進步黨</td></tr></tbody></table>')}))
+ await page.goto('/#/council')
+ const legend=page.getByTestId('series-control-0')
+ const chart=page.getByTestId('chart-selection')
+ const baseline=await chart.locator('small').textContent()
+ await legend.dispatchEvent('mouseenter')
+ await expect(chart.locator('small')).toHaveText(baseline!)
+ await legend.tap()
+ await expect(legend).toHaveAttribute('aria-pressed','true')
+ await legend.tap()
+ await expect(legend).toHaveAttribute('aria-pressed','false')
+ const panel=page.getByTestId('map-inspector').getByTestId('council-candidate-preview')
+ const tile=panel.getByTestId('council-preview-party-0')
+ await tile.tap()
+ await expect(tile).toHaveAttribute('aria-pressed','true')
+ await expect(panel.getByTestId('council-candidate-row').first()).toContainText('測試候選人')
 })
