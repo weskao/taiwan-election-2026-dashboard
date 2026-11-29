@@ -15,7 +15,7 @@ const format=(n:number)=>formatter.value.format(n)+props.suffix
 const formatted=computed(()=>format(display.value))
 const accessibleValue=computed(()=>format(props.value))
 let cancelFrame:(()=>void)|undefined
-function settle(){cancelFrame?.();cancelFrame=undefined;display.value=(!settings.effectiveMotion||(props.ready&&entered))?props.value:0}
+function settle(updated=false){cancelFrame?.();cancelFrame=undefined;display.value=(updated||!settings.effectiveMotion||(props.ready&&entered))?props.value:0}
 function play(){
  cancelFrame?.()
  if(!entered||!props.ready||!settings.effectiveMotion||props.value===0||!Number.isFinite(props.value)){settle();return}
@@ -32,7 +32,7 @@ onMounted(()=>{
  if(!element.value||typeof IntersectionObserver==='undefined'){entered=true;settle();return}
  stopEntry=onFirstEntry(element.value,()=>{entered=true;play()})
 })
-watch([()=>props.value,()=>props.replayKey,()=>props.ready],([,key,ready],[,oldKey,oldReady])=>ready&&(!oldReady||key!==oldKey)?play():settle())
+watch([()=>props.value,()=>props.replayKey,()=>props.ready],([value,key,ready],[oldValue,oldKey,oldReady])=>ready&&(!oldReady||key!==oldKey)?play():settle(value!==oldValue))
 watch(()=>settings.effectiveMotion,on=>on?play():settle())
 onBeforeUnmount(()=>{cancelFrame?.();stopEntry?.()})
 </script>

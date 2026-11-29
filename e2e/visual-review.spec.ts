@@ -150,6 +150,8 @@ test('data animation starts at zero, settles, and can be disabled persistently',
   await expect(toggle).toHaveAttribute('aria-checked','false')
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-checked','true')
+  await settings.click()
+  await total.scrollIntoViewIfNeeded()
   await expect(total).toHaveText('919')
   await page.emulateMedia({reducedMotion:'reduce'})
   await expect(bar).toHaveCSS('animation-name','none')
@@ -279,7 +281,9 @@ test('mayor preview and details show the runner-up with secondary visual weight'
   await expect(second).toHaveClass(/atlas-candidate-secondary/)
   await page.keyboard.press('Escape')
   await page.goto('/#/mayor')
-  await expect(page.getByTestId('race').nth(3).getByTestId('mayor-runner-up')).toContainText('741,230')
+  const raceRunnerUp=page.getByTestId('race').nth(3).getByTestId('mayor-runner-up')
+  await raceRunnerUp.scrollIntoViewIfNeeded()
+  await expect(raceRunnerUp).toContainText('741,230')
 })
 
 test('county dropdown replays shared data motion for every selection and respects the switch',async({page},info)=>{
@@ -525,6 +529,7 @@ test('map inspector loads official candidates and previews every party tile',asy
  const inspector=page.getByTestId('map-inspector'),panel=inspector.getByTestId('council-candidate-preview')
  if(!hasTouch){await county.hover()}else{await county.press('Enter');await page.keyboard.press('Escape')}
  await expect(panel.getByTestId('council-candidate-row').first()).toBeVisible()
+ await panel.getByTestId('council-candidate-row').first().scrollIntoViewIfNeeded()
  await expect(panel).toContainText('1,200')
  await expect(panel).toContainText('30%')
  await expect(panel).toContainText('第2選舉區')
@@ -733,6 +738,10 @@ test('county party seat lists expand only counted official winners and animate d
  await page.addInitScript(()=>localStorage.setItem('election-data-motion','true'))
  await page.route('**/data/cec.json',r=>r.fulfill({json:fixtureSnapshot('<b>臺中市 直轄市議員選舉 第2選舉區 候選人得票數</b>應選人數: 5 已送投票所數/總投票所數: 20/20 <table><tbody><tr><td>◎</td><td>1</td><td>測試當選甲</td><td>女</td><td>1200</td><td>40.00</td><td>民主進步黨</td></tr><tr><td>●</td><td>2</td><td>測試當選乙</td><td>女</td><td>900</td><td>30.00</td><td>中國國民黨</td></tr><tr><td></td><td>3</td><td>測試待確認甲</td><td>男</td><td>600</td><td>20.00</td><td>民主進步黨</td></tr></tbody></table>')}))
  await page.goto('/#/council')
+ // Refresh is paused by the shared setup; explicitly load the intercepted official fixture.
+ await page.getByTestId('live-status').click()
+ await page.getByRole('dialog',{name:'更新資訊'}).getByRole('button',{name:'立即更新',exact:true}).click()
+ await page.keyboard.press('Escape')
  const list=page.locator('[data-county-detail]').getByTestId('county-party-seats')
  const dpp=list.getByTestId('county-party-toggle-0'),kmt=list.getByTestId('county-party-toggle-1')
  await expect(dpp).toHaveAttribute('aria-expanded','false')

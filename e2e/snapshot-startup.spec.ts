@@ -75,4 +75,6 @@ test('a newer cached observation and bundled districts survive a partial publica
  await expect(page.getByTestId('race').first()).toContainText('測試快照候選人')
  await page.getByRole('navigation',{name:'分析分類'}).getByRole('link',{name:'議員',exact:true}).click()
  await expect(page.getByRole('note')).toContainText(coverage)
+ // Let outstanding intercepted asset requests finish before the page API context is disposed.
+ await page.unrouteAll({behavior:'wait'})
 })

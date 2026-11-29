@@ -149,7 +149,8 @@ test('national charts are interactive and mayor pending count matches the map',a
  const pending=page.getByTestId('series-control-4')
  await expect(pending).toBeVisible()
  const pendingPaths=await page.locator('path.county[fill="#a69b90"]').count()
- // CountUp animates from 0 on mount; retry until it settles on the real count.
+ // CountUp begins on first viewport entry, not on route mount.
+ await pending.locator('.count').first().scrollIntoViewIfNeeded()
  await expect(pending.locator('.count').first()).toHaveText(String(pendingPaths))
  await pick(page,'統計模式','含領先')
  await expect(pending.locator('.count').first()).toHaveText('0')
@@ -175,6 +176,7 @@ test('warm neutral shell and motion settle to the real count',async({page})=>{
  await expect(page.locator('path.county')).toHaveCount(22)
  expect(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(21, 18, 20)')
  const total=page.getByTestId('national-total').locator('.count')
+ await total.scrollIntoViewIfNeeded()
  await expect(total).toHaveText('919')
  await page.screenshot({path:test.info().outputPath('dashboard.png'),fullPage:true,animations:'disabled'})
 })
@@ -283,6 +285,7 @@ test('a background refresh swaps numbers in place: no skeleton, no count-up, pin
   ?cecFragment({county:countyNames[i],candidates:[['測試甲',70000,'35.00','民主進步黨'],['測試乙',130000,'65.00','中國國民黨']]})
   :cecFragment({county:countyNames[i],candidates:[['測試甲',120000,'60.00','民主進步黨'],['測試乙',80000,'40.00','中國國民黨']]})
  await liveRefreshSetup(page,i=>({status:200,body:fixture(i)}))
+ await page.getByTestId('national-total').locator('.count').scrollIntoViewIfNeeded()
  await expect(page.getByTestId('national-total').locator('.count')).toHaveText('919')
  await nav(page,'縣市長')
  await expect(page.getByTestId('race')).toHaveCount(22)

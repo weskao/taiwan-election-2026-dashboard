@@ -39,7 +39,7 @@ watch(()=>store.lens,l=>{if(route.query.lens!==l)router.replace({query:{...route
 function select(i:number){picked.value=i;store.selected=i}
 async function selectFromList(value:string){hover.value=null;if(value==='none'){picked.value=null;return}select(Number(value));await nextTick();reveal(detail()?.querySelector<HTMLElement>('[data-inspector-heading]')??null,false)}
 // Page-level lens switch reveals the detail card without stealing focus from the toggle.
-async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTick();reveal(detail(),false)}}
+async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTick();reveal(detail()?.querySelector<HTMLElement>('[data-inspector-heading]')??null,false)}}
 </script>
 
 <template>
