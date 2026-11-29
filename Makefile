@@ -48,8 +48,8 @@ verify: node_modules ## `make verify`: unit tests, production build and browser 
 	$(MAKE) e2e
 
 # Requires an authenticated GitHub CLI and Pages source set to GitHub Actions; CI verifies before deploying.
-deploy: ## `make deploy`: run CI on remote main and deploy the verified build to GitHub Pages
-	gh workflow run ci.yml --ref main -f deploy_pages=true
+deploy: ## `make deploy`: run CI on remote main, deploy to GitHub Pages and confirm the live version
+	scripts/deploy-pages.sh
 
 # scripts/release.sh gates on a clean main that matches origin/main with a green CI run, then the shared
 # release flow bumps package.json, writes CHANGELOG.md, tags, pushes and creates the GitHub Release.
