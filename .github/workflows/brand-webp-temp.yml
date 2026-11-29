@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -17,6 +19,13 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+      - name: Verify regression tests fail on original PNG layout (Red)
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/brand-red" 76805aac09bea47975211329f526c5aa999e5efa
+          if (cd "$RUNNER_TEMP/brand-red" && node --test tests/brandIcons.test.mjs); then
+            echo 'Expected the new WebP tests to fail before conversion'; exit 1
+          fi
+          git worktree remove "$RUNNER_TEMP/brand-red"
       - run: python -m pip install Pillow
       - name: Generate and verify staged WebP assets
         run: |
