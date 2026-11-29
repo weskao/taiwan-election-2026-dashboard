@@ -84,3 +84,8 @@
 - Remote JSON parsing/validation should run in a bounded worker when feasible; do not delay validated startup hydration. Persist only the latest valid snapshot after rendering, coalesce pending writes, preserve newer cross-tab observations and handle storage failures without breaking UI.
 - Share animation frame scheduling; cancel callbacks when a visual unmounts or motion is disabled. Keep per-frame work bounded and avoid creating independent perpetual loops for individual values.
 - Track implementation, unit verification, browser verification and physical-device measurements separately. Only check a task when its acceptance evidence exists; an interrupted or queued CI run is not a pass.
+
+- Render large expand-all lists in cancellable frame-sized batches without changing the complete search/export data. Use shallow/raw state only for replacement-only immutable collections; never mutate them in place.
+- Use one-shot shared viewport observation for chart entrance and clean it up on unmount. Unsupported observers must show actual final values. Respect reduced motion and never require offscreen animations to finish before interacting.
+- Speculative prefetch is optional, idle-only, bounded and disabled for hidden tabs, data-saver or slow connections; it must not trigger upstream data requests. Prefer the existing cache until measured capacity or latency requires a storage migration.
+- Performance profiles must record fixture size, cold/warm route timings, request counts, long tasks (unsupported = null), DOM/worker lifetime and optional heap data. Distinguish driver wall time from user INP and real-device measurements; compare identical fixtures and environments.

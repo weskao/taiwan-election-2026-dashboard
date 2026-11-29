@@ -195,14 +195,14 @@
 ### P0–P2 deep performance checklist
 
 - [ ] P0: Parse and validate remote snapshot JSON in a bounded Worker; parser unit Red/Green verified, browser integration pending.
-- [ ] P0: Record production Long Task analysis with repeatable traces.
+- [ ] P0: Record production Long Task analysis with repeatable traces; production profile and JSON attachment added, measured results pending.
 - [ ] P0: Coalesce background cache persistence; scheduler unit Red/Green verified, browser persistence and refresh ordering pending.
 - [ ] P1: Bound and progressively render large DOM lists without truncating search/export; 100-row pagination retained, four-district expansion batches added; unit Red/Green verified, E2E pending.
 - [ ] P1: Share numeric animation frame scheduling; queue unit Red/Green verified, browser integration pending.
 - [ ] P1: Defer offscreen charts and stop their animation work; CountUp, donut, trend and shared progress/rank bars first-entry integration added; browser coverage pending.
 - [ ] P1: Reduce deep reactive work on immutable large collections; raw replacement-only candidate rows and shallow history added, CI pending.
 - [x] P1: Optimize candidate search/sorting/filtering; precompute searchable fields, preserve original ordering rules and CSV input. Targeted Node Red/Green verified; browser integration pending.
-- [ ] P2: Evaluate IndexedDB against the synchronous startup contract and cache size.
+- [x] P2: Evaluate IndexedDB against the synchronous startup contract and cache size; retain the single versioned memory/localStorage cache, document migration triggers in docs/performance.md.
 - [ ] P2: Idle prefetch route resources without extra data polling; one route chunk per navigation, skip hidden/slow/data-saver and unsupported idle API, unit Red/Green verified, browser verification pending.
-- [ ] P2: Verify bounded memory and long-session lifecycle.
+- [ ] P2: Verify bounded memory and long-session lifecycle; repeated-route DOM/worker regression and optional heap sampling added, physical long-session trace pending.
 - [ ] P2: Physical iOS Safari and Android performance review.
