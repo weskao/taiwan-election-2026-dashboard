@@ -37,13 +37,13 @@ async function select(i:number|null){
 
 <template>
   <Card data-testid="seat-columns" class="atlas-statistics min-w-0 gap-4 p-4 md:p-5">
-    <header class="flex flex-wrap items-start justify-between gap-2">
+    <div class="flex flex-wrap items-start justify-between gap-2">
       <div class="min-w-0">
         <h2 class="flex items-center gap-2 font-semibold"><ChartColumnIncreasing class="size-4 shrink-0 text-primary" aria-hidden="true" />{{ t('columns.title') }}</h2>
         <p class="mt-1 text-xs leading-relaxed text-muted-foreground">{{ t('columns.hint') }}</p>
       </div>
       <span class="shrink-0 rounded-md border px-2 py-1 text-xs tabular-nums text-muted-foreground">{{ t('columns.total',{n:fmt(total)}) }}</span>
-    </header>
+    </div>
     <div ref="plot" data-testid="seat-columns-plot" :data-entered="entered" class="atlas-columns grid grid-cols-5 items-stretch gap-1 sm:gap-2" role="group" :aria-label="t('columns.title')">
       <button v-for="(n,i) in values" :key="i" type="button" data-testid="seat-column" :aria-label="t('columns.aria',{party:partyName(i),n,pct:pct(n,total)})" :aria-pressed="selected===i" :data-active="active===i" :class="{'atlas-column-active':active===i}" class="atlas-column-control flex h-full min-w-0 flex-col items-center gap-1 rounded-lg border border-transparent px-1 py-2 text-center"
         @pointerenter="preview($event,i)" @pointerleave="preview($event,null)" @focus="focus($event,i)" @blur="hover=null" @click="select(i)" @keydown.esc.stop="select(null)">

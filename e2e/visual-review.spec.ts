@@ -699,6 +699,7 @@ test('columns reveal on first viewport entry and respect the shared motion toggl
  await page.getByRole('switch',{name:'數據動態呈現',exact:true}).click()
  await expect(fill).toHaveCSS('animation-name','none')
  await page.keyboard.press('Escape')
+ await page.evaluate(()=>scrollTo(0,0))
  await page.reload()
  await expect(plot).toHaveAttribute('data-entered','false')
  await plot.scrollIntoViewIfNeeded()
