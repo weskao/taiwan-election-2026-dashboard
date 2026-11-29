@@ -51,3 +51,14 @@ test('all ordinary segmented filters use the shared primitives and the wrap layo
  assert.match(css,/\.atlas-control-label\s*\{[^}]*overflow-wrap:\s*anywhere/)
  assert.match(read('src/components/layout/AppHeader.vue'),/class="atlas-control-label/)
 })
+
+test('party tile preview has independent pointer and keyboard state and no fading selection',()=>{
+ const preview=read('src/components/council/CouncilCandidatePreview.vue')
+ assert.match(preview,/const active=computed\(\(\)=>hover\.value\?\?focused\.value\?\?selected\.value\)/)
+ assert.match(preview,/<div[^>]*@pointerleave="[^"]*hover=null"/)
+ assert.doesNotMatch(preview,/<button[^>]*@pointerleave=/)
+ assert.match(preview,/@blur="clearFocus\(i\)"/)
+ assert.match(preview,/function clearFocus\(i:number\)\{if\(focused\.value===i\)focused\.value=null\}/)
+ assert.match(preview,/selected\.value=i;hover\.value=null;focused\.value=null/)
+ assert.match(read('src/styles/main.css'),/\.atlas-inspector-tile\s*\{[^}]*transition:\s*none/)
+})

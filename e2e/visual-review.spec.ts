@@ -558,9 +558,32 @@ test('map inspector loads official candidates and previews every party tile',asy
  await expect(panel).toContainText('當選')
  for(const [i,name] of ['甲候選人','乙候選人','丙候選人','丁候選人','戊候選人'].entries()){
   const tile=panel.getByTestId('council-preview-party-'+i)
-  if(!hasTouch){await tile.hover()}else{await tile.click()}
+  if(hasTouch){
+   await tile.tap()
+  }else{
+   await tile.hover()
+   await expect(tile).toHaveClass(/atlas-inspector-active/)
+   await expect(panel.getByTestId('council-candidate-row').first()).toContainText(name)
+   const point=await tile.boundingBox()
+   if(!point)throw Error('Party tile has no bounding box')
+   // Focus moves from the previously pinned tile on mousedown, before click.
+   // A separate event turn exposes any temporary fallback to the old selection.
+   await page.mouse.move(point.x+point.width/2,point.y+point.height/2)
+   await page.mouse.down()
+   await expect(tile).toHaveClass(/atlas-inspector-active/)
+   await expect(panel.locator('.atlas-inspector-active')).toHaveCount(1)
+   await expect(panel.getByTestId('council-candidate-row').first()).toContainText(name)
+   if(i>0){
+    const oldTile=panel.getByTestId('council-preview-party-'+(i-1))
+    await expect(oldTile).not.toHaveClass(/atlas-inspector-active/)
+    await expect(oldTile).toHaveCSS('transition-duration','0s')
+   }
+   await page.mouse.up()
+  }
+  await expect(tile).toHaveAttribute('aria-pressed','true')
   await expect(panel.getByTestId('council-candidate-row').first()).toContainText(name)
-  if(!hasTouch){await tile.click();await panel.getByTestId('council-preview-heading').hover();await expect(tile).toHaveAttribute('aria-pressed','true')}
+  if(!hasTouch)await panel.getByTestId('council-preview-heading').hover()
+  await expect(tile).toHaveClass(/atlas-inspector-active/)
  }
  await panel.getByRole('button',{name:'全部候選人',exact:true}).click()
  await expect(panel.getByTestId('council-candidate-row')).toHaveCount(4)
