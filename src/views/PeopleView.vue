@@ -104,7 +104,7 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       <span data-testid="directory-page-status" class="text-sm tabular-nums" aria-live="polite">{{ t('people.page',{page:visiblePeople.page,total:visiblePeople.pages}) }}</span>
       <div class="flex flex-wrap items-center justify-center gap-2">
         <Button type="button" variant="outline" class="h-11" :disabled="visiblePeople.page===1" @click="go(visiblePeople.page-1)">{{ t('people.previous') }}</Button>
-        <Input :model-value="pageInput" @update:model-value="pageInput=String($event)" type="number" inputmode="numeric" min="1" :max="visiblePeople.pages" step="1" :aria-label="t('people.pageInput')" :aria-invalid="validPage===null" class="h-11 w-20 text-center tabular-nums" />
+        <Input :model-value="pageInput" @update:model-value="pageInput=String($event)" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off" :aria-label="t('people.pageInput')" :aria-invalid="validPage===null" class="h-11 w-20 text-center tabular-nums" />
         <span class="text-xs text-muted-foreground tabular-nums">/ {{ visiblePeople.pages }}</span>
         <Button type="submit" variant="outline" class="h-11" :disabled="validPage===null">{{ t('people.jump') }}</Button>
         <Button type="button" variant="outline" class="h-11" :disabled="visiblePeople.page===visiblePeople.pages" @click="go(visiblePeople.page+1)">{{ t('people.next') }}</Button>
