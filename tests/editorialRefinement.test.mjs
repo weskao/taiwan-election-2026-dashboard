@@ -179,3 +179,13 @@ test('compact chart, search and disclosure preserve usable targets and focus',()
  assert.match(read('src/components/layout/MonitorBar.vue'),/:inert="!advanced"/)
  assert.match(read('src/components/layout/MonitorBar.vue'),/aria-controls="monitor-advanced-region"/)
 })
+
+test('SVG donut uses its arc emphasis instead of rectangular focus or tap feedback',()=>{
+ const css=read('src/styles/main.css')
+ assert.match(css,/\.donut-segment\s*\{[^}]*outline:\s*none\b[^}]*-webkit-tap-highlight-color:\s*transparent\b/)
+ assert.match(css,/\.donut-segment:focus-visible\s*\{[^}]*stroke-width:\s*29\b[^}]*filter:\s*brightness/)
+ const chart=read('src/components/charts/SeatDonut.vue')
+ assert.match(chart,/@keydown.enter.prevent/)
+ assert.match(chart,/@keydown.space.prevent/)
+ assert.match(chart,/:aria-pressed=/)
+})

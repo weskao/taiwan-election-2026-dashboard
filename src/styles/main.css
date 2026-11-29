@@ -102,7 +102,8 @@
   .map-label circle { fill: #fff3e7; stroke: #23191e; stroke-width: .8px; }
   .map-inset rect { fill: #2b2227; stroke: #9e8272; stroke-dasharray: 3 4; }
   .map-inset text { fill: #e0c9b8; font-size: 11px; }
-  .donut-segment { transition: opacity .18s, stroke-width .18s; }
+  /* SVG focus rectangles can be clipped by the ring mask. Arc emphasis is the focus indicator. */
+  .donut-segment { outline: none; -webkit-tap-highlight-color: transparent; transition: opacity .18s, stroke-width .18s; }
   .donut-segment.dimmed { opacity: .32; }
   .donut-segment.emphasized, .donut-segment:focus-visible { stroke-width: 29; outline: none; filter: brightness(1.15); }
 }

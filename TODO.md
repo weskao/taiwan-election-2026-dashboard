@@ -388,3 +388,8 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Initial production media capture succeeded (run 46290256332, commit 24f8d972); all 9 assets committed.
 - [ ] Re-capture media with integrated canonical icon; inspect actual media and README playback.
 - [x] Add mandatory i18n/RWD UI/UX contract to CLAUDE.md, DESIGN.md and .claude/rules/i18n-ui-ux.md.
+
+### Donut interaction outline
+- [x] Suppress native rectangular SVG outlines and tap highlights in the shared seat donut; retain arc emphasis, pointer and keyboard selection, ARIA and party colours.
+- [x] Add a source contract and real painted-arc hover/click/tap/keyboard regressions for overview and council, including both landscape smoke projects.
+- [ ] Verify the latest browser matrix and physical-device visual appearance.
