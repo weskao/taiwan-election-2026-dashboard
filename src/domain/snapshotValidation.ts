@@ -40,3 +40,26 @@ export function newestValidSnapshot(candidates:readonly unknown[]):CecSnapshot|u
  }
  return best
 }
+
+/** Combine observations by their own timestamps, not the newest partial round. */
+export function mergeValidSnapshots(candidates:readonly unknown[]):CecSnapshot|undefined{
+ const latest=newestValidSnapshot(candidates)
+ if(!latest)return
+ const merged:CecSnapshot={...latest,mayors:{},council:{},history:[]}
+ const history=new Map<number,{t:number;v:number[]}>()
+ for(const candidate of candidates){
+  let valid:CecSnapshot
+  try{valid=validateSnapshot(candidate)}catch{continue}
+  for(const [key,record] of Object.entries(valid.mayors)){
+   const previous=merged.mayors[key]
+   if(!previous||Date.parse(record.collectedAt)>Date.parse(previous.collectedAt))merged.mayors[key]=record
+  }
+  for(const [key,record] of Object.entries(valid.council)){
+   const previous=merged.council[key]
+   if(!previous||Date.parse(record.collectedAt)>Date.parse(previous.collectedAt))merged.council[key]=record
+  }
+  for(const item of valid.history)if(!history.has(item.t))history.set(item.t,item)
+ }
+ merged.history=[...history.values()].sort((a,b)=>a.t-b.t).slice(-120)
+ return merged
+}

@@ -1,0 +1,24 @@
+<script setup lang="ts">
+import {onMounted,onUnmounted,ref} from 'vue'
+import {Users,ChartNoAxesCombined} from '@lucide/vue'
+import {t} from '@/i18n'
+import {trafficEnabled,trafficHeartbeat} from '@/services/traffic'
+import type {TrafficMetrics} from '@/domain/traffic'
+const metrics=ref<TrafficMetrics>(),stale=ref(false)
+let timer:ReturnType<typeof setInterval>|undefined,busy=false,lastAttempt=0
+async function update(){
+ if(!trafficEnabled||document.hidden||busy||Date.now()-lastAttempt<60000)return
+ busy=true;lastAttempt=Date.now()
+ try{const result=await trafficHeartbeat();if(result){metrics.value=result;stale.value=false}else stale.value=true}
+ finally{busy=false}
+}
+onMounted(()=>{if(!trafficEnabled)return;void update();timer=setInterval(update,120000);document.addEventListener('visibilitychange',update)})
+onUnmounted(()=>{if(timer)clearInterval(timer);document.removeEventListener('visibilitychange',update)})
+</script>
+<template>
+ <section :aria-label="t('traffic.title')" class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+  <span class="inline-flex items-center gap-1.5"><Users class="size-4" aria-hidden="true"/>{{ t('traffic.online') }} <b class="tabular-nums text-foreground">{{ metrics?.online.toLocaleString('zh-TW')??'—' }}</b></span>
+  <span class="inline-flex items-center gap-1.5"><ChartNoAxesCombined class="size-4" aria-hidden="true"/>{{ t('traffic.visits') }} <b class="tabular-nums text-foreground">{{ metrics?.totalVisits.toLocaleString('zh-TW')??'—' }}</b></span>
+  <small v-if="!trafficEnabled||stale">{{ t(!trafficEnabled?'traffic.unavailable':'traffic.stale') }}</small>
+ </section>
+</template>

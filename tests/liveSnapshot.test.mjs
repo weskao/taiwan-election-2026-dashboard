@@ -77,3 +77,47 @@ test('live failure cooldown prevents repeated browser worker requests',()=>{
  assert.equal(gate.allow(day+60000),false)
  assert.equal(gate.allow(day+300000),true)
 })
+
+test('a partial live snapshot cannot replace newer or missing saved observations',async()=>{
+ const {mergeValidSnapshots}=await import('../src/domain/snapshotValidation.ts')
+ const code=Object.keys(snapshot.mayors)[0],district=Object.keys(snapshot.council)[0]
+ const old=structuredClone(snapshot),fresh={schemaVersion:1,collectedAt:'2026-11-29T05:00:00Z',mayors:{},council:{},failedKeys:[],history:[]}
+ old.mayors[code].collectedAt='2026-11-29T04:00:00Z'
+ fresh.mayors[code]={...old.mayors[code],collectedAt:'2026-11-29T03:00:00Z'}
+ const merged=mergeValidSnapshots([fresh,old])
+ assert.deepEqual(merged.mayors[code],old.mayors[code])
+ assert.deepEqual(merged.council[district],old.council[district])
+ assert.equal(merged.collectedAt,fresh.collectedAt)
+})
+test('live loader falls back after quota or stale response, and skips live outside election day',async()=>{
+ const {loadWithLiveFallback}=await import('../src/domain/liveFallback.ts')
+ let live=0,daily=0
+ const fail=async()=>{live++;throw Error('HTTP 429')}
+ const fallback=async()=>{daily++;return {snapshot}}
+ const a=await loadWithLiveFallback(true,fail,fallback)
+ assert.equal(a.snapshot,snapshot)
+ assert.match(String(a.fallbackError),/429/)
+ const b=await loadWithLiveFallback(false,fail,fallback)
+ assert.equal(b.snapshot,snapshot)
+ assert.equal(b.fallbackError,undefined)
+ assert.equal(live,1);assert.equal(daily,2)
+})
+test('public traffic metrics are validated and visits only increment once per inactivity window',async()=>{
+ const {nextVisit}=await import('../functions/traffic-policy.mjs')
+ const {validMetrics}=await import('../src/domain/traffic.ts')
+ const time=Date.parse('2026-11-29T06:00:00+08:00')
+ assert.deepEqual(nextVisit(undefined,time),{write:true,increment:true})
+ assert.deepEqual(nextVisit(time-30000,time),{write:false,increment:false})
+ assert.deepEqual(nextVisit(time-120000,time),{write:true,increment:false})
+ assert.deepEqual(nextVisit(time-1800000,time),{write:true,increment:true})
+ assert.deepEqual(validMetrics({online:3,totalVisits:123,updatedAt:time}),{online:3,totalVisits:123,updatedAt:time})
+ assert.equal(validMetrics({online:-1,totalVisits:123,updatedAt:time}),undefined)
+ assert.equal(validMetrics({online:4,totalVisits:3,updatedAt:time}),undefined)
+})
+
+test('edited live settings cannot exceed platform safety caps',()=>{
+ assert.equal(worker.liveBatch(0,999).keys.length,48)
+ assert.equal(worker.liveBatch(0,0).keys.length,22)
+ assert.equal(worker.collectionLimits({batchSize:999,concurrency:99,roundTimeoutSeconds:999}).concurrency,4)
+ assert.equal(worker.collectionLimits({batchSize:999,concurrency:99,roundTimeoutSeconds:999}).roundTimeoutSeconds,45)
+})

@@ -22,11 +22,13 @@
 
 選舉日為 **2026-11-28（UTC+8）**，可在 [config/sources.json](config/sources.json) 調整日期、來源網址及更新政策。
 
-選後 GitHub Actions 每日取得一次官方資料（台灣時間 03:23 起），網站預設每小時檢查 JSON 快照，不直接請求中選會 API。更新失敗時保留最後有效資料，並顯示更新狀態。官方當選註記與開票完成、領先狀態分開呈現。
+選舉日 Cloudflare 每分鐘分批收集官方資料，網站預設每分鐘檢查共用快照；其他日期 GitHub Actions 每日抓取一次（台灣時間 03:23 起），網站預設每小時檢查 JSON。瀏覽器不直接請求中選會。更新失敗時保留最後有效資料，並顯示更新狀態。官方當選註記與開票完成、領先狀態分開呈現。
 
 來源：[中央選舉委員會](https://vote.cec.gov.tw/2026-local/zh-TW/indexM.html)、[議員開票](https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html?cr=0)、[行政區圖資](public/maps/README.md)。
 
 本專案為非官方資料分析工具，正式當選結果以中選會公告為準。
+
+網站瀏覽統計為選用功能，使用獨立 Firebase 專案及受 App Check 保護的伺服器計數；設定及部署前不收集資料。
 
 ## 開發
 
