@@ -14,6 +14,7 @@ test('official council directory expands district details, distinguishes markers
   }))
   return r.fulfill({json:{schemaVersion:1,collectedAt,mayors:{},council,failedKeys:[],history:[]}})
  })
+ await page.addInitScript(()=>localStorage.setItem('election-directory-view','table'))
  await page.goto('/#/people?county=臺中市')
  await page.getByRole('button',{name:'載入中選會資料',exact:true}).click()
  const district=page.getByTestId('official-district-3-2')

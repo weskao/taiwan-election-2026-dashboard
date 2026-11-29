@@ -251,7 +251,7 @@ test('overview coloring exposes quantitative indicators and matching legend',asy
  await page.goto('/#/overview')
  const map=page.getByTestId('map')
  await expect(map.locator('path.county')).toHaveCount(22)
- const select=page.getByRole('combobox',{name:'地圖著色',exact:true}).filter({visible:true})
+ const select=page.getByRole('combobox',{name:'地圖顯示方式',exact:true}).filter({visible:true})
  await select.click()
  await page.getByRole('option',{name:'縣市長前兩名得票率差',exact:true}).click()
  await expect(page.getByTestId('metric-legend')).toContainText('百分點')
@@ -355,7 +355,7 @@ test('monitor note separates status and timestamps without clipping',async({page
  await expect(note.locator('p[aria-live="polite"]')).toHaveCount(1)
  const fields=note.locator('dl > div')
  await expect(fields).toHaveCount(3)
- for(const label of ['最近嘗試','縣市長','議員'])await expect(note.locator('dt').filter({hasText:label})).toHaveCount(1)
+ for(const label of ['上次檢查','縣市長','議員'])await expect(note.locator('dt').filter({hasText:label})).toHaveCount(1)
  await expect(fields.last().locator('dd')).toContainText('中選會選區已取得')
  for(const field of await fields.all())expect(await field.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true)
  expect(await note.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true)
@@ -617,7 +617,7 @@ test('cold touch map opens the correct sheet on the first actual tap without hov
     await expect(page.locator('[data-county-detail] p[data-inspector-heading]')).toBeVisible()
     await expect(page.locator('[data-county-detail] h2[data-inspector-heading]')).toHaveCount(0)
    }else{
-    await expect(page.getByTestId('map-inspector')).not.toContainText('預覽縣市')
+    await expect(page.getByTestId('map-inspector')).not.toContainText('預覽')
    }
    await expect(sheet).toHaveCount(0)
    await county.tap()

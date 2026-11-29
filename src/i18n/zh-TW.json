@@ -16,7 +16,7 @@
   "header": {
     "home": "Election Atlas 首頁",
     "tagline": "2026 · 台灣地方選舉",
-    "refreshNow": "立即重新抓取",
+    "refreshNow": "更新資料",
     "nextRefresh": "下次更新：{countdown}",
     "brand": "ELECTION ATLAS"
   },
@@ -28,7 +28,8 @@
     "noOptions": "沒有符合的選項",
     "tableScrollHint": "左右滑動，查看更多欄位",
     "tableScrollLeft": "向左瀏覽欄位",
-    "tableScrollRight": "向右瀏覽欄位"
+    "tableScrollRight": "向右瀏覽欄位",
+    "clearSearch": "清除搜尋"
   },
   "tab": {
     "overview": "總覽",
@@ -83,10 +84,10 @@
     "share": "{party}佔比"
   },
   "control": {
-    "basis": "統計口徑",
+    "basis": "統計方式",
     "mode": "統計模式",
-    "mapView": "地圖視角",
-    "mapColor": "地圖顯色"
+    "mapView": "地圖顯示方式",
+    "mapColor": "地圖顯示方式"
   },
   "party": {
     "name": {
@@ -119,7 +120,7 @@
       "snapshot": "縣市長內建快照尚未獨立核對；議員等待取得中選會資料。正式結果以公告為準。",
       "cached": "已載入最近有效的中選會資料快照；正式結果以中選會公告為準。",
       "ok": "已讀取中選會每日資料快照；正式結果以中選會公告為準。",
-      "failed": "{detail}。保留先前有效資料。",
+      "failed": "{detail}。目前仍顯示最近有效資料。",
       "live": "已讀取選舉日即時資料快照；各選區分批更新，正式結果以公告為準。"
     },
     "partial": "{n} 個來源於最近一次抓取失敗"
@@ -154,7 +155,7 @@
     "apply": "套用",
     "pause": "暫停",
     "refreshNow": "立即更新",
-    "lastAttempt": "最近嘗試",
+    "lastAttempt": "上次檢查",
     "liveDefault": "選舉日預設每分鐘檢查即時快照；議員選區輪巡更新"
   },
   "error": {
@@ -198,8 +199,8 @@
     "aria": "台灣行政區地圖",
     "legend": "地圖圖例",
     "partyFilter": "地圖政黨篩選",
-    "preview": "預覽縣市",
-    "selected": "目前選取",
+    "preview": "預覽",
+    "selected": "已選取",
     "insetKinmen": "金門 · 插圖",
     "insetMatsu": "連江 · 插圖",
     "cardLabel": "{county} 縣市資訊",
@@ -237,7 +238,7 @@
   },
   "overview": {
     "subtitle": "總覽 · 縣市長與議員 · 22 縣市 · 開票資料",
-    "colorBy": "地圖著色",
+    "colorBy": "地圖顯示方式",
     "color": {
       "mayor": "縣市長領先政黨",
       "council": "議會最大黨",
@@ -293,7 +294,7 @@
   "columns": {
     "title": "全國席次柱狀圖",
     "aria": "{party} {n}席 {pct}",
-    "hint": "移入預覽，點選固定分類；手機直接點選。",
+    "hint": "移入預覽，點選查看明細。",
     "total": "共 {n} 席",
     "scale": "柱高以最大分類席次為基準",
     "detail": "席次詳細資訊",
@@ -353,14 +354,14 @@
   },
   "mayor": {
     "national": "全國縣市長",
-    "freshness": "最近成功抓取：{time}",
+    "freshness": "資料時間：{time}",
     "sourceLink": "原始開票頁（中選會）",
     "mode": {
       "complete": "僅開票完成",
       "leading": "含領先"
     },
     "status": {
-      "done": "開票完成・最高票",
+      "done": "開票完成",
       "leading": "領先／開票中"
     },
     "trend": {
@@ -439,7 +440,7 @@
       "link": "中央選舉委員會開票網站",
       "source": "縣市長資料取自中央選舉委員會開票網站，依「政府資料開放授權條款第 1 版」使用。",
       "validation": "GitHub Actions 每日集中抓取並驗證縣市名稱、票數及得票率；網站只讀取靜態快照，失敗時保留上一份有效資料。",
-      "result": "「開票完成・最高票」表示所有投票所已回報且最高票未同票，正式當選結果以中選會公告為準。"
+      "result": "「開票完成」表示所有投票所已回報且最高票未同票，正式當選結果以中選會公告為準。"
     },
     "council": {
       "title": "議員席次與名錄",
@@ -504,7 +505,7 @@
     "partial": "尚有選區未取得；名單可能不完整。",
     "barLabel": "議員席次比例，可選取政黨",
     "barHint": "席次分布",
-    "barDetail": "移入色塊預覽，點選展開當選名單",
+    "barDetail": "點選色塊查看當選名單",
     "previewNames": "{names} · 已確認 {n} 人"
   }
 }

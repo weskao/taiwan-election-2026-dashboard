@@ -145,7 +145,6 @@ function sheetClosed(e:Event){
         @pointerenter="enterCounty($event,p.i)" @pointerleave="leaveCounty" @focus="focusCounty($event,p.i)" @blur="blurCounty"
         @pointermove="$event.pointerType==='mouse'&&preview($event,p.i)"
         @click="pin($event,p.i)" @keydown.enter.prevent="pin($event,p.i)" @keydown.space.prevent="pin($event,p.i)">
-        <title>{{ describe(p.i) }}</title>
       </path>
       <g v-for="l in labels" :key="l.i" class="map-label">
         <template v-if="l.dx||l.dy"><line :x1="l.x" :y1="l.y" :x2="l.x+l.dx" :y2="l.y+l.dy"/><circle :cx="l.x" :cy="l.y" r="1.6"/></template>

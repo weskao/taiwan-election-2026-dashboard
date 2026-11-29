@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 
 test('large candidate directory limits visible rows without limiting search',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+ await page.addInitScript(()=>localStorage.setItem('election-directory-view','table'))
  await page.goto('/#/people')
  await page.getByRole('button',{name:'立即更新',exact:true}).click()
  await expect(page.getByTestId('live-status')).toContainText('已更新')
@@ -39,6 +40,7 @@ test('remote snapshot parsing runs in a worker and manual refresh releases it',a
  await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
  const workers:string[]=[]
  page.on('worker',worker=>workers.push(worker.url()))
+ await page.addInitScript(()=>localStorage.setItem('election-directory-view','table'))
  await page.goto('/#/people')
  const refresh=page.getByRole('button',{name:'立即更新',exact:true})
  if(hasTouch)await refresh.tap();else await refresh.click()
@@ -116,6 +118,7 @@ test('unsupported Worker falls back to valid snapshot and imported geography',as
 })
 test('all-district expansion can collapse and reopen without leaving stale rows',async({page,hasTouch})=>{
  await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+ await page.addInitScript(()=>localStorage.setItem('election-directory-view','table'))
  await page.goto('/#/people?county=臺中市')
  const refresh=page.getByRole('button',{name:'載入中選會資料',exact:true})
  if(hasTouch)await refresh.tap();else await refresh.click()
@@ -134,6 +137,7 @@ test('all-district expansion can collapse and reopen without leaving stale rows'
 
 test('candidate CSV contains the entire filtered result, not just the visible page',async({page,hasTouch})=>{
  await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+ await page.addInitScript(()=>localStorage.setItem('election-directory-view','table'))
  await page.goto('/#/people')
  const refresh=page.getByRole('button',{name:'立即更新',exact:true})
  if(!(await refresh.isVisible()))await page.getByTestId('live-status').click()
@@ -143,7 +147,7 @@ test('candidate CSV contains the entire filtered result, not just the visible pa
  const fixture=JSON.parse(readFileSync(new URL('../public/data/cec.json',import.meta.url),'utf8')) as {council:Record<string,{result:{people:unknown[]}}> }
  const expected=Object.values(fixture.council).reduce((sum,d)=>sum+d.result.people.length,0)
  const downloadPromise=page.waitForEvent('download')
- const button=page.getByRole('button',{name:'CSV',exact:true})
+ const button=page.getByRole('button',{name:'匯出 CSV',exact:true})
  if(hasTouch)await button.tap();else await button.click()
  const download=await downloadPromise
  expect(download.suggestedFilename()).toBe('election-people.csv')
