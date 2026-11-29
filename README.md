@@ -7,9 +7,16 @@
 以互動式台灣地圖呈現 2026 年地方選舉結果，涵蓋 22 縣市、221 個議員選區與 919 席議員席次。
 
 <p align="center">
-  <img src="docs/screenshots/desktop.jpeg" alt="桌面版總覽" width="72%">
-  <img src="docs/screenshots/mobile.jpeg" alt="手機版總覽" width="22%">
+  <a href="docs/videos/desktop-demo.mp4"><img src="docs/screenshots/desktop.jpeg" alt="桌面版總覽 — 查看桌面版操作影片" width="72%"></a>
+  <a href="docs/videos/mobile-demo.mp4"><img src="docs/screenshots/mobile.jpeg" alt="手機版總覽 — 查看手機版操作影片" width="22%"></a>
 </p>
+
+## 操作展示
+
+點選對應裝置的截圖或影片連結，查看實際操作錄影（MP4）。
+
+- [桌面版操作展示](docs/videos/desktop-demo.mp4)
+- [手機版操作展示](docs/videos/mobile-demo.mp4)
 
 ## 功能
 
