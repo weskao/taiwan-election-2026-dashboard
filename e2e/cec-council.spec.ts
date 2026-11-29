@@ -1,11 +1,18 @@
-import {councilDistricts} from '../relay/upstreams'
+import {councilDistricts,cecCodes} from '../relay/upstreams'
+import {parseCecCouncil} from '../src/services/cecMayor'
 import {test,expect} from '@playwright/test'
 test('official council directory expands district details, distinguishes markers and retains results on failure',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
  let fail=false
- await page.route('**/api/source/council-3-*',r=>{
-  const n=Number(r.request().url().split('-').at(-1))
-  return r.fulfill(fail?{status:503,body:'unavailable'}:{status:200,contentType:'text/html',body:`<b>臺中市 直轄市議員選舉 第${n}選舉區 候選人得票數</b>應選人數: ${councilDistricts.find(d=>d.county===3&&d.district===n)!.seats} 已送投票所數/總投票所數: 20/20 <table><tbody><tr><td class="electmark">◎</td><td>1</td><td>測試候選人${n}</td><td>女</td><td>1,200</td><td>60.00</td><td>中國國民黨</td></tr><tr><td class="electmark"></td><td>2</td><td>待確認候選人${n}</td><td>男</td><td>800</td><td>40.00</td><td>民主進步黨</td></tr></tbody></table>`})
+ await page.route('**/data/cec.json',r=>{
+  if(fail)return r.fulfill({status:503,body:'unavailable'})
+  const collectedAt='2026-11-28T21:00:00Z'
+  const council=Object.fromEntries(councilDistricts.filter(d=>d.county===3).map(d=>{
+   const n=d.district
+   const html=`<b>臺中市 直轄市議員選舉 第${n}選舉區 候選人得票數</b>應選人數: ${d.seats} 已送投票所數/總投票所數: 20/20 <table><tbody><tr><td class="electmark">◎</td><td>1</td><td>測試候選人${n}</td><td>女</td><td>1,200</td><td>60.00</td><td>中國國民黨</td></tr><tr><td class="electmark"></td><td>2</td><td>待確認候選人${n}</td><td>男</td><td>800</td><td>40.00</td><td>民主進步黨</td></tr></tbody></table>`
+   return [cecCodes[3]+'-'+n,{collectedAt,result:parseCecCouncil(html,'臺中市',n)}]
+  }))
+  return r.fulfill({json:{schemaVersion:1,collectedAt,mayors:{},council,failedKeys:[],history:[]}})
  })
  await page.goto('/#/people?county=臺中市')
  await page.getByRole('button',{name:'載入中選會資料',exact:true}).click()

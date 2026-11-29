@@ -6,7 +6,7 @@ import {Button} from '@/components/ui/button'
 import {Card} from '@/components/ui/card'
 import {PARTY_COLORS} from '@/domain/parties'
 import {timeOf} from '@/domain/format'
-// Only plots observations actually fetched in this session; nothing is back-filled.
+// Only plots complete official collection rounds; nothing is back-filled.
 const props=defineProps<{title:string;description:string;history:{t:number;v:number[]}[];labels:string[];total:number}>()
 // Track the selected timestamp rather than the array index: new rounds and the 120-point cap must not reset inspection.
 const selectedAt=ref<number|null>(null)

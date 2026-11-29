@@ -11,12 +11,16 @@ export type Snapshot = {rows:Row[];mayors:Mayor[];people:Person[]}
 export type Mode = 2|3
 export const sum=(a:readonly number[])=>a.reduce((x,y)=>x+y,0)
 export function seatCounts(row:Row,mode:Mode):number[]{
- const a=row[mode]
- if(!Number.isInteger(row[1])||row[1]<=0||a.length!==4||a.some(n=>!Number.isInteger(n)||n<0)||sum(a)>row[1])throw Error('Invalid seat counts')
+ const a=row[mode],seats=row[1]
+ if(!Number.isInteger(seats)||seats<=0||a.length!==4||a.some(n=>!Number.isInteger(n)||n<0)||sum(a)>seats)throw Error('Invalid seat counts')
  if(row[2].some((n,i)=>n>row[3][i]))throw Error('Confirmed seats exceed projected seats')
- return [...a,row[1]-sum(a)]
+ return [...a,seats-sum(a)]
 }
-export function totals(rows:Row[],mode:Mode){return Array.from({length:5},(_,i)=>sum(rows.map(r=>seatCounts(r,mode)[i])))}
+export function totals(rows:Row[],mode:Mode){
+ const counts=[0,0,0,0,0]
+ for(const row of rows)seatCounts(row,mode).forEach((n,i)=>{counts[i]+=n})
+ return counts
+}
 export function validInterval(n:number){return Number.isInteger(n)&&(n===0||(n>=30&&n<=3600))}
 export function mayorSeatCounts(races:readonly Mayor[],mode:Mode):number[]{
  const counts=[0,0,0,0,0]
@@ -32,3 +36,12 @@ export function majorityParty(seats:readonly number[]):number{const max=Math.max
 // Overview lens shared by the floating card, bottom sheet and county detail; synced to ?lens=.
 export type Lens='all'|'council'|'mayor'
 export const isLens=(v:unknown):v is Lens=>v==='all'||v==='council'||v==='mayor'
+
+export function pageWindow<T>(rows:readonly T[],requested:number,size:number){
+ const pages=Math.max(1,Math.ceil(rows.length/size))
+ const page=Math.min(pages,Math.max(1,requested))
+ return {page,pages,items:rows.slice((page-1)*size,page*size)}
+}
+export function shouldAutoRefresh(interval:number,next:number,clock:number,busy:boolean,hidden:boolean){
+ return interval>0&&next<=clock&&!busy&&!hidden
+}

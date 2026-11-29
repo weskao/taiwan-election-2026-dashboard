@@ -6,13 +6,13 @@
 - [x] 22 縣市真實簡化行政區圖資內建，附來源及版本
 - [x] 首屏地圖、政黨熱力圖、縣市選取、動態數字、圓環與柱狀圖
 - [x] 分離議員、首長、候選人名錄及來源頁；CSV 匯出
-- [x] 60 秒預設更新、自訂頻率、暫停、錯誤保留快照
+- [x] 60 秒預設更新、自訂頻率、暫停、錯誤保留快照（已由每日 JSON 架構取代，預設 3600 秒）
 - [x] 已確認席次不得超過含暫居席次的回歸測試（本地 Red → Green）
 - [x] UI 整合版 f5af4390：CI 單元測試 21/21、正式建置成功、Playwright 130 通過／8 條件式略過，0 失敗（[CI #46172825122](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46172825122)）。
 - [ ] GitHub Pages 設定改為 GitHub Actions 來源，部署 dist
 - [ ] GitHub About metadata（連接器無寫入操作）
 - [ ] 真實外部開票來源連線與解析驗證
-- [ ] 完整且可核對的議員逐人名錄（內建資料仍不完整）
+- [x] 官方 JSON 已涵蓋 221 選區、919 席及 1,493 筆候選人資料（2026-11-29 首次完整收集）
 - [ ] 實際 Safari / iOS 實機驗收
 
 ## 暖黑銅金介面精修
@@ -28,7 +28,7 @@
 - [x] 清除舊議員席次、候選人資料及舊資料源；未取得選區列待確認。
 - [x] 即時依官方選區結果及當選註記更新席次與名錄；名額不符拒絕，失敗保留上次成功官方資料。
 - [x] 每縣市分批最多 6 個請求，全國輪巡；首長及議員更新狀態獨立，保留原本更新設定。
-- [ ] 驗證全部 221 個真實 HTML 回應、正式 relay 及官方註記覆蓋率；不得以測試資料取代實際結果。
+- [x] 221 個真實 HTML 回應及 919 席官方註記已核對；每日 JSON 架構取代前端 relay。
 - [ ] 最新完整 CI 與實機驗收。
 
 ## Editorial Dashboard UI/UX
@@ -132,3 +132,12 @@
 
 - [x] 明確點選與展開候選人適時 reveal 到新內容；縣市選擇導向詳情標題，保留 RWD 與 reduced motion。新增 viewport 回歸驗證。
 - [ ] 最新完整 CI 與真實手機捲動驗收。
+
+## Daily snapshot and performance release review
+
+- [x] Centralized source configuration and collected all 243 official result pages; preserved verified data in public/data/cec.json.
+- [x] Reuse unchanged district results, batch directory updates, defer map geometry and paginate candidate rows.
+- [x] Validate published snapshot records before mutating application state.
+- [ ] Recollect mayor results with the explicit official elected-marker parser and verify the new snapshot.
+- [ ] Latest full CI and production deployment verification.
+- [ ] Physical device review and measured performance benchmark.

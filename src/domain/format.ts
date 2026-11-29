@@ -3,8 +3,8 @@ export const pct=(v:number,t:number)=>t?(v/t*100).toFixed(1)+'%':'—'
 export const fmt=(n:number|null)=>n===null?'—':n.toLocaleString(currentLocale())
 export const now=()=>new Date().toLocaleString(currentLocale(),{timeZone:'Asia/Taipei',hour12:false})
 export const hhmm=(ms:number)=>new Date(ms).toLocaleTimeString(currentLocale(),{timeZone:'Asia/Taipei',hour12:false,hour:'2-digit',minute:'2-digit'})
-// 60 → 「1 分鐘」, 90 → 「90 秒」: whole minutes read as minutes.
-export const intervalText=(n:number)=>n%60===0?t('countdown.minutes',{n:n/60}):t('countdown.seconds',{n})
+// Whole minutes use minute units.
+export const intervalText=(n:number)=>n%3600===0?t('countdown.hours',{n:n/3600}):n%60===0?t('countdown.minutes',{n:n/60}):t('countdown.seconds',{n})
 export const timeOf=(t:number)=>new Date(t).toLocaleTimeString(currentLocale())
 // Identical reasons collapse into one entry with a count; at most 4 entries are shown.
 export function summarize(errors:{county:string;reason:string}[]){

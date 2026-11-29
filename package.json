@@ -11,7 +11,8 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "data:collect": "node --experimental-strip-types scripts/collect-cec.mjs"
   },
   "dependencies": {
     "@floating-ui/vue": "2.0.1",

@@ -116,20 +116,22 @@
     "updatedAt": "已更新 {time}",
     "message": {
       "snapshot": "縣市長內建快照尚未獨立核對；議員等待取得中選會資料。正式結果以公告為準。",
-      "ok": "中選會縣市長開票資料抓取成功並通過一致性檢查；議員選區更新進度另列，正式結果以中選會公告為準。",
-      "failed": "{detail}。失敗縣市保留上一份資料。"
-    }
+      "ok": "已讀取中選會每日資料快照；正式結果以中選會公告為準。",
+      "failed": "{detail}。保留先前有效資料。"
+    },
+    "partial": "{n} 個來源於最近一次抓取失敗"
   },
   "countdown": {
     "paused": "已暫停",
     "seconds": "{n} 秒",
-    "minutes": "{n} 分鐘"
+    "minutes": "{n} 分鐘",
+    "hours": "{n} 小時"
   },
   "popover": {
     "title": "更新資訊",
     "schedule": "每 {interval}自動更新",
     "paused": "已暫停自動更新",
-    "defaultHint": "預設每 1 分鐘",
+    "defaultHint": "預設每 1 小時檢查",
     "lastSuccess": "最後成功更新",
     "next": "下次更新",
     "mayor": "縣市長（中選會）",
@@ -141,9 +143,9 @@
   },
   "monitor": {
     "region": "資料更新設定",
-    "countdown": "下次抓取倒數",
+    "countdown": "下次快照檢查",
     "interval": "更新頻率",
-    "default": "預設每 1 分鐘自動更新",
+    "default": "預設每 1 小時檢查靜態快照；官方資料每日抓取一次",
     "custom": "自訂秒數（30–3600）",
     "apply": "套用",
     "pause": "暫停",
@@ -177,7 +179,8 @@
       "one": "{county}：{reason}",
       "many": "{reason}（{n} 項）",
       "separator": "；"
-    }
+    },
+    "snapshot": "資料快照格式不符"
   },
   "map": {
     "title": {
@@ -365,7 +368,7 @@
     },
     "tableLabel": "議員名錄，可水平捲動",
     "officialTitle": "中選會選區候選人得票",
-    "officialHint": "逐區讀取中選會開票資料；僅官方當選註記計入席次，尚未取得或未標記的席次列為待確認。",
+    "officialHint": "讀取中選會每日資料快照；僅官方當選註記計入席次，未取得或未標記的席次列為待確認。",
     "officialChoose": "請先選擇縣市，查看可用的官方選區資料。",
     "officialUnavailable": "尚無可用的選區資料。",
     "officialLoad": "載入中選會資料",
@@ -390,15 +393,19 @@
       "belowMinimum": "未達最低當選票數"
     },
     "officialNoMark": "沒有官方當選註記時，不以票數推定當選。",
-    "resultsTitle": "官方候選人名錄"
+    "resultsTitle": "官方候選人名錄",
+    "pagination": "名錄分頁",
+    "previous": "上一頁",
+    "next": "下一頁",
+    "page": "第 {page} / {total} 頁"
   },
   "sources": {
     "title": "資料來源與方法",
     "mayor": {
-      "title": "縣市長即時開票",
+      "title": "縣市長開票資料",
       "link": "中央選舉委員會開票網站",
       "source": "縣市長資料取自中央選舉委員會開票網站，依「政府資料開放授權條款第 1 版」使用。",
-      "validation": "透過靜態資料中繼取得各縣市的開票片段，逐項檢核縣市名稱、票數及得票率；抓取失敗時保留上一份資料。",
+      "validation": "GitHub Actions 每日集中抓取並驗證縣市名稱、票數及得票率；網站只讀取靜態快照，失敗時保留上一份有效資料。",
       "result": "「開票完成・最高票」表示所有投票所已回報且最高票未同票，正式當選結果以中選會公告為準。"
     },
     "council": {

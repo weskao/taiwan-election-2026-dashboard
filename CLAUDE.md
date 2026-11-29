@@ -31,10 +31,21 @@
 - 總覽雙欄地圖與統計區外緣等高，使用 CSS Grid 自然伸展，手機單欄保持內容高度。
 - 下拉選單 hover／鍵盤高亮統一透過共用 select-item / select-trigger 樣式及琥珀棕 token，不個別覆寫、不用紅或粉紅。
 
+- Use English for new code, identifiers, comments, and engineering documentation; localized UI strings and original source data are exceptions.
+- Centralize external source URLs in config/sources.json. Only the daily collector may request CEC results; the browser reads the published static snapshot. Preserve last valid observations and never infer missing results.
+
+- Keep unchanged official district results referentially stable, batch candidate updates once per snapshot, and load shared map geometry only on map routes. Preserve explicit refresh and imported map behavior; avoid speculative dependencies.
+
 - 寬表格以共用 Table 元件依實際 scrollWidth/clientWidth 判斷橫向溢位，顯示文字提示、44px 左右按鈕及可捲動方向的邊緣漸層；無溢位不增加 UI。保留原生手勢、實際捲動區鍵盤焦點、表格語意及所有資料欄位，不各頁重複實作。
 
-- Map Inspector 每個政黨／待確認席次卡支援 hover、鍵盤、點選固定及手機操作；官方候選人依選區與註記呈現，禁止跨選區票數排名或推算缺少人名。共用 CouncilCandidateRow、store 請求與 60 秒快取，快速 hover debounce、單一額外縣市請求；動效遵循共用開關與 reduced motion。
+- Map Inspector 每個政黨／待確認席次卡支援 hover、鍵盤、點選固定及手機操作；官方候選人依選區與註記呈現，禁止跨選區票數排名或推算缺少人名。共用 CouncilCandidateRow、全國 JSON 快照與 60 秒全域預覽請求冷卻，快速 hover debounce；禁止額外縣市上游請求；動效遵循共用開關與 reduced motion。
+
+- Bound candidate table rendering to 100 rows per page without restricting search or CSV export. Pause automatic network polling in hidden tabs; manual refresh remains available.
 
 - 當選姓名統一 CandidateName 共用元件，金色姓名＋實色勾選徽章與政黨色分離。縣市長只有已完成且唯一最高票候選人具中選會當選註記才標「當選」；最高票與領先不能冒充當選。議員名錄保留原始狀態碼，不以翻譯文字判斷。
 
 - 僅明確點選／展開時使用共用 reveal 檢查可視範圍，捲至新增候選人或詳情標題；hover、背景更新、已完整可見內容不移動視窗。保留固定導航、safe area、鍵盤焦點及 reduced motion。
+
+- Validate all published snapshot records before applying any state changes; never infer a mayor's elected marker from completion alone.
+
+- Election date and UTC offset are configured in config/sources.json. After the local election day ends, collect once per local day and default browser checks to one hour. Publication failures retain the newest validated cached or bundled snapshot; report failure without clearing data.
