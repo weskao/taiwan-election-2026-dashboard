@@ -111,8 +111,9 @@
 - [x] Import the exact year-free 1024px WebP artwork from fa71f931 into the canonical source path.
 - [x] Prepare shared 192px header/browser/PWA wiring, dedicated maskable/Apple/ICO paths and a single `make icons ICON_SOURCE=...` workflow using towebp.
 - [x] Implement and locally exercise the renderer with PNG/WebP inputs, repeat generation, staged converter failure protection and minimal native outputs.
-- [ ] Generate and commit the actual derived files from the canonical WebP on this repository, removing obsolete SVG and redundant assets. The remote asset-generation job was queued; run `make icons` before integrating this branch.
-- [ ] Confirm npm test, production build, full Playwright CI and real-device install. Native app projects do not exist yet.
+- [x] Generate and commit the actual derived files from the canonical WebP; remove obsolete SVG and redundant PNG/WebP assets (develop dd407d3, generation run #46290040957).
+- [x] Verify generated icon assets, npm test (120 passed, 1 skipped, 0 failed), and production build on develop dd407d3 ([generation and verification](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46290040957)).
+- [ ] Confirm the latest full Playwright CI and real-device PWA installation; native app projects do not exist yet.
 
 - [x] 總覽桌面雙欄等高，右側詳情填滿剩餘空間；加入跨裝置測試。
 - [x] 一般與搜尋式下拉選單共用深琥珀棕 hover 和鍵盤高亮，保留選取勾選標記。
