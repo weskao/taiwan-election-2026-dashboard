@@ -30,6 +30,19 @@
 
 網站瀏覽統計為選用功能，使用獨立 Firebase 專案及受 App Check 保護的伺服器計數；設定及部署前不收集資料。
 
+### 資料處理架構
+
+```mermaid
+flowchart TD
+    A["內建快照 / 本機快取"] --> C["Pinia：有效選舉資料"]
+    B["背景更新：官方 JSON 快照"] --> D["驗證、快取與時間戳記合併"] --> C
+    G["GeoJSON 圖資"] --> W["Web Worker：地圖投影"] --> M["互動地圖"]
+    C --> M
+    C --> E["圖表、統計與候選人名錄"]
+```
+
+內建快照優先呈現，背景刷新保留有效資料；地圖運算與選舉資料更新互不阻塞，圖表及名錄重用衍生資料。
+
 ## 開發
 
 Vue 3 · TypeScript · Vite · Pinia · Tailwind CSS · shadcn-vue。需要 Node.js 22.12+。
