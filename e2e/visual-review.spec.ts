@@ -584,7 +584,9 @@ test('cold touch map opens the correct sheet on the first actual tap without hov
    await county.dispatchEvent('mouseenter')
    await county.dispatchEvent('focus')
    if(route==='overview'){
-    await expect(page.locator('[data-county-detail] [data-inspector-heading]')).toHaveCount(0)
+    // The empty-state paragraph is also a focus target, but is not a county heading.
+    await expect(page.locator('[data-county-detail] p[data-inspector-heading]')).toBeVisible()
+    await expect(page.locator('[data-county-detail] h2[data-inspector-heading]')).toHaveCount(0)
    }else{
     await expect(page.getByTestId('map-inspector')).not.toContainText('預覽縣市')
    }
