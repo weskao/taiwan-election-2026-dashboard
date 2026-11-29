@@ -19,3 +19,17 @@ test('large candidate directory limits visible rows without limiting search',asy
  await expect(rows).toHaveCount(100)
  await expect(rows.first()).toHaveText(first)
 })
+
+test('map projection uses a worker and reuses the resulting paths across tabs',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+ const workers:string[]=[]
+ page.on('worker',worker=>workers.push(worker.url()))
+ await page.goto('/#/overview')
+ await expect(page.getByTestId('map').locator('path.county')).toHaveCount(22)
+ expect(workers.filter(url=>url.includes('geometry.worker'))).toHaveLength(1)
+ const navigation=page.getByRole('navigation',{name:'分析分類'})
+ await navigation.getByRole('link',{name:'名錄',exact:true}).click()
+ await navigation.getByRole('link',{name:'議員',exact:true}).click()
+ await expect(page.getByTestId('map').locator('path.county')).toHaveCount(22)
+ expect(workers.filter(url=>url.includes('geometry.worker'))).toHaveLength(1)
+})

@@ -162,6 +162,7 @@
     "http": "HTTP {status}",
     "geometryHttp": "圖資 HTTP {status}",
     "geo": {
+      "timeout": "圖資背景處理逾時，請重試",
       "notCollection": "圖資非 GeoJSON FeatureCollection",
       "badGeometry": "行政區幾何格式錯誤",
       "duplicate": "縣市界線重複",

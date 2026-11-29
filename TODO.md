@@ -179,3 +179,13 @@
 - [x] First visible plot reveal through existing data-motion settings and deferred CountUp; document global motion contract.
 - [x] Add regression tests for first viewport entry, no replay on return, persisted switch, hover and tap.
 - [ ] Verify latest complete CI and real desktop/mobile visual review; integrate only after approval.
+
+## Dashboard performance (feature/dashboard-performance)
+
+- [x] Eliminate duplicate validation in snapshot merge; targeted Node Red/Green test observed.
+- [x] Cache the validated baseline in memory and keep newer observations after storage failure; targeted Node Red/Green test observed.
+- [x] Move map parsing/projection to a bounded, cancellable worker; worker lifecycle and error-propagation Node tests observed Red/Green (worker mocked).
+- [ ] Verify real worker, map reuse and imported geometry in Playwright across browsers, including compatibility fallback.
+- [ ] Audit snapshot parsing/persistence, chart rendering, text formatting, visibility-based animations and large lists with a production performance trace.
+- [ ] Measure cold and warm navigation, long tasks, frame timing, memory, request count and responsiveness on desktop and physical iOS/Android; publish before/after evidence.
+- [ ] Full npm test, production build and Playwright CI on the final HEAD; do not merge until verified.

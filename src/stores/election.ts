@@ -3,14 +3,14 @@ import {defineStore} from 'pinia'
 import {computed,ref,shallowRef} from 'vue'
 import initial from '@/snapshot.json'
 import {validInterval,shouldAutoRefresh,type Lens,type Mode,type Snapshot} from '@/domain/model'
-import {makePaths,type MapPath} from '@/domain/geo'
+import type {MapPath} from '@/domain/geo'
 import {now} from '@/domain/format'
 import {initialCecSnapshot,loadCecSnapshot} from '@/services/cecSnapshot'
 import type {SnapshotLoad} from '@/domain/liveFallback'
 import {defaultRefreshSeconds,isElectionDay} from '@/domain/updatePolicy'
 import {errorText,t,type Msg} from '@/i18n'
 import type {CouncilResult} from '@/services/cecMayor'
-import {loadGeometry} from '@/services/geometry'
+import {loadMapPaths} from '@/services/geometry'
 import {cecCodes,councilDistricts,councilKey,councilSeats} from '../../relay/upstreams'
 import {aggregateCouncil,reconcileCouncilResult} from '@/domain/councilResults'
 
@@ -67,16 +67,20 @@ export const useElectionStore=defineStore('election',()=>{
   if(persist){customInterval=true;try{localStorage.setItem(STORAGE_KEY,String(n))}catch{}}
  }
 
- let mapRequest=0
+ let mapRequest=0,mapAbort:AbortController|undefined
  async function loadMap(file?:File){
   if(!file&&mapStatus.value.key==='map.status.loading')return
   const request=++mapRequest
+  mapAbort?.abort()
+  const controller=new AbortController()
+  mapAbort=controller
   mapStatus.value={key:'map.status.loading'}
   try{
-   const geometry=file?JSON.parse(await file.text()):await loadGeometry()
+   const geometry=await loadMapPaths(file,controller.signal)
    if(request!==mapRequest)return
-   paths.value=makePaths(geometry);mapStatus.value={key:'map.status.loaded'}
+   paths.value=geometry;mapStatus.value={key:'map.status.loaded'}
   }catch(e){if(request===mapRequest)mapStatus.value={key:'map.status.failed',params:{reason:errorText(e)}}}
+  finally{if(mapAbort===controller)mapAbort=undefined}
  }
  function ensureMap(){
   if(!paths.value.length&&mapStatus.value.key!=='map.status.loading')void loadMap()
