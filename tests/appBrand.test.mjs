@@ -25,3 +25,15 @@ test('localized install manifests preserve app identity and icon assets',()=>{
  assert.equal(en.start_url,zh.start_url)
  assert.deepEqual(en.icons,zh.icons)
 })
+
+test('native name resources use Traditional Chinese across scripts and regions',()=>{
+ for(const folder of ["values-zh","values-b+zh+Hans","values-b+zh+Hant","values-zh-rTW","values-zh-rCN","values-zh-rHK","values-zh-rMO","values-zh-rSG","values-zh-rMY","values-b+yue","values-b+cmn"])assert.match(read('generated/app-metadata/android/'+folder+'/strings.xml'),/<string name="app_name">選舉觀測站<\/string>/)
+ assert.match(read('generated/app-metadata/android/values/strings.xml'),/<string name="app_name">VoteWatch<\/string>/)
+ for(const locale of ['zh-Hant','zh-Hans','zh','yue','yue-Hant','cmn'])assert.match(read('generated/app-metadata/ios/'+locale+'.lproj/InfoPlist.strings'),/"CFBundleDisplayName" = "選舉觀測站";/)
+ assert.match(read('generated/app-metadata/ios/en.lproj/InfoPlist.strings'),/"CFBundleDisplayName" = "VoteWatch";/)
+})
+test('static sharing metadata and legacy redirect use the current brand',()=>{
+ for(const p of ['index.html','public/legacy.html','public/manifest.webmanifest','public/manifest.zh-TW.webmanifest','src/i18n/zh-TW.json','docs/banner.svg'])assert.doesNotMatch(read(p),/Election Atlas/i,p)
+ assert.match(read('index.html'),/<title>選舉觀測站<\/title>/)
+ assert.match(read('index.html'),/property="og:title" content="選舉觀測站｜台灣選舉資料與分析"/)
+})

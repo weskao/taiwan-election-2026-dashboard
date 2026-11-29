@@ -6,6 +6,12 @@ const read=path=>readFileSync(root(path),'utf8')
 const json=path=>JSON.parse(read(path))
 const zh=json('src/i18n/zh-TW.json').app,en=json('config/app-brand.en.json')
 const base=json('config/manifest-base.json')
+for(const brand of [zh,en]){
+ for(const key of ['name','shortName','storeName','description'])if(typeof brand[key]!=='string'||!brand[key].trim())throw new Error('Missing brand metadata: '+key)
+ if([...brand.storeName].length<2||[...brand.storeName].length>30)throw new Error('Store name must contain 2–30 characters')
+ if(/\b(?:19|20)\d{2}\b/.test(brand.name)||/\b(?:19|20)\d{2}\b/.test(brand.shortName))throw new Error('Keep election years out of brand names')
+ if([...brand.shortName].length>12)console.warn('Short name may be clipped: '+brand.shortName)
+}
 const escapeXml=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&apos;')
 const escapeApple=s=>s.replaceAll('\\','\\\\').replaceAll('"','\\"').replaceAll('\n','\\n')
 const format=(pattern,brand)=>pattern.replaceAll('{name}',brand.name)
@@ -20,7 +26,7 @@ const files={'index.html':html,'public/manifest.webmanifest':manifest(en,'en'),'
  'public/legacy.html':'<!doctype html>\n<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+escapeXml(zh.name)+'</title><meta http-equiv="refresh" content="0; url=./#/overview"></head><body><p>'+escapeXml(zh.legacy.split('{name}')[0])+'<a href="./#/overview">'+escapeXml(zh.name)+'</a>'+escapeXml(zh.legacy.split('{name}')[1])+'</p></body></html>\n',
  'generated/app-metadata/android/values/strings.xml':android(en),
  'generated/app-metadata/ios/en.lproj/InfoPlist.strings':apple(en)}
-for(const folder of ['values-zh','values-b+yue','values-b+cmn'])files['generated/app-metadata/android/'+folder+'/strings.xml']=android(zh)
+for(const folder of ['values-zh','values-b+zh+Hans','values-b+zh+Hant','values-zh-rTW','values-zh-rCN','values-zh-rHK','values-zh-rMO','values-zh-rSG','values-zh-rMY','values-b+yue','values-b+cmn'])files['generated/app-metadata/android/'+folder+'/strings.xml']=android(zh)
 for(const locale of ['zh-Hant','zh-Hans','zh','yue','yue-Hant','cmn'])files['generated/app-metadata/ios/'+locale+'.lproj/InfoPlist.strings']=apple(zh)
 let failed=false
 for(const [path,content] of Object.entries(files)){
