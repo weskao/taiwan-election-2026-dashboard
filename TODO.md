@@ -197,14 +197,15 @@
 - [x] Avoid redundant validation of the trusted in-memory baseline and worker-validated refreshes; guard stale idle/observer callbacks and flush pending cache on pagehide. Three targeted local Red/Green tests; 17/17 targeted Node tests passed. Browser integration remains a separate gate.
 
 - [x] P0 implementation: Parse and validate remote snapshot JSON in a bounded Worker; parser unit Red/Green, npm test and build verified on f3572da.
-- [ ] P0 browser acceptance: Verify snapshot Worker and fallback end-to-end.
+- [x] P0 implementation: Propagate refresh cancellation through request and snapshot Worker; targeted abort/terminate Red/Green test passed (18/18 targeted tests).
+- [ ] P0 browser acceptance: Verify snapshot Worker and fallback end-to-end; added fallback/import coverage.
 - [x] P0 instrumentation: Add a repeatable production Long Task profile and JSON attachment.
 - [x] P0 initial analysis: Record candidate desktop/phone production profile; 11/10 long tasks, max 110/90 ms; one snapshot/map request each. See docs/performance.md and CI 46248005308.
 - [ ] P0 final analysis: Compare baseline and final candidate on the same environment; attribute remaining long tasks and verify improvements.
 - [x] P0 implementation: Coalesce background cache persistence; scheduler unit Red/Green, npm test and build verified on f3572da.
-- [ ] P0 browser acceptance: Verify persistence and refresh ordering.
+- [ ] P0 browser acceptance: Verify persistence and refresh ordering; added delayed remote, cross-tab and pagehide regression.
 - [x] P1 implementation: Bound and progressively render large DOM lists without truncating search/export; 100-row pagination retained and four-district expansion batches. Unit Red/Green, npm test and build verified on f3572da.
-- [ ] P1 browser acceptance: Verify district and candidate-preview batch expansion, cancellation and CSV.
+- [ ] P1 browser acceptance: Verify district and candidate-preview batch expansion, cancellation and CSV; added expand/collapse regression.
 - [x] P1 implementation: Share numeric animation frame scheduling; queue unit Red/Green, npm test and build verified on f3572da.
 - [x] P1 implementation: Defer offscreen CountUp, donut, trend and shared progress/rank bars until first viewport entry; shared observer unit Red/Green, npm test and build verified on f3572da.
 - [ ] P1 browser acceptance: Verify every chart family, motion switch, viewport entry, reduced motion and no replay; include the final candidate/column bars and finite skeleton pulse. Previous traces showed offscreen zero-value regression; fix and dedicated test added, rerun required.

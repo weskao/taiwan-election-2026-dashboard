@@ -76,3 +76,36 @@ test('a newer cached observation and bundled districts survive a partial publica
  await page.getByRole('navigation',{name:'分析分類'}).getByRole('link',{name:'議員',exact:true}).click()
  await expect(page.getByRole('note')).toContainText(coverage)
 })
+
+test('newer observations written by another tab during refresh survive pagehide persistence',async({page})=>{
+ await servePublishedBuild(page,true)
+ const key='election-last-valid-snapshot-v1'
+ const code=config.cec.countyCodes[0]
+ const remoteAt=new Date(Date.parse(published.collectedAt)+60_000).toISOString()
+ const newerAt=new Date(Date.parse(remoteAt)+60_000).toISOString()
+ const remote={...published,collectedAt:remoteAt}
+ const result=[...published.mayors[code].result];result[0]='跨頁新快照候選人'
+ const newer={...published,collectedAt:newerAt,mayors:{...published.mayors,[code]:{collectedAt:newerAt,result}}}
+ // Delay idle callbacks to exercise the pagehide flush path deterministically.
+ await page.addInitScript(()=>{Object.defineProperty(window,'requestIdleCallback',{configurable:true,value:()=>1})})
+ let release!:()=>void,requests=0
+ const hold=new Promise<void>(resolve=>{release=resolve})
+ await page.route(config.publication.snapshotUrl,async route=>{
+  requests++;await hold
+  await route.fulfill({headers:{'access-control-allow-origin':'*'},json:remote})
+ })
+ try{
+  await page.goto(site+'#/mayor',{waitUntil:'domcontentloaded'})
+  const refresh=page.getByRole('button',{name:'立即更新',exact:true})
+  if(!(await refresh.isVisible()))await page.getByTestId('live-status').click()
+  await refresh.click()
+  await expect.poll(()=>requests).toBe(1)
+  await page.evaluate(({key,newer})=>localStorage.setItem(key,JSON.stringify(newer)),{key,newer})
+  release()
+  await expect(page.getByTestId('race').first()).toContainText('跨頁新快照候選人')
+  await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')))
+  const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),key)
+  expect(saved.mayors[code].result[0]).toBe('跨頁新快照候選人')
+  expect(Object.keys(saved.council).length).toBe(Object.keys(published.council).length)
+ }finally{release()}
+})

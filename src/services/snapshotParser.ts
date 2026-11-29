@@ -1,7 +1,8 @@
-import {parseSnapshot} from '../domain/snapshotValidation'
+import {parseSnapshot} from '../domain/snapshotValidation.ts'
 import type {CecSnapshot} from './cecSnapshot'
-export function parseSnapshotInBackground(text:string):Promise<CecSnapshot>{
- const fallback=()=>Promise.resolve().then(()=>parseSnapshot(text))
+export async function parseSnapshotInBackground(text:string,signal?:AbortSignal):Promise<CecSnapshot>{
+ signal?.throwIfAborted()
+ const fallback=()=>Promise.resolve().then(()=>{signal?.throwIfAborted();return parseSnapshot(text)})
  if(typeof Worker==='undefined')return fallback()
  let worker:Worker
  try{worker=new Worker(new URL('./snapshot.worker.ts',import.meta.url),{type:'module'})}catch{return fallback()}
@@ -9,9 +10,11 @@ export function parseSnapshotInBackground(text:string):Promise<CecSnapshot>{
   let finished=false
   function finish(){
    if(finished)return false
-   finished=true;clearTimeout(timer);worker.terminate();return true
+   finished=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);worker.terminate();return true
   }
   const timer=setTimeout(()=>{if(finish())reject(Error('error.snapshot'))},15000)
+  const abort=()=>{if(finish())reject(signal?.reason)}
+  signal?.addEventListener('abort',abort,{once:true})
   const recover=()=>{if(finish())resolve(fallback())}
   worker.onmessage=({data}:MessageEvent<{snapshot:CecSnapshot}|{error:true}>)=>{
    if(!finish())return

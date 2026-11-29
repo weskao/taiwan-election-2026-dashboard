@@ -38,10 +38,17 @@ function saveSnapshot(snapshot:CecSnapshot){
  baselineCache.remember(snapshot)
  persistSnapshot(snapshot)
 }
-async function request(url:string,timeout:number):Promise<SnapshotLoad>{
- const response=await fetch(url,{signal:AbortSignal.timeout(timeout),cache:'no-cache'})
- if(!response.ok)throw new Error('error.http',{cause:{status:response.status}})
- return {snapshot:await parseSnapshotInBackground(await response.text()),fallbackError:response.headers.get('X-Snapshot-Stale')==='1'?new Error('error.snapshot'):undefined}
+async function request(url:string,timeout:number,parent?:AbortSignal):Promise<SnapshotLoad>{
+ parent?.throwIfAborted()
+ const controller=new AbortController()
+ const abort=()=>controller.abort(parent?.reason)
+ parent?.addEventListener('abort',abort,{once:true})
+ const timer=setTimeout(()=>controller.abort(new DOMException('Snapshot timeout','TimeoutError')),timeout)
+ try{
+  const response=await fetch(url,{signal:controller.signal,cache:'no-cache'})
+  if(!response.ok)throw new Error('error.http',{cause:{status:response.status}})
+  return {snapshot:await parseSnapshotInBackground(await response.text(),controller.signal),fallbackError:response.headers.get('X-Snapshot-Stale')==='1'?new Error('error.snapshot'):undefined}
+ }finally{clearTimeout(timer);parent?.removeEventListener('abort',abort)}
 }
 // The published build carries the same official JSON as its static fallback.
 // Local development/preview retains request-based fixture and collector workflows.
@@ -49,22 +56,25 @@ export function initialCecSnapshot():CecSnapshot|undefined{
  if(import.meta.env.DEV||location.hostname!==config.publication.host)return
  return baselineCache.read(savedSnapshot())
 }
-export async function loadCecSnapshot():Promise<SnapshotLoad>{
+export async function loadCecSnapshot(signal?:AbortSignal):Promise<SnapshotLoad>{
+ signal?.throwIfAborted()
  const localUrl=import.meta.env.BASE_URL+config.publication.localPath
- if(import.meta.env.DEV||location.hostname!==config.publication.host)return request(localUrl,22000)
+ if(import.meta.env.DEV||location.hostname!==config.publication.host)return request(localUrl,22000,signal)
  const baseline=initialCecSnapshot()
  const daily=async():Promise<SnapshotLoad>=>{
   try{
-   const {snapshot:remote}=await request(config.publication.snapshotUrl,8000)
+   const {snapshot:remote}=await request(config.publication.snapshotUrl,8000,signal)
    return {snapshot:mergeParsedSnapshots([remote,baseline])!,source:'snapshot',fallbackError:(!baseline||Date.parse(remote.collectedAt??'1970-01-01')>=Date.parse(baseline.collectedAt??'1970-01-01'))?undefined:new Error('error.snapshot')}
   }catch(error){
-   const snapshot=baseline??await request(localUrl,8000).then(r=>r.snapshot).catch(()=>undefined)
+   signal?.throwIfAborted()
+   const snapshot=baseline??await request(localUrl,8000,signal).then(r=>r.snapshot).catch(()=>undefined)
    if(!snapshot)throw error
    return {snapshot,fallbackError:error,source:'snapshot'}
   }
  }
  const liveBase=(import.meta.env.VITE_DATA_RELAY_URL??'').replace(/\/$/,'')
  const live=async():Promise<SnapshotLoad>=>{
+  signal?.throwIfAborted()
   if(!liveBase)throw Error('error.snapshot')
   const now=Date.now()
   if(!liveGate.allow(now)){
@@ -73,14 +83,18 @@ export async function loadCecSnapshot():Promise<SnapshotLoad>{
   }
   liveGate.attempted(now)
   try{
-   const result=await request(liveBase+'/api/snapshot',8000)
+   const result=await request(liveBase+'/api/snapshot',8000,signal)
    if(result.fallbackError){lastLiveError=result.fallbackError;liveGate.failed(now)}
    else lastLiveError=undefined
    lastLive={...result,snapshot:mergeParsedSnapshots([result.snapshot,baseline])!,source:'live'}
    return lastLive
-  }catch(error){lastLiveError=error;liveGate.failed(now);throw error}
+  }catch(error){signal?.throwIfAborted();lastLiveError=error;liveGate.failed(now);throw error}
  }
  const result=await loadWithLiveFallback(isElectionDay(),live,daily)
- saveSnapshot(result.snapshot)
- return result
+ signal?.throwIfAborted()
+ // A different tab may have published newer observations while this request was pending.
+ const latest=baselineCache.read(savedSnapshot())
+ const snapshot=mergeParsedSnapshots([result.snapshot,latest])!
+ saveSnapshot(snapshot)
+ return {...result,snapshot}
 }
