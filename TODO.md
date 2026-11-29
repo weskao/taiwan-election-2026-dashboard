@@ -206,3 +206,12 @@
 - [ ] P2: Idle prefetch route resources without extra data polling; one route chunk per navigation, skip hidden/slow/data-saver and unsupported idle API, unit Red/Green verified, browser verification pending.
 - [ ] P2: Verify bounded memory and long-session lifecycle; repeated-route DOM/worker regression and optional heap sampling added, physical long-session trace pending.
 - [ ] P2: Physical iOS Safari and Android performance review.
+
+## County party-seat disclosures
+
+- [x] Share expandable elected-candidate rows across county details and full map panels; keep compact hover tooltips unchanged.
+- [x] Add motion-gated open/close transitions and English-only engineering rules for all disclosures.
+- [ ] Verify full latest CI and physical mobile/desktop behavior.
+
+- [x] Link county seat bar segments and party disclosures with native hover/tap, true proportions, inline preview and lighter rounded layout.
+- [ ] Verify latest browser CI and physical-device visual review.
