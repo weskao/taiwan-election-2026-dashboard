@@ -199,9 +199,9 @@
 - [ ] P0: Coalesce background cache persistence; scheduler unit Red/Green verified, browser persistence and refresh ordering pending.
 - [ ] P1: Bound and progressively render large DOM lists without truncating search/export.
 - [ ] P1: Share numeric animation frame scheduling; queue unit Red/Green verified, browser integration pending.
-- [ ] P1: Defer offscreen charts and stop their animation work.
-- [ ] P1: Reduce deep reactive work on immutable large collections.
-- [ ] P1: Optimize candidate search/sorting/filtering.
+- [ ] P1: Defer offscreen charts and stop their animation work; CountUp, donut and trend first-entry integration added, other progress bars and browser coverage pending.
+- [ ] P1: Reduce deep reactive work on immutable large collections; raw replacement-only candidate rows and shallow history added, CI pending.
+- [x] P1: Optimize candidate search/sorting/filtering; precompute searchable fields, preserve original ordering rules and CSV input. Targeted Node Red/Green verified; browser integration pending.
 - [ ] P2: Evaluate IndexedDB against the synchronous startup contract and cache size.
 - [ ] P2: Idle prefetch route resources without extra data polling.
 - [ ] P2: Verify bounded memory and long-session lifecycle.

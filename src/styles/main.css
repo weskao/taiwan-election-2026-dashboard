@@ -233,8 +233,8 @@
 /* Same data motion switch for all chart families; reveal without changing the underlying values. */
 @keyframes atlas-donut-reveal { from { stroke-dashoffset:100; } to { stroke-dashoffset:0; } }
 @media (prefers-reduced-motion: no-preference) {
- html[data-data-motion="on"] .atlas-donut-reveal { animation: atlas-donut-reveal 650ms var(--ease) backwards; }
- html[data-data-motion="on"] .atlas-trend-reveal { animation: atlas-bar-grow 650ms var(--ease) backwards; }
+ html[data-data-motion="on"] [data-reveal="entered"] .atlas-donut-reveal { animation: atlas-donut-reveal 650ms var(--ease) backwards; }
+ html[data-data-motion="on"] [data-reveal="entered"] .atlas-trend-reveal { animation: atlas-bar-grow 650ms var(--ease) backwards; }
 }
 html[data-data-motion="off"] :is(.donut-segment.emphasized,.trend-marker.trend-inspecting) { animation:none; }
 html[data-data-motion="off"] .donut-segment { transition:none; }
@@ -322,3 +322,8 @@ html[data-data-motion="off"] .atlas-inspector-tile { transition: none; }
 @media (hover: hover) and (pointer: fine) { .atlas-column-control:hover { border-color: var(--primary); } }
 .atlas-column-track { background-image: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), color-mix(in srgb, var(--muted-foreground) 15%, transparent) calc(25% - 1px), color-mix(in srgb, var(--muted-foreground) 15%, transparent) 25%); }
 html[data-data-motion="off"] .atlas-column-control { transition: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+ html[data-data-motion="on"] [data-reveal="waiting"] .atlas-donut-reveal { stroke-dashoffset:100; }
+ html[data-data-motion="on"] [data-reveal="waiting"] .atlas-trend-reveal { clip-path:inset(0 100% 0 0); }
+}

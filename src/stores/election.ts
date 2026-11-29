@@ -1,6 +1,6 @@
 // The only layer that calls services: owns the snapshot, refresh scheduling and status reporting.
 import {defineStore} from 'pinia'
-import {computed,ref,shallowRef} from 'vue'
+import {computed,ref,shallowRef,markRaw} from 'vue'
 import initial from '@/snapshot.json'
 import {validInterval,shouldAutoRefresh,type Lens,type Mode,type Snapshot} from '@/domain/model'
 import type {MapPath} from '@/domain/geo'
@@ -18,14 +18,16 @@ const STORAGE_KEY='election-refresh-seconds'
 const districtsByCounty=cecCodes.map((_,index)=>councilDistricts.filter(d=>d.county===index))
 
 export const useElectionStore=defineStore('election',()=>{
- const data=ref<Snapshot>(structuredClone(initial) as unknown as Snapshot)
+ const baselineData=structuredClone(initial) as unknown as Snapshot
+ baselineData.people=markRaw(baselineData.people)
+ const data=ref<Snapshot>(baselineData)
  const mode=ref<Mode>(2),selected=ref(3)
  const interval=ref(defaultRefreshSeconds()),resumeInterval=ref(defaultRefreshSeconds()),next=ref(0),clock=ref(Date.now()),busy=ref(false)
  const mayorLast=ref<string|null>(null),mayorLastAt=ref(0),mayorOk=ref<number|null>(null),mayorFail=ref(''),lastAttempt=ref<string|null>(null)
  // Text in state is a key (or key+params), compared by key and translated only when rendered.
  const liveState=ref('status.snapshot'),message=ref<Msg>({key:'status.message.snapshot'})
  const mapStatus=ref<Msg>({key:'map.status.notLoaded'}),paths=shallowRef<MapPath[]>([])
- const history=ref<{t:number;v:number[]}[]>([])
+ const history=shallowRef<{t:number;v:number[]}[]>([])
  const lens=ref<Lens>('all')
  const councilResults=shallowRef<Record<string,CouncilResult>>({}),councilLoading=ref<Record<number,boolean>>({}),councilErrors=ref<Record<number,number>>({})
  const councilLast=ref<string|null>(null),councilRefreshing=ref(false)
@@ -113,7 +115,7 @@ export const useElectionStore=defineStore('election',()=>{
     if(group)group.push(person);else peopleByCounty.set(person[0],[person])
    }
    for(const index of changed)peopleByCounty.set(counties.value[index],applyCouncilCounty(index))
-   data.value.people=counties.value.flatMap(county=>peopleByCounty.get(county)??[])
+   data.value.people=markRaw(counties.value.flatMap(county=>peopleByCounty.get(county)??[]))
   }
   const failures=new Set(snapshot.failedKeys)
   for(const [index] of counties.value.entries()){

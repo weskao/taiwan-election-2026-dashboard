@@ -37,7 +37,7 @@ const lines=computed(()=>props.labels.map((_,i)=>props.history.map(p=>[x(p.t),y(
     <h2 class="font-semibold">{{ title }}</h2>
     <p class="text-sm text-muted-foreground">{{ description }}</p>
     <template v-if="history.length>=2&&point">
-      <svg data-testid="trend" class="atlas-trend-chart w-full" viewBox="0 0 620 240" role="img" @click="inspect" :aria-label="t('trend.aria',{title})">
+      <svg v-data-reveal data-testid="trend" class="atlas-trend-chart w-full" viewBox="0 0 620 240" role="img" @click="inspect" :aria-label="t('trend.aria',{title})">
         <g v-for="n in [0,25,50,75,100]" :key="n">
           <line x1="42" x2="582" :y1="205-175*n/100" :y2="205-175*n/100" stroke="var(--chart-grid)" stroke-dasharray="2 5"/>
           <text x="3" :y="209-175*n/100" fill="var(--muted-foreground)" font-size="10">{{ Math.round(total*n/100) }}</text>

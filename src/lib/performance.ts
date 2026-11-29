@@ -29,3 +29,27 @@ export function scheduleIdle(run:()=>void){
  if(typeof requestIdleCallback==='function')requestIdleCallback(run,{timeout:1000})
  else setTimeout(run,0)
 }
+export function createFirstEntryObserver(create:(callback:IntersectionObserverCallback)=>Pick<IntersectionObserver,'observe'|'unobserve'|'disconnect'>){
+ const targets=new Map<Element,()=>void>()
+ let observer:ReturnType<typeof create>|undefined
+ function remove(target:Element){
+  if(!targets.delete(target))return
+  observer?.unobserve(target)
+  if(!targets.size){observer?.disconnect();observer=undefined}
+ }
+ return (target:Element,run:()=>void)=>{
+  observer??=create(entries=>{
+   for(const entry of entries){
+    const callback=targets.get(entry.target)
+    if(entry.isIntersecting&&callback){remove(entry.target);callback()}
+   }
+  })
+  targets.set(target,run);observer.observe(target)
+  return ()=>remove(target)
+ }
+}
+const firstEntry=createFirstEntryObserver(callback=>new IntersectionObserver(callback))
+export function onFirstEntry(target:Element,run:()=>void){
+ if(typeof IntersectionObserver==='undefined'){run();return ()=>{}}
+ return firstEntry(target,run)
+}
