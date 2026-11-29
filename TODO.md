@@ -259,6 +259,8 @@
 
 Initial Red/Green evidence: CI 46269106299 failed the new status/text/map regressions, 46269293855 failed before direct-page parser existed; CI 46269556291 passed unit tests and production build at 0fa8899. Browser/physical validation remains E24.
 - [x] E05 status-filter logic and E08 direct-page parser: targeted unit tests passed; UI acceptance remains open.
+- [x] E08 implementation and regression coverage: reuse the existing page input; exercise actual mouse/touch jump, keyboard, first/last page, invalid values, row bounds, search/status reset and responsive targets.
+- [ ] E08 browser acceptance: verify the expanded regression in the full CI matrix and physical mobile keyboard behavior.
 
 ### 3. Chart and map interactions
 - [x] E09 Avoid competing native SVG title tooltips and custom map previews; preserve accessible names, desktop hover and mobile first tap.
