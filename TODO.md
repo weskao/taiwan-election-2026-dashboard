@@ -197,14 +197,15 @@
 - [x] P0 implementation: Parse and validate remote snapshot JSON in a bounded Worker; parser unit Red/Green, npm test and build verified on f3572da.
 - [ ] P0 browser acceptance: Verify snapshot Worker and fallback end-to-end.
 - [x] P0 instrumentation: Add a repeatable production Long Task profile and JSON attachment.
-- [ ] P0 analysis: Record and compare actual production Long Task traces; measured results pending.
+- [x] P0 initial analysis: Record candidate desktop/phone production profile; 11/10 long tasks, max 110/90 ms; one snapshot/map request each. See docs/performance.md and CI 46248005308.
+- [ ] P0 final analysis: Compare baseline and final candidate on the same environment; attribute remaining long tasks and verify improvements.
 - [x] P0 implementation: Coalesce background cache persistence; scheduler unit Red/Green, npm test and build verified on f3572da.
 - [ ] P0 browser acceptance: Verify persistence and refresh ordering.
 - [x] P1 implementation: Bound and progressively render large DOM lists without truncating search/export; 100-row pagination retained and four-district expansion batches. Unit Red/Green, npm test and build verified on f3572da.
 - [ ] P1 browser acceptance: Verify district and candidate-preview batch expansion, cancellation and CSV.
 - [x] P1 implementation: Share numeric animation frame scheduling; queue unit Red/Green, npm test and build verified on f3572da.
 - [x] P1 implementation: Defer offscreen CountUp, donut, trend and shared progress/rank bars until first viewport entry; shared observer unit Red/Green, npm test and build verified on f3572da.
-- [ ] P1 browser acceptance: Verify every chart family, motion switch, viewport entry, reduced motion and no replay; include the final candidate/column bars and finite skeleton pulse.
+- [ ] P1 browser acceptance: Verify every chart family, motion switch, viewport entry, reduced motion and no replay; include the final candidate/column bars and finite skeleton pulse. Previous traces showed offscreen zero-value regression; fix and dedicated test added, rerun required.
 - [x] P1 implementation: Reduce deep reactive work on immutable large collections with raw replacement-only candidate rows and shallow history; npm test and build verified on f3572da.
 - [x] P1: Optimize candidate search/sorting/filtering; precompute searchable fields, preserve original ordering rules and CSV input. Targeted Node Red/Green verified; browser integration pending.
 - [x] P2: Evaluate IndexedDB against the synchronous startup contract and cache size; retain the single versioned memory/localStorage cache, document migration triggers in docs/performance.md.

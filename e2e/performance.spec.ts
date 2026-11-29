@@ -67,3 +67,29 @@ test('offscreen donut waits for entry and does not replay on return',async({page
  await group.scrollIntoViewIfNeeded()
  expect(await ring.evaluate(e=>e.getAnimations().length)).toBe(0)
 })
+
+test('offscreen counters keep real values and only animate on actual entry',async({page})=>{
+ await page.setViewportSize({width:390,height:740})
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.addInitScript(()=>{
+  localStorage.setItem('election-data-motion','true')
+  const w=window as Window&{__entryZero?:string}
+  new MutationObserver(()=>{
+   const count=document.querySelector('[data-testid="national-total"] .count')
+   if(count?.getAttribute('data-count-phase')==='running'&&w.__entryZero===undefined)w.__entryZero=count.textContent??''
+  }).observe(document,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['data-count-phase']})
+ })
+ await page.goto('/#/council')
+ const counter=page.getByTestId('national-total').locator('.count')
+ await expect(counter).not.toBeInViewport()
+ await expect(counter).toHaveAttribute('data-count-phase','waiting')
+ await expect(counter).toHaveText('919')
+ await counter.scrollIntoViewIfNeeded()
+ await expect.poll(()=>page.evaluate(()=>(window as Window&{__entryZero?:string}).__entryZero)).toBe('0')
+ await expect(counter).toHaveAttribute('data-count-phase','settled')
+ await expect(counter).toHaveText('919')
+ await page.evaluate(()=>scrollTo(0,0))
+ await counter.scrollIntoViewIfNeeded()
+ await expect(counter).toHaveAttribute('data-count-phase','settled')
+ await expect(counter).toHaveText('919')
+})

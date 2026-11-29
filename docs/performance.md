@@ -33,3 +33,22 @@ For a base worktree, copy the profile spec and the corresponding project configu
 - CI run 46247566770 (d9ba240): unit suite and production build passed; full browser suite not confirmed before superseding commit.
 - CI run 46248005308 (f3572da): complete npm test and production build passed; browser test and profile pending at this checkpoint.
 - Final HEAD profile, full CI, and physical-device before/after evidence: pending. Do not interpret these harnesses as measured improvements until results are available.
+
+### Initial measured production sample (f3572da)
+
+Source: CI run [46248005308](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46248005308), browser profile output collected before a superseding commit cancelled the suite. Fixture: 417,121 bytes, one manual snapshot refresh and three cycles of all five routes; motion disabled for the profiling run. This is a candidate-only sample, not a before/after comparison.
+
+| Metric | Desktop Chromium | Phone portrait Chromium |
+|---|---:|---:|
+| Cold directory wall time (ms) | 586 | 471 |
+| Long tasks (count) | 11 | 10 |
+| Long task maximum (ms) | 110 | 90 |
+| Long task total (ms) | 810 | 692 |
+| Snapshot requests | 1 | 1 |
+| Geometry requests | 1 | 1 |
+| Active workers at all 15 route checkpoints | 0 | 0 |
+| Sources DOM nodes, cycle 1 → 3 | 212 → 212 | 212 → 212 |
+| Council DOM nodes, last cycle | 1610 | 1620 |
+| Council wall time, last cycle (ms) | 202 | 209 |
+
+The single-request and worker-release checks held in these samples. Council has the largest DOM tree; it remains a priority for actual browser CPU/layout tracing. Long tasks above 50 ms persist, so this result is not a no-jank or INP claim. The same run reported offscreen CountUp values remaining at zero; traces identified this regression and the counter now preserves real data until the actual entrance animation starts. A full rerun, baseline comparison and physical device profile remain open.
