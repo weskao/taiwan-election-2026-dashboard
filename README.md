@@ -2,7 +2,7 @@
 
 ![Election Atlas 2026](docs/banner.svg)
 
-**[線上版](https://weskao.github.io/taiwan-election-2026-dashboard/)**
+**[網站連結](https://weskao.github.io/taiwan-election-2026-dashboard/)**
 
 以互動式台灣地圖呈現 2026 年地方選舉結果，涵蓋 22 縣市、221 個議員選區與 919 席議員席次。
 
@@ -13,17 +13,11 @@
 
 ## 操作展示
 
-### 網站操作示範
-
-以下為先前錄製的操作示範，可直接在 GitHub 播放。
-
-https://github.com/user-attachments/assets/b65ee4dc-7d49-43de-90e6-3de79ad6b9a0
-
-### 桌面版操作展示
+### 桌面版
 
 https://github.com/user-attachments/assets/6e52476b-e7bb-4d46-ae72-93d587aaa3ef
 
-### 手機版操作展示
+### 手機版
 
 https://github.com/user-attachments/assets/cf91aa17-faa3-4274-aadd-2cc405a56cd9
 
