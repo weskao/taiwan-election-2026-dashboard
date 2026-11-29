@@ -1,3 +1,75 @@
+## [0.4.0] - 2026-11-29
+
+### 🚀 Features
+
+- **data:** Use CEC-only council results for all 221 official districts
+- **ui:** Expose horizontal table scrolling with responsive shared affordances
+- **ui:** Preview official council candidates from every map inspector tile
+- **ui:** Distinguish official elected candidates with responsive name badges
+- **ui:** Reveal relevant candidate details on explicit selection and expansion
+- Collect and publish versioned daily CEC snapshots
+- Configure election-date polling and resilient snapshot fallback
+- Integrate election-date policy, fallback and concise README
+- Coordinate election-day live collection with persistent quota protections
+- Activate live snapshots on election day with safe per-record fallback
+- Add optional privacy-conscious Firebase traffic metrics
+
+### 🐛 Bug Fixes
+
+- **cec:** Type official directory tuples and retain exact party labels
+- **ui:** Align overview panels and unify select highlights in amber
+- **ci:** Pause refresh test clock before page reload
+- Validate snapshot records and recollect official mayor markers
+- **ci:** Pause refresh test clock before page reload
+- Enforce live collection resource caps and round deadline
+- **test:** Compare candidate row text using consistent DOM semantics
+
+### 💼 Other
+
+- Integrate complete CEC district coverage into daily snapshot pipeline
+- Integrate develop layout and select refinements
+- Integrate develop clock stabilization
+- Integrate responsive tables and candidate previews with shared snapshot
+- Integrate official winner badges and explicit detail scrolling
+- Integrate latest develop and retain snapshot-based clock tests
+
+### 📚 Documentation
+
+- Retire obsolete election source and redirect old dashboard URL
+
+### ⚡ Performance
+
+- Reuse unchanged district data and defer map loading
+- Paginate candidate directory and suspend hidden-tab polling
+
+### 🧪 Testing
+
+- Specify full CEC district registry and official mark aggregation
+- Replace obsolete source expectations with CEC coverage and results checks
+- Verify matched overview panel height in two-column layouts
+- Require consistent highlight colors across ordinary and searchable selects
+- **e2e:** Stabilize live refresh clock
+- Require discoverable scroll controls and edges for wide responsive tables
+- Exercise official candidate previews for every inspector tile
+- Distinguish official elected marks and name-adjacent winner badges
+- Require newly expanded candidate content to remain in the usable viewport
+- Specify centralized CEC snapshot contract
+- Migrate browser verification to static snapshots and collect all districts
+- Cover redundant district reconciliation and lazy geometry
+- Guard large directory render size and background polling
+- Reject invalid published snapshot records before applying state
+- Enforce Taiwan election-date boundaries and daily collection policy
+- Preserve newest valid snapshot during publication failure
+- Specify election-only live snapshot quota protections
+- Protect partial live snapshots and anonymous traffic metrics
+- Guard live quota safety caps against configuration changes
+
+### ⚙️ Miscellaneous Tasks
+
+- **data:** Refresh official CEC snapshot
+- **data:** Refresh official CEC snapshot
+- **data:** Refresh official CEC snapshot
+- **data:** Refresh official CEC snapshot
 ## [0.3.0] - 2026-11-28
 
 ### 🚀 Features
