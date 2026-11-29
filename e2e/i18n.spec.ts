@@ -1,0 +1,28 @@
+import {test,expect} from '@playwright/test'
+test.describe('English UI',()=>{
+ test.use({locale:'en-US'})
+ test('all five pages are localized and fit the viewport',async({page})=>{
+  await page.addInitScript(()=>{localStorage.setItem('election-refresh-seconds','0');localStorage.setItem('election-ui-locale','system')})
+  for(const [route,title] of [['overview','Overview'],['mayor','Mayors'],['council','Council seats'],['people','Candidates'],['sources','Sources']] as const){
+   await page.goto('/#/'+route)
+   await expect(page).toHaveTitle(title+' | Election Watch')
+   await expect(page.locator('html')).toHaveAttribute('lang','en')
+   await expect(page.getByTestId('tab-bar')).toContainText('Overview')
+   await expect(page.locator('footer')).toContainText('Election Watch')
+   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true)
+   const clipped=await page.getByTestId('tab-bar').locator('a span').evaluateAll(els=>els.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent))
+   expect(clipped).toEqual([])
+  }
+ })
+ test('language preference persists without replacing the current route',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+  await page.goto('/#/people')
+  await page.getByRole('button',{name:'Display settings'}).click()
+  await page.getByRole('combobox',{name:'Language'}).click()
+  await page.getByRole('option',{name:'繁體中文'}).click()
+  await expect(page).toHaveTitle('議員名錄｜選舉觀測站')
+  await expect(page).toHaveURL(/#\/people/)
+  await page.reload()
+  await expect(page).toHaveTitle('議員名錄｜選舉觀測站')
+ })
+})
