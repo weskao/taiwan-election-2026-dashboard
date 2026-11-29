@@ -1071,3 +1071,39 @@ test('loaded UI keeps chart controls usable, search focus stable and collapsed c
   await page.screenshot({path:test.info().outputPath('loaded-'+name+'.png'),animations:'disabled',fullPage:true})
  }
 })
+
+
+test('donut arc hover, native tap and keyboard focus never draw a rectangular outline',async({page,hasTouch})=>{
+ for(const route of ['overview','council']){
+  await page.goto('/#/'+route)
+  const segment=page.locator('.donut-segment[tabindex="0"]').first()
+  const svg=segment.locator('xpath=ancestor::*[local-name()="svg"][1]')
+  await expect(segment).toBeAttached()
+  await svg.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
+  // The SVG bounding box includes the empty centre: target the middle of the actual painted arc.
+  const point=await segment.evaluate(e=>{
+   const circle=e as SVGCircleElement
+   const share=Number(circle.getAttribute('stroke-dasharray')!.split(' ')[0])
+   const offset=-Number(circle.getAttribute('stroke-dashoffset'))
+   const angle=(offset+share/2)*Math.PI/50
+   const p=new DOMPoint(110+86*Math.cos(angle),110+86*Math.sin(angle)).matrixTransform(circle.getScreenCTM()!)
+   return {x:p.x,y:p.y}
+  })
+  if(!hasTouch){
+   await page.mouse.move(point.x,point.y)
+   await expect(segment).toHaveClass(/emphasized/)
+   await expect(segment).toHaveCSS('outline-style','none')
+   await page.mouse.click(point.x,point.y)
+  }else await page.touchscreen.tap(point.x,point.y)
+  await expect(segment).toHaveAttribute('aria-pressed','true')
+  await expect(segment).toHaveCSS('outline-style','none')
+  await expect(segment).toHaveClass(/emphasized/)
+  await segment.focus()
+  await segment.press('Space')
+  await expect(segment).toHaveAttribute('aria-pressed','false')
+  await segment.press('Enter')
+  await expect(segment).toHaveAttribute('aria-pressed','true')
+  await expect(segment).toHaveCSS('outline-style','none')
+  await expect(segment).toHaveCSS('stroke-width','29px')
+ }
+})

@@ -113,7 +113,7 @@
 - [x] Implement and locally exercise the renderer with PNG/WebP inputs, repeat generation, staged converter failure protection and minimal native outputs.
 - [x] Generate and commit the actual derived files from the canonical WebP; remove obsolete SVG and redundant PNG/WebP assets (develop dd407d3, generation run #46290040957).
 - [x] Verify generated icon assets, npm test (120 passed, 1 skipped, 0 failed), and production build on develop dd407d3 ([generation and verification](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46290040957)).
-- [ ] Convert the PWA maskable icon and three Android native launcher images to WebP; verify transparency, opacity, localized manifests, size reduction and remove obsolete PNGs. Keep Apple PNGs and ICO.
+- [ ] Convert PWA maskable and Android launcher assets to WebP; verify opacity, transparency, size reduction, localized manifests and remove obsolete PNGs. Keep Apple PNGs and ICO.
 - [ ] Confirm the latest full Playwright CI and real-device PWA installation; native app projects do not exist yet.
 
 - [x] 總覽桌面雙欄等高，右側詳情填滿剩餘空間；加入跨裝置測試。
@@ -389,3 +389,8 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Initial production media capture succeeded (run 46290256332, commit 24f8d972); all 9 assets committed.
 - [ ] Re-capture media with integrated canonical icon; inspect actual media and README playback.
 - [x] Add mandatory i18n/RWD UI/UX contract to CLAUDE.md, DESIGN.md and .claude/rules/i18n-ui-ux.md.
+
+### Donut interaction outline
+- [x] Suppress native rectangular SVG outlines and tap highlights in the shared seat donut; retain arc emphasis, pointer and keyboard selection, ARIA and party colours.
+- [x] Add a source contract and real painted-arc hover/click/tap/keyboard regressions for overview and council, including both landscape smoke projects.
+- [ ] Verify the latest browser matrix and physical-device visual appearance.

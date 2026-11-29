@@ -33,12 +33,23 @@ jobs:
           git add -A -- public assets/branding assets/native
           git diff --cached --stat
           git diff --cached --numstat
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess
+          for p in [Path('public/icon-maskable-512.webp'), *sorted(Path('assets/native/android/res/mipmap-xxxhdpi').glob('*.webp'))]:
+              old = subprocess.check_output(['git','show','HEAD:'+str(p.with_suffix('.png'))])
+              new = p.stat().st_size
+              assert new < len(old), f'{p}: no size reduction'
+              print(f'{p}: {len(old)} -> {new} bytes')
+          PY
           ICON_CONVERTER=pillow make icons
           git diff --exit-code -- public assets/branding assets/native
       - run: npm ci
       - run: npm test
       - run: npm run build
       - run: make i18n-check
+      - run: npx playwright install --with-deps chromium webkit firefox
+      - run: npx playwright test e2e/app-brand.spec.ts
       - name: Commit verified assets to isolated branch
         run: |
           git config user.name 'github-actions[bot]'
