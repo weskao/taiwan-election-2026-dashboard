@@ -1,10 +1,25 @@
-# 選舉觀測站｜Election Watch
+<p align="center">
+  <img src="public/icon-512.webp" alt="選舉觀測站 / Election Watch App Icon" width="200" height="200" />
+</p>
 
-<img src="public/icon-192.webp" alt="選舉觀測站 / Election Watch App Icon" width="96" height="96">
+<h1 align="center">選舉觀測站｜Election Watch</h1>
 
-**[線上版](https://weskao.github.io/taiwan-election-2026-dashboard/)**
+<p align="center"><em><strong>非官方雙語選舉資料觀測平台 — 以互動式台灣地圖探索選舉結果、政黨席次與候選人資訊。</strong></em></p>
 
-選舉觀測站（Election Watch）是非官方雙語選舉資料觀測平台，以互動式台灣地圖呈現 2026 年地方選舉結果，涵蓋 22 縣市、221 個議員選區與 919 席議員席次。
+<p align="center">
+  <a href="https://weskao.github.io/taiwan-election-2026-dashboard/"><strong>線上版 · Live Demo</strong></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/platform-Web%20%2F%20PWA-lightgrey" alt="Web / PWA">
+  <img src="https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&amp;logoColor=white" alt="Vue 3">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&amp;logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/languages-繁體中文%20%2F%20English-64748b" alt="繁體中文 / English">
+</p>
+
+---
+
+選舉觀測站（Election Watch）以互動式台灣地圖呈現 2026 年地方選舉結果，涵蓋 22 縣市、221 個議員選區與 919 席議員席次。
 
 <p align="center">
   <a href="docs/videos/desktop-demo.mp4"><img src="docs/screenshots/desktop.jpeg" alt="桌面版總覽 — 查看桌面版操作影片" width="72%"></a>
