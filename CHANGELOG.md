@@ -1,3 +1,52 @@
+## [0.6.0] - 2026-11-29
+
+### 🚀 Features
+
+- **ui:** Animated county party elected-candidate disclosures and English interaction rules
+- **ui:** Connect rounded seat distribution bars to lightweight party disclosures
+
+### 🐛 Bug Fixes
+
+- Keep offscreen counters truthful until first viewport animation
+- **disclosure:** Retain departing party content and verify reduced motion
+- **ui:** Preserve exact segment proportions and pending-seat geometry
+- Preserve refreshed counts and align browser tests with viewport entry
+- Load disclosure fixture and decouple data expansion from animation frames
+- **e2e:** Enter mayor counters before asserting settled values
+
+### 📚 Documentation
+
+- Mandate first-viewport entrance motion for all data visualizations
+- Illustrate dashboard data processing architecture
+
+### ⚡ Performance
+
+- Validate each snapshot once during merge
+- Retain validated snapshot baseline in memory
+- Offload map projection to cancellable worker and document guardrails
+- Reuse number formatters and derived trend chart series
+- Background snapshot parsing and persistence, shared animation frames
+- Share viewport observers and index candidate search
+- Batch district expansion, defer bar animations and prefetch one route at idle
+- Finish shared chart visibility and batch candidate previews
+- Reuse trusted snapshots and flush pending cache safely
+- Cancel snapshot work and preserve cross-tab updates
+- Preserve immutable snapshot identity and consolidate performance rules
+
+### 🧪 Testing
+
+- Add production performance profiles and cross-device lifecycle coverage
+- Specify expandable official elected lists for county party rows
+- Link county seat bar hover and native tap with elected disclosures
+- Compare identical production profiles and cover remaining performance flows
+- Attribute long tasks and profile navigation resource lifetimes
+- Automate separate layout and retained-heap diagnostics
+
+### ⚙️ Miscellaneous Tasks
+
+- Ignore local .env file
+- Add Keychain-based .env example
+- **release:** Bump version to 0.6.0
 ## [0.5.0] - 2026-11-29
 
 ### 🚀 Features
