@@ -1,6 +1,6 @@
 import {test,expect,type Page} from '@playwright/test'
 import {readFileSync} from 'node:fs'
-import config from '../config/sources.json'
+import config from '../config/sources.json' with { type: 'json' }
 
 const published=JSON.parse(readFileSync(new URL('../public/data/cec.json',import.meta.url),'utf8'))
 const coverage='中選會選區已取得 '+Object.keys(published.council).length+'/221'
