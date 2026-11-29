@@ -1,3 +1,40 @@
+## [0.5.0] - 2026-11-29
+
+### 🚀 Features
+
+- **pwa:** Add apple-touch-icon and web manifest
+- **pwa:** Serve android icons as webp with maskable
+- **charts:** Interactive national seat columns with first-viewport motion and global animation contract
+
+### 🐛 Bug Fixes
+
+- **release:** Avoid SIGPIPE false negative when verifying the live version
+- **touch:** Prevent compatibility hover from consuming first map and chart taps
+- **data:** Hydrate published snapshot before rendering any route
+- **traffic:** Count only the published dashboard path
+- **e2e:** Add json import attribute to startup spec
+- **test:** Distinguish empty map detail from county preview
+- **test:** Read shared source registry without Playwright JSON import attributes
+- **test:** Preserve motion preference and distinguish empty map details
+
+### 💼 Other
+
+- **charts:** Preserve unique page header and isolate reload scroll test
+
+### 📚 Documentation
+
+- **test:** Establish universal cross-device interaction contract and native select tap coverage
+- Update website traffic metrics todo
+
+### 🧪 Testing
+
+- Reproduce iOS compatibility hover and first actual map tap before data arrives
+- Cover first native tap on party legend and candidate tiles
+- Require interactive seat columns and viewport-gated shared motion
+
+### ⚙️ Miscellaneous Tasks
+
+- **functions:** Add lockfile, update traffic TODO
 ## [0.4.1] - 2026-11-29
 
 ### 🚀 Features
