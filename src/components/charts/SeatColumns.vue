@@ -13,8 +13,8 @@ const props=defineProps<{values:number[];total:number;counties:string[];countySe
 const plot=ref<HTMLDivElement|null>(null),detail=ref<HTMLElement|null>(null)
 const entered=ref(false),selected=ref<number|null>(null),hover=ref<number|null>(null)
 const active=computed(()=>hover.value??selected.value)
-const max=computed(()=>Math.max(1,...props.values))
-const ticks=computed(()=>[0,.25,.5,.75,1].map(f=>fmt(Math.round(max.value*f))))
+const max=computed(()=>Math.max(4,Math.ceil(Math.max(...props.values)/4)*4))
+const ticks=computed(()=>[1,.75,.5,.25,0].map(f=>fmt(max.value*f)))
 const confirmed=computed(()=>props.values.slice(0,4).reduce((a,b)=>a+b,0))
 const activeSeats=computed(()=>active.value===null?confirmed.value:props.values[active.value]??0)
 const breakdown=computed(()=>{
@@ -44,21 +44,23 @@ async function select(i:number|null){
       </div>
       <span class="shrink-0 rounded-md border px-2 py-1 text-xs tabular-nums text-muted-foreground">{{ t('columns.total',{n:fmt(total)}) }}</span>
     </div>
-    <div ref="plot" data-testid="seat-columns-plot" :data-entered="entered" class="atlas-columns grid grid-cols-5 items-stretch gap-1 sm:gap-2" role="group" :aria-label="t('columns.title')">
-      <button v-for="(n,i) in values" :key="i" type="button" data-testid="seat-column" :aria-label="t('columns.aria',{party:partyName(i),n,pct:pct(n,total)})" :aria-pressed="selected===i" :data-active="active===i" :class="{'atlas-column-active':active===i}" class="atlas-column-control flex h-full min-w-0 flex-col items-center gap-1 rounded-lg border border-transparent px-1 py-2 text-center"
+    <div ref="plot" data-testid="seat-columns-plot" :data-entered="entered" class="atlas-columns grid items-stretch" role="group" :aria-label="t('columns.title')">
+      <div data-testid="column-scale" class="atlas-column-axis" aria-hidden="true">
+        <div class="relative row-start-3 min-h-0">
+          <span v-for="(tick,i) in ticks" :key="i" class="absolute right-1 -translate-y-1/2 tabular-nums" :style="{top:i*25+'%'}">{{ tick }}</span>
+        </div>
+      </div>
+      <button v-for="(n,i) in values" :key="i" type="button" data-testid="seat-column" :aria-label="t('columns.aria',{party:partyName(i),n,pct:pct(n,total)})" :aria-pressed="selected===i" :data-active="active===i" :class="{'atlas-column-active':active===i}" class="atlas-column-control min-w-0 rounded-lg border border-transparent px-0.5 py-2 text-center"
         @pointerenter="preview($event,i)" @pointerleave="preview($event,null)" @focus="focus($event,i)" @blur="hover=null" @click="select(i)" @keydown.esc.stop="select(null)">
         <b class="text-[clamp(1rem,2.6vw,1.5rem)] leading-tight tabular-nums"><CountUp :value="n" :ready="entered" /></b>
         <small class="text-[.7rem] tabular-nums text-muted-foreground"><CountUp v-if="total" :value="n/total*100" :decimals="1" suffix="%" :ready="entered" /><span v-else>—</span></small>
-        <div class="atlas-column-track relative flex min-h-0 w-full max-w-14 flex-1 items-end overflow-hidden rounded-md bg-track/35" aria-hidden="true">
+        <div class="atlas-column-track relative mx-auto flex h-full min-h-0 w-full max-w-14 items-end overflow-hidden rounded-md bg-track/35" aria-hidden="true">
           <span class="atlas-column-fill block w-full rounded-t-md" :style="{height:pct(n,max),background:PARTY_COLORS[i]}" />
         </div>
         <small class="atlas-column-label flex w-full items-start justify-center gap-0.5 text-[.7rem] leading-snug"><Check v-if="selected===i" class="size-3 shrink-0 text-primary" aria-hidden="true" /><span class="min-w-0 break-words">{{ partyShort(i) }}</span></small>
       </button>
     </div>
-    <div data-testid="column-scale" class="grid gap-1 text-[.7rem] text-muted-foreground">
-      <div class="flex justify-between gap-1 border-t pt-1 tabular-nums" aria-hidden="true"><span v-for="(tick,i) in ticks" :key="i">{{ tick }}</span></div>
-      <p class="text-right">{{ t('columns.scale') }}</p>
-    </div>
+    <p class="text-right text-xs text-muted-foreground">{{ t('columns.scale') }}</p>
     <section ref="detail" data-testid="seat-column-detail" class="atlas-scroll-target min-w-0 rounded-xl border bg-background/50 p-3 sm:p-4" :aria-label="t('columns.detail')">
       <div class="flex min-w-0 items-center justify-between gap-2">
         <div class="flex min-w-0 items-center gap-2">

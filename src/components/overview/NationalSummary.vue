@@ -58,7 +58,7 @@ const confirmedSeats=computed(()=>totals(store.data.rows,2).slice(0,4).reduce((a
       </div>
       <p class="text-xs leading-relaxed text-muted-foreground">{{ t('council.coverage',{received:store.councilReceived,total:store.districtCount,complete:store.councilComplete}) }}</p>
       <div v-if="display.seatChartView==='chart'" class="mx-auto w-full max-w-[280px]"><SeatDonut :values="seats" :labels="labels" :colors="PARTY_COLORS" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" /></div>
-      <PartyLegend prefix="overview-series" :show-share="false" :values="seats" :labels="labels" :total="seatTotal" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" />
+      <PartyLegend prefix="overview-series" :show-share="display.seatChartView==='legend'" :values="seats" :labels="labels" :total="seatTotal" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" />
     </Card>
   </div>
 </template>

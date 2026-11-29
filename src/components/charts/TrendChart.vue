@@ -26,6 +26,15 @@ function inspect(e:MouseEvent){
  for(let i=1;i<props.history.length;i++)if(Math.abs(x(props.history[i].t)-px)<Math.abs(x(props.history[nearest].t)-px))nearest=i
  selectIndex(nearest)
 }
+let draggingPointer:number|null=null
+function startInspect(e:PointerEvent){
+ if(!e.isPrimary||e.button!==0)return
+ draggingPointer=e.pointerId
+ ;(e.currentTarget as SVGSVGElement).setPointerCapture(e.pointerId)
+ inspect(e)
+}
+function moveInspect(e:PointerEvent){if(draggingPointer===e.pointerId)inspect(e)}
+function stopInspect(e:PointerEvent){if(draggingPointer===e.pointerId)draggingPointer=null}
 function x(t:number){const a=props.history,t0=a[0]?.t??0,dt=(a.at(-1)?.t??0)-t0||1;return 42+540*(t-t0)/dt}
 function y(n:number){return 205-175*n/(props.total||1)}
 // Inspection changes only the cursor; reuse the SVG series until the underlying data changes.
@@ -37,7 +46,7 @@ const lines=computed(()=>props.labels.map((_,i)=>props.history.map(p=>[x(p.t),y(
     <h2 class="font-semibold">{{ title }}</h2>
     <p class="text-sm text-muted-foreground">{{ description }}</p>
     <template v-if="history.length>=2&&point">
-      <svg v-data-reveal data-testid="trend" class="atlas-trend-chart w-full" viewBox="0 0 620 240" role="img" @click="inspect" :aria-label="t('trend.aria',{title})">
+      <svg v-data-reveal data-testid="trend" class="atlas-trend-chart w-full" viewBox="0 0 620 240" role="img" @pointerdown="startInspect" @pointermove="moveInspect" @pointerup="stopInspect" @pointercancel="stopInspect" @lostpointercapture="stopInspect" :aria-label="t('trend.aria',{title})">
         <g v-for="n in [0,25,50,75,100]" :key="n">
           <line x1="42" x2="582" :y1="205-175*n/100" :y2="205-175*n/100" stroke="var(--chart-grid)" stroke-dasharray="2 5"/>
           <text x="3" :y="209-175*n/100" fill="var(--muted-foreground)" font-size="10">{{ Math.round(total*n/100) }}</text>
