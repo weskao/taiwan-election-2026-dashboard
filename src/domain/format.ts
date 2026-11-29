@@ -7,6 +7,7 @@ export const hhmm=(ms:number)=>new Date(ms).toLocaleTimeString(currentLocale(),{
 // Whole minutes use minute units.
 export const intervalText=(n:number)=>n%3600===0?t('countdown.hours',{n:n/3600}):n%60===0?t('countdown.minutes',{n:n/60}):t('countdown.seconds',{n})
 export const timeOf=(t:number)=>new Date(t).toLocaleTimeString(currentLocale())
+export const dateTimeOf=(t:number)=>new Date(t).toLocaleString(currentLocale(),{timeZone:'Asia/Taipei',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})
 // Identical reasons collapse into one entry with a count; at most 4 entries are shown.
 export function summarize(errors:{county:string;reason:string}[]){
  const count=new Map<string,number>()

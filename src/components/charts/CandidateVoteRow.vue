@@ -13,11 +13,11 @@ withDefaults(defineProps<{name:string;party:number;votes:number;rate:number;seco
     <template v-if="name&&name!=='—'">
       <div class="flex items-start justify-between gap-3" :class="secondary?'text-xs':'text-sm'">
         <div class="grid min-w-0 gap-1">
-          <CandidateName :name="name" :result="secondary?undefined:result" :class="secondary?'font-medium':'font-semibold'" />
+          <CandidateName :name="name" :result="secondary?undefined:result" :class="secondary?'font-medium':compact?'font-semibold':'text-base font-semibold'" />
           <small class="flex min-w-0 items-center gap-1.5 text-muted-foreground"><i class="size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[party]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ partyName(party) }}</span></small>
         </div>
         <div class="shrink-0 text-right tabular-nums">
-          <b class="block leading-tight" :class="secondary?'font-medium':'font-semibold'"><span v-if="compact">{{ rate }}%</span><CountUp v-else :value="rate" suffix="%" /></b>
+          <b class="block leading-tight" :class="compact?(secondary?'font-medium':'font-semibold'):secondary?'text-base font-medium':'text-xl font-semibold'"><span v-if="compact">{{ rate }}%</span><CountUp v-else :value="rate" suffix="%" /></b>
           <small class="text-xs text-muted-foreground"><span v-if="compact">{{ fmt(votes) }}</span><CountUp v-else :value="votes" /> {{ t('unit.vote') }}</small>
         </div>
       </div>

@@ -7,7 +7,7 @@ import {pageWindow} from '@/domain/model'
 import {indexPeople,filterPeople,parsePageNumber,type PeopleStatus} from '@/domain/peopleSearch'
 import {useRoute} from 'vue-router'
 import {storeToRefs} from 'pinia'
-import {Download,SearchX} from '@lucide/vue'
+import {Download,SearchX,X} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
 import {Card} from '@/components/ui/card'
 import {Input} from '@/components/ui/input'
@@ -57,7 +57,10 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       <Button variant="outline" class="h-11" @click="csv"><Download aria-hidden="true" />{{ t('common.csv') }}</Button>
     </div>
     <div class="flex flex-wrap items-end gap-2">
-      <Input v-model="query" :aria-label="t('people.searchLabel')" :placeholder="t('people.searchPlaceholder')" class="h-11 min-w-0 flex-1 basis-56" />
+      <div class="relative min-w-0 flex-1 basis-56">
+        <Input v-model="query" :aria-label="t('people.searchLabel')" :placeholder="t('people.searchPlaceholder')" class="h-11 w-full pr-12" />
+        <button v-if="query" type="button" :aria-label="t('common.clearSearch')" class="absolute inset-y-0 right-0 grid size-11 place-items-center rounded-md text-muted-foreground hover:text-foreground" @click="query=''"><X class="size-4" aria-hidden="true" /></button>
+      </div>
       <AppSelect v-model="county" :label="t('col.county')" :options="countyOptions" />
       <AppSelect v-model="party" :label="t('col.party')" :options="partyOptions" />
       <AppSelect v-model="sort" :label="t('sort.label')" :options="sortOptions" />
@@ -78,10 +81,11 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       <Button variant="outline" class="h-11" @click="clear">{{ t('people.empty.clear') }}</Button>
     </div>
     <ul v-else-if="listView" data-testid="directory-list" class="grid min-w-0 divide-y">
-      <li v-for="(p,i) in visiblePeople.items" :key="p[0]+p[1]+p[2]+i" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-3 py-3">
+      <li v-for="(p,i) in visiblePeople.items" :key="p[0]+p[1]+p[2]+i" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-3">
+        <div v-if="sort==='region'&&(i===0||visiblePeople.items[i-1]?.[0]!==p[0]||visiblePeople.items[i-1]?.[1]!==p[1])" data-testid="directory-district-heading" class="col-span-2 mb-1 border-b pb-1 text-xs font-medium text-muted-foreground">{{ t('people.districtGroup',{county:p[0],district:p[1]}) }}</div>
         <div class="grid min-w-0 gap-1">
           <CandidateName :name="p[2]" :result="p[8]==='elected'||p[8]==='reserved'?p[8]:undefined" class="font-semibold" />
-          <span class="text-xs text-muted-foreground">{{ p[0] }} · {{ p[1] }}</span>
+          <span v-if="sort!=='region'" class="text-xs text-muted-foreground">{{ p[0] }} · {{ p[1] }}</span>
           <span class="break-words text-xs" :style="{color:PARTY_COLORS[p[3]]}">{{ p[7]??partyName(p[3]) }}</span>
           <span v-if="p[8]!=='elected'" class="text-xs text-muted-foreground">{{ p[6] }}</span>
         </div>
@@ -95,7 +99,7 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
           <TableRow v-for="(p,i) in visiblePeople.items" :key="p[0]+p[1]+p[2]+i">
             <TableCell>{{ p[0] }}</TableCell><TableCell>{{ p[1] }}</TableCell><TableCell class="font-semibold"><CandidateName :name="p[2]" :result="p[8]==='elected'||p[8]==='reserved'?p[8]:undefined" /></TableCell>
             <TableCell :style="{color:PARTY_COLORS[p[3]]}">{{ p[7]??partyName(p[3]) }}</TableCell>
-            <TableCell class="text-right tabular-nums">{{ fmt(p[4]) }}</TableCell><TableCell class="text-right tabular-nums">{{ p[5]===null?'—':p[5]+'%' }}</TableCell><TableCell>{{ p[6] }}</TableCell>
+            <TableCell class="text-right tabular-nums">{{ fmt(p[4]) }}</TableCell><TableCell class="text-right tabular-nums">{{ p[5]===null?'—':p[5]+'%' }}</TableCell><TableCell><span v-if="p[8]!=='elected'">{{ p[6] }}</span></TableCell>
           </TableRow>
         </TableBody>
       </Table>

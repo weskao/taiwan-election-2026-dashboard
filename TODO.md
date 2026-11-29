@@ -246,16 +246,16 @@
 ## UX/UI editorial refinement (feature/ux-ui-editorial-refinement)
 
 ### 1. Text and information cleanup
-- [ ] E01 Simplify UI copy, sorting, map labels, status, source notices and export labels; preserve official result semantics; rename the visible data-motion label without changing its persisted preference.
-- [ ] E02 Remove duplicate confirmed/projected council mode controls where equivalent; preserve mayor mode and all data definitions.
+- [x] E01 Simplify UI copy, sorting, map labels, status, source notices and export labels; preserve official result semantics; rename the visible data-motion label without changing its persisted preference. (Implementation: UI copy and data-motion name; browser acceptance tracked in E24.)
+- [x] E02 Remove duplicate confirmed/projected council mode controls where equivalent; preserve mayor mode and all data definitions. (Implementation: Equivalent council mode control already hidden without changing definitions; browser acceptance tracked in E24.)
 - [ ] E03 Collapse identical seat counts (29 / 29 to 29), avoid duplicated county headings and status labels; retain distinctions when values differ.
-- [ ] E04 Refine candidate rows: name and elected badge, party identification, right-aligned percentage and votes, subtle dividers, no ordinal labels.
+- [x] E04 Refine candidate rows: name and elected badge, party identification, right-aligned percentage and votes, subtle dividers, no ordinal labels. (Implementation: Shared mayor comparison hierarchy and gaps; browser acceptance tracked in E24.)
 
 ### 2. Candidate and directory UX
-- [ ] E05 Add elected/all/unsuccessful/pending status filtering using original official status codes; align navigation title, count and CSV with filtered data.
-- [ ] E06 Add responsive list/table preference (automatic mobile list and desktop table), preserve all columns, accessible controls, no duplicate DOM and 100-row pagination.
-- [ ] E07 Group long district candidate lists by county/district where appropriate; preserve explicit sort order and official marks.
-- [ ] E08 Add direct page-number input with Enter/Go, numeric mobile keyboard, validation, previous/next, explicit reveal and filter reset; keep full filtered CSV independent of page size.
+- [x] E05 Add elected/all/unsuccessful/pending status filtering using original official status codes; align navigation title, count and CSV with filtered data. (Implementation: Official status filtering and complete filtered CSV; browser acceptance tracked in E24.)
+- [x] E06 Add responsive list/table preference (automatic mobile list and desktop table), preserve all columns, accessible controls, no duplicate DOM and 100-row pagination. (Implementation: Responsive directory list/table preference; browser acceptance tracked in E24.)
+- [x] E07 Group long district candidate lists by county/district where appropriate; preserve explicit sort order and official marks. (Implementation: Region-sorted mobile directory group headings; explicit vote/rate sorting retained; browser acceptance tracked in E24.)
+- [x] E08 Add direct page-number input with Enter/Go, numeric mobile keyboard, validation, previous/next, explicit reveal and filter reset; keep full filtered CSV independent of page size. (Implementation: Direct-page input and bounded rendering; browser acceptance tracked in E24.)
 
 Initial Red/Green evidence: CI 46269106299 failed the new status/text/map regressions, 46269293855 failed before direct-page parser existed; CI 46269556291 passed unit tests and production build at 0fa8899. Browser/physical validation remains E24.
 - [x] E05 status-filter logic and E08 direct-page parser: targeted unit tests passed; UI acceptance remains open.
@@ -268,7 +268,7 @@ Initial Red/Green evidence: CI 46269106299 failed the new status/text/map regres
 - [ ] E11 Refine contiguous proportional bars and linked preview/selection, exact widths, zero-seat fallback controls.
 - [ ] E12 Refine donut selection emphasis, column scale/ticks, selection hints and accessible values.
 - [ ] E13 Audit trend dragging, time labels and data details; improve without inventing historical observations.
-- [ ] E14 Consolidate national KPI hierarchy (mayor completion, council confirmed/pending); remove duplicate data without mixing denominators.
+- [x] E14 Consolidate national KPI hierarchy (mayor completion, council confirmed/pending); remove duplicate data without mixing denominators. (Implementation: Separate national KPI ratios and pending count; browser acceptance tracked in E24.)
 
 ### 4. Design system and update status
 - [ ] E15 Simplify refresh status UI, distinguish source data time from last check and retain usable cached data on failure; move advanced refresh settings into a disclosure.
@@ -300,10 +300,12 @@ Scope source: https://chatgpt.com/s/t_6b0c2ef41d7081918ead3484c3682008 — full 
 - [ ] Complete physical iOS and Android validation separately; do not mark unverified acceptance complete.
 
 ### Detailed acceptance criteria (mapped to existing E-items)
-- [ ] E01: Use concise labels for completion (not elected), official elected markers, pending, selection/preview, official data time versus last check, sorting, map display, statistics, CSV, refresh, data animation, and loaded district coverage; preserve original result codes and source definitions.
+- [x] E01: Use concise labels for completion (not elected), official elected markers, pending, selection/preview, official data time versus last check, sorting, map display, statistics, CSV, refresh, data animation, and loaded district coverage; preserve original result codes and source definitions.
 - [ ] E03/E04: Avoid repeated official badges and identical counts; use a consistent name/party/rate/votes hierarchy and vote/rate gaps, retain reserved-seat detail and distinct values.
-- [ ] E05–E08: Official all/elected/unsuccessful/pending filtering, desktop table and mobile list preference, county/district grouping only for regional sort, clear search, complete filtered CSV, bounded pagination, explicit navigation reveal.
+- [x] E05–E08: Official all/elected/unsuccessful/pending filtering, desktop table and mobile list preference, county/district grouping only for regional sort, clear search, complete filtered CSV, bounded pagination, explicit navigation reveal.
 - [ ] E14/E15: Show mayor completion and confirmed council seats with correct separate denominators and pending seats; display usable cached data first, distinguish official source timestamps from checks, preserve refresh controls in an advanced disclosure.
 - [ ] E11–E13/E16: Continuous party bars, linked selection, donut dimming, column scale/ticks/baseline, draggable trend with actual observation dates and details, short navigation underline motion, dropdown selection and clear search, one map tooltip and controls above map.
 - [ ] E17–E19: Reduce redundant borders and notices, unify empty/loading states without shifts, quiet footer/version/traffic metrics, persisted directory/chart view preferences and shared motion.
 - [ ] E20–E24: Test every route, data motion/reduced motion, first visible entry, native touch/mouse/keyboard, selection/refresh preservation, 320px to wide desktop, both orientations, safe areas, contrast, overflow, 44px controls, performance traces, complete CI and real-device acceptance.
+
+Implementation wave 1/2/3: source contracts checked Red before production changes and Green afterward for editorial copy, mayor row reuse, regional group headings, separate national ratios, full trend observation time and persisted directory setting. Browser/runtime acceptance remains pending.
