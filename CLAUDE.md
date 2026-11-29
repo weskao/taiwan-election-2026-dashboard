@@ -18,7 +18,7 @@
 
 - Donuts, columns, trends and all data progress indicators share motion settings and reduced-motion support. On desktop, leaving an overview donut party clears the selection; touch retains a dismissible preview. Quantitative map coloring must match legends, units and real data.
 
-- Mayor previews and details show the top two candidates, with lower visual emphasis but complete information for the runner-up. Reuse candidate rows and motion settings; hover displays static real values.
+- Mayor previews and details show the top two candidates with lower visual emphasis but complete information for the secondary candidate. Do not display ordinal rank labels beside candidate names; communicate hierarchy through spacing, dividers, typography and the official elected badge. Keep CSV headers descriptive rather than ordinal. Reuse candidate rows and motion settings; hover displays static real values.
 
 - Read the site version only from package.json. Use a shared, quiet footer without adding fixed layout or hard-coded versions; allow wrapping on narrow viewports but never clip the version string.
 
@@ -87,3 +87,6 @@
 - Regression tests must exercise opening and closing, keyboard, real mobile tap, data motion on/off, reduced motion, repeated toggles and responsive overflow. Preserve all data and functionality across desktop and mobile.
 
 - Interactive seat bars and their legend/disclosure rows share one selection state. Real mouse hover previews values and highlights the matching row without expanding or scrolling; first click/tap toggles the same disclosure. Preserve exact proportions and provide full-size alternative row controls for tiny or zero segments. Prefer rounded proportional tracks, subtle separators and inline details over repeated boxed cards. Gate data reveal and visual transitions with the shared motion preference.
+
+- Responsive directory views must preserve a single set of at most 100 rendered candidates; tests must explicitly choose the table when checking horizontal scrolling and use a validated snapshot rather than depending on remote timing. Treat source-unavailable and filtered-empty states differently. Do not use numeric inputs that silently normalize invalid page spellings; retain raw text and a numeric keyboard.
+- Animate contiguous stacked charts as a single reveal, not independent segments that create temporary gaps. Keep party widths and colors exact, show true vertical column ticks, and preserve percentages in legend-only views. Use native pointer capture and a keyboard-operable range for trend inspection; vertical touch scrolling remains available.

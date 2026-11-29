@@ -24,6 +24,6 @@ defineProps<{candidate:CouncilCandidate;district?:number}>()
       </div>
     </div>
     <div v-data-reveal class="atlas-vote-track" aria-hidden="true"><span :style="{width:candidate.rate+'%',background:PARTY_COLORS[candidate.party]}"/></div>
-    <span class="flex items-center gap-1 text-xs" :class="isElected(candidate)?'font-medium text-primary':'text-muted-foreground'">{{ t('people.officialStatus.'+candidate.status) }}</span>
+    <span v-if="candidate.status!=='elected'" class="flex items-center gap-1 text-xs" :class="isElected(candidate)?'font-medium text-primary':'text-muted-foreground'">{{ t('people.officialStatus.'+candidate.status) }}</span>
   </div>
 </template>

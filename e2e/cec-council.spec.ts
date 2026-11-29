@@ -1,8 +1,9 @@
 import {councilDistricts,cecCodes} from './fixtures/sources'
 import {parseCecCouncil} from '../src/services/cecMayor'
 import {test,expect} from '@playwright/test'
-test('official council directory expands district details, distinguishes markers and retains results on failure',async({page})=>{
- await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+test('official council directory expands district details, distinguishes markers and retains results on failure',async({page,hasTouch})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.addInitScript(()=>{localStorage.setItem('election-refresh-seconds','0');localStorage.setItem('election-data-motion','true')})
  let fail=false
  await page.route('**/data/cec.json',r=>{
   if(fail)return r.fulfill({status:503,body:'unavailable'})
@@ -14,19 +15,24 @@ test('official council directory expands district details, distinguishes markers
   }))
   return r.fulfill({json:{schemaVersion:1,collectedAt,mayors:{},council,failedKeys:[],history:[]}})
  })
+ await page.addInitScript(()=>localStorage.setItem('election-directory-view','table'))
  await page.goto('/#/people?county=臺中市')
  await page.getByRole('button',{name:'載入中選會資料',exact:true}).click()
  const district=page.getByTestId('official-district-3-2')
  await expect(district).toBeVisible()
- await expect(district.locator('summary')).toHaveAttribute('aria-label',/第2選舉區/)
- await expect(district).not.toHaveAttribute('open','')
+ const trigger=district.getByRole('button',{name:'第2選舉區',exact:true})
+ await expect(trigger).toHaveAttribute('aria-expanded','false')
+ const panel=district.locator('[data-district-panel]')
+ await expect(panel).toHaveAttribute('inert','')
+ await expect(district.getByTestId('council-candidate-row')).toHaveCount(0)
  await page.getByRole('button',{name:'全部展開',exact:true}).click()
- await expect(district).toHaveAttribute('open','')
+ await expect(trigger).toHaveAttribute('aria-expanded','true')
+ await expect(panel.locator('.atlas-party-panel')).toHaveCSS('transition-duration','0.26s, 0.2s')
  await expect(district).toContainText('測試候選人2')
  await district.getByTestId('council-candidate-row').filter({hasText:'測試候選人2'}).scrollIntoViewIfNeeded()
  await expect(district).toContainText('1,200')
  await expect(district).toContainText('60%')
- await expect(district).toContainText('中選會註記當選')
+ await expect(district).toContainText('當選')
  await expect(district.getByTestId('council-candidate-row').filter({hasText:'測試候選人2'}).getByTestId('elected-badge')).toHaveText('當選')
  await expect(district.getByTestId('council-candidate-row').filter({hasText:'待確認候選人2'}).getByTestId('elected-badge')).toHaveCount(0)
  const electedRow=page.getByRole('row').filter({hasText:'測試候選人2'})
@@ -35,11 +41,13 @@ test('official council directory expands district details, distinguishes markers
  await expect(page.getByRole('region',{name:'議員名錄，可水平捲動'}).getByText('測試候選人2',{exact:true})).toBeVisible()
  await expect(district).toContainText('待確認')
  await page.getByRole('button',{name:'全部收合',exact:true}).click()
- await expect(district).not.toHaveAttribute('open','')
+ await expect(trigger).toHaveAttribute('aria-expanded','false')
+ await expect(panel).toHaveAttribute('inert','')
+ await expect(district.getByTestId('council-candidate-row')).toHaveCount(0)
  fail=true
  await page.getByRole('button',{name:'重新載入中選會資料',exact:true}).click()
  await expect(page.getByTestId('official-results-status')).toContainText('保留')
- await district.locator('summary').click()
+ if(hasTouch)await trigger.tap();else await trigger.press('Enter')
  await expect(district).toContainText('測試候選人2')
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
 })

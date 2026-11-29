@@ -11,17 +11,18 @@ withDefaults(defineProps<{name:string;party:number;votes:number;rate:number;seco
 <template>
   <div :data-testid="secondary?'mayor-runner-up':'mayor-leader'" class="grid min-w-0 gap-1.5" :class="secondary?'atlas-candidate-secondary':'atlas-candidate-primary'">
     <template v-if="name&&name!=='—'">
-      <div class="flex items-baseline justify-between gap-2" :class="secondary?'text-xs':'text-sm'">
-        <div class="min-w-0 break-words">
-          <span v-if="secondary" class="mr-1 text-xs text-muted-foreground">{{ t('col.second') }}</span>
-          <CandidateName :name="name" :result="secondary?undefined:result" :class="secondary?'font-medium':'font-semibold'" />
-          <small class="ml-1 text-muted-foreground">{{ partyName(party) }}</small>
+      <div class="flex items-start justify-between gap-3" :class="secondary?'text-xs':'text-sm'">
+        <div class="grid min-w-0 gap-1">
+          <CandidateName :name="name" :result="secondary?undefined:result" :class="secondary?'font-medium':compact?'font-semibold':'text-base font-semibold'" />
+          <small class="flex min-w-0 items-center gap-1.5 text-muted-foreground"><i class="size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[party]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ partyName(party) }}</span></small>
         </div>
-        <b class="shrink-0 tabular-nums" :class="secondary?'font-medium':'font-semibold'"><span v-if="compact">{{ rate }}%</span><CountUp v-else :value="rate" suffix="%" /></b>
+        <div class="shrink-0 text-right tabular-nums">
+          <b class="block leading-tight" :class="compact?(secondary?'font-medium':'font-semibold'):secondary?'text-base font-medium':'text-xl font-semibold'"><span v-if="compact">{{ rate }}%</span><CountUp v-else :value="rate" suffix="%" /></b>
+          <small class="text-xs text-muted-foreground"><span v-if="compact">{{ fmt(votes) }}</span><CountUp v-else :value="votes" /> {{ t('unit.vote') }}</small>
+        </div>
       </div>
       <div v-if="!compact" v-data-reveal class="atlas-vote-track" aria-hidden="true"><span :style="{width:Math.max(0,Math.min(100,rate))+'%',background:PARTY_COLORS[party]}"/></div>
-      <small class="text-xs text-muted-foreground"><span v-if="compact">{{ fmt(votes) }}</span><CountUp v-else :value="votes" /> {{ t('unit.vote') }}</small>
     </template>
-    <small v-else class="text-xs text-muted-foreground">{{ t('mayor.noRunnerUp') }}</small>
+    <small v-else class="text-xs text-muted-foreground">{{ t('mayor.noCandidateData') }}</small>
   </div>
 </template>

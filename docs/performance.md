@@ -112,3 +112,10 @@ PROFILE_CYCLES=30 PROFILE_HEAP_GC=1 npx playwright test e2e/performance-profile.
 ```
 
 The 30-cycle profile checks the highest Sources DOM checkpoint count (not just the last). Retained heap samples are descriptive, not a hard threshold. The final traces and long-session results are not yet available.
+
+### Editorial UI comparison (5eecacf)
+
+CI [46274914904](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46274914904) passed the comparison, CPU/layout capture and long-session steps. Three samples per browser, same fixture and runner. Cold directory medians (baseline → candidate): desktop 562 → 587 ms; Android 577 → 537 ms; iPhone WebKit 855 → 870 ms. Long Task totals: desktop 626 → 668 ms; Android 535 → 468 ms; unsupported on WebKit. Mobile directory DOM 1351 → 1263, desktop 1426 → 1458. Sources DOM 211 → 202. Each of the three 150-transition sessions fetched one snapshot and one map, and Sources DOM stayed at 202 for all 30 checkpoints. Controlled GC retained heap: desktop 7,555,772 → 9,454,276 bytes, Android 7,447,116 → 9,586,236 bytes; WebKit unsupported. No universal speedup or leak-free claim. [Raw profiles and traces](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46274914904/artifacts/15315353176). Final revision and explicit layout-shift metrics remain to be verified.
+
+### Checkpoint race correction (CI 46276020565)
+The 30-cycle WebKit run failed at Sources cycle 27 (1,643 nodes versus 203 at every other checkpoint), while desktop and Android passed. The old readiness condition checked a persistent global monitor instead of the Sources article. The corrected spec awaits route-specific content and asserts that old map/directory nodes are absent; the maximum-DOM assertion is unchanged. It also records the sum of unexpected layout shifts across the scripted session (not standardized CLS; null if unsupported). A rerun is necessary before attributing the outlier solely to timing or claiming the fix is verified.

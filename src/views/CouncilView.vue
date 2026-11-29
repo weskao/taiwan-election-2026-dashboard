@@ -31,6 +31,7 @@ const modeOptions=computed(()=>[[2,t('council.mode.confirmed')],[3,t('council.mo
 const names=computed(()=>partyNames())
 const metricOptions=computed(()=>[['all',t('council.metric.leader')],...names.value.slice(0,4).map((n,i)=>[String(i),t('filter.share',{party:n})] as const)] as const)
 const rows=computed(()=>data.value.rows)
+const distinctModes=computed(()=>rows.value.some(r=>r[2].some((n,i)=>n!==r[3][i])))
 const seats=computed(()=>rows.value.map(r=>seatCounts(r,mode.value)))
 const all=computed(()=>totals(rows.value,mode.value))
 const total=computed(()=>sum(rows.value.map(r=>r[1])))
@@ -54,7 +55,7 @@ const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'
           <p role="note" class="flex items-start gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-sm"><Info class="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" /><span>{{ t('council.coverage',{received:store.councilReceived,total:store.districtCount,complete:store.councilComplete}) }}<span v-if="store.councilFailures"> · {{ t('council.failed',{n:store.councilFailures}) }}</span></span></p>
         </template>
         <template #controls>
-          <AppSelect v-model="mode" :caption="t('control.basis')" :label="t('control.mode')" :options="modeOptions" />
+          <AppSelect v-if="distinctModes" v-model="mode" :caption="t('control.basis')" :label="t('control.mode')" :options="modeOptions" />
           <AppSelect v-model="metric" :caption="t('control.mapView')" :label="t('control.mapColor')" :options="metricOptions" />
         </template>
         <template #legend>
@@ -73,7 +74,7 @@ const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'
         </template>
       </MapPanel>
       <aside class="grid content-start gap-4">
-        <NationalPanel :title="t('council.national')" :values="all" :labels="names" :total="total" :confirmed="confirmed" :mode-label="t(mode===2?'council.modeLabel.confirmed':'council.modeLabel.projected')" :confirmed-label="t('council.confirmedLabel')" />
+        <NationalPanel :title="t('council.national')" :values="all" :labels="names" :total="total" :confirmed="confirmed" :mode-label="t(!distinctModes?'council.modeLabel.official':mode===2?'council.modeLabel.confirmed':'council.modeLabel.projected')" :confirmed-label="t('council.confirmedLabel')" />
         <CountyCouncilCard v-model="selected" :row="rows[selected]" :seats="seats[selected]" :counties="counties" @people="router.push({path:'/people',query:{county:rows[selected][0]}})" />
       </aside>
     </div>

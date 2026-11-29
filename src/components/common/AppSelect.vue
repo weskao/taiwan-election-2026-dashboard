@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T extends string | number">
 import {computed,ref,watch} from 'vue'
-import {Check,ChevronDown,Search} from '@lucide/vue'
+import {Check,ChevronDown,Search,X} from '@lucide/vue'
 import {ComboboxRoot,ComboboxAnchor,ComboboxTrigger,ComboboxPortal,ComboboxContent,ComboboxInput,ComboboxViewport,ComboboxItem,ComboboxItemIndicator,ComboboxEmpty} from 'reka-ui'
 import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from '@/components/ui/select'
 import {t} from '@/i18n'
@@ -36,6 +36,7 @@ function choose(value:unknown){
             <Search class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <!-- Empty display value: Reka otherwise writes the selected value into the search box and filters the list by it. -->
             <ComboboxInput v-model="query" :display-value="()=>''" :aria-label="t('common.searchOptions')" :placeholder="t('common.searchOptions')" class="h-11 min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm" />
+            <button v-if="query" type="button" :aria-label="t('common.clearSearch')" class="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:text-foreground" @pointerdown.prevent @click="query='';($event.currentTarget as HTMLElement).parentElement?.querySelector('input')?.focus()"><X class="size-4" aria-hidden="true" /></button>
           </div>
           <ComboboxViewport class="min-h-0 overflow-y-auto overscroll-contain p-1">
             <ComboboxEmpty class="px-3 py-4 text-sm text-muted-foreground">{{ t('common.noOptions') }}</ComboboxEmpty>

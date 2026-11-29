@@ -1,0 +1,179 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {indexPeople,filterPeople} from '../src/domain/peopleSearch.ts'
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
+const people=[['A','1','Winner',0,100,50,'',undefined,'elected'],['A','1','Reserved',1,90,45,'',undefined,'reserved'],['A','1','Lost',0,3,1,'',undefined,'notElected'],['B','2','Tie',0,5,2,'',undefined,'tie'],['B','2','Pending',0,null,null,'',undefined,'pending'],['B','2','Unknown',0,null,null,'當選'],['B','2','Displaced',1,2,1,'',undefined,'displaced'],['B','2','Below',1,1,1,'',undefined,'belowMinimum']]
+test('directory filters official status, never translated labels or inferred winners',()=>{
+ const indexed=indexPeople(people,'region','zh-TW')
+ const names=(status,county='all',party='all',query='')=>filterPeople(indexed,query,county,party,status).map(p=>p[2])
+ assert.deepEqual(names('elected'),['Winner','Reserved'])
+ assert.deepEqual(names('unsuccessful'),['Lost','Displaced','Below'])
+ assert.deepEqual(names('pending'),['Tie','Pending','Unknown'])
+ assert.deepEqual(names('elected','A','0','Win'),['Winner'])
+ assert.equal(names('all').length,8)
+})
+test('editorial labels are readable and navigation reflects all candidates',()=>{
+ const j=JSON.parse(read('src/i18n/zh-TW.json'))
+ assert.equal(j.nav.people,'議員名錄')
+ assert.equal(j.common.csv,'匯出 CSV')
+ assert.equal(j.sort.region,'依縣市')
+ assert.equal(j.settings.dataMotion,'數據動畫')
+ assert.equal(j.error.geo.empty,'{county} 缺少行政區界線')
+})
+test('map has one accessible tooltip implementation and a single color control',()=>{
+ assert.doesNotMatch(read('src/components/map/TaiwanMap.vue'),/<title>\{\{ describe\(p\.i\) \}\}<\/title>/)
+ const overview=read('src/views/OverviewView.vue')
+ assert.equal((overview.match(/v-model="colorBy"/g)||[]).length,1)
+})
+
+import {parsePageNumber} from '../src/domain/peopleSearch.ts'
+test('direct page input rejects invalid numbers and accepts any existing page',()=>{
+ for(const value of ['', '0','-1','16','2.5','1e1','abc','Infinity'])assert.equal(parsePageNumber(value,15),null)
+ assert.equal(parsePageNumber(' 8 ',15),8)
+ assert.equal(parsePageNumber('15',15),15)
+ assert.equal(parsePageNumber('1',1),1)
+})
+
+test('identical council and mayor counts are not repeated in visible summaries',()=>{
+ assert.match(read('src/components/council/CountyPartySeats.vue'),/v-if="confirmed&&confirmed\[i\]!==n"/)
+ assert.match(read('src/components/overview/NationalSummary.vue'),/v-if="confirmed\[i\]!==leading\[i\]"/)
+})
+test('candidate comparisons keep vote data in the same right-aligned group',()=>{
+ const row=read('src/components/charts/CandidateVoteRow.vue')
+ assert.match(row,/class="shrink-0 text-right tabular-nums"/)
+ assert.match(row,/background:PARTY_COLORS\[party\]/)
+ assert.match(row,/t\('unit.vote'\)/)
+})
+test('equivalent council seat modes do not require a redundant selector',()=>{
+ assert.match(read('src/views/CouncilView.vue'),/v-if="distinctModes" v-model="mode"/)
+})
+
+test('page input preserves raw text for strict validation and requests a numeric mobile keyboard',()=>{
+ assert.match(read('src/views/PeopleView.vue'),/<Input\b[^>]*\btype="text"[^>]*\binputmode="numeric"[^>]*t\('people\.pageInput'\)/)
+ assert.equal(parsePageNumber('1e1',15),null)
+ assert.equal(parsePageNumber('2.0',15),null)
+ assert.equal(parsePageNumber('10',15),10)
+})
+
+test('editorial labels distinguish source time, last check and loaded districts',()=>{
+ const j=JSON.parse(read('src/i18n/zh-TW.json'))
+ assert.equal(j.party.name.pending,'待確認')
+ assert.equal(j.map.selected,'選取中')
+ assert.equal(j.popover.lastSuccess,'資料更新時間')
+ assert.equal(j.monitor.lastAttempt,'上次檢查')
+ assert.equal(j.people.officialReady,'已載入 {n} / {total} 選區')
+ assert.equal(j.mayor.status.done,'開票完成')
+ assert.equal(j.result.description.complete,'開票完成且得票最高，尚無官方當選註記')
+})
+test('county mayor detail shares the candidate comparison hierarchy and both gaps',()=>{
+ const s=read('src/components/mayor/CountyMayorCard.vue')
+ assert.match(s,/<CandidateVoteRow[^>]*:result="mayorCandidateResult\(race\)"/)
+ assert.match(s,/t\('section.rateGap'\)/)
+})
+test('directory regional headings preserve a single row per candidate',()=>{
+ const s=read('src/views/PeopleView.vue')
+ assert.match(s,/data-testid="directory-district-heading"/)
+ assert.match(s,/sort==='region'/)
+ assert.match(s,/t\('common.clearSearch'\)/)
+})
+test('overview presents both national progress ratios from the source counts',()=>{
+ const s=read('src/components/overview/NationalSummary.vue')
+ assert.match(s,/data-testid="overview-mayor-progress"/)
+ assert.match(s,/data-testid="overview-council-progress"/)
+ assert.match(s,/t\('national.pending'/)
+})
+test('trend uses the full official observation date in the selected time label',()=>{
+ const s=read('src/components/charts/TrendChart.vue')
+ assert.match(s,/dateTimeOf\(point.t\)/)
+})
+test('display settings exposes the persisted directory preference',()=>{
+ const s=read('src/components/layout/DisplaySettings.vue')
+ assert.match(s,/v-model="settings.directoryView"/)
+})
+
+test('monitor keeps advanced refresh controls behind a motion-aware disclosure',()=>{
+ const s=read('src/components/layout/MonitorBar.vue')
+ assert.match(s,/data-testid="monitor-advanced-toggle"/)
+ assert.match(s,/v-if="advanced"/)
+ assert.match(s,/display.effectiveMotion/)
+ assert.match(s,/store.councilLast/)
+})
+test('seat column scale and persisted summary chart preference are explicit',()=>{
+ assert.match(read('src/components/charts/SeatColumns.vue'),/data-testid="column-scale"/)
+ assert.match(read('src/stores/display.ts'),/election-seat-chart-view/)
+ assert.match(read('src/components/layout/DisplaySettings.vue'),/v-model="settings.seatChartView"/)
+ assert.match(read('src/components/charts/NationalPanel.vue'),/v-if="display.seatChartView==='chart'"/)
+ assert.match(read('src/components/overview/NationalSummary.vue'),/v-if="display.seatChartView==='chart'"/)
+})
+test('shared skeleton animation is finite and follows the common motion gate',()=>{
+ assert.doesNotMatch(read('src/components/ui/skeleton/Skeleton.vue'),/animate-pulse/)
+ assert.match(read('src/styles/main.css'),/html\[data-data-motion="on"\][^\n]*atlas-shared-skeleton/)
+})
+
+test('continuous stacked bars reveal as a single visual rather than separate gaps',()=>{
+ const county=read('src/components/council/CountyPartySeats.vue')
+ const ranks=read('src/components/council/CountyRanks.vue')
+ const css=read('src/styles/main.css')
+ assert.match(county,/atlas-county-seat-bar atlas-stacked-reveal/)
+ assert.match(ranks,/atlas-stacked-reveal/)
+ assert.match(css,/\.atlas-stacked-reveal\[data-reveal="entered"\]/)
+ assert.doesNotMatch(county,/atlas-county-seat-fill atlas-bar-fill/)
+})
+test('directory distinguishes unavailable source data from an empty filtered result',()=>{
+ const s=read('src/views/PeopleView.vue')
+ assert.match(s,/data-testid="directory-empty"/)
+ assert.match(s,/store\.refresh/)
+ assert.match(s,/data\.people\.length/)
+ assert.match(s,/aria-describedby="directory-page-hint"/)
+})
+test('explicit scrolling follows the shared effective motion switch',()=>{
+ assert.match(read('src/lib/reveal.ts'),/document\.documentElement\.dataset\.dataMotion/)
+})
+test('footer groups traffic metrics and attribution without a separate raised panel',()=>{
+ assert.match(read('src/App.vue'),/<footer[\s\S]*<TrafficMetrics[\s\S]*<\/footer>/)
+})
+
+test('column axis is vertical and legend-only mode retains shares',()=>{
+ assert.match(read('src/components/charts/SeatColumns.vue'),/data-testid="column-scale" class="atlas-column-axis/)
+ assert.match(read('src/components/overview/NationalSummary.vue'),/:show-share="display.seatChartView==='legend'"/)
+})
+test('trend supports pointer capture while keeping native range input',()=>{
+ const s=read('src/components/charts/TrendChart.vue')
+ assert.match(s,/setPointerCapture/)
+ assert.match(s,/@pointermove="moveInspect"/)
+ assert.match(s,/@pointercancel="stopInspect"/)
+ assert.match(s,/type="range"/)
+})
+test('warm theme text and party palette have readable contrast without changing data colors',()=>{
+ const css=read('src/styles/main.css')
+ const color=name=>css.match(new RegExp('--'+name+':\\s*(#[a-f0-9]{6})','i'))[1]
+ const lum=hex=>hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)
+ const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05)
+ for(const fg of ['foreground','muted-foreground','primary','destructive'])for(const bg of ['background','card','popover'])assert.ok(ratio(color(fg),color(bg))>=4.5,fg+' on '+bg)
+ assert.ok(ratio(color('primary-foreground'),color('primary'))>=4.5)
+ const parties=read('src/domain/parties.ts').match(/PARTY_COLORS=\[([^\]]+)\]/)[1].match(/#[a-f0-9]{6}/gi)
+ assert.equal(parties.length,5)
+ for(const party of parties)assert.ok(ratio(party,color('card'))>=4.5,party+' on card')
+})
+
+test('official district and preview expansion share the motion-gated disclosure and accessible controls',()=>{
+ const s=read('src/components/council/OfficialCouncilResults.vue')
+ assert.match(s,/aria-expanded="expanded.has\(d.key\)"/)
+ assert.match(s,/aria-controls/)
+ assert.match(s,/<Transition name="atlas-party-fold" :css="display.effectiveMotion">/)
+ assert.match(s,/:inert="!expanded.has\(d.key\)"/)
+ const preview=read('src/components/council/CouncilCandidatePreview.vue')
+ assert.match(preview,/<Transition name="atlas-party-fold" :css="display.effectiveMotion">/)
+ assert.match(preview,/aria-controls/)
+ const css=read('src/styles/main.css')
+ assert.match(css,/html\[data-data-motion="off"\][^\n]*\[data-slot="popover-content"\]/)
+})
+
+test('compact chart, search and disclosure preserve usable targets and focus',()=>{
+ assert.match(read('src/components/charts/SeatColumns.vue'),/atlas-seat-columns/)
+ assert.match(read('src/styles/main.css'),/\.atlas-columns[^{]*\{[^}]*repeat\(5,minmax\(44px,1fr\)\)/)
+ assert.match(read('src/views/PeopleView.vue'),/function clearSearch/)
+ assert.match(read('src/components/layout/MonitorBar.vue'),/:inert="!advanced"/)
+ assert.match(read('src/components/layout/MonitorBar.vue'),/aria-controls="monitor-advanced-region"/)
+})

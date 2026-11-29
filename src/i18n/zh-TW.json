@@ -1,6 +1,6 @@
 {
   "app": {
-    "footer": "Election Atlas 2026 · 非官方分析工具 · 以中選會公告為準",
+    "footer": "Election Atlas 2026 · 非官方 · 以中選會公告為準",
     "year": "2026",
     "version": "v{version}",
     "versionLabel": "網站版本 {version}"
@@ -10,25 +10,26 @@
     "overview": "總覽",
     "council": "議員席次",
     "mayor": "縣市長",
-    "people": "當選人名錄",
+    "people": "議員名錄",
     "sources": "資料來源"
   },
   "header": {
     "home": "Election Atlas 首頁",
     "tagline": "2026 · 台灣地方選舉",
-    "refreshNow": "立即重新抓取",
+    "refreshNow": "更新資料",
     "nextRefresh": "下次更新：{countdown}",
     "brand": "ELECTION ATLAS"
   },
   "common": {
     "all": "全部",
     "close": "關閉",
-    "csv": "CSV",
+    "csv": "匯出 CSV",
     "searchOptions": "搜尋選項",
     "noOptions": "沒有符合的選項",
     "tableScrollHint": "左右滑動，查看更多欄位",
     "tableScrollLeft": "向左瀏覽欄位",
-    "tableScrollRight": "向右瀏覽欄位"
+    "tableScrollRight": "向右瀏覽欄位",
+    "clearSearch": "清除搜尋"
   },
   "tab": {
     "overview": "總覽",
@@ -64,16 +65,16 @@
     "status": "狀態",
     "seats": "總席次",
     "seatsShort": "總席",
-    "first": "第一名",
-    "second": "第二名",
     "margin": "票差",
-    "complete": "開票完成"
+    "complete": "開票完成",
+    "highestVotesCandidate": "最高票候選人",
+    "otherCandidate": "其他候選人"
   },
   "sort": {
     "label": "排序",
-    "region": "縣市排序",
-    "vote": "票數排序",
-    "rate": "得票率排序",
+    "region": "依縣市",
+    "vote": "依票數",
+    "rate": "依得票率",
     "margin": "票差最小",
     "rateTop": "得票率最高"
   },
@@ -83,10 +84,10 @@
     "share": "{party}佔比"
   },
   "control": {
-    "basis": "統計口徑",
+    "basis": "統計方式",
     "mode": "統計模式",
-    "mapView": "地圖視角",
-    "mapColor": "地圖顯色"
+    "mapView": "地圖顯示方式",
+    "mapColor": "地圖顯示方式"
   },
   "party": {
     "name": {
@@ -94,7 +95,7 @@
       "kmt": "中國國民黨",
       "tpp": "台灣民眾黨",
       "other": "其他及無黨籍",
-      "pending": "尚待確認"
+      "pending": "待確認"
     },
     "short": {
       "dpp": "民進黨",
@@ -119,7 +120,7 @@
       "snapshot": "縣市長內建快照尚未獨立核對；議員等待取得中選會資料。正式結果以公告為準。",
       "cached": "已載入最近有效的中選會資料快照；正式結果以中選會公告為準。",
       "ok": "已讀取中選會每日資料快照；正式結果以中選會公告為準。",
-      "failed": "{detail}。保留先前有效資料。",
+      "failed": "{detail}。目前仍顯示最近有效資料。",
       "live": "已讀取選舉日即時資料快照；各選區分批更新，正式結果以公告為準。"
     },
     "partial": "{n} 個來源於最近一次抓取失敗"
@@ -135,7 +136,7 @@
     "schedule": "每 {interval}自動更新",
     "paused": "已暫停自動更新",
     "defaultHint": "預設每 1 小時檢查",
-    "lastSuccess": "最後成功更新",
+    "lastSuccess": "資料更新時間",
     "next": "下次更新",
     "mayor": "縣市長（中選會）",
     "mayorOk": "{ok}/{total} 縣市成功",
@@ -154,8 +155,14 @@
     "apply": "套用",
     "pause": "暫停",
     "refreshNow": "立即更新",
-    "lastAttempt": "最近嘗試",
-    "liveDefault": "選舉日預設每分鐘檢查即時快照；議員選區輪巡更新"
+    "lastAttempt": "上次檢查",
+    "liveDefault": "選舉日預設每分鐘檢查即時快照；議員選區輪巡更新",
+    "title": "資料更新",
+    "advanced": "進階更新設定",
+    "mayorDataTime": "縣市長資料更新時間",
+    "councilDataTime": "議員資料更新時間",
+    "cachedFailure": "更新未成功，目前仍可瀏覽最近有效資料。",
+    "bundledFailure": "更新未成功，目前顯示內建資料；正式結果以中選會公告為準。"
   },
   "error": {
     "http403": "資料來源拒絕自動抓取（HTTP 403）",
@@ -167,7 +174,7 @@
       "badGeometry": "行政區幾何格式錯誤",
       "duplicate": "縣市界線重複",
       "partial": "圖資僅辨識 {n} / 22 縣市",
-      "empty": "{county} geometry empty"
+      "empty": "{county} 缺少行政區界線"
     },
     "cec": {
       "cells": "候選人欄位數不符",
@@ -198,8 +205,8 @@
     "aria": "台灣行政區地圖",
     "legend": "地圖圖例",
     "partyFilter": "地圖政黨篩選",
-    "preview": "預覽縣市",
-    "selected": "目前選取",
+    "preview": "預覽",
+    "selected": "選取中",
     "insetKinmen": "金門 · 插圖",
     "insetMatsu": "連江 · 插圖",
     "cardLabel": "{county} 縣市資訊",
@@ -237,7 +244,7 @@
   },
   "overview": {
     "subtitle": "總覽 · 縣市長與議員 · 22 縣市 · 開票資料",
-    "colorBy": "地圖著色",
+    "colorBy": "地圖顯示方式",
     "color": {
       "mayor": "縣市長領先政黨",
       "council": "議會最大黨",
@@ -267,7 +274,9 @@
     "metricPoints": " 百分點",
     "metricComplete": "開票完成",
     "metricIncomplete": "開票未完成",
-    "metricBasis": "議員依官方當選註記；縣市長依現有開票資料。暖灰為缺少資料。"
+    "metricBasis": "議員依官方當選註記；縣市長依現有開票資料。暖灰為缺少資料。",
+    "mayorProgress": "縣市長開票完成",
+    "councilProgress": "議員已確認席次"
   },
   "county": {
     "details": "縣市詳情",
@@ -280,7 +289,7 @@
   "national": {
     "total": "應選總數",
     "progress": "確認進度",
-    "pending": "尚待確認 {n} 席",
+    "pending": "待確認 {n} 席",
     "breakdown": "政黨席次明細",
     "hint": "點選圓環或明細可查看個別分類；非正式結果。"
   },
@@ -293,9 +302,9 @@
   "columns": {
     "title": "全國席次柱狀圖",
     "aria": "{party} {n}席 {pct}",
-    "hint": "移入預覽，點選固定分類；手機直接點選。",
+    "hint": "移入預覽，點選查看明細。",
     "total": "共 {n} 席",
-    "scale": "柱高以最大分類席次為基準",
+    "scale": "縱軸單位：席；由 0 起，刻度以最大分類席次向上取整。",
     "detail": "席次詳細資訊",
     "summary": "全國席次概況",
     "summaryTag": "全國",
@@ -326,14 +335,15 @@
     "national": "全國議員席次",
     "freshness": "中選會議員資料 · {time}",
     "mode": {
-      "confirmed": "僅來源標記當選",
+      "confirmed": "已確認當選",
       "projected": "含官方註記（未推算領先）"
     },
     "modeLabel": {
-      "confirmed": "已標記當選",
-      "projected": "官方註記（未推算）"
+      "confirmed": "已確認當選",
+      "projected": "官方註記（未推算）",
+      "official": "官方當選註記"
     },
-    "confirmedLabel": "來源標記當選",
+    "confirmedLabel": "已確認當選",
     "metric": {
       "leader": "最大席次分類"
     },
@@ -353,21 +363,21 @@
   },
   "mayor": {
     "national": "全國縣市長",
-    "freshness": "最近成功抓取：{time}",
+    "freshness": "資料時間：{time}",
     "sourceLink": "原始開票頁（中選會）",
     "mode": {
       "complete": "僅開票完成",
       "leading": "含領先"
     },
     "status": {
-      "done": "開票完成・最高票",
+      "done": "開票完成",
       "leading": "領先／開票中"
     },
     "trend": {
       "title": "縣市長版圖變化",
       "description": "只記錄本次開啟後 22 縣市全數抓取成功的更新，不回填歷史。"
     },
-    "noRunnerUp": "尚無第二名候選人資料"
+    "noCandidateData": "尚無候選人資料"
   },
   "races": {
     "title": "首長候選人票數比較",
@@ -376,14 +386,16 @@
   },
   "people": {
     "title": "議員名錄",
-    "count": "已取得 {n} 筆中選會候選人資料；正式結果以公告為準。",
+    "count": "共 {n} 位候選人 · 以中選會公告為準",
     "searchLabel": "姓名或選區搜尋",
     "searchPlaceholder": "搜尋姓名、縣市、選區",
     "matched": "符合 {n} 筆；「—」代表未取得。",
     "empty": {
       "title": "沒有符合條件的資料",
-      "hint": "請嘗試其他姓名、選區或政黨。",
-      "clear": "清除篩選"
+      "hint": "請調整搜尋或篩選條件。",
+      "clear": "清除篩選",
+      "unavailable": "尚未取得候選人資料",
+      "sourceHint": "可重新載入最近有效的官方資料。"
     },
     "tableLabel": "議員名錄，可水平捲動",
     "officialTitle": "中選會選區候選人得票",
@@ -394,7 +406,7 @@
     "officialReload": "重新載入中選會資料",
     "officialLoading": "載入中選會資料中",
     "officialFailed": "{n} 個選區載入失敗；保留先前成功取得的資料。",
-    "officialReady": "已取得 {n} / {total} 個選區",
+    "officialReady": "已載入 {n} / {total} 選區",
     "officialSource": "查看中選會原始頁面",
     "officialDistrict": "第{n}選舉區",
     "officialSeats": "應選 {n} 席",
@@ -403,7 +415,7 @@
     "officialExpand": "全部展開",
     "officialCollapse": "全部收合",
     "officialStatus": {
-      "elected": "中選會註記當選",
+      "elected": "當選",
       "reserved": "婦女應當選",
       "pending": "待確認",
       "notElected": "未當選",
@@ -416,7 +428,22 @@
     "pagination": "名錄分頁",
     "previous": "上一頁",
     "next": "下一頁",
-    "page": "第 {page} / {total} 頁"
+    "page": "第 {page} / {total} 頁",
+    "statusFilter": "當選狀態",
+    "view": "名錄檢視",
+    "viewAuto": "自動",
+    "viewList": "清單",
+    "viewTable": "表格",
+    "pageInput": "頁碼",
+    "jump": "跳頁",
+    "pageRange": "請輸入 1 至 {total} 的整數頁碼",
+    "status": {
+      "all": "全部",
+      "elected": "當選",
+      "unsuccessful": "未當選",
+      "pending": "待確認"
+    },
+    "districtGroup": "{county} · {district}"
   },
   "sources": {
     "title": "資料來源與方法",
@@ -425,7 +452,7 @@
       "link": "中央選舉委員會開票網站",
       "source": "縣市長資料取自中央選舉委員會開票網站，依「政府資料開放授權條款第 1 版」使用。",
       "validation": "GitHub Actions 每日集中抓取並驗證縣市名稱、票數及得票率；網站只讀取靜態快照，失敗時保留上一份有效資料。",
-      "result": "「開票完成・最高票」表示所有投票所已回報且最高票未同票，正式當選結果以中選會公告為準。"
+      "result": "「開票完成」表示所有投票所已回報且最高票未同票，正式當選結果以中選會公告為準。"
     },
     "council": {
       "title": "議員席次與名錄",
@@ -444,9 +471,12 @@
   },
   "settings": {
     "title": "顯示設定",
-    "dataMotion": "數據動態呈現",
+    "dataMotion": "數據動畫",
     "dataMotionHint": "首次顯示時播放數字跑分與圖表進度動畫；關閉後直接顯示實際數據。",
-    "reducedMotion": "系統已啟用減少動態效果，目前暫停數據動畫。"
+    "reducedMotion": "系統已啟用減少動態效果，目前暫停數據動畫。",
+    "seatChartView": "席次圖表檢視",
+    "chartAndLegend": "圓環圖與明細",
+    "legendOnly": "僅明細"
   },
   "inspector": {
     "all": "全部候選人",
@@ -484,13 +514,13 @@
   },
   "partyDisclosure": {
     "winners": "已確認當選 {n} 人",
-    "pending": "尚待確認席次",
+    "pending": "待確認席次",
     "pendingNote": "未取得或未具備官方當選註記的席次，不推算當選人名。",
     "empty": "目前取得的選區沒有此分類的已確認當選者。",
     "partial": "尚有選區未取得；名單可能不完整。",
     "barLabel": "議員席次比例，可選取政黨",
     "barHint": "席次分布",
-    "barDetail": "移入色塊預覽，點選展開當選名單",
+    "barDetail": "點選色塊查看當選名單",
     "previewNames": "{names} · 已確認 {n} 人"
   }
 }

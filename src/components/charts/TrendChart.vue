@@ -5,7 +5,7 @@ import {computed,ref} from 'vue'
 import {Button} from '@/components/ui/button'
 import {Card} from '@/components/ui/card'
 import {PARTY_COLORS} from '@/domain/parties'
-import {timeOf} from '@/domain/format'
+import {dateTimeOf} from '@/domain/format'
 // Only plots complete official collection rounds; nothing is back-filled.
 const props=defineProps<{title:string;description:string;history:{t:number;v:number[]}[];labels:string[];total:number}>()
 // Track the selected timestamp rather than the array index: new rounds and the 120-point cap must not reset inspection.
@@ -26,6 +26,15 @@ function inspect(e:MouseEvent){
  for(let i=1;i<props.history.length;i++)if(Math.abs(x(props.history[i].t)-px)<Math.abs(x(props.history[nearest].t)-px))nearest=i
  selectIndex(nearest)
 }
+let draggingPointer:number|null=null
+function startInspect(e:PointerEvent){
+ if(!e.isPrimary||e.button!==0)return
+ draggingPointer=e.pointerId
+ ;(e.currentTarget as SVGSVGElement).setPointerCapture(e.pointerId)
+ inspect(e)
+}
+function moveInspect(e:PointerEvent){if(draggingPointer===e.pointerId)inspect(e)}
+function stopInspect(e:PointerEvent){if(draggingPointer===e.pointerId)draggingPointer=null}
 function x(t:number){const a=props.history,t0=a[0]?.t??0,dt=(a.at(-1)?.t??0)-t0||1;return 42+540*(t-t0)/dt}
 function y(n:number){return 205-175*n/(props.total||1)}
 // Inspection changes only the cursor; reuse the SVG series until the underlying data changes.
@@ -37,7 +46,7 @@ const lines=computed(()=>props.labels.map((_,i)=>props.history.map(p=>[x(p.t),y(
     <h2 class="font-semibold">{{ title }}</h2>
     <p class="text-sm text-muted-foreground">{{ description }}</p>
     <template v-if="history.length>=2&&point">
-      <svg v-data-reveal data-testid="trend" class="atlas-trend-chart w-full" viewBox="0 0 620 240" role="img" @click="inspect" :aria-label="t('trend.aria',{title})">
+      <svg v-data-reveal data-testid="trend" class="atlas-trend-chart w-full" viewBox="0 0 620 240" role="img" @pointerdown="startInspect" @pointermove="moveInspect" @pointerup="stopInspect" @pointercancel="stopInspect" @lostpointercapture="stopInspect" :aria-label="t('trend.aria',{title})">
         <g v-for="n in [0,25,50,75,100]" :key="n">
           <line x1="42" x2="582" :y1="205-175*n/100" :y2="205-175*n/100" stroke="var(--chart-grid)" stroke-dasharray="2 5"/>
           <text x="3" :y="209-175*n/100" fill="var(--muted-foreground)" font-size="10">{{ Math.round(total*n/100) }}</text>
@@ -49,14 +58,14 @@ const lines=computed(()=>props.labels.map((_,i)=>props.history.map(p=>[x(p.t),y(
           <line :x1="x(point.t)" :x2="x(point.t)" y1="30" y2="205" stroke="var(--primary)" stroke-dasharray="4 4" />
           <circle v-for="(n,i) in point.v" :key="i" :cx="x(point.t)" :cy="y(n)" r="4.5" :fill="PARTY_COLORS[i]" stroke="var(--background)" stroke-width="1.5"/>
         </g>
-        <text x="42" y="229" fill="var(--muted-foreground)" font-size="10">{{ timeOf(history[0].t) }}</text>
-        <text x="582" y="229" text-anchor="end" fill="var(--muted-foreground)" font-size="10">{{ timeOf(history[history.length-1].t) }}</text>
+        <text x="42" y="229" fill="var(--muted-foreground)" font-size="10">{{ dateTimeOf(history[0].t) }}</text>
+        <text x="582" y="229" text-anchor="end" fill="var(--muted-foreground)" font-size="10">{{ dateTimeOf(history[history.length-1].t) }}</text>
       </svg>
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <label for="trend-time" class="text-sm">{{ t('trend.viewLog') }} <strong class="tabular-nums">{{ timeOf(point.t) }}</strong></label>
+        <label for="trend-time" class="text-sm">{{ t('trend.viewLog') }} <strong class="tabular-nums">{{ dateTimeOf(point.t) }}</strong></label>
         <Button variant="outline" class="h-11" :disabled="selectedAt===null" @click="selectedAt=null">{{ t('trend.latest') }}</Button>
       </div>
-      <input id="trend-time" type="range" min="0" :max="history.length-1" :value="index" :aria-valuetext="timeOf(point.t)" class="h-11 w-full accent-primary" @input="selectIndex(Number(($event.target as HTMLInputElement).value))">
+      <input id="trend-time" type="range" min="0" :max="history.length-1" :value="index" :aria-valuetext="dateTimeOf(point.t)" class="h-11 w-full accent-primary" @input="selectIndex(Number(($event.target as HTMLInputElement).value))">
       <small class="text-xs text-muted-foreground">{{ t(selectedAt===null?'trend.following':'trend.inspecting') }}</small>
       <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
         <span v-for="(n,i) in point.v" :key="i" class="flex items-center gap-1.5"><i class="size-2.5 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ labels[i] }} <b class="tabular-nums"><CountUp :value="n" /></b></span>

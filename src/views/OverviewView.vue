@@ -50,7 +50,7 @@ async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTi
           <h1 class="font-serif text-2xl leading-tight tracking-tight md:text-3xl">{{ t('map.title.prefix') }}<span class="text-primary">{{ t('map.title.accent') }}</span><sup class="ml-1 text-sm text-muted-foreground tabular-nums">{{ t('app.year') }}</sup></h1>
           <p class="text-xs text-muted-foreground">{{ t('overview.subtitle') }}</p>
         </div>
-        <div class="hidden lg:block"><AppSelect v-model="colorBy" :caption="t('overview.colorBy')" :label="t('overview.colorBy')" :options="colorOptions" /></div>
+        <AppSelect v-model="colorBy" :caption="t('overview.colorBy')" :label="t('overview.colorBy')" :options="colorOptions" />
       </div>
       <ul v-if="!metric" class="flex flex-wrap gap-x-3 gap-y-0.5 text-xs" :aria-label="t('map.legend')">
         <li v-for="i in [0,1,2,3,4]" :key="i" class="flex items-center gap-1.5"><i class="size-2 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ i===4&&colorBy==='council'?t('overview.legendTie'):partyShort(i) }}</li>
@@ -62,7 +62,7 @@ async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTi
         <span>{{ t('overview.metricBasis') }}</span>
       </div>
       <!-- Phone: the map fits above the tab bar at rest; desktop: the sticky card fits the viewport. -->
-      <div class="[&_svg[data-testid=map]]:max-h-[max(18rem,calc(100dvh-16.5rem-env(safe-area-inset-bottom)))] lg:[&_svg[data-testid=map]]:max-h-[calc(100dvh-13rem)]">
+      <div class="[&_svg[data-testid=map]]:max-h-[max(14rem,calc(100dvh-21rem-env(safe-area-inset-bottom)))] lg:[&_svg[data-testid=map]]:max-h-[calc(100dvh-13rem)]">
         <TaiwanMap v-model:lens="store.lens" lens-control details-target="[data-county-detail]" :paths="store.paths" :fill="fill" :describe="describe" :selected="picked??-1" :counties="store.counties" @select="select" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
       </div>
     </Card>
@@ -70,7 +70,6 @@ async function setLens(l:Lens){store.lens=l;if(picked.value!==null){await nextTi
     <div class="atlas-overview-stats grid min-w-0 content-start gap-5 lg:grid-rows-[auto_auto_1fr]">
       <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end lg:hidden">
         <LensToggle :model-value="store.lens" @update:model-value="setLens" />
-        <AppSelect v-model="colorBy" :caption="t('overview.colorBy')" :label="t('overview.colorBy')" :options="colorOptions" />
       </div>
       <NationalSummary />
       <div class="hidden lg:block"><LensToggle :model-value="store.lens" @update:model-value="setLens" /></div>

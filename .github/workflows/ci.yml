@@ -48,7 +48,7 @@ jobs:
         with:
           path: dist
   performance-compare:
-    if: github.ref == 'refs/heads/feature/dashboard-performance'
+    if: github.ref == 'refs/heads/feature/dashboard-performance' || github.ref == 'refs/heads/feature/ui-ux-requirements-followup'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7

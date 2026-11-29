@@ -145,7 +145,6 @@ function sheetClosed(e:Event){
         @pointerenter="enterCounty($event,p.i)" @pointerleave="leaveCounty" @focus="focusCounty($event,p.i)" @blur="blurCounty"
         @pointermove="$event.pointerType==='mouse'&&preview($event,p.i)"
         @click="pin($event,p.i)" @keydown.enter.prevent="pin($event,p.i)" @keydown.space.prevent="pin($event,p.i)">
-        <title>{{ describe(p.i) }}</title>
       </path>
       <g v-for="l in labels" :key="l.i" class="map-label">
         <template v-if="l.dx||l.dy"><line :x1="l.x" :y1="l.y" :x2="l.x+l.dx" :y2="l.y+l.dy"/><circle :cx="l.x" :cy="l.y" r="1.6"/></template>
@@ -166,7 +165,7 @@ function sheetClosed(e:Event){
     </div>
     <Transition enter-from-class="opacity-0" leave-to-class="opacity-0">
       <div v-if="paths.length&&active!==null" ref="card" data-testid="county-card" :role="pinned?'dialog':'tooltip'" :aria-label="t('map.cardLabel',{county:counties[active]})" :tabindex="pinned?-1:undefined"
-        class="z-20 max-w-[calc(100%-16px)] rounded-xl border border-border/70 text-card-foreground shadow-xl shadow-black/40 tabular-nums transition-opacity duration-150 motion-reduce:transition-none"
+        class="atlas-map-float z-20 max-w-[calc(100%-16px)] rounded-xl border border-border/70 text-card-foreground shadow-xl shadow-black/40 tabular-nums transition-opacity duration-150 motion-reduce:transition-none"
         :class="pinned?'pointer-events-auto overflow-hidden bg-card':'pointer-events-none w-64 bg-card/90 p-3 backdrop-blur-md'" :style="pinned?pinnedStyles:floatingStyles">
         <CountyFloatCard v-model:lens="lens" :index="active" :pinned="pinned" :lens-control="lensControl" @details="details" @close="close(true)" />
       </div>
