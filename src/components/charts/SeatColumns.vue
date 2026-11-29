@@ -1,27 +1,84 @@
 <script setup lang="ts">
 import CountUp from '@/components/common/CountUp.vue'
-import {computed} from 'vue'
+import {computed,nextTick,onMounted,ref} from 'vue'
+import {useIntersectionObserver} from '@vueuse/core'
+import {Check,ChartColumnIncreasing,X} from '@lucide/vue'
 import {Card} from '@/components/ui/card'
 import {PARTY_COLORS,partyName,partyShort} from '@/domain/parties'
 import {t} from '@/i18n'
-import {pct} from '@/domain/format'
-const props=defineProps<{values:number[];total:number}>()
+import {fmt,pct} from '@/domain/format'
+import {reveal} from '@/lib/reveal'
+
+const props=defineProps<{values:number[];total:number;counties:string[];countySeats:number[][]}>()
+const plot=ref<HTMLDivElement|null>(null),detail=ref<HTMLElement|null>(null)
+const entered=ref(false),selected=ref<number|null>(null),hover=ref<number|null>(null)
+const active=computed(()=>hover.value??selected.value)
 const max=computed(()=>Math.max(1,...props.values))
+const confirmed=computed(()=>props.values.slice(0,4).reduce((a,b)=>a+b,0))
+const activeSeats=computed(()=>active.value===null?confirmed.value:props.values[active.value]??0)
+const breakdown=computed(()=>{
+ const i=active.value
+ const rows=i===null?props.values.map((n,j)=>({name:partyName(j),n,color:PARTY_COLORS[j]})):
+ props.countySeats.map((seats,j)=>({name:props.counties[j],n:seats[i]??0,color:PARTY_COLORS[i]}))
+ return rows.filter(r=>r.n>0).sort((a,b)=>b.n-a.n).slice(0,3)
+})
+const {stop,isSupported}=useIntersectionObserver(plot,entries=>{
+ if(entries.some(e=>e.isIntersecting&&e.intersectionRatio>=.15)){entered.value=true;stop()}
+},{threshold:.15})
+onMounted(()=>{if(!isSupported.value)entered.value=true})
+
+function preview(e:PointerEvent,i:number|null){if(e.pointerType==='mouse')hover.value=i}
+function focus(e:FocusEvent,i:number){if((e.currentTarget as Element).matches(':focus-visible'))hover.value=i}
+async function select(i:number|null){
+ selected.value=i===selected.value?null:i;hover.value=null
+ if(selected.value!==null){await nextTick();reveal(detail.value,false)}
+}
 </script>
 
 <template>
-  <Card class="atlas-statistics min-w-0 gap-4 p-4 md:p-5">
-    <h2 class="font-semibold">{{ t('columns.title') }}</h2>
-    <div class="atlas-columns grid grid-cols-5 items-end gap-1 sm:gap-3">
-      <div v-for="(n,i) in values" :key="i" data-testid="seat-column" tabindex="0" :aria-label="t('columns.aria',{party:partyName(i),n,pct:pct(n,total)})"
-        class="flex h-full min-w-0 flex-col items-center justify-end gap-1 rounded-lg p-1 text-center transition-colors hover:bg-secondary focus-visible:bg-secondary">
-        <b class="text-lg tabular-nums"><CountUp :value="n" /></b>
-        <small class="text-[.7rem] text-muted-foreground"><CountUp v-if="total" :value="n/total*100" :decimals="1" suffix="%" /><span v-else>—</span></small>
-        <div class="flex w-full max-w-14 flex-1 items-end overflow-hidden rounded-t-md bg-track/35">
-          <span class="atlas-column-fill block w-full rounded-t-md" :style="{height:pct(n,max),background:PARTY_COLORS[i]}" :title="t('count.partySeats',{party:partyName(i),n})" />
-        </div>
-        <small class="atlas-column-label w-full text-[.7rem]">{{ partyShort(i) }}</small>
+  <Card data-testid="seat-columns" class="atlas-statistics min-w-0 gap-4 p-4 md:p-5">
+    <header class="flex flex-wrap items-start justify-between gap-2">
+      <div class="min-w-0">
+        <h2 class="flex items-center gap-2 font-semibold"><ChartColumnIncreasing class="size-4 shrink-0 text-primary" aria-hidden="true" />{{ t('columns.title') }}</h2>
+        <p class="mt-1 text-xs leading-relaxed text-muted-foreground">{{ t('columns.hint') }}</p>
       </div>
+      <span class="shrink-0 rounded-md border px-2 py-1 text-xs tabular-nums text-muted-foreground">{{ t('columns.total',{n:fmt(total)}) }}</span>
+    </header>
+    <div ref="plot" data-testid="seat-columns-plot" :data-entered="entered" class="atlas-columns grid grid-cols-5 items-stretch gap-1 sm:gap-2" role="group" :aria-label="t('columns.title')">
+      <button v-for="(n,i) in values" :key="i" type="button" data-testid="seat-column" :aria-label="t('columns.aria',{party:partyName(i),n,pct:pct(n,total)})" :aria-pressed="selected===i" :data-active="active===i" :class="{'atlas-column-active':active===i}" class="atlas-column-control flex h-full min-w-0 flex-col items-center gap-1 rounded-lg border border-transparent px-1 py-2 text-center"
+        @pointerenter="preview($event,i)" @pointerleave="preview($event,null)" @focus="focus($event,i)" @blur="hover=null" @click="select(i)" @keydown.esc.stop="select(null)">
+        <b class="text-[clamp(1rem,2.6vw,1.5rem)] leading-tight tabular-nums"><CountUp :value="n" :ready="entered" /></b>
+        <small class="text-[.7rem] tabular-nums text-muted-foreground"><CountUp v-if="total" :value="n/total*100" :decimals="1" suffix="%" :ready="entered" /><span v-else>—</span></small>
+        <div class="atlas-column-track relative flex min-h-0 w-full max-w-14 flex-1 items-end overflow-hidden rounded-md bg-track/35" aria-hidden="true">
+          <span class="atlas-column-fill block w-full rounded-t-md" :style="{height:pct(n,max),background:PARTY_COLORS[i]}" />
+        </div>
+        <small class="atlas-column-label flex w-full items-start justify-center gap-0.5 text-[.7rem] leading-snug"><Check v-if="selected===i" class="size-3 shrink-0 text-primary" aria-hidden="true" /><span class="min-w-0 break-words">{{ partyShort(i) }}</span></small>
+      </button>
     </div>
+    <p class="-mt-2 text-right text-[.7rem] text-muted-foreground">{{ t('columns.scale') }}</p>
+    <section ref="detail" data-testid="seat-column-detail" class="atlas-scroll-target min-w-0 rounded-xl border bg-background/50 p-3 sm:p-4" :aria-label="t('columns.detail')">
+      <div class="flex min-w-0 items-center justify-between gap-2">
+        <div class="flex min-w-0 items-center gap-2">
+          <i v-if="active!==null" class="h-7 w-1 shrink-0 rounded-full" :style="{background:PARTY_COLORS[active]}" aria-hidden="true" />
+          <h3 data-testid="seat-column-detail-title" class="min-w-0 break-words font-serif text-lg font-semibold leading-tight">{{ active===null?t('columns.summary'):partyName(active) }}</h3>
+        </div>
+        <button v-if="selected!==null" type="button" class="flex min-h-11 shrink-0 items-center gap-1 rounded-md px-2 text-xs text-primary hover:bg-secondary" @click="select(null)"><X class="size-3.5" aria-hidden="true" />{{ t('columns.reset') }}</button>
+        <span v-else class="shrink-0 text-xs text-muted-foreground">{{ t(active===null?'columns.summaryTag':'map.preview') }}</span>
+      </div>
+      <div class="mt-2 grid grid-cols-2 gap-3">
+        <div><small class="text-xs text-muted-foreground">{{ t(active===null?'columns.confirmed':'columns.seats') }}</small><p class="text-2xl font-semibold leading-tight tabular-nums">{{ fmt(activeSeats) }}<small class="ml-1 text-xs font-normal text-muted-foreground">{{ t('unit.seat') }}</small></p></div>
+        <div class="border-l pl-3"><small class="text-xs text-muted-foreground">{{ t('columns.share') }}</small><p class="text-2xl font-semibold leading-tight tabular-nums">{{ pct(activeSeats,total) }}</p></div>
+      </div>
+      <div class="mt-3 border-t pt-3">
+        <p class="mb-2 text-xs font-medium text-muted-foreground">{{ t(active===null?'columns.categoryBreakdown':'columns.countyBreakdown') }}</p>
+        <div class="grid min-w-0 gap-2">
+          <div v-for="row in breakdown" :key="row.name" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 text-xs">
+            <span class="min-w-0 break-words">{{ row.name }}</span><b class="tabular-nums">{{ fmt(row.n) }} {{ t('unit.seat') }}</b>
+            <div class="col-span-2 h-1 overflow-hidden rounded-full bg-track" aria-hidden="true"><span class="block h-full rounded-full" :style="{width:pct(row.n,active===null?total:activeSeats),background:row.color}"/></div>
+          </div>
+          <p v-if="!breakdown.length" class="py-2 text-xs text-muted-foreground">{{ t('columns.empty') }}</p>
+        </div>
+      </div>
+    </section>
   </Card>
 </template>

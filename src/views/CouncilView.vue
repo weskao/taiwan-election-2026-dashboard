@@ -78,7 +78,7 @@ const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'
       </aside>
     </div>
     <div class="grid gap-4 md:grid-cols-2">
-      <SeatColumns :values="all" :total="total" />
+      <SeatColumns :values="all" :total="total" :counties="counties" :county-seats="seats" />
       <Card class="gap-3 p-4 md:p-5">
         <h2 class="font-semibold">{{ t('council.overview.title') }}</h2>
         <p class="text-sm text-muted-foreground">{{ t('council.overview.note',{basis:t(mode===2?'council.overview.basisConfirmed':'council.overview.basisProjected')}) }}</p>

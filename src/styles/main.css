@@ -208,7 +208,8 @@
   html[data-data-motion="on"] :is(.atlas-bar-fill, .atlas-vote-track > span, .atlas-rank-segment) {
     animation: atlas-bar-grow 650ms var(--ease) backwards;
   }
-  html[data-data-motion="on"] .atlas-column-fill {
+  html[data-data-motion="on"] .atlas-columns[data-entered="false"] .atlas-column-fill { clip-path: inset(100% 0 0 0); }
+  html[data-data-motion="on"] .atlas-columns[data-entered="true"] .atlas-column-fill {
     animation: atlas-column-grow 650ms var(--ease) backwards;
   }
 }
@@ -313,3 +314,11 @@ html[data-data-motion="off"] .atlas-inspector-tile { transition: none; }
 @media (min-width: 768px), (orientation: landscape) and (max-height: 480px) {
  .atlas-scroll-target { scroll-margin-block-end: 1rem; }
 }
+
+/* Interactive columns keep the plotting scale and geometry stable across input methods. */
+.atlas-column-control { touch-action: manipulation; transition: background-color 160ms var(--ease), border-color 160ms var(--ease); }
+.atlas-column-control.atlas-column-active { background: var(--secondary); border-color: var(--input); }
+.atlas-column-control[aria-pressed="true"] { border-color: var(--primary); background: var(--select-hover); }
+@media (hover: hover) and (pointer: fine) { .atlas-column-control:hover { border-color: var(--primary); } }
+.atlas-column-track { background-image: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), color-mix(in srgb, var(--muted-foreground) 15%, transparent) calc(25% - 1px), color-mix(in srgb, var(--muted-foreground) 15%, transparent) 25%); }
+html[data-data-motion="off"] .atlas-column-control { transition: none; }
