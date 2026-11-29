@@ -209,7 +209,7 @@
   to { clip-path: inset(0 0 0 0); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-data-motion="on"] [data-reveal="entered"] :is(.atlas-bar-fill, .atlas-vote-track > span, .atlas-rank-segment) {
+  html[data-data-motion="on"] [data-reveal="entered"] :is(.atlas-bar-fill, .atlas-vote-track > span) {
     animation: atlas-bar-grow 650ms var(--ease) backwards;
   }
   html[data-data-motion="on"] .atlas-columns[data-entered="false"] .atlas-column-fill { clip-path: inset(100% 0 0 0); }
@@ -333,7 +333,7 @@ html[data-data-motion="off"] .atlas-column-control { transition: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
- html[data-data-motion="on"] [data-reveal="waiting"] :is(.atlas-bar-fill,.atlas-vote-track > span,.atlas-rank-segment) { clip-path:inset(0 100% 0 0); }
+ html[data-data-motion="on"] [data-reveal="waiting"] :is(.atlas-bar-fill,.atlas-vote-track > span) { clip-path:inset(0 100% 0 0); }
 }
 
 /* Shared party disclosure: natural content height, no fixed-height clipping. */
@@ -355,7 +355,9 @@ html[data-data-motion="off"] .atlas-column-control { transition: none; }
 .atlas-party-chevron-wrap { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb,var(--secondary) 70%,transparent); }
 .atlas-party-names { border-inline-start: 2px solid color-mix(in srgb,var(--party-color) 55%,transparent); }
 @media (prefers-reduced-motion: no-preference) {
- html[data-data-motion="on"] .atlas-county-seat-bar[data-entered="false"] .atlas-county-seat-fill { animation: none; clip-path: inset(0 100% 0 0); }
+ html[data-data-motion="on"] .atlas-stacked-reveal[data-reveal="waiting"] { clip-path: inset(0 100% 0 0); }
+ html[data-data-motion="on"] .atlas-stacked-reveal[data-reveal="entered"] { animation: atlas-bar-grow 650ms var(--ease) backwards; }
+ html[data-data-motion="on"] .atlas-stacked-reveal:focus-within { animation: none; clip-path: none; }
  html[data-data-motion="on"] .atlas-county-seat-fill { transition: filter 180ms var(--ease); }
 }
 .atlas-party-toggle:focus-visible { outline-offset: -2px; }

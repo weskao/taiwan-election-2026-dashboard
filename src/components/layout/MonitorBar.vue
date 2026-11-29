@@ -36,7 +36,7 @@ const apply=(n:number)=>store.setIntervalSeconds(n)
       <Button class="h-11" @click="store.refresh"><RefreshCw aria-hidden="true" />{{ t('monitor.refreshNow') }}</Button>
     </div>
     <p class="text-xs text-muted-foreground">{{ t(store.liveMode?'monitor.liveDefault':'monitor.default') }}</p>
-    <div data-testid="monitor-note" class="atlas-monitor-note min-w-0 rounded-lg border bg-background/40 p-3 sm:p-4">
+    <div data-testid="monitor-note" class="atlas-monitor-note min-w-0 border-t pt-3">
       <!-- Only status changes are announced; timestamps are not live regions. -->
       <p aria-live="polite" class="text-sm leading-relaxed">{{ store.liveState==='status.failed'?t(hasData?'monitor.cachedFailure':'monitor.bundledFailure'):msg(store.message) }}</p>
       <dl class="mt-3 grid min-w-0 gap-x-4 gap-y-3 border-t pt-3 sm:grid-cols-2 lg:grid-cols-3">

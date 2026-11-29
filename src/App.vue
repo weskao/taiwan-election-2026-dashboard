@@ -26,10 +26,12 @@ onMounted(()=>{
     <RouterView />
 
     <MonitorBar class="mt-6" />
-    <TrafficMetrics class="mt-6" />
-    <footer class="mt-3 flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1 text-center text-xs text-muted-foreground">
-      <span>{{ t('app.footer') }}</span>
-      <span data-testid="app-version" class="shrink-0 whitespace-nowrap tabular-nums" :aria-label="t('app.versionLabel',{version})">{{ t('app.version',{version}) }}</span>
+    <footer class="mt-6 grid gap-2 border-t pt-3 text-center text-xs text-muted-foreground">
+      <TrafficMetrics />
+      <div class="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1">
+        <span>{{ t('app.footer') }}</span>
+        <span data-testid="app-version" class="shrink-0 whitespace-nowrap tabular-nums" :aria-label="t('app.versionLabel',{version})">{{ t('app.version',{version}) }}</span>
+      </div>
     </footer>
   </main>
 </template>

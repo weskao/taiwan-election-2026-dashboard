@@ -21,7 +21,8 @@ import {fmt} from '@/domain/format'
 import {downloadCsv} from '@/lib/csv'
 import {useElectionStore} from '@/stores/election'
 
-const {data,counties}=storeToRefs(useElectionStore())
+const store=useElectionStore()
+const {data,counties}=storeToRefs(store)
 const route=useRoute()
 const display=useDisplayStore(),wide=useMediaQuery('(min-width: 768px)')
 const listView=computed(()=>display.directoryView==='list'||(display.directoryView!=='table'&&!wide.value))
@@ -74,11 +75,12 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
     <OfficialCouncilResults :county="county" />
     <h2 ref="heading" class="atlas-section atlas-scroll-target pt-4 font-semibold">{{ t('people.resultsTitle') }}</h2>
     <p class="text-sm text-muted-foreground" aria-live="polite">{{ t('people.matched',{n:people.length}) }}</p>
-    <div v-if="!people.length" role="status" class="grid justify-items-center gap-2 rounded-xl border border-dashed p-8 text-center">
+    <div v-if="!people.length" data-testid="directory-empty" role="status" class="grid min-h-40 justify-items-center content-center gap-2 rounded-lg border border-dashed p-4 text-center sm:p-6">
       <SearchX class="size-8 text-muted-foreground" aria-hidden="true" />
-      <strong>{{ t('people.empty.title') }}</strong>
-      <p class="text-sm text-muted-foreground">{{ t('people.empty.hint') }}</p>
-      <Button variant="outline" class="h-11" @click="clear">{{ t('people.empty.clear') }}</Button>
+      <strong>{{ t(data.people.length?'people.empty.title':'people.empty.unavailable') }}</strong>
+      <p class="text-sm text-muted-foreground">{{ t(data.people.length?'people.empty.hint':'people.empty.sourceHint') }}</p>
+      <Button v-if="data.people.length" variant="outline" class="h-11" @click="clear">{{ t('people.empty.clear') }}</Button>
+      <Button v-else variant="outline" class="h-11" :disabled="store.busy" @click="store.refresh">{{ t(store.busy?'people.officialLoading':'map.missing.retry') }}</Button>
     </div>
     <ul v-else-if="listView" data-testid="directory-list" class="grid min-w-0 divide-y">
       <li v-for="(p,i) in visiblePeople.items" :key="p[0]+p[1]+p[2]+i" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-3">
@@ -108,12 +110,12 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       <span data-testid="directory-page-status" class="text-sm tabular-nums" aria-live="polite">{{ t('people.page',{page:visiblePeople.page,total:visiblePeople.pages}) }}</span>
       <div class="flex flex-wrap items-center justify-center gap-2">
         <Button type="button" variant="outline" class="h-11" :disabled="visiblePeople.page===1" @click="go(visiblePeople.page-1)">{{ t('people.previous') }}</Button>
-        <Input :model-value="pageInput" @update:model-value="pageInput=String($event)" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off" :aria-label="t('people.pageInput')" :aria-invalid="validPage===null" class="h-11 w-20 text-center tabular-nums" />
+        <Input :model-value="pageInput" @update:model-value="pageInput=String($event)" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off" :aria-label="t('people.pageInput')" :aria-invalid="validPage===null" aria-describedby="directory-page-hint" class="h-11 w-20 text-center tabular-nums" />
         <span class="text-xs text-muted-foreground tabular-nums">/ {{ visiblePeople.pages }}</span>
         <Button type="submit" variant="outline" class="h-11" :disabled="validPage===null">{{ t('people.jump') }}</Button>
         <Button type="button" variant="outline" class="h-11" :disabled="visiblePeople.page===visiblePeople.pages" @click="go(visiblePeople.page+1)">{{ t('people.next') }}</Button>
       </div>
-      <p v-if="validPage===null" role="status" class="text-xs text-muted-foreground">{{ t('people.pageRange',{total:visiblePeople.pages}) }}</p>
+      <p id="directory-page-hint" :class="validPage===null?'text-xs text-muted-foreground':'sr-only'" role="status">{{ t('people.pageRange',{total:visiblePeople.pages}) }}</p>
     </form>
   </Card>
 </template>

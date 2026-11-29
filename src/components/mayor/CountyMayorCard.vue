@@ -22,7 +22,7 @@ const options=computed(()=>props.counties.map((c,i)=>[i,c] as const))
     <AppSelect v-model="selected" @update:model-value="revealSelection" :label="t('county.select')" :options="options" />
     <div class="flex items-center justify-between gap-2"><h3 ref="heading" class="atlas-scroll-target font-serif text-2xl">{{ county }}</h3><Badge :variant="race[8]?'default':'outline'">{{ mayorStatus(race[8]) }}</Badge></div>
     <CandidateVoteRow :key="county" :name="race[0]" :party="race[1]" :votes="race[2]" :rate="race[3]" :result="mayorCandidateResult(race)" />
-    <div class="border-t pt-3"><CandidateVoteRow :key="county+'-other'" :name="race[4]" :party="race[5]" :votes="race[6]" :rate="race[7]" secondary /></div>
+    <CandidateVoteRow :key="county+'-other'" :name="race[4]" :party="race[5]" :votes="race[6]" :rate="race[7]" secondary />
     <dl class="grid gap-2 text-sm">
       <div class="flex flex-wrap justify-between gap-2 border-t pt-2"><dt class="text-muted-foreground">{{ t('col.margin') }}</dt><dd class="font-semibold tabular-nums">{{ t('count.votes',{n:fmt(race[2]-race[6])}) }}</dd></div>
       <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted-foreground">{{ t('section.rateGap') }}</dt><dd class="font-semibold tabular-nums">{{ t('section.points',{n:(race[3]-race[7]).toFixed(2)}) }}</dd></div>

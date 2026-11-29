@@ -49,10 +49,10 @@ function toggle(i:number){
 
 <template>
   <div class="grid min-w-0 gap-1">
-  <div ref="plot" data-testid="county-seat-bar" :data-entered="entered" :data-reveal="entered?'entered':'waiting'" role="group" :aria-label="t('partyDisclosure.barLabel')" class="atlas-county-seat-bar relative flex min-w-0 items-stretch">
+  <div ref="plot" data-testid="county-seat-bar" :data-entered="entered" :data-reveal="entered?'entered':'waiting'" role="group" :aria-label="t('partyDisclosure.barLabel')" class="atlas-county-seat-bar atlas-stacked-reveal relative flex min-w-0 items-stretch">
     <template v-for="(n,i) in seats" :key="i">
       <button v-if="n>0" type="button" :data-testid="'county-seat-segment-'+i" :aria-label="t('columns.aria',{party:partyName(i),n,pct:pct(n,total)})" :aria-pressed="open===i" :aria-expanded="open===i" :aria-controls="id+'-panel-'+i" :data-active="active===i" :style="{width:width(n,total),'--party-color':PARTY_COLORS[i]}" class="atlas-county-seat-segment relative flex min-w-0 shrink-0 items-center" @pointerenter="preview($event,i)" @pointerleave="preview($event,null)" @focus="focus($event,i)" @blur="hover=null" @click="toggle(i)">
-        <span class="atlas-county-seat-fill atlas-bar-fill flex w-full overflow-hidden" aria-hidden="true">
+        <span class="atlas-county-seat-fill flex w-full overflow-hidden" aria-hidden="true">
           <span :style="{width:width(confirmedPart(i,n),n),background:PARTY_COLORS[i]}" />
           <span :style="{width:width(n-confirmedPart(i,n),n),background:PARTY_COLORS[i]}" class="opacity-45" />
         </span>

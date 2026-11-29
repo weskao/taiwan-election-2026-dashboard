@@ -1,6 +1,6 @@
 {
   "app": {
-    "footer": "Election Atlas 2026 · 非官方分析工具 · 以中選會公告為準",
+    "footer": "Election Atlas 2026 · 非官方 · 以中選會公告為準",
     "year": "2026",
     "version": "v{version}",
     "versionLabel": "網站版本 {version}"
@@ -393,7 +393,9 @@
     "empty": {
       "title": "沒有符合條件的資料",
       "hint": "請調整搜尋或篩選條件。",
-      "clear": "清除篩選"
+      "clear": "清除篩選",
+      "unavailable": "尚未取得候選人資料",
+      "sourceHint": "可重新載入最近有效的官方資料。"
     },
     "tableLabel": "議員名錄，可水平捲動",
     "officialTitle": "中選會選區候選人得票",

@@ -248,7 +248,7 @@
 ### 1. Text and information cleanup
 - [x] E01 Simplify UI copy, sorting, map labels, status, source notices and export labels; preserve official result semantics; rename the visible data-motion label without changing its persisted preference. (Implementation: UI copy and data-motion name; browser acceptance tracked in E24.)
 - [x] E02 Remove duplicate confirmed/projected council mode controls where equivalent; preserve mayor mode and all data definitions. (Implementation: Equivalent council mode control already hidden without changing definitions; browser acceptance tracked in E24.)
-- [ ] E03 Collapse identical seat counts (29 / 29 to 29), avoid duplicated county headings and status labels; retain distinctions when values differ.
+- [x] E03 Collapse identical seat counts (29 / 29 to 29), avoid duplicated county headings and status labels; retain distinctions when values differ. (Implementation: Collapse identical seat counts and remove repeated elected text, preserve reserved-seat semantics and distinct values; browser acceptance tracked separately.)
 - [x] E04 Refine candidate rows: name and elected badge, party identification, right-aligned percentage and votes, subtle dividers, no ordinal labels. (Implementation: Shared mayor comparison hierarchy and gaps; browser acceptance tracked in E24.)
 
 ### 2. Candidate and directory UX
@@ -265,7 +265,7 @@ Initial Red/Green evidence: CI 46269106299 failed the new status/text/map regres
 ### 3. Chart and map interactions
 - [x] E09 Avoid competing native SVG title tooltips and custom map previews; preserve accessible names, desktop hover and mobile first tap.
 - [x] E10 Place map color controls before the plot on mobile and desktop; avoid duplicate controls.
-- [ ] E11 Refine contiguous proportional bars and linked preview/selection, exact widths, zero-seat fallback controls.
+- [x] E11 Refine contiguous proportional bars and linked preview/selection, exact widths, zero-seat fallback controls. (Implementation: Shared continuous stacked-bar reveal; linked party controls retain zero-seat fallback; browser acceptance tracked separately.)
 - [x] E12 Refine donut selection emphasis, column scale/ticks, selection hints and accessible values. (Implementation: Existing donut selection and column scale values; browser acceptance tracked in E24.)
 - [x] E13 Audit trend dragging, time labels and data details; improve without inventing historical observations. (Implementation: Existing draggable native slider with date/time labels and real observation data; browser acceptance tracked in E24.)
 - [x] E14 Consolidate national KPI hierarchy (mayor completion, council confirmed/pending); remove duplicate data without mixing denominators. (Implementation: Separate national KPI ratios and pending count; browser acceptance tracked in E24.)
@@ -273,8 +273,8 @@ Initial Red/Green evidence: CI 46269106299 failed the new status/text/map regres
 ### 4. Design system and update status
 - [x] E15 Simplify refresh status UI, distinguish source data time from last check and retain usable cached data on failure; move advanced refresh settings into a disclosure. (Implementation: Summary and motion-gated advanced refresh disclosure, distinct source collection/check times; browser acceptance tracked in E24.)
 - [x] E16 Improve nav transition/active state, dropdown selected check and search clear action. (Implementation: Navigation underline, searchable dropdown checks and clear actions; browser acceptance tracked in E24.)
-- [ ] E17 Reduce repeated borders, improve responsive spacing, typography, action labels and footer/source notice hierarchy.
-- [ ] E18 Unify empty/loading/skeleton states and clear/retry controls; avoid layout shifts.
+- [x] E17 Reduce repeated borders, improve responsive spacing, typography, action labels and footer/source notice hierarchy. (Implementation: Simplify duplicate dividers and official notices; shared footer and quiet monitor layout; browser acceptance tracked separately.)
+- [x] E18 Unify empty/loading/skeleton states and clear/retry controls; avoid layout shifts. (Implementation: Distinguish unavailable source from no matches, retry or clear action, shared finite skeleton; browser acceptance tracked separately.)
 - [x] E19 Add useful persisted chart/directory view preferences without duplicate motion settings. (Implementation: Persisted directory and seat chart/legend view settings; browser acceptance tracked in E24.)
 
 ### 5. Motion and responsive audit
@@ -301,7 +301,7 @@ Scope source: https://chatgpt.com/s/t_6b0c2ef41d7081918ead3484c3682008 — full 
 
 ### Detailed acceptance criteria (mapped to existing E-items)
 - [x] E01: Use concise labels for completion (not elected), official elected markers, pending, selection/preview, official data time versus last check, sorting, map display, statistics, CSV, refresh, data animation, and loaded district coverage; preserve original result codes and source definitions.
-- [ ] E03/E04: Avoid repeated official badges and identical counts; use a consistent name/party/rate/votes hierarchy and vote/rate gaps, retain reserved-seat detail and distinct values.
+- [x] E03/E04: Avoid repeated official badges and identical counts; use a consistent name/party/rate/votes hierarchy and vote/rate gaps, retain reserved-seat detail and distinct values.
 - [x] E05–E08: Official all/elected/unsuccessful/pending filtering, desktop table and mobile list preference, county/district grouping only for regional sort, clear search, complete filtered CSV, bounded pagination, explicit navigation reveal.
 - [x] E14/E15: Show mayor completion and confirmed council seats with correct separate denominators and pending seats; display usable cached data first, distinguish official source timestamps from checks, preserve refresh controls in an advanced disclosure.
 - [ ] E11–E13/E16: Continuous party bars, linked selection, donut dimming, column scale/ticks/baseline, draggable trend with actual observation dates and details, short navigation underline motion, dropdown selection and clear search, one map tooltip and controls above map.
@@ -320,3 +320,6 @@ Wave 4: source-contract Red/Green checked for refresh disclosure, chart scale an
 - [ ] Verify repaired tests and full matrix at latest HEAD.
 
 - [x] Stage regression coverage for contiguous bar reveal, source-empty retry, accessible page hints, motion-aware scrolling, quiet footer, persisted chart preference and rapid disclosures.
+
+- [x] Implement single continuous stack reveal, explicit source-empty retry, page hint, motion-aware reveal scroll and shared footer. Source checks observed Red then Green. Browser regressions and all device acceptance remain open.
+- [x] Schedule same-runner baseline/candidate profiles, CPU/layout and 30-cycle heap diagnostics for this feature branch via existing performance comparison job.
