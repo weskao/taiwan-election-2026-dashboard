@@ -517,6 +517,8 @@ test('wide tables disclose horizontal scrolling only when columns are hidden',as
 
 test('official people directory inherits the same table scroll affordance without per-page styling',async({page})=>{
  await page.setViewportSize({width:320,height:740})
+ // Explicitly exercise table mode on a narrow viewport; automatic mode uses a list.
+ await page.addInitScript(()=>localStorage.setItem('election-directory-view','table'))
  // The production directory starts empty; supply one validated official district.
  await page.route('**/data/cec.json',r=>r.fulfill({json:fixtureSnapshot('<b>臺中市 直轄市議員選舉 第2選舉區 候選人得票數</b>應選人數: 5 已送投票所數/總投票所數: 20/20 <table><tbody><tr><td class="electmark">◎</td><td>1</td><td>測試甲</td><td>女</td><td>1,200</td><td>60.00</td><td>中國國民黨</td></tr></tbody></table>')}))
  await page.goto('/#/people?county=臺中市')
@@ -853,8 +855,16 @@ test('county party seat lists expand only counted official winners and animate d
 })
 
 
-test('directory supports official status filtering and a responsive view preference',async({page,hasTouch})=>{
+async function loadDirectoryFixture(page:import('@playwright/test').Page){
+ const snapshot=JSON.parse(readFileSync(new URL('../public/data/cec.json',import.meta.url),'utf8'))
+ await page.route('**/data/cec.json',route=>route.fulfill({json:snapshot}))
  await page.goto('/#/people')
+ await page.locator('#monitor').getByRole('button',{name:'立即更新',exact:true}).click()
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
+}
+
+test('directory supports official status filtering and a responsive view preference',async({page,hasTouch})=>{
+ await loadDirectoryFixture(page)
  const filter=page.getByRole('group',{name:'當選狀態'})
  await filter.getByRole('button',{name:'當選',exact:true}).click()
  await expect(filter.getByRole('button',{name:'當選',exact:true})).toHaveAttribute('aria-pressed','true')
@@ -875,7 +885,7 @@ test('directory supports official status filtering and a responsive view prefere
 })
 
 test('directory can jump directly to any valid page and resets on search',async({page,hasTouch})=>{
- await page.goto('/#/people')
+ await loadDirectoryFixture(page)
  const field=page.getByLabel('頁碼',{exact:true})
  const status=page.getByTestId('directory-page-status')
  const jump=page.getByRole('button',{name:'跳頁',exact:true})

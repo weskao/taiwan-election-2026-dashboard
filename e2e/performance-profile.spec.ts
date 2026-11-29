@@ -52,7 +52,7 @@ test('production navigation and long-session performance sample',async({page,has
  const refresh=page.getByRole('button',{name:'立即更新',exact:true})
  if(hasTouch)await refresh.tap();else await refresh.click()
  await expect(page.getByTestId('live-status')).toContainText('已更新')
- await expect(page.locator('tbody tr')).toHaveCount(100)
+ await expect(page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr')).toHaveCount(100)
  const coldDirectoryMs=Date.now()-start
  const phases:{name:string;start:number;end:number}[]=[{name:'cold',start:0,end:await page.evaluate(()=>performance.now())}]
  const navigation=page.getByRole('navigation',{name:'分析分類'})
@@ -64,7 +64,7 @@ test('production navigation and long-session performance sample',async({page,has
    if(hasTouch)await link.tap();else await link.click()
    await expect(page).toHaveURL(new RegExp('#/'+path+'(?:[?]|$)'))
    if(['overview','council','mayor'].includes(path))await expect(page.getByTestId('map').locator('path.county')).toHaveCount(22)
-   if(path==='people')await expect(page.locator('tbody tr')).toHaveCount(100)
+   if(path==='people')await expect(page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr')).toHaveCount(100)
    if(path==='sources')await expect(page.getByTestId('monitor-note')).toBeVisible()
    const ms=Date.now()-begin
    const checkpoint=await page.evaluate(()=>({end:performance.now(),domNodes:document.querySelectorAll('*').length,heapBytes:(performance as Performance&{memory?:{usedJSHeapSize:number}}).memory?.usedJSHeapSize??null}))

@@ -302,8 +302,8 @@ test('a background refresh swaps numbers in place: no skeleton, no count-up, pin
  if(canHover){await county.click();await expect(page.getByRole('dialog',{name:'臺中市 縣市資訊'})).toBeVisible()}
  await expect(county).toHaveAttribute('aria-pressed','true')
  await page.evaluate(()=>window.scrollTo(0,150))
- // Let the optional initial presentation finish before observing silent background updates.
- await page.clock.fastForward(1000)
+ // First-entry counters may start on the next observer delivery after scrolling. Let them settle before recording refresh-only mutations.
+ await expect.poll(async()=>{await page.clock.runFor(750);return page.locator('main .count[data-count-phase="running"]').count()}).toBe(0)
  // Record every text any counter ever shows, and tag DOM nodes to prove nothing is re-created.
  const before=await page.evaluate(()=>{
   const w=window as any,main=document.querySelector('main')!,els=[...main.querySelectorAll('.count')]

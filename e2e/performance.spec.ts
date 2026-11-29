@@ -7,7 +7,7 @@ test('large candidate directory limits visible rows without limiting search',asy
  await page.goto('/#/people')
  await page.getByRole('button',{name:'立即更新',exact:true}).click()
  await expect(page.getByTestId('live-status')).toContainText('已更新')
- const rows=page.locator('tbody tr')
+ const rows=page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr')
  await expect(rows).toHaveCount(100)
  // Capture the same DOM text representation used by Playwright's text matcher.
  const first=await rows.first().textContent()
@@ -45,7 +45,7 @@ test('remote snapshot parsing runs in a worker and manual refresh releases it',a
  const refresh=page.getByRole('button',{name:'立即更新',exact:true})
  if(hasTouch)await refresh.tap();else await refresh.click()
  await expect(page.getByTestId('live-status')).toContainText('已更新')
- await expect(page.locator('tbody tr')).toHaveCount(100)
+ await expect(page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr')).toHaveCount(100)
  expect(workers.filter(url=>url.includes('snapshot.worker'))).toHaveLength(1)
  await expect.poll(()=>page.workers().filter(w=>w.url().includes('snapshot.worker')).length).toBe(0)
 })
@@ -113,7 +113,7 @@ test('unsupported Worker falls back to valid snapshot and imported geography',as
  await refresh.click()
  await expect(page.getByTestId('live-status')).toContainText('已更新')
  await page.getByRole('navigation',{name:'分析分類'}).getByRole('link',{name:'名錄',exact:true}).click()
- await expect(page.locator('tbody tr')).toHaveCount(100)
+ await expect(page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr')).toHaveCount(100)
  expect(page.workers()).toHaveLength(0)
 })
 test('all-district expansion can collapse and reopen without leaving stale rows',async({page,hasTouch})=>{
@@ -143,7 +143,7 @@ test('candidate CSV contains the entire filtered result, not just the visible pa
  if(!(await refresh.isVisible()))await page.getByTestId('live-status').click()
  if(hasTouch)await refresh.tap();else await refresh.click()
  await expect(page.getByTestId('live-status')).toContainText('已更新')
- await expect(page.locator('tbody tr')).toHaveCount(100)
+ await expect(page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr')).toHaveCount(100)
  const fixture=JSON.parse(readFileSync(new URL('../public/data/cec.json',import.meta.url),'utf8')) as {council:Record<string,{result:{people:unknown[]}}> }
  const expected=Object.values(fixture.council).reduce((sum,d)=>sum+d.result.people.length,0)
  const downloadPromise=page.waitForEvent('download')
