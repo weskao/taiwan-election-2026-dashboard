@@ -406,3 +406,7 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 
 - [x] Fix English lens padding using the shared container-width rule, keeping 44px targets and hiding the decorative check only in compact containers. Reconstructed Chromium fixture: baseline overflow reproduced at 198px, 60 viewport/container/selection cases passed after change.
 - [ ] Verify the actual English county floating-card and sheet label bounds in the latest full browser CI and on physical devices.
+
+- [x] Centralize responsive segmented and wrapping filter controls, selected styling, label wrapping and touch-safe feedback in the shared primitives; migrate council map and people status filters and reuse the label style in route navigation.
+- [x] Document the common control contract in CLAUDE.md, DESIGN.md and .claude/rules/i18n-ui-ux.md; add bilingual shared-filter regression tests.
+- [ ] Verify the integrated exact-HEAD full CI and physical Android/iOS devices before closing acceptance.

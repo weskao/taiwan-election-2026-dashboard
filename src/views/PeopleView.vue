@@ -13,6 +13,7 @@ import {Card} from '@/components/ui/card'
 import {Input} from '@/components/ui/input'
 import {Table,TableBody,TableCell,TableHead,TableHeader,TableRow} from '@/components/ui/table'
 import AppSelect from '@/components/common/AppSelect.vue'
+import {ToggleGroup,ToggleGroupItem} from '@/components/ui/toggle-group'
 import CandidateName from '@/components/common/CandidateName.vue'
 import OfficialCouncilResults from '@/components/council/OfficialCouncilResults.vue'
 import {PARTY_COLORS,partyFilterOptions} from '@/domain/parties'
@@ -29,6 +30,7 @@ const display=useDisplayStore(),wide=useMediaQuery('(min-width: 768px)')
 const listView=computed(()=>display.directoryView==='list'||(display.directoryView!=='table'&&!wide.value))
 const status=ref<PeopleStatus>('all')
 const statuses=['all','elected','unsuccessful','pending'] as const
+function setStatus(value:unknown){const next=statuses.find(s=>s===value);if(next)status.value=next}
 const viewOptions=computed(()=>[['auto',t('people.viewAuto')],['list',t('people.viewList')],['table',t('people.viewTable')]] as const)
 const initial=String(route.query.county??'')
 const query=ref(''),county=ref(counties.value.includes(initial)?initial:'all'),party=ref('all'),sort=ref('region')
@@ -72,9 +74,9 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       <AppSelect v-model="sort" :label="t('sort.label')" :options="sortOptions" />
     </div>
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div role="group" :aria-label="t('people.statusFilter')" class="flex flex-wrap gap-1">
-        <button v-for="s in statuses" :key="s" type="button" :aria-pressed="status===s" class="min-h-11 rounded-full border px-3 text-sm aria-pressed:border-primary aria-pressed:bg-primary/15" @click="status=s">{{ t('people.status.'+s) }}</button>
-      </div>
+      <ToggleGroup type="single" layout="wrap" :aria-label="t('people.statusFilter')" :model-value="status" @update:model-value="setStatus">
+        <ToggleGroupItem v-for="s in statuses" :key="s" :value="s">{{ t('people.status.'+s) }}</ToggleGroupItem>
+      </ToggleGroup>
       <AppSelect v-model="display.directoryView" :label="t('people.view')" :options="viewOptions" />
     </div>
     <OfficialCouncilResults :county="county" />

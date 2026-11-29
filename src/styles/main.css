@@ -118,30 +118,39 @@
 .atlas-section-title { font-size: .875rem; font-weight: 650; color: var(--foreground); line-height: 1.4; }
 .atlas-map { border: 1px solid var(--border); border-radius: 1rem; background: radial-gradient(ellipse at 50% 35%, #30232a 0%, var(--background) 75%); }
 /* Shared segmented control: persistent selected fill, stable check space, no touch hover. */
-.atlas-lens-toggle { container: lens / inline-size; }
-.atlas-toggle-item { padding-inline: .5rem; background-color: transparent; color: var(--muted-foreground); touch-action: manipulation; }
-.atlas-toggle-item .atlas-lens-check { visibility: hidden; }
+.atlas-toggle-group[data-layout="segmented"] { container: segmented / inline-size; }
+.atlas-control-label { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.atlas-toggle-item { padding: .5rem; background-color: transparent; color: var(--muted-foreground); touch-action: manipulation; }
+.atlas-toggle-item .atlas-toggle-check { visibility: hidden; }
 .atlas-toggle-item[data-state="on"] { background-color: var(--primary); color: var(--primary-foreground); }
-.atlas-toggle-item[data-state="on"] .atlas-lens-check { visibility: visible; }
+.atlas-toggle-item[data-state="on"] .atlas-toggle-check { visibility: visible; }
 /* Card width, not viewport width, determines whether a check fits beside the label. */
-@container lens (max-width: 18rem) {
+@container segmented (max-width: 18rem) {
  .atlas-toggle-item { padding-inline: .25rem; gap: 0; font-size: .8125rem; }
- .atlas-toggle-item .atlas-lens-check { display: none; }
+ .atlas-toggle-item .atlas-toggle-check { display: none; }
 }
+/* Long translated filter labels wrap as whole chips instead of squeezing fixed segments. */
+.atlas-toggle-group[data-layout="wrap"] .atlas-toggle-item { flex: 0 1 auto; max-width: 100%; border: 1px solid var(--border); padding-inline: .75rem; }
+.atlas-toggle-group[data-layout="wrap"] .atlas-toggle-item[data-state="on"] { border-color: var(--primary); }
+.atlas-toggle-group[data-layout="wrap"] .atlas-toggle-check { display: none; }
 @media (hover: hover) and (pointer: fine) {
  .atlas-toggle-item:not([data-state="on"]):not(:disabled):hover { background-color: var(--select-hover); color: var(--select-hover-foreground); }
 }
 .atlas-toggle-item:not([data-state="on"]):not(:disabled):active { background-color: var(--select-hover); color: var(--select-hover-foreground); }
 @media (prefers-reduced-motion: no-preference) {
- .atlas-toggle-item { transition: background-color 120ms var(--ease), color 120ms var(--ease); }
+ .atlas-toggle-item, .atlas-nav-link { transition: background-color 120ms var(--ease), color 120ms var(--ease); }
 }
-html[data-data-motion="off"] .atlas-toggle-item { transition: none; }
+html[data-data-motion="off"] :is(.atlas-toggle-item,.atlas-nav-link) { transition: none; }
 .atlas-national-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; min-width: 0; }
 .atlas-kpi { font-size: clamp(2.5rem, 4.5vw, 3.75rem); letter-spacing: -.045em; }
 .count, .tabular-nums { font-family: var(--font-data); font-variant-numeric: tabular-nums slashed-zero; }
 .atlas-header { background-color: var(--background); } /* no backdrop-filter on a fixed-nav ancestor */
 .atlas-header-inner, .atlas-main { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
-.atlas-nav-link { position: relative; }
+.atlas-nav-link { position: relative; touch-action: manipulation; }
+@media (hover: hover) and (pointer: fine) {
+ .atlas-nav-link:not([aria-current="page"]):hover { color: var(--foreground); }
+}
+.atlas-nav-link:not([aria-current="page"]):active { color: var(--foreground); }
 .atlas-nav-link::after { content: ""; position: absolute; inset-inline: 28%; bottom: 3px; height: 2px; background: var(--primary); border-radius: 2px; opacity: 0; transform: translateX(-4px) scaleX(.7); }
 .atlas-nav-link[aria-current="page"]::after { opacity: 1; transform: translateX(0) scaleX(1); }
 @media (prefers-reduced-motion: no-preference) {
@@ -411,7 +420,6 @@ html[data-data-motion="off"] :is([data-slot="popover-content"],[data-slot="selec
 [data-slot="popover-content"][data-state="closed"], [data-slot="select-content"][data-state="closed"] { pointer-events: none; }
 
 /* Longer localized labels may wrap; preserve navigation hit areas and page geometry. */
-.atlas-nav-link span { overflow-wrap: anywhere; }
 html[lang="en"] .atlas-header-inner > a { flex-shrink: 1; }
 html[lang="en"] .atlas-nav-link { min-width: 0; }
 html[lang="en"] .atlas-nav-link span { font-size: .75rem; }
