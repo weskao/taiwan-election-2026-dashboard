@@ -113,8 +113,10 @@
 - [x] Implement and locally exercise the renderer with PNG/WebP inputs, repeat generation, staged converter failure protection and minimal native outputs.
 - [x] Generate and commit the actual derived files from the canonical WebP; remove obsolete SVG and redundant PNG/WebP assets (develop dd407d3, generation run #46290040957).
 - [x] Verify generated icon assets, npm test (120 passed, 1 skipped, 0 failed), and production build on develop dd407d3 ([generation and verification](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46290040957)).
-- [ ] Convert PWA maskable and Android launcher assets to WebP; verify opacity, transparency, size reduction, localized manifests and remove obsolete PNGs. Keep Apple PNGs and ICO.
-- [ ] Confirm the latest full Playwright CI and real-device PWA installation; native app projects do not exist yet.
+- [x] Convert PWA maskable and Android launcher assets to WebP; verify opacity, transparency, size reduction, localized manifests and remove obsolete PNGs. Keep Apple PNGs and ICO. Four assets: 382286 → 65092 bytes (83.0% reduction).
+- [x] Verify WebP conversion, repeatable generation, metadata synchronization, production build, 132 unit tests passed (1 skipped), and 72 cross-browser installation-brand tests passed ([CI #46292828568](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46292828568)).
+- [x] Center the README header, reuse the 512px WebP at 200px, and retain existing screenshots and demos (develop 074ad93).
+- [ ] Confirm the latest full Playwright CI after integration and real-device PWA installation; native app projects do not exist yet.
 
 - [x] 總覽桌面雙欄等高，右側詳情填滿剩餘空間；加入跨裝置測試。
 - [x] 一般與搜尋式下拉選單共用深琥珀棕 hover 和鍵盤高亮，保留選取勾選標記。
