@@ -2,16 +2,16 @@
 import {computed,ref,watch,onMounted,onBeforeUnmount} from 'vue'
 import {currentLocale} from '@/i18n'
 import {useDisplayStore} from '@/stores/display'
-const props=withDefaults(defineProps<{value:number;decimals?:number;suffix?:string;replayKey?:string|number|null}>(),{suffix:''})
+const props=withDefaults(defineProps<{value:number;decimals?:number;suffix?:string;replayKey?:string|number|null;ready?:boolean}>(),{suffix:'',ready:true})
 const settings=useDisplayStore()
 const display=ref(settings.effectiveMotion?0:props.value)
 const digits=computed(()=>props.decimals??Math.min(4,String(props.value).split('.')[1]?.length??0))
 const format=(n:number)=>n.toLocaleString(currentLocale(),{minimumFractionDigits:digits.value,maximumFractionDigits:digits.value})+props.suffix
 let frame=0
-function settle(){cancelAnimationFrame(frame);frame=0;display.value=props.value}
+function settle(){cancelAnimationFrame(frame);frame=0;display.value=props.ready||!settings.effectiveMotion?props.value:0}
 function play(){
  cancelAnimationFrame(frame)
- if(!settings.effectiveMotion||props.value===0||!Number.isFinite(props.value)){settle();return}
+ if(!props.ready||!settings.effectiveMotion||props.value===0||!Number.isFinite(props.value)){settle();return}
  display.value=0
  const target=props.value,start=performance.now()
  function step(t:number){
@@ -22,7 +22,7 @@ function play(){
  frame=requestAnimationFrame(step)
 }
 onMounted(play)
-watch([()=>props.value,()=>props.replayKey],([,key],[,oldKey])=>key!==oldKey?play():settle())
+watch([()=>props.value,()=>props.replayKey,()=>props.ready],([,key,ready],[,oldKey,oldReady])=>ready&&(!oldReady||key!==oldKey)?play():settle())
 watch(()=>settings.effectiveMotion,on=>on?play():settle())
 onBeforeUnmount(()=>cancelAnimationFrame(frame))
 </script>

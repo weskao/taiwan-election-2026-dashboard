@@ -12,6 +12,8 @@ export type CecSnapshot={
  failedKeys:string[];
  history:{t:number;v:number[]}[];
 }
+declare const __BUNDLED_CEC_SNAPSHOT__: unknown
+const bundledSnapshot=__BUNDLED_CEC_SNAPSHOT__
 const CACHE_KEY='election-last-valid-snapshot-v1'
 const liveGate=createLiveGate(config.live.refreshSeconds*1000,config.live.cooldownSeconds*1000)
 let lastLive:SnapshotLoad|undefined,lastLiveError:unknown
@@ -26,17 +28,22 @@ async function request(url:string,timeout:number):Promise<SnapshotLoad>{
  if(!response.ok)throw new Error('error.http',{cause:{status:response.status}})
  return {snapshot:validateSnapshot(await response.json()),fallbackError:response.headers.get('X-Snapshot-Stale')==='1'?new Error('error.snapshot'):undefined}
 }
+// The published build carries the same official JSON as its static fallback.
+// Local development/preview retains request-based fixture and collector workflows.
+export function initialCecSnapshot():CecSnapshot|undefined{
+ if(import.meta.env.DEV||location.hostname!==config.publication.host)return
+ return mergeValidSnapshots([savedSnapshot(),bundledSnapshot])
+}
 export async function loadCecSnapshot():Promise<SnapshotLoad>{
  const localUrl=import.meta.env.BASE_URL+config.publication.localPath
  if(import.meta.env.DEV||location.hostname!==config.publication.host)return request(localUrl,22000)
- const saved=savedSnapshot()
+ const baseline=initialCecSnapshot()
  const daily=async():Promise<SnapshotLoad>=>{
   try{
    const {snapshot:remote}=await request(config.publication.snapshotUrl,8000)
-   return {snapshot:mergeValidSnapshots([remote,saved])!,source:'snapshot',fallbackError:newestValidSnapshot([remote,saved])===remote?undefined:new Error('error.snapshot')}
+   return {snapshot:mergeValidSnapshots([remote,baseline])!,source:'snapshot',fallbackError:newestValidSnapshot([remote,baseline])===remote?undefined:new Error('error.snapshot')}
   }catch(error){
-   const bundled=await request(localUrl,8000).then(r=>r.snapshot).catch(()=>undefined)
-   const snapshot=mergeValidSnapshots([saved,bundled])
+   const snapshot=baseline??await request(localUrl,8000).then(r=>r.snapshot).catch(()=>undefined)
    if(!snapshot)throw error
    return {snapshot,fallbackError:error,source:'snapshot'}
   }
@@ -54,7 +61,7 @@ export async function loadCecSnapshot():Promise<SnapshotLoad>{
    const result=await request(liveBase+'/api/snapshot',8000)
    if(result.fallbackError){lastLiveError=result.fallbackError;liveGate.failed(now)}
    else lastLiveError=undefined
-   lastLive={...result,snapshot:mergeValidSnapshots([result.snapshot,saved])!,source:'live'}
+   lastLive={...result,snapshot:mergeValidSnapshots([result.snapshot,baseline])!,source:'live'}
    return lastLive
   }catch(error){lastLiveError=error;liveGate.failed(now);throw error}
  }

@@ -92,7 +92,11 @@
     vector-effect: non-scaling-stroke; fill-rule: evenodd;
     transition: filter .16s; /* fill is never transitioned: refreshed data swaps in place */
   }
-  .county:hover, .county:focus-visible, .county.chosen { stroke: #fff0d9; stroke-width: 2.6; filter: brightness(1.13); outline: none; }
+  .atlas-map-svg { touch-action: manipulation; }
+  .county:focus-visible, .county.chosen { stroke: #fff0d9; stroke-width: 2.6; filter: brightness(1.13); outline: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .county:hover { stroke: #fff0d9; stroke-width: 2.6; filter: brightness(1.13); outline: none; }
+  }
   .map-label { pointer-events: none; font-size: 11px; fill: #fff3e7; paint-order: stroke; stroke: #23191e; stroke-width: 2.7px; stroke-linejoin: round; }
   .map-label line { stroke: #e0cabc; stroke-width: .65px; }
   .map-label circle { fill: #fff3e7; stroke: #23191e; stroke-width: .8px; }
@@ -122,7 +126,10 @@
 .series-legend { display: grid; min-width: 0; }
 .series-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 44px; min-width: 0; padding: .5rem .25rem; font-size: .875rem; text-align: left; border-bottom: 1px solid var(--border); transition: background-color 160ms var(--ease), color 160ms var(--ease); }
 .series-row:last-child { border-bottom: 0; }
-.series-row:hover, .series-row.series-highlight { background: var(--secondary); }
+.series-row.series-highlight { background: var(--secondary); }
+@media (hover: hover) and (pointer: fine) {
+ .series-row:hover { background: var(--secondary); }
+}
 .series-row[aria-pressed="true"] { box-shadow: inset 2px 0 var(--primary); }
 .series-row b { font-size: .875rem; }
 .atlas-columns { height: clamp(13rem, 34vw, 18rem); }
@@ -201,7 +208,8 @@
   html[data-data-motion="on"] :is(.atlas-bar-fill, .atlas-vote-track > span, .atlas-rank-segment) {
     animation: atlas-bar-grow 650ms var(--ease) backwards;
   }
-  html[data-data-motion="on"] .atlas-column-fill {
+  html[data-data-motion="on"] .atlas-columns[data-entered="false"] .atlas-column-fill { clip-path: inset(100% 0 0 0); }
+  html[data-data-motion="on"] .atlas-columns[data-entered="true"] .atlas-column-fill {
     animation: atlas-column-grow 650ms var(--ease) backwards;
   }
 }
@@ -306,3 +314,11 @@ html[data-data-motion="off"] .atlas-inspector-tile { transition: none; }
 @media (min-width: 768px), (orientation: landscape) and (max-height: 480px) {
  .atlas-scroll-target { scroll-margin-block-end: 1rem; }
 }
+
+/* Interactive columns keep the plotting scale and geometry stable across input methods. */
+.atlas-column-control { touch-action: manipulation; transition: background-color 160ms var(--ease), border-color 160ms var(--ease); }
+.atlas-column-control.atlas-column-active { background: var(--secondary); border-color: var(--input); }
+.atlas-column-control[aria-pressed="true"] { border-color: var(--primary); background: var(--select-hover); }
+@media (hover: hover) and (pointer: fine) { .atlas-column-control:hover { border-color: var(--primary); } }
+.atlas-column-track { background-image: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), color-mix(in srgb, var(--muted-foreground) 15%, transparent) calc(25% - 1px), color-mix(in srgb, var(--muted-foreground) 15%, transparent) 25%); }
+html[data-data-motion="off"] .atlas-column-control { transition: none; }

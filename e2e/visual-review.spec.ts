@@ -1,4 +1,4 @@
-import {cecCodes} from '../relay/upstreams'
+import {cecCodes} from './fixtures/sources'
 import {parseCecCouncil,parseCecMayor} from '../src/services/cecMayor'
 import {readFileSync} from 'node:fs'
 const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'))
@@ -100,7 +100,7 @@ test('interactive controls use semantic mouse cursors without misleading static 
   // Scoped to the rank list: the map path for 臺北市 has a matching accessible name too.
   const ranks=page.getByRole('heading',{name:'各縣市席次比較'}).locator('..').locator('..')
   await expect(ranks.getByRole('button',{name:/^臺北市.*民主進步黨/})).toHaveCSS('cursor','pointer')
-  await expect(page.getByTestId('seat-column').first()).not.toHaveCSS('cursor','pointer')
+  await expect(page.getByTestId('seat-column').first()).toHaveCSS('cursor','pointer')
   const custom=page.locator('#custom')
   await expect(custom).toHaveCSS('cursor','text')
   await custom.fill('1')
@@ -564,4 +564,155 @@ test('mayor official winner badge is adjacent to the name across views, without 
  await expect(races.nth(3).getByTestId('mayor-runner-up').getByTestId('elected-badge')).toHaveCount(0)
  await expect(page.getByTestId('map-inspector').getByTestId('elected-badge')).toBeVisible()
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+})
+
+
+test('cold touch map opens the correct sheet on the first actual tap without hover side effects',async({page,hasTouch})=>{
+ test.skip(!hasTouch,'native touch regression')
+ // Keep the data request pending: opening a county must not depend on the snapshot network.
+ let release!:()=>void
+ const hold=new Promise<void>(resolve=>{release=resolve})
+ await page.route('**/data/cec.json',async route=>{await hold;await route.fulfill({status:503,body:'unavailable'}).catch(()=>{})})
+ try{
+  for(const route of ['overview','council','mayor']){
+   await page.goto('/#/'+route)
+   const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
+   await expect(county).toBeVisible()
+   const sheet=page.getByTestId('county-sheet')
+   // iOS can emit compatibility mouseenter/focus before click. No preview DOM mutation on touch.
+   await county.dispatchEvent('pointerenter',{pointerType:'touch',isPrimary:true})
+   await county.dispatchEvent('mouseenter')
+   await county.dispatchEvent('focus')
+   if(route==='overview'){
+    // The empty-state paragraph is also a focus target, but is not a county heading.
+    await expect(page.locator('[data-county-detail] p[data-inspector-heading]')).toBeVisible()
+    await expect(page.locator('[data-county-detail] h2[data-inspector-heading]')).toHaveCount(0)
+   }else{
+    await expect(page.getByTestId('map-inspector')).not.toContainText('預覽縣市')
+   }
+   await expect(sheet).toHaveCount(0)
+   await county.tap()
+   await expect(sheet).toBeVisible({timeout:2000})
+   await expect(sheet.getByRole('heading',{name:'臺中市',exact:true})).toBeVisible()
+   await sheet.getByRole('button',{name:'關閉縣市資訊',exact:true}).click()
+   await expect(sheet).toHaveCount(0)
+   await expect(page.getByRole('tooltip')).toHaveCount(0)
+   await county.tap()
+   await expect(sheet).toBeVisible({timeout:2000})
+   await expect(sheet.getByRole('heading',{name:'臺中市',exact:true})).toBeVisible()
+   await sheet.getByRole('button',{name:'關閉縣市資訊',exact:true}).click()
+   await expect(sheet).toHaveCount(0)
+  }
+ }finally{release()}
+})
+
+test('touch chart legend and candidate tiles activate on the first tap, not on compatibility hover',async({page,hasTouch})=>{
+ test.skip(!hasTouch,'native touch regression')
+ await page.route('**/data/cec.json',r=>r.fulfill({json:fixtureSnapshot('<b>臺中市 直轄市議員選舉 第2選舉區 候選人得票數</b>應選人數: 5 已送投票所數/總投票所數: 20/20 <table><tbody><tr><td>◎</td><td>1</td><td>測試候選人</td><td>女</td><td>1200</td><td>60.00</td><td>民主進步黨</td></tr></tbody></table>')}))
+ await page.goto('/#/council')
+ const legend=page.getByTestId('series-control-0')
+ const chart=page.getByTestId('chart-selection')
+ const baseline=await chart.locator('small').textContent()
+ await legend.dispatchEvent('mouseenter')
+ await expect(chart.locator('small')).toHaveText(baseline!)
+ await legend.tap()
+ await expect(legend).toHaveAttribute('aria-pressed','true')
+ await legend.tap()
+ await expect(legend).toHaveAttribute('aria-pressed','false')
+ const panel=page.getByTestId('map-inspector').getByTestId('council-candidate-preview')
+ const tile=panel.getByTestId('council-preview-party-0')
+ await tile.tap()
+ await expect(tile).toHaveAttribute('aria-pressed','true')
+ await expect(panel.getByTestId('council-candidate-row').first()).toContainText('測試候選人')
+})
+
+test('native touch opens both select variants and chooses an option on the first tap',async({page,hasTouch})=>{
+ test.skip(!hasTouch,'native touch regression')
+ await page.goto('/#/council')
+ const mode=page.getByRole('combobox',{name:'統計模式',exact:true})
+ await mode.tap()
+ const projected=page.getByRole('option',{name:'含官方註記（未推算領先）',exact:true})
+ await expect(projected).toBeVisible()
+ await projected.tap()
+ await expect(mode).toHaveAttribute('data-value','3')
+ const county=page.getByRole('combobox',{name:'選擇縣市',exact:true})
+ for(const name of ['金門縣','臺中市']){
+  await county.tap()
+  const search=page.getByPlaceholder('搜尋選項')
+  await expect(search).toBeVisible()
+  await search.fill(name)
+  await page.getByRole('option',{name,exact:true}).tap()
+  await expect(county).toContainText(name)
+  await expect(search).toHaveCount(0)
+ }
+})
+
+test('national columns preview on mouse hover and select on first native activation',async({page,hasTouch})=>{
+ await page.goto('/#/council')
+ const chart=page.getByTestId('seat-columns')
+ const columns=chart.getByTestId('seat-column')
+ const detail=chart.getByTestId('seat-column-detail')
+ await expect(columns).toHaveCount(5)
+ const first=columns.nth(0),second=columns.nth(1)
+ await expect(detail.getByTestId('seat-column-detail-title')).toHaveText('全國席次概況')
+ if(!hasTouch){
+  await first.hover()
+  await expect(detail.getByTestId('seat-column-detail-title')).toHaveText('民主進步黨')
+  await expect(first).toHaveAttribute('aria-pressed','false')
+  await chart.getByRole('heading',{name:'全國席次柱狀圖'}).hover()
+  await expect(detail.getByTestId('seat-column-detail-title')).toHaveText('全國席次概況')
+  await first.click()
+ }else{
+  await first.dispatchEvent('mouseenter')
+  await expect(detail.getByTestId('seat-column-detail-title')).toHaveText('全國席次概況')
+  await first.tap()
+ }
+ await expect(first).toHaveAttribute('aria-pressed','true')
+ await expect(detail.getByTestId('seat-column-detail-title')).toHaveText('民主進步黨')
+ if(hasTouch)await second.tap();else await second.click()
+ await expect(second).toHaveAttribute('aria-pressed','true')
+ await expect(first).toHaveAttribute('aria-pressed','false')
+ await expect(detail.getByTestId('seat-column-detail-title')).toHaveText('中國國民黨')
+ await second.press('Enter')
+ await expect(second).toHaveAttribute('aria-pressed','false')
+ await expect(detail.getByTestId('seat-column-detail-title')).toHaveText('全國席次概況')
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+})
+
+test('columns reveal on first viewport entry and respect the shared motion toggle',async({page})=>{
+ await page.setViewportSize({width:390,height:740})
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.addInitScript(()=>{
+  // Seed only a fresh context; reloading must preserve the user's actual preference.
+  if(localStorage.getItem('election-data-motion')===null)localStorage.setItem('election-data-motion','true')
+ })
+ await page.goto('/#/council')
+ const plot=page.getByTestId('seat-columns-plot')
+ const fill=plot.locator('.atlas-column-fill').first()
+ await expect(plot).not.toBeInViewport()
+ await expect(plot).toHaveAttribute('data-entered','false')
+ await expect(fill).toHaveCSS('animation-name','none')
+ await plot.scrollIntoViewIfNeeded()
+ await expect(plot).toHaveAttribute('data-entered','true')
+ await expect(fill).toHaveCSS('animation-name','atlas-column-grow')
+ await plot.evaluate(e=>Promise.all(e.getAnimations({subtree:true}).map(a=>a.finished)))
+ await page.evaluate(()=>scrollTo(0,0))
+ await plot.scrollIntoViewIfNeeded()
+ await expect(plot).toHaveAttribute('data-entered','true')
+ expect(await fill.evaluate(e=>e.getAnimations().length)).toBe(0)
+ await page.getByRole('button',{name:'顯示設定',exact:true}).click()
+ await page.getByRole('switch',{name:'數據動態呈現',exact:true}).click()
+ await expect(fill).toHaveCSS('animation-name','none')
+ await expect.poll(()=>page.evaluate(()=>localStorage.getItem('election-data-motion'))).toBe('false')
+ await page.keyboard.press('Escape')
+ await page.evaluate(()=>scrollTo(0,0))
+ await page.reload()
+ await expect.poll(()=>page.evaluate(()=>localStorage.getItem('election-data-motion'))).toBe('false')
+ await expect(plot).toHaveAttribute('data-entered','false')
+ await plot.scrollIntoViewIfNeeded()
+ await expect(plot).toHaveAttribute('data-entered','true')
+ await expect(fill).toHaveCSS('animation-name','none')
+ await expect(plot.getByTestId('seat-column').first().locator('.count').first()).toHaveText(await plot.getByTestId('seat-column').first().locator('.count').first().getAttribute('aria-label')??'')
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await expect(fill).toHaveCSS('animation-name','none')
 })

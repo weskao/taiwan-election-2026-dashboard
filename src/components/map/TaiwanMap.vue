@@ -77,7 +77,25 @@ function preview(e:Event,i:number){
  if(e instanceof PointerEvent)at(e.clientX,e.clientY);else centroid(e.target as Element)
 }
 function leave(){if(!pinned.value)active.value=null}
+// Touch activation must not change the preview before the native click.
+function enterCounty(e:PointerEvent,i:number){
+ if(e.pointerType!=='mouse'||sheetMode.value||sheetOpen.value)return
+ emit('hover',i);preview(e,i)
+}
+function leaveCounty(e:PointerEvent){
+ if(e.pointerType!=='mouse'||sheetMode.value||sheetOpen.value)return
+ emit('hover',null);leave()
+}
+function focusCounty(e:FocusEvent,i:number){
+ if(sheetMode.value||sheetOpen.value||restoring||!(e.currentTarget as Element).matches(':focus-visible'))return
+ emit('hover',i);preview(e,i)
+}
+function blurCounty(){
+ if(sheetMode.value||sheetOpen.value)return
+ emit('hover',null);leave()
+}
 async function pin(e:Event,i:number){
+ emit('hover',null)
  emit('select',i)
  origin=e.currentTarget as SVGPathElement
  if(pinned.value&&active.value===i)return close(true)
@@ -124,7 +142,7 @@ function sheetClosed(e:Event){
       </g>
       <path v-for="p in paths" :key="p.i" :d="p.d" :fill="fill(p.i)" :fill-opacity="opacity?.(p.i)??1" class="county" :class="{chosen:p.i===selected}"
         tabindex="0" role="button" :aria-label="describe(p.i)" :aria-pressed="p.i===selected"
-        @mouseenter="emit('hover',p.i)" @mouseleave="emit('hover',null);leave()" @focus="emit('hover',p.i);preview($event,p.i)" @blur="emit('hover',null);leave()"
+        @pointerenter="enterCounty($event,p.i)" @pointerleave="leaveCounty" @focus="focusCounty($event,p.i)" @blur="blurCounty"
         @pointermove="$event.pointerType==='mouse'&&preview($event,p.i)"
         @click="pin($event,p.i)" @keydown.enter.prevent="pin($event,p.i)" @keydown.space.prevent="pin($event,p.i)">
         <title>{{ describe(p.i) }}</title>

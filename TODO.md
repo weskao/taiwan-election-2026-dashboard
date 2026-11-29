@@ -149,7 +149,8 @@
 - [x] Implement optional anonymous traffic heartbeat, server-only Firestore counters, App Check enforcement, denied client writes and responsive metrics UI.
 - [ ] Deploy the new Worker with Wrangler >=4.36 after the compatible website rollout; verify cron, bindings, migration, CORS, quota and actual CEC live updates. Keep the existing Worker until rollout is coordinated; old /api/source endpoint is not exposed by the new deployment.
 - [ ] Load-test distributed cache, per-IP rate limits, free-plan request/duration budgets, full council rotation and live-to-daily rollover; adjust batch sizes only within verified platform and CEC limits.
-- [ ] Confirm separate Firebase project, billing budget, privacy notice, anonymous authentication, reCAPTCHA/App Check site registration, Firestore TTL and public web configuration. Do not reuse Skyline Rush production credentials. Install functions dependencies and commit lockfile, run Firebase emulator security/transaction tests, deploy only after approval. Set VITE_TRAFFIC_* repository variables after deployment.
+- [x] Install functions dependencies and commit `functions/package-lock.json`.
+- [ ] Traffic metrics stay disabled until billing is approved (2026-11-29: no paid plan). Then: create a separate Firebase project (Blaze + budget alert), privacy notice, anonymous authentication, reCAPTCHA/App Check site registration with enforcement, Firestore TTL and public web configuration. Do not reuse Skyline Rush production credentials. Run Firebase emulator security/transaction tests, deploy only after approval. Set VITE_TRAFFIC_* repository variables after deployment.
 - [ ] Measure traffic write/read costs under load, verify online count approximation and deduplication across tabs, consider scheduled aggregate/sharded counters if contention is observed.
 - [ ] Verify full latest CI, physical devices and coordinated release/deployment.
 
@@ -158,3 +159,16 @@
 - [x] Back-merge the exact released commit after verified Pages deployment; preserve divergent develop changes and fail safely on conflicts or concurrent remote pushes.
 - [x] Add regression tests for fast-forward, divergent merge, conflict safety and idempotence.
 - [ ] Verify latest CI and the next real release end-to-end.
+
+## Cross-device first-activation regression
+
+- [x] Gate map, donut, party legend and candidate preview by pointer type and keyboard-visible focus; restrict map and legend hover CSS to fine hover-capable pointers and retain native click activation.
+- [x] Add actual touch-tap regression on overview, council and mayor with pending data, reopening after close, party legend and candidate tiles.
+- [ ] Confirm latest browser CI and physical iOS/Android first-tap behavior, including desktop hover and keyboard preservation; publish through the normal release flow after verification.
+
+## Interactive national seat columns
+
+- [x] Interactive desktop hover, native mobile tap, keyboard selection, county breakdown and responsive detail layout.
+- [x] First visible plot reveal through existing data-motion settings and deferred CountUp; document global motion contract.
+- [x] Add regression tests for first viewport entry, no replay on return, persisted switch, hover and tap.
+- [ ] Verify latest complete CI and real desktop/mobile visual review; integrate only after approval.

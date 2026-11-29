@@ -107,6 +107,7 @@
   },
   "status": {
     "snapshot": "歷史快照",
+    "cached": "已載入快照",
     "updating": "更新中",
     "updated": "已更新",
     "failed": "部分或全部更新失敗",
@@ -116,6 +117,7 @@
     "updatedAt": "已更新 {time}",
     "message": {
       "snapshot": "縣市長內建快照尚未獨立核對；議員等待取得中選會資料。正式結果以公告為準。",
+      "cached": "已載入最近有效的中選會資料快照；正式結果以中選會公告為準。",
       "ok": "已讀取中選會每日資料快照；正式結果以中選會公告為準。",
       "failed": "{detail}。保留先前有效資料。",
       "live": "已讀取選舉日即時資料快照；各選區分批更新，正式結果以公告為準。"
@@ -289,7 +291,20 @@
   },
   "columns": {
     "title": "全國席次柱狀圖",
-    "aria": "{party} {n}席 {pct}"
+    "aria": "{party} {n}席 {pct}",
+    "hint": "移入預覽，點選固定分類；手機直接點選。",
+    "total": "共 {n} 席",
+    "scale": "柱高以最大分類席次為基準",
+    "detail": "席次詳細資訊",
+    "summary": "全國席次概況",
+    "summaryTag": "全國",
+    "reset": "清除",
+    "confirmed": "已確認席次",
+    "seats": "分類席次",
+    "share": "占應選總席次",
+    "categoryBreakdown": "席次最多的分類（前 3）",
+    "countyBreakdown": "席次最多的縣市（前 3）",
+    "empty": "目前沒有可顯示的席次。"
   },
   "trend": {
     "aria": "{title}時間序列",
