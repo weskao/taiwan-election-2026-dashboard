@@ -165,7 +165,7 @@ function sheetClosed(e:Event){
     </div>
     <Transition enter-from-class="opacity-0" leave-to-class="opacity-0">
       <div v-if="paths.length&&active!==null" ref="card" data-testid="county-card" :role="pinned?'dialog':'tooltip'" :aria-label="t('map.cardLabel',{county:counties[active]})" :tabindex="pinned?-1:undefined"
-        class="z-20 max-w-[calc(100%-16px)] rounded-xl border border-border/70 text-card-foreground shadow-xl shadow-black/40 tabular-nums transition-opacity duration-150 motion-reduce:transition-none"
+        class="atlas-map-float z-20 max-w-[calc(100%-16px)] rounded-xl border border-border/70 text-card-foreground shadow-xl shadow-black/40 tabular-nums transition-opacity duration-150 motion-reduce:transition-none"
         :class="pinned?'pointer-events-auto overflow-hidden bg-card':'pointer-events-none w-64 bg-card/90 p-3 backdrop-blur-md'" :style="pinned?pinnedStyles:floatingStyles">
         <CountyFloatCard v-model:lens="lens" :index="active" :pinned="pinned" :lens-control="lensControl" @details="details" @close="close(true)" />
       </div>

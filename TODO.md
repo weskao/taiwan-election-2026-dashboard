@@ -329,3 +329,5 @@ Wave 4: source-contract Red/Green checked for refresh disclosure, chart scale an
 - [x] Implement vertical integer axis ticks aligned with column tracks, retain percentage data in legend-only mode, and add native pointer-captured trend drag while preserving vertical touch scrolling and the keyboard slider. Source-contract checks Red/Green; browser acceptance pending.
 
 - [x] Stage regression tests for motion-aware district/preview disclosures, keyboard and touch activation, inert collapsed panels, and reduced overlay motion.
+
+- [x] Complete district and extra-candidate disclosure enter/exit using the shared transition, stable ARIA controls, inert collapsed content and batched rendering. Disable shared overlay transitions with data motion off; browser acceptance remains E20–E24.

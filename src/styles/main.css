@@ -198,9 +198,8 @@
 .atlas-search-select [role="option"], summary { cursor: pointer; }
 .atlas-search-select input { cursor: text; }
 
-.atlas-official-district summary::-webkit-details-marker { display: none; }
 .atlas-disclosure-icon { transform: rotate(-90deg); transition: transform .16s; }
-.atlas-official-district[open] .atlas-disclosure-icon { transform: rotate(0); }
+.atlas-official-district > button[aria-expanded="true"] .atlas-disclosure-icon { transform: rotate(0); }
 
 /* Data presentation only: reveal the actual geometry without changing layout, data or ARIA. */
 @keyframes atlas-bar-grow {
@@ -376,3 +375,6 @@ html[data-data-motion="off"] .atlas-column-control { transition: none; }
  html[data-data-motion="on"] .atlas-party-chevron { transition: transform 260ms var(--ease), color 180ms var(--ease); }
  html[data-data-motion="on"] :is(.atlas-party-fold-enter-from,.atlas-party-fold-leave-to) { grid-template-rows: 0fr; opacity: 0; }
 }
+
+/* Data-motion off also settles shared overlays and disclosure icons immediately. */
+html[data-data-motion="off"] :is([data-slot="popover-content"],[data-slot="select-content"],[data-slot="sheet-content"],[data-slot="sheet-overlay"],.atlas-search-select,.atlas-map-float,.atlas-disclosure-icon,.series-row,.donut-value) { animation:none !important; transition:none !important; }

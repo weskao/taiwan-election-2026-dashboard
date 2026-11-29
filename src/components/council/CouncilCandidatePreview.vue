@@ -9,10 +9,11 @@ import {PARTY_COLORS,partyName,partyShort} from '@/domain/parties'
 import {isElected} from '@/domain/councilResults'
 import {councilDistricts,councilKey} from '../../../relay/upstreams'
 import {useElectionStore} from '@/stores/election'
+import {useDisplayStore} from '@/stores/display'
 import {t} from '@/i18n'
 import {pct} from '@/domain/format'
 const props=defineProps<{index:number;seats:number[];preview?:boolean;loadOnMount?:boolean}>()
-const store=useElectionStore()
+const store=useElectionStore(),display=useDisplayStore()
 const id=useId()
 const panel=ref<HTMLElement|null>(null)
 const heading=()=>panel.value?.querySelector<HTMLElement>('[data-testid="council-preview-heading"]')??null
@@ -30,6 +31,7 @@ const matches=computed(()=>candidates.value.filter(({p})=>active.value===null?tr
 const visibleLimit=ref(4)
 let cancelExpansion:(()=>void)|undefined
 const visible=computed(()=>matches.value.slice(0,visibleLimit.value))
+const initialRows=computed(()=>visible.value.slice(0,4)),extraRows=computed(()=>visible.value.slice(4))
 function collapse(){cancelExpansion?.();expanded.value=false;visibleLimit.value=4}
 onBeforeUnmount(()=>cancelExpansion?.())
 const title=computed(()=>active.value===null?t('inspector.all'):active.value===4?t('inspector.pending'):partyName(active.value))
@@ -94,14 +96,21 @@ async function toggleExpanded(){
         <div v-for="n in 2" :key="n" class="atlas-preview-skeleton grid gap-2 rounded-lg bg-secondary/50 p-3"><div class="h-3 w-2/5 rounded bg-track"/><div class="h-2 w-4/5 rounded bg-track"/></div>
       </div>
       <div v-else-if="visible.length" v-data-reveal :key="county+'-'+active" class="atlas-preview-enter min-w-0">
-        <CouncilCandidateRow v-for="{district,p} in visible" :key="district+'-'+p.number" :candidate="p" :district="district" />
+        <CouncilCandidateRow v-for="{district,p} in initialRows" :key="district+'-'+p.number" :candidate="p" :district="district" />
+        <div :id="id+'-expanded'" :inert="!expanded" :aria-hidden="!expanded">
+          <Transition name="atlas-party-fold" :css="display.effectiveMotion">
+            <div v-if="extraRows.length" class="atlas-party-panel">
+              <div class="min-h-0 min-w-0 overflow-hidden"><CouncilCandidateRow v-for="{district,p} in extraRows" :key="district+'-'+p.number" :candidate="p" :district="district" /></div>
+            </div>
+          </Transition>
+        </div>
       </div>
       <div v-else class="grid justify-items-start gap-2 py-4 text-sm text-muted-foreground">
         <p>{{ t(results.length?'inspector.noMatch':'inspector.noData') }}</p>
         <Button v-if="!results.length" variant="outline" class="h-11" :disabled="loading" @click="store.loadCouncilCounty(index)"><RefreshCw class="size-4" aria-hidden="true" />{{ t(errors?'inspector.retry':'people.officialLoad') }}</Button>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-1 border-t pt-2">
-        <Button v-if="matches.length>4" variant="ghost" class="h-11" :aria-expanded="expanded" @click="toggleExpanded">{{ t(expanded?'inspector.collapse':'inspector.expand') }}<ChevronDown class="size-4" :class="{'rotate-180':expanded}" aria-hidden="true" /></Button>
+        <Button v-if="matches.length>4" variant="ghost" class="h-11" :aria-expanded="expanded" :aria-controls="id+'-expanded'" @click="toggleExpanded">{{ t(expanded?'inspector.collapse':'inspector.expand') }}<ChevronDown class="size-4" :class="{'rotate-180':expanded}" aria-hidden="true" /></Button>
         <RouterLink :to="{path:'/people',query:{county}}" class="inline-flex min-h-11 items-center gap-1 text-sm text-primary hover:underline">{{ t('inspector.directory') }}<ArrowUpRight class="size-4" aria-hidden="true" /></RouterLink>
         <Button v-if="errors&&results.length" variant="ghost" class="h-11" :disabled="loading" @click="store.loadCouncilCounty(index)">{{ t('inspector.retry') }}</Button>
       </div>

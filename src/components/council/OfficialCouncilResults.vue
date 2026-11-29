@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import CouncilCandidateRow from '@/components/council/CouncilCandidateRow.vue'
-import {computed,ref,watch,nextTick,onBeforeUnmount} from 'vue'
+import {computed,ref,watch,nextTick,onBeforeUnmount,useId} from 'vue'
+import {useDisplayStore} from '@/stores/display'
 import {scheduleRenderBatch,renderBatches} from '@/lib/performance'
 import {reveal} from '@/lib/reveal'
 import {ChevronDown,ExternalLink} from '@lucide/vue'
@@ -9,7 +10,8 @@ import {t} from '@/i18n'
 import {useElectionStore} from '@/stores/election'
 import {councilDistricts,councilKey,upstream,councilSource} from '../../../relay/upstreams'
 const props=defineProps<{county:string}>()
-const store=useElectionStore()
+const store=useElectionStore(),display=useDisplayStore()
+const id=useId()
 const index=computed(()=>store.counties.indexOf(props.county))
 const districts=computed(()=>councilDistricts.filter(d=>d.county===index.value).map(d=>({key:councilKey(d),n:d.district})))
 const results=computed(()=>districts.value.flatMap(d=>{const result=store.councilResults[d.key];return result?[{...d,result}]:[]}))
@@ -28,8 +30,8 @@ async function all(open:boolean){
 }
 async function openDistrict(key:string,event:MouseEvent){
  cancelExpansion?.()
- const summary=event.currentTarget as HTMLElement
- const details=summary.closest('details')
+ const trigger=event.currentTarget as HTMLElement
+ const details=trigger.closest('[data-testid^="official-district-"]')
  const open=!expanded.value.has(key)
  toggle(key,open)
  if(open){await nextTick();reveal(details?.querySelector<HTMLElement>('[data-testid="council-candidate-row"]')??null,false)}
@@ -54,21 +56,29 @@ const elected=(d:typeof results.value[number])=>d.result.people.filter(p=>p.stat
         {{ t('people.officialReady',{n:results.length,total:districts.length}) }}
         <span v-if="store.councilErrors[index]" class="text-destructive">{{ t('people.officialFailed',{n:store.councilErrors[index]}) }}</span>
       </p>
-       <details v-for="d in results" :key="d.key" :data-testid="'official-district-'+d.key.slice(8)" :open="expanded.has(d.key)" class="atlas-official-district min-w-0 border-t" @toggle="toggle(d.key,($event.target as HTMLDetailsElement).open)">
-        <summary @click.prevent="openDistrict(d.key,$event)" :aria-label="t('people.officialDistrict',{n:d.n})" class="flex min-h-14 list-none flex-wrap items-center gap-x-3 gap-y-1 py-2">
+      <div v-for="d in results" :key="d.key" :data-testid="'official-district-'+d.key.slice(8)" class="atlas-official-district min-w-0 border-t">
+        <button type="button" :id="id+'-trigger-'+d.key" :aria-expanded="expanded.has(d.key)" :aria-controls="id+'-panel-'+d.key" @click="openDistrict(d.key,$event)" :aria-label="t('people.officialDistrict',{n:d.n})" class="flex min-h-14 w-full flex-wrap items-center gap-x-3 gap-y-1 py-2 text-left">
           <ChevronDown class="atlas-disclosure-icon size-4 shrink-0 text-primary" aria-hidden="true" />
           <strong>{{ t('people.officialDistrict',{n:d.n}) }}</strong>
           <small class="text-muted-foreground">{{ t('people.officialSeats',{n:d.result.seats}) }}</small>
           <small class="ml-auto text-muted-foreground">{{ t('people.officialMarked',{n:elected(d)}) }}</small>
-        </summary>
-        <div v-if="expanded.has(d.key)" class="grid min-w-0 gap-3 pb-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span>{{ t('people.officialStations',{sent:d.result.sent,total:d.result.total}) }}</span>
-            <a :href="upstream(d.key)??undefined" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 text-primary hover:underline">{{ t('people.officialSource') }}<ExternalLink class="size-3" aria-hidden="true" /></a>
-          </div>
-          <CouncilCandidateRow v-for="p in d.result.people" :key="p.number" :candidate="p" />
+        </button>
+        <div :id="id+'-panel-'+d.key" data-district-panel role="region" :aria-labelledby="id+'-trigger-'+d.key" :inert="!expanded.has(d.key)" :aria-hidden="!expanded.has(d.key)">
+          <Transition name="atlas-party-fold" :css="display.effectiveMotion">
+            <div v-if="expanded.has(d.key)" class="atlas-party-panel">
+              <div class="min-h-0 min-w-0 overflow-hidden">
+                <div class="grid min-w-0 gap-3 pb-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                    <span>{{ t('people.officialStations',{sent:d.result.sent,total:d.result.total}) }}</span>
+                    <a :href="upstream(d.key)??undefined" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 text-primary hover:underline">{{ t('people.officialSource') }}<ExternalLink class="size-3" aria-hidden="true" /></a>
+                  </div>
+                  <CouncilCandidateRow v-for="p in d.result.people" :key="p.number" :candidate="p" />
+                </div>
+              </div>
+            </div>
+          </Transition>
         </div>
-      </details>
+      </div>
     </template>
     <a :href="councilSource" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 text-sm text-primary hover:underline">{{ t('people.officialSource') }}<ExternalLink class="size-3.5" aria-hidden="true" /></a>
   </section>
