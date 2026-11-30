@@ -230,3 +230,11 @@ test('all CSS motion is disabled by a single root gate, including portal and pse
   assert.match(s,/observeDataMotion|createMotionEffect/)
  }
 })
+
+test('unchanged rows skip rendering while preserving rank, grouping and locale dependencies',()=>{
+ const races=read('src/components/mayor/MayorRaces.vue')
+ assert.match(races,/v-memo="\[x\.m,rank,counties\[x\.i\],currentLocale\(\)\]"/)
+ const people=read('src/views/PeopleView.vue')
+ assert.match(people,/v-memo="\[p,i,sort,districtStart\(p,i\),currentLocale\(\)\]"/)
+ assert.match(people,/v-memo="\[p,i,currentLocale\(\)\]"/)
+})

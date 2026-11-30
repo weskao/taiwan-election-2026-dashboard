@@ -168,7 +168,7 @@ test('live motion: district preview replaces third-place candidate without cross
 test('live motion: hover, pinned and touch county panels share the same count status badge',async({page,hasTouch})=>{
  await page.goto('/#/overview?lens=mayor')
  await expect(page.getByTestId('overview-national')).toBeVisible()
- await expect(page.getByTestId('lens').locator(':visible').getByRole('button',{name:'縣市長',exact:true}).first()).toHaveAttribute('aria-pressed','true')
+ await expect(page.getByTestId('lens').getByRole('button',{name:'縣市長',exact:true}).first()).toHaveAttribute('aria-pressed','true')
  const c=county(page,'苗栗縣')
  let style:string|null=null
  if(!hasTouch){
@@ -395,4 +395,31 @@ test('live motion: actual settings switch cancels CSS and JS motion across porta
  await expect(page.locator('html')).toHaveAttribute('data-data-motion','off')
  await expect(toggle).toBeChecked()
  await expect.poll(()=>page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length)).toBe(0)
+})
+
+test('live motion: an unrelated county refresh does not remeasure an unchanged race roster',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.addInitScript(()=>localStorage.setItem('election-data-motion','true'))
+ let updated=false
+ await liveRefreshSetup(page,i=>({status:200,body:cecFragment({county:countyNames[i],sent:50,total:100,candidates:[
+  ['測試甲',updated&&i===3?140000:120000,updated&&i===3?'70.00':'60.00','民主進步黨'],
+  ['測試乙',updated&&i===3?60000:80000,updated&&i===3?'30.00':'40.00','中國國民黨']
+ ]})}))
+ await nav(page,'縣市長')
+ const race=page.getByTestId('race').first()
+ await race.scrollIntoViewIfNeeded()
+ await expect(race.getByTestId('mayor-leader')).toContainText('120,000')
+ await race.evaluate(el=>{
+  const w=window as Window&{__unchangedRosterReads?:number}
+  w.__unchangedRosterReads=0
+  for(const row of el.querySelectorAll('[data-testid="mayor-leader"],[data-testid="mayor-runner-up"]')){
+   const read=row.getBoundingClientRect.bind(row)
+   row.getBoundingClientRect=()=>{w.__unchangedRosterReads!++;return read()}
+  }
+ })
+ updated=true
+ await refreshNow(page)
+ await expect(page.getByTestId('race').nth(3).getByTestId('mayor-leader')).toContainText('140,000')
+ await expect(race.getByTestId('mayor-leader')).toContainText('120,000')
+ expect(await page.evaluate(()=>(window as Window&{__unchangedRosterReads?:number}).__unchangedRosterReads)).toBe(0)
 })

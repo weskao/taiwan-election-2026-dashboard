@@ -459,7 +459,7 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Add whole-official-snapshot mobile/desktop refresh test, sampling stacked segment adjacency, overflow and stable width; check bounded directory rows and runtime errors and attach actual browser screenshots. Full matrix results pending.
 
 ## Shared motion policy
-- [ ] Centralize CSS, JS, visibility and reduced-motion cancellation in one shared policy and scope lifecycle; remove per-component preference watchers.
+- [x] Centralize CSS, JS, visibility and reduced-motion cancellation in one shared policy and scope lifecycle; remove per-component preference watchers (implementation and unit/build verified; browser acceptance below).
 - [ ] Verify actual settings toggle, OS override, active animation cancellation and portal/pseudo-element CSS coverage on all configured browsers.
 
 - [x] Implement shared motion policy/scope and imperative-effect strategy, root CSS kill switch, bilingual setting hint, and preference/OS regression tests. Exact-HEAD full browser acceptance pending.
@@ -470,3 +470,5 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 
 - [x] Latest completed CI 46451447856 (f87a904): npm test and production build pass; 911 E2E pass, 52 fail, 43 skip. Performance comparison passes; Android median total long tasks 221→248ms, iPhone WebKit P95 233→273ms, desktop/Android frame P95 ~16.8ms. No physical thermal claim.
 - [x] Address observed failures: synchronous removal of retired roster rows, first-frame timing for numeric animations, persistent first-entry evidence, stale locator assumptions, no-replay expectations and deterministic refresh fixtures. Exact-HEAD re-run pending.
+
+- [x] Skip unchanged race and directory row rendering with identity/rank/group/locale-aware memoization; avoid SVG filter effects in live map cues. Add regression coverage for unrelated-county roster layout reads. Exact-HEAD verification pending.

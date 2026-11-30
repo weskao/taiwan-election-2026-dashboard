@@ -3,7 +3,7 @@ import {createMotionEffect,observeDataMotion} from './motion'
 type Cue={scope?:string|number;revision?:number;value:unknown;kind?:'map'|'status'|'trend'|'roster'|'badge'}
 const highlight={frames:[{backgroundColor:'rgba(240,204,131,.15)'},{backgroundColor:'rgba(240,204,131,0)'}],duration:420}
 const effects={
- map:{frames:[{filter:'brightness(1.18)'},{filter:'none'}],duration:250},
+ map:{frames:[{opacity:.68},{opacity:1}],duration:250},
  trend:{frames:[{opacity:.35},{opacity:1}],duration:300},
  badge:{frames:[{opacity:.45,transform:'scale(.96)'},{opacity:1,transform:'scale(1)'}],duration:350},
  roster:highlight,status:highlight

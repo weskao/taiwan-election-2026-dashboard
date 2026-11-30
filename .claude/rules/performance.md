@@ -42,3 +42,5 @@
 - MotionPolicy broadcasts preference changes once, MotionScope joins it with shared visibility, and the reusable effect strategy owns imperative animation cancellation. Use the root CSS kill switch for all transitions, including UI primitives; use the scope gate for live geometry. Keep numeric and chart data independent of motion state.
 
 - Keep candidate directory row identity when district progress changes without candidate changes. Normalize searchable text at index construction and reuse locale aliases per region. Use the explicit covered-surface marker rather than document-wide relational CSS selectors.
+
+- For large live collections, memoize immutable candidate rows and unchanged race cards with rank, grouping and locale dependencies. Keep settings and visibility in the shared motion policy, not in per-row render dependencies. Do not use SVG filters for refresh cues when an opacity cue suffices.
