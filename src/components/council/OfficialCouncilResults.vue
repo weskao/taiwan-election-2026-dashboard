@@ -55,15 +55,15 @@ const elected=(d:typeof results.value[number])=>d.result.people.filter(p=>p.stat
         </template>
       </div>
       <p data-testid="official-results-status" aria-live="polite" class="text-xs text-muted-foreground">
-        {{ t('people.officialReady',{n:results.length,total:districts.length}) }}
-        <span v-if="store.councilErrors[index]" class="text-destructive">{{ t('people.officialFailed',{n:store.councilErrors[index]}) }}</span>
+        <I18nT keypath="people.officialReady" tag="span"><template #n><CountUp :value="results.length" :identity-key="index" :entrance="false" /></template><template #total>{{ districts.length }}</template></I18nT>
+        <span v-if="store.councilErrors[index]" class="text-destructive"><I18nT keypath="people.officialFailed" tag="span"><template #n><CountUp :value="store.councilErrors[index]" :identity-key="index" :entrance="false" /></template></I18nT></span>
       </p>
       <div v-for="d in results" :key="d.key" :data-testid="'official-district-'+d.key.slice(8)" class="atlas-official-district min-w-0 border-t">
         <button type="button" :id="id+'-trigger-'+d.key" :aria-expanded="expanded.has(d.key)" :aria-controls="id+'-panel-'+d.key" @click="openDistrict(d.key,$event)" :aria-label="t('people.officialDistrict',{n:d.n})" class="flex min-h-14 w-full flex-wrap items-center gap-x-3 gap-y-1 py-2 text-left">
           <ChevronDown class="atlas-disclosure-icon size-4 shrink-0 text-primary" aria-hidden="true" />
           <strong>{{ t('people.officialDistrict',{n:d.n}) }}</strong>
           <small class="text-muted-foreground">{{ t('people.officialSeats',{n:d.result.seats}) }}</small>
-          <small class="ml-auto text-muted-foreground">{{ t('people.officialMarked',{n:elected(d)}) }}</small>
+          <small class="ml-auto text-muted-foreground"><I18nT keypath="people.officialMarked" tag="span"><template #n><CountUp :value="elected(d)" :entrance="false" /></template></I18nT></small>
         </button>
         <div :id="id+'-panel-'+d.key" data-district-panel role="region" :aria-labelledby="id+'-trigger-'+d.key" :inert="!expanded.has(d.key)" :aria-hidden="!expanded.has(d.key)">
           <Transition name="atlas-party-fold" :css="display.effectiveMotion">

@@ -27,6 +27,10 @@ const mayors=computed(()=>data.value.mayors)
 const counts=computed(()=>mayorSeatCounts(mayors.value,mode.value))
 const confirmed=computed(()=>mayors.value.filter(m=>m[8]).length)
 const shown=computed(()=>hover.value??selected.value)
+const candidates=computed(()=>{
+ const race=mayors.value[shown.value]
+ return [{name:race[0],party:race[1],votes:race[2],rate:race[3],result:mayorCandidateResult(race)},{name:race[4],party:race[5],votes:race[6],rate:race[7]}]
+})
 const fill=(i:number)=>{const m=mayors.value[i];return PARTY_COLORS[mode.value===3||m[8]?m[1]:4]}
 const describe=(i:number)=>{const m=mayors.value[i];return countyLabel(counties.value[i])+' · '+m[0]+' '+partyName(m[1])+' · '+mayorStatus(m[8])}
 const csv=()=>downloadCsv('election-mayor.csv',[[t('col.county'),t('col.highestVotesCandidate'),t('col.party'),t('col.votes'),t('col.rate'),t('col.otherCandidate'),t('col.party'),t('col.votes'),t('col.rate'),t('col.complete')],...mayors.value.map((m,i)=>[countyLabel(counties.value[i]),m[0],partyName(m[1]),m[2],m[3],m[4],partyName(m[5]),m[6],m[7],m[8]])])
@@ -48,8 +52,7 @@ const csv=()=>downloadCsv('election-mayor.csv',[[t('col.county'),t('col.highestV
         <template #inspector>
           <MapInspector v-if="paths.length" :title="countyLabel(counties[shown])" :caption="hover!==null?t('map.preview'):t('map.selected')" :badge="mayorStatus(mayors[shown][8])" :color="fill(shown)">
             <div class="grid min-w-0 gap-2">
-              <CandidateVoteRow :key="shown+'|'+mayors[shown][0]" :name="mayors[shown][0]" :party="mayors[shown][1]" :votes="mayors[shown][2]" :rate="mayors[shown][3]" :result="mayorCandidateResult(mayors[shown])" compact />
-              <CandidateVoteRow :key="shown+'|'+mayors[shown][4]+'-other'" :name="mayors[shown][4]" :party="mayors[shown][5]" :votes="mayors[shown][6]" :rate="mayors[shown][7]" compact secondary />
+              <CandidateVoteRow v-for="(c,j) in candidates" :key="shown+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-live-rank="j" v-bind="c" :secondary="j===1" compact />
             </div>
           </MapInspector>
         </template>

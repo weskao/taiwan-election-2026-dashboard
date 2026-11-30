@@ -6,7 +6,7 @@ import {isElected} from '@/domain/councilResults'
 import type {CouncilCandidate} from '@/services/cecMayor'
 import {t} from '@/i18n'
 import {officialPartyLabel} from '@/domain/localizedElection'
-defineProps<{candidate:CouncilCandidate;district?:number}>()
+defineProps<{candidate:CouncilCandidate;district?:number;liveOnly?:boolean}>()
 </script>
 
 <template>
@@ -20,8 +20,8 @@ defineProps<{candidate:CouncilCandidate;district?:number}>()
         <small class="mt-1 flex items-center gap-1.5 text-xs leading-relaxed text-muted-foreground"><i class="size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[candidate.party]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ officialPartyLabel(candidate.party,candidate.partyLabel) }}</span></small>
       </div>
       <div class="shrink-0 text-right">
-        <b class="block text-lg leading-tight tabular-nums"><CountUp :value="candidate.rate" suffix="%" /></b>
-        <small class="text-xs text-muted-foreground"><CountUp :value="candidate.votes" /> {{ t('unit.vote') }}</small>
+        <b class="block text-lg leading-tight tabular-nums"><CountUp :value="candidate.rate" :entrance="!liveOnly" suffix="%" /></b>
+        <small class="text-xs text-muted-foreground"><CountUp :value="candidate.votes" :entrance="!liveOnly" /> {{ t('unit.vote') }}</small>
       </div>
     </div>
     <div v-data-reveal class="atlas-vote-track" aria-hidden="true"><span :style="{width:candidate.rate+'%',background:PARTY_COLORS[candidate.party]}"/></div>

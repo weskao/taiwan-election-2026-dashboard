@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {I18nT} from 'vue-i18n'
+import CountUp from '@/components/common/CountUp.vue'
 import {msg,t} from '@/i18n'
 import {computed,ref,watch} from 'vue'
 import {RefreshCw,Timer,ChevronDown} from '@lucide/vue'
@@ -17,7 +19,7 @@ const hasData=computed(()=>!!(store.mayorLast||store.councilLast))
 const statusFields=computed(()=>[
  {label:t('monitor.lastAttempt'),value:store.lastAttempt??t('status.neverAttempted'),numeric:!!store.lastAttempt},
  {label:t('monitor.mayorDataTime'),value:store.mayorLast??t('status.neverUpdated'),numeric:!!store.mayorLast},
- {label:t('monitor.councilDataTime'),value:(store.councilLast??t('status.neverUpdated'))+' · '+t('council.coverage',{received:store.councilReceived,total:store.districtCount,complete:store.councilComplete})+(store.councilFailures?' · '+t('council.failed',{n:store.councilFailures}):''),numeric:false}
+ {label:t('monitor.councilDataTime'),value:store.councilLast??t('status.neverUpdated'),numeric:false,coverage:true}
 ])
 const custom=ref(store.defaultInterval)
 const options=computed(()=>[...new Set([0,30,60,120,300,600,1800,3600,store.interval])].sort((a,b)=>a-b).map(n=>[n,n?t('countdown.seconds',{n}):t('monitor.pause')] as const))
@@ -42,7 +44,7 @@ const apply=(n:number)=>store.setIntervalSeconds(n)
       <dl class="mt-3 grid min-w-0 gap-x-4 gap-y-3 border-t pt-3 sm:grid-cols-2 lg:grid-cols-3">
         <div v-for="field in statusFields" :key="field.label" class="grid min-w-0 gap-1">
           <dt class="text-xs leading-relaxed text-muted-foreground">{{ field.label }}</dt>
-          <dd class="min-w-0 break-words text-sm leading-relaxed" :class="{'tabular-nums':field.numeric}">{{ field.value }}</dd>
+          <dd class="min-w-0 break-words text-sm leading-relaxed" :class="{'tabular-nums':field.numeric}">{{ field.value }}<template v-if="field.coverage"> · <I18nT keypath="council.coverage" tag="span"><template #received><CountUp :value="store.councilReceived" :entrance="false" /></template><template #total>{{ store.districtCount }}</template><template #complete><CountUp :value="store.councilComplete" :entrance="false" /></template></I18nT><template v-if="store.councilFailures"> · <I18nT keypath="council.failed" tag="span"><template #n><CountUp :value="store.councilFailures" :entrance="false" /></template></I18nT></template></template></dd>
         </div>
       </dl>
     </div>

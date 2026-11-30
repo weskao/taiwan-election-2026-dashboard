@@ -63,7 +63,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
         <h4 :id="id+'-c'" class="text-sm font-semibold">{{ t('section.council') }}</h4>
         <I18nT keypath="section.seatsLine" tag="small" class="text-xs text-muted-foreground"><template #n><b class="text-foreground"><CountUp :value="row[1]" /></b></template><template #majority><CountUp :value="majority" /></template></I18nT>
       </div>
-      <CountyPartySeats :key="index" :index="index" :seats="projected" :confirmed="confirmed" :show-majority="expanded" />
+      <CountyPartySeats :key="index" :index="index" :seats="projected" :confirmed="confirmed" :show-majority="expanded" :preview="preview" />
       <small class="text-xs text-muted-foreground"><I18nT keypath="section.footer" tag="span"><template #n><CountUp :value="projected[4]" :identity-key="index" :entrance="false" /></template><template #extra><I18nT v-if="confirmed[4]!==projected[4]" keypath="section.confirmedOnly" tag="span"><template #n><CountUp :value="confirmed[4]" :identity-key="index" :entrance="false" /></template></I18nT></template></I18nT></small>
     </section>
   </div>

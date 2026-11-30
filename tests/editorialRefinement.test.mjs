@@ -68,7 +68,8 @@ test('editorial labels distinguish source time, last check and loaded districts'
 })
 test('county mayor detail shares the candidate comparison hierarchy and both gaps',()=>{
  const s=read('src/components/mayor/CountyMayorCard.vue')
- assert.match(s,/<CandidateVoteRow[^>]*:result="mayorCandidateResult\(race\)"/)
+ assert.match(s,/result:mayorCandidateResult\(race\)/)
+ assert.match(s,/<CandidateVoteRow\b[^>]*v-for="\(c,j\) in candidates"[^>]*v-bind="c"/)
  assert.match(s,/t\('section.rateGap'\)/)
 })
 test('directory regional headings preserve a single row per candidate',()=>{

@@ -13,7 +13,7 @@ import {useDisplayStore} from '@/stores/display'
 import {t} from '@/i18n'
 import {pct} from '@/domain/format'
 
-const props=defineProps<{index:number;seats:number[];confirmed?:number[];showMajority?:boolean}>()
+const props=defineProps<{index:number;seats:number[];confirmed?:number[];showMajority?:boolean;preview?:boolean}>()
 const store=useElectionStore(),display=useDisplayStore()
 const id=useId(),open=ref<number|null>(null),hover=ref<number|null>(null)
 const active=computed(()=>hover.value??open.value)
@@ -66,14 +66,14 @@ function toggle(i:number){
       <span class="flex min-w-0 items-center gap-1.5 font-medium"><i v-if="active!==null" class="size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[active]}" aria-hidden="true"/><span class="min-w-0 break-words">{{ active===null?t('partyDisclosure.barHint'):partyName(active) }}</span></span>
       <b class="shrink-0 tabular-nums text-foreground"><I18nT v-if="active===null" keypath="columns.total" tag="span"><template #n><CountUp :value="total" :entrance="false" /></template></I18nT><template v-else><CountUp :value="seats[active]" :identity-key="index+'|'+active" :entrance="false" /> {{ t('unit.seat') }} · <CountUp v-if="total" :value="seats[active]/total*100" :decimals="1" suffix="%" :identity-key="index+'|'+active" :entrance="false" /><span v-else>—</span></template></b>
     </div>
-    <p class="mt-1 truncate text-xs text-muted-foreground" :title="previewNames||undefined">{{ active===null?t('partyDisclosure.barDetail'):active===4?t('partyDisclosure.pending'):previewNames?t('partyDisclosure.previewNames',{names:previewNames,n:members[active].length}):t('partyDisclosure.empty') }}</p>
+    <p class="mt-1 truncate text-xs text-muted-foreground" :title="previewNames||undefined"><template v-if="active===null">{{ t('partyDisclosure.barDetail') }}</template><template v-else-if="active===4">{{ t('partyDisclosure.pending') }}</template><I18nT v-else-if="previewNames" keypath="partyDisclosure.previewNames" tag="span"><template #names>{{ previewNames }}</template><template #n><CountUp :value="members[active].length" :identity-key="active" :entrance="false" /></template></I18nT><template v-else>{{ t('partyDisclosure.empty') }}</template></p>
   </div>
   <ul data-testid="county-party-seats" class="atlas-party-list grid min-w-0 text-sm">
     <li v-for="(n,i) in items" :key="i" class="atlas-party-disclosure min-w-0" :class="{'atlas-party-disclosure-open':open===i}" :style="{'--party-color':PARTY_COLORS[i]}">
       <button :id="id+'-trigger-'+i" type="button" :data-testid="'county-party-toggle-'+i" :aria-expanded="open===i" :aria-controls="id+'-panel-'+i" class="atlas-party-toggle grid min-h-11 w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-2 py-2 text-left" :data-active="active===i" @pointerenter="preview($event,i)" @pointerleave="preview($event,null)" @focus="focus($event,i)" @blur="hover=null" @click="toggle(i)">
         <span class="flex min-w-0 items-center gap-1.5"><i class="size-2.5 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ partyName(i) }}</span></span>
         <span class="flex shrink-0 items-center gap-2">
-          <span class="text-right tabular-nums leading-snug"><b><CountUp :value="confirmed?.[i]??n" :replay-key="index" :ready="entered" /></b><small v-if="confirmed&&confirmed[i]!==n" class="text-muted-foreground"> / <CountUp :value="n" :replay-key="index" :ready="entered" /></small><small v-else class="ml-0.5 font-normal text-muted-foreground">{{ t('unit.seat') }}</small><small class="block text-muted-foreground"><CountUp :value="total?n/total*100:0" :decimals="1" suffix="%" :replay-key="index" :ready="entered" /></small></span>
+          <span class="text-right tabular-nums leading-snug"><b><CountUp :value="confirmed?.[i]??n" :replay-key="index" :ready="entered" :entrance="!preview" /></b><small v-if="confirmed&&confirmed[i]!==n" class="text-muted-foreground"> / <CountUp :value="n" :replay-key="index" :ready="entered" :entrance="!preview" /></small><small v-else class="ml-0.5 font-normal text-muted-foreground">{{ t('unit.seat') }}</small><small class="block text-muted-foreground"><CountUp :value="total?n/total*100:0" :decimals="1" suffix="%" :replay-key="index" :ready="entered" :entrance="!preview" /></small></span>
           <span class="atlas-party-chevron-wrap"><ChevronDown class="atlas-party-chevron size-4 shrink-0 text-muted-foreground" aria-hidden="true" /></span>
         </span>
       </button>
@@ -82,12 +82,12 @@ function toggle(i:number){
           <div class="min-h-0 min-w-0 overflow-hidden">
             <div class="atlas-party-names mx-2 mb-3 grid min-w-0 gap-1 pl-3 pr-1 pt-2 pb-1">
               <div class="flex flex-wrap items-center justify-between gap-1 text-xs text-muted-foreground">
-                <strong class="font-medium text-foreground">{{ t(i===4?'partyDisclosure.pending':'partyDisclosure.winners',{n:members[i].length}) }}</strong>
+                <strong class="font-medium text-foreground"><template v-if="i===4">{{ t('partyDisclosure.pending') }}</template><I18nT v-else keypath="partyDisclosure.winners" tag="span"><template #n><CountUp :value="members[i].length" :entrance="false" /></template></I18nT></strong>
                 <span><I18nT keypath="inspector.coverage" tag="span"><template #received><CountUp :value="results.length" :entrance="false" /></template><template #total>{{ districts.length }}</template></I18nT></span>
               </div>
               <p v-if="i===4" class="py-2 text-xs leading-relaxed text-muted-foreground">{{ t('partyDisclosure.pendingNote') }}</p>
               <template v-else>
-                <CouncilCandidateRow v-for="({district,p},rank) in members[i]" v-live-rank="rank" :key="district+'-'+p.number" :candidate="p" :district="district" />
+                <CouncilCandidateRow v-for="({district,p},rank) in members[i]" v-live-rank="rank" :key="district+'-'+p.number" :candidate="p" :district="district" :live-only="preview" />
                 <p v-if="!members[i].length" role="status" class="py-3 text-xs leading-relaxed text-muted-foreground">{{ t(store.busy?'people.officialLoading':results.length?'partyDisclosure.empty':'inspector.noData') }}</p>
                 <p v-if="results.length<districts.length" class="pb-2 text-xs leading-relaxed text-muted-foreground">{{ t('partyDisclosure.partial') }}</p>
               </template>
