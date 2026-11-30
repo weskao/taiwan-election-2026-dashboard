@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CountUp from '@/components/common/CountUp.vue'
 import {computed,ref,watch,useId,nextTick,onBeforeUnmount} from 'vue'
 import {scheduleRenderBatch,renderBatches} from '@/lib/performance'
 import {reveal} from '@/lib/reveal'
@@ -11,7 +12,6 @@ import {councilDistricts,councilKey} from '../../../relay/upstreams'
 import {useElectionStore} from '@/stores/election'
 import {useDisplayStore} from '@/stores/display'
 import {t} from '@/i18n'
-import {pct} from '@/domain/format'
 const props=defineProps<{index:number;seats:number[];preview?:boolean;loadOnMount?:boolean}>()
 const store=useElectionStore(),display=useDisplayStore()
 const id=useId()
@@ -80,8 +80,8 @@ async function toggleExpanded(){
     <div class="grid grid-cols-2 gap-2 sm:grid-cols-5" @pointerleave="$event.pointerType==='mouse'&&(hover=null)">
       <button v-for="(n,i) in seats" :key="i" type="button" :data-testid="'council-preview-party-'+i" :aria-pressed="selected===i" :class="{'atlas-inspector-active':active===i}" class="atlas-inspector-tile grid min-w-0 content-start gap-1 rounded-lg border border-transparent bg-secondary/60 p-2.5 text-left" @pointerenter="$event.pointerType==='mouse'&&inspect(i)" @focus="($event.currentTarget as Element).matches(':focus-visible')&&inspectFocus(i)" @blur="clearFocus(i)" @click="select(i)">
         <small class="flex items-start gap-1.5 text-xs leading-snug text-muted-foreground"><i class="mt-1 size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ partyShort(i) }}</span></small>
-        <strong class="text-xl leading-tight tabular-nums">{{ n }}<small class="ml-1 text-xs font-normal text-muted-foreground">{{ t('unit.seat') }}</small></strong>
-        <span class="text-xs text-muted-foreground">{{ pct(n,store.data.rows[index][1]) }}</span>
+        <strong class="text-xl leading-tight tabular-nums"><CountUp :value="n" :identity-key="index" :entrance="false" /><small class="ml-1 text-xs font-normal text-muted-foreground">{{ t('unit.seat') }}</small></strong>
+        <span class="text-xs text-muted-foreground"><CountUp v-if="store.data.rows[index][1]" :value="n/store.data.rows[index][1]*100" :decimals="1" suffix="%" :identity-key="index" :entrance="false" /><span v-else>—</span></span>
       </button>
     </div>
     <div class="min-w-0 rounded-xl border bg-background/60 p-3 sm:p-4">

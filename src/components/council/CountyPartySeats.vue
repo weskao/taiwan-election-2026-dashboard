@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {I18nT} from 'vue-i18n'
 import {computed,ref,useId,watch,onMounted,onBeforeUnmount} from 'vue'
 import {onFirstEntry} from '@/lib/performance'
 import {ChevronDown} from '@lucide/vue'
@@ -10,7 +11,7 @@ import {councilDistricts,councilKey} from '../../../relay/upstreams'
 import {useElectionStore} from '@/stores/election'
 import {useDisplayStore} from '@/stores/display'
 import {t} from '@/i18n'
-import {fmt,pct} from '@/domain/format'
+import {pct} from '@/domain/format'
 
 const props=defineProps<{index:number;seats:number[];confirmed?:number[];showMajority?:boolean}>()
 const store=useElectionStore(),display=useDisplayStore()
@@ -63,7 +64,7 @@ function toggle(i:number){
   <div data-testid="county-seat-preview" class="atlas-county-seat-preview min-w-0" aria-live="off">
     <div class="flex min-w-0 items-center justify-between gap-2 text-xs">
       <span class="flex min-w-0 items-center gap-1.5 font-medium"><i v-if="active!==null" class="size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[active]}" aria-hidden="true"/><span class="min-w-0 break-words">{{ active===null?t('partyDisclosure.barHint'):partyName(active) }}</span></span>
-      <b class="shrink-0 tabular-nums text-foreground">{{ active===null?t('columns.total',{n:fmt(total)}):fmt(seats[active])+' '+t('unit.seat')+' · '+pct(seats[active],total) }}</b>
+      <b class="shrink-0 tabular-nums text-foreground"><I18nT v-if="active===null" keypath="columns.total" tag="span"><template #n><CountUp :value="total" :entrance="false" /></template></I18nT><template v-else><CountUp :value="seats[active]" :identity-key="index+'|'+active" :entrance="false" /> {{ t('unit.seat') }} · <CountUp v-if="total" :value="seats[active]/total*100" :decimals="1" suffix="%" :identity-key="index+'|'+active" :entrance="false" /><span v-else>—</span></template></b>
     </div>
     <p class="mt-1 truncate text-xs text-muted-foreground" :title="previewNames||undefined">{{ active===null?t('partyDisclosure.barDetail'):active===4?t('partyDisclosure.pending'):previewNames?t('partyDisclosure.previewNames',{names:previewNames,n:members[active].length}):t('partyDisclosure.empty') }}</p>
   </div>

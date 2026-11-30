@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {I18nT} from 'vue-i18n'
+import CountUp from '@/components/common/CountUp.vue'
 import {countyLabel} from '@/domain/localizedElection'
 import {computed,ref} from 'vue'
 import {Card} from '@/components/ui/card'
@@ -6,7 +8,7 @@ import AppSelect from '@/components/common/AppSelect.vue'
 import {partyFilterOptions} from '@/domain/parties'
 import CandidateVoteRow from '@/components/charts/CandidateVoteRow.vue'
 import {t} from '@/i18n'
-import {fmt,mayorStatus} from '@/domain/format'
+import {mayorStatus} from '@/domain/format'
 import {mayorCandidateResult,type Mayor} from '@/domain/model'
 const props=defineProps<{mayors:Mayor[];counties:string[]}>()
 const filter=ref('all'),sort=ref('region')
@@ -27,8 +29,8 @@ const candidates=(m:Mayor)=>[{name:m[0],party:m[1],votes:m[2],rate:m[3],result:m
     <div class="grid gap-x-6 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
       <article v-for="x in races" :key="x.i" data-testid="race" class="atlas-race grid gap-3">
         <div class="flex items-center justify-between gap-2"><h3 class="font-serif text-lg">{{ countyLabel(counties[x.i]) }}</h3><small class="text-xs" :class="x.m[8]?'text-primary':'text-muted-foreground'">{{ mayorStatus(x.m[8]) }}</small></div>
-        <CandidateVoteRow v-for="(c,j) in candidates(x.m)" :key="j" v-bind="c" :secondary="j===1" />
-        <small class="pt-1 text-xs text-muted-foreground">{{ t('races.margin',{n:fmt(x.m[2]-x.m[6])}) }}</small>
+        <CandidateVoteRow v-for="(c,j) in candidates(x.m)" :key="c.name+'|'+c.party" v-bind="c" :secondary="j===1" />
+        <small class="pt-1 text-xs text-muted-foreground"><I18nT keypath="races.margin" tag="span"><template #n><CountUp :value="x.m[2]-x.m[6]" /></template></I18nT></small>
       </article>
     </div>
   </Card>

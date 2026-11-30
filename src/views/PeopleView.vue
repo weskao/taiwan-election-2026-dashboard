@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {I18nT} from 'vue-i18n'
+import CountUp from '@/components/common/CountUp.vue'
 import {computed,ref,watch,nextTick} from 'vue'
 import {useMediaQuery} from '@vueuse/core'
 import {useDisplayStore} from '@/stores/display'
@@ -19,7 +21,6 @@ import OfficialCouncilResults from '@/components/council/OfficialCouncilResults.
 import {PARTY_COLORS,partyFilterOptions} from '@/domain/parties'
 import {currentLocale,t} from '@/i18n'
 import {countyLabel,districtLabel,officialPartyLabel,personStatus} from '@/domain/localizedElection'
-import {fmt} from '@/domain/format'
 import {downloadCsv} from '@/lib/csv'
 import {useElectionStore} from '@/stores/election'
 
@@ -61,7 +62,7 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
 <template>
   <Card class="min-w-0 gap-4 p-4 md:p-6">
     <div class="flex flex-wrap items-start justify-between gap-3">
-      <div><h1 class="font-serif text-3xl">{{ t('people.title') }}</h1><p class="text-sm text-muted-foreground">{{ t('people.count',{n:data.people.length}) }}</p></div>
+      <div><h1 class="font-serif text-3xl">{{ t('people.title') }}</h1><p class="text-sm text-muted-foreground"><I18nT keypath="people.count" tag="span"><template #n><CountUp :value="data.people.length" :entrance="false" /></template></I18nT></p></div>
       <Button variant="outline" class="h-11" @click="csv"><Download aria-hidden="true" />{{ t('common.csv') }}</Button>
     </div>
     <div class="flex flex-wrap items-end gap-2">
@@ -81,7 +82,7 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
     </div>
     <OfficialCouncilResults :county="county" />
     <h2 ref="heading" class="atlas-section atlas-scroll-target pt-4 font-semibold">{{ t('people.resultsTitle') }}</h2>
-    <p class="text-sm text-muted-foreground" aria-live="polite">{{ t('people.matched',{n:people.length}) }}</p>
+    <p class="text-sm text-muted-foreground" aria-live="polite"><I18nT keypath="people.matched" tag="span"><template #n><CountUp :value="people.length" :identity-key="JSON.stringify([query,county,party,status])" :entrance="false" /></template></I18nT></p>
     <div v-if="!people.length" data-testid="directory-empty" role="status" class="grid min-h-40 justify-items-center content-center gap-2 rounded-lg border border-dashed p-4 text-center sm:p-6">
       <SearchX class="size-8 text-muted-foreground" aria-hidden="true" />
       <strong>{{ t(data.people.length?'people.empty.title':'people.empty.unavailable') }}</strong>
@@ -90,7 +91,7 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       <Button v-else variant="outline" class="h-11" :disabled="store.busy" @click="store.refresh">{{ t(store.busy?'people.officialLoading':'map.missing.retry') }}</Button>
     </div>
     <ul v-else-if="listView" data-testid="directory-list" class="grid min-w-0 divide-y">
-      <li v-for="(p,i) in visiblePeople.items" :key="p[0]+p[1]+p[2]+i" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-3">
+      <li v-for="(p,i) in visiblePeople.items" :key="JSON.stringify([p[0],p[1],p[2],p[3]])" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-3">
         <div v-if="sort==='region'&&(i===0||visiblePeople.items[i-1]?.[0]!==p[0]||visiblePeople.items[i-1]?.[1]!==p[1])" data-testid="directory-district-heading" class="col-span-2 mb-1 border-b pb-1 text-xs font-medium text-muted-foreground">{{ t('people.districtGroup',{county:countyLabel(p[0]),district:districtLabel(p[1])}) }}</div>
         <div class="grid min-w-0 gap-1">
           <CandidateName :name="p[2]" :result="p[8]==='elected'||p[8]==='reserved'?p[8]:undefined" class="font-semibold" />
@@ -98,17 +99,17 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
           <span class="break-words text-xs" :style="{color:PARTY_COLORS[p[3]]}">{{ officialPartyLabel(p[3],p[7]) }}</span>
           <span v-if="p[8]!=='elected'" class="text-xs text-muted-foreground">{{ personStatus(p) }}</span>
         </div>
-        <div class="text-right tabular-nums"><strong class="text-lg">{{ p[5]===null?'—':p[5]+'%' }}</strong><p class="text-xs text-muted-foreground">{{ fmt(p[4]) }} {{ t('unit.vote') }}</p></div>
+        <div class="text-right tabular-nums"><strong class="text-lg"><CountUp v-if="p[5]!==null" :value="p[5]" :entrance="false" suffix="%" /><span v-else>—</span></strong><p class="text-xs text-muted-foreground"><CountUp v-if="p[4]!==null" :value="p[4]" :entrance="false" /><span v-else>—</span> {{ t('unit.vote') }}</p></div>
       </li>
     </ul>
     <div v-else data-testid="directory-table" class="min-w-0 rounded-lg border">
       <Table role="region" tabindex="0" :aria-label="t('people.tableLabel')" class="min-w-[640px]">
         <TableHeader><TableRow><TableHead>{{ t('col.county') }}</TableHead><TableHead>{{ t('col.district') }}</TableHead><TableHead>{{ t('col.name') }}</TableHead><TableHead>{{ t('col.party') }}</TableHead><TableHead class="text-right">{{ t('col.votes') }}</TableHead><TableHead class="text-right">{{ t('col.rate') }}</TableHead><TableHead>{{ t('col.status') }}</TableHead></TableRow></TableHeader>
         <TableBody>
-          <TableRow v-for="(p,i) in visiblePeople.items" :key="p[0]+p[1]+p[2]+i">
+          <TableRow v-for="p in visiblePeople.items" :key="JSON.stringify([p[0],p[1],p[2],p[3]])">
             <TableCell>{{ countyLabel(p[0]) }}</TableCell><TableCell>{{ districtLabel(p[1]) }}</TableCell><TableCell class="font-semibold"><CandidateName :name="p[2]" :result="p[8]==='elected'||p[8]==='reserved'?p[8]:undefined" /></TableCell>
             <TableCell :style="{color:PARTY_COLORS[p[3]]}">{{ officialPartyLabel(p[3],p[7]) }}</TableCell>
-            <TableCell class="text-right tabular-nums">{{ fmt(p[4]) }}</TableCell><TableCell class="text-right tabular-nums">{{ p[5]===null?'—':p[5]+'%' }}</TableCell><TableCell><span v-if="p[8]!=='elected'">{{ personStatus(p) }}</span></TableCell>
+            <TableCell class="text-right tabular-nums"><CountUp v-if="p[4]!==null" :value="p[4]" :entrance="false" /><span v-else>—</span></TableCell><TableCell class="text-right tabular-nums"><CountUp v-if="p[5]!==null" :value="p[5]" :entrance="false" suffix="%" /><span v-else>—</span></TableCell><TableCell><span v-if="p[8]!=='elected'">{{ personStatus(p) }}</span></TableCell>
           </TableRow>
         </TableBody>
       </Table>

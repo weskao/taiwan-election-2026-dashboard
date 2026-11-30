@@ -29,7 +29,7 @@ const ranks=computed(()=>props.rows.map((r,i)=>({r,i,v:props.seats[i]})).sort((a
         @click="emit('select',x.i)">
         <span class="min-w-0 break-words">{{ countyLabel(x.r[0],true) }}</span>
         <span v-data-reveal class="atlas-stacked-reveal flex h-6 min-w-0 overflow-hidden rounded-md bg-track" aria-hidden="true">
-          <span v-for="(n,i) in x.v" :key="i" class="atlas-rank-segment flex items-center justify-center overflow-hidden text-[.65rem] font-semibold text-background" :style="{flexGrow:n,background:PARTY_COLORS[i]}" :title="t('ranks.segmentTitle',{party:names[i],n,pct:pct(n,x.r[1])})"><span data-rank-label class="atlas-rank-label"><CountUp :value="n/x.r[1]*100" :decimals="1" suffix="%" /></span></span>
+          <span v-for="(n,i) in x.v" :key="i" class="atlas-rank-segment flex items-center justify-center overflow-hidden text-[.65rem] font-semibold text-background" :style="{flexGrow:n,background:PARTY_COLORS[i]}" :title="t('ranks.segmentTitle',{party:names[i],n,pct:pct(n,x.r[1])})"><span data-rank-label class="atlas-rank-label"><CountUp :value="x.r[1]?n/x.r[1]*100:0" :decimals="1" suffix="%" /></span></span>
         </span>
         <b class="text-right tabular-nums"><CountUp :value="x.r[1]" /> {{ t('unit.seat') }}</b>
       </button>
@@ -41,7 +41,7 @@ const ranks=computed(()=>props.rows.map((r,i)=>({r,i,v:props.seats[i]})).sort((a
           <TableRow v-for="x in ranks" :key="x.i">
             <TableHead scope="row" class="text-foreground">{{ countyLabel(x.r[0]) }}</TableHead>
             <TableCell>{{ x.r[1] }}</TableCell>
-            <TableCell v-for="(n,i) in x.v" :key="i"><b :style="{color:PARTY_COLORS[i]}">{{ n }}</b><small class="block text-muted-foreground">{{ pct(n,x.r[1]) }}</small></TableCell>
+            <TableCell v-for="(n,i) in x.v" :key="i"><b :style="{color:PARTY_COLORS[i]}"><CountUp :value="n" /></b><small class="block text-muted-foreground"><CountUp v-if="x.r[1]" :value="x.r[1]?n/x.r[1]*100:0" :decimals="1" suffix="%" /><span v-else>—</span></small></TableCell>
           </TableRow>
         </TableBody>
       </Table>
