@@ -48,3 +48,13 @@ test('a settled reveal is irreversible and never starts in a hidden document',as
  assert.equal(nextRevealState('entered',false,false,false),'settled')
  assert.equal(nextRevealState('entered',true,false,true),'entered')
 })
+
+test('column scale retains headroom for small changes and adapts to larger changes',async()=>{
+ const {nextColumnScale}=await import('../src/lib/liveNumber.ts')
+ assert.equal(nextColumnScale([0,0]),4)
+ assert.equal(nextColumnScale([91,12]),120)
+ assert.equal(nextColumnScale([96,12],120),120)
+ assert.equal(nextColumnScale([121,12],120),160)
+ assert.equal(nextColumnScale([30,12],160),40)
+ assert.equal(nextColumnScale([919,0]),1200)
+})
