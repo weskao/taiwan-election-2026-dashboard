@@ -51,3 +51,30 @@ test('official council directory expands district details, distinguishes markers
  await expect(district).toContainText('測試候選人2')
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
 })
+
+test('district preview replaces third-place candidate without crossing districts',async({page,hasTouch})=>{
+ await page.addInitScript(()=>{localStorage.setItem('election-refresh-seconds','30');localStorage.setItem('election-data-motion','false')})
+ let round=0
+ await page.route('**/data/cec.json',r=>{
+  const collectedAt=round?'2026-11-30T12:10:00Z':'2026-11-30T12:00:00Z'
+  const council=Object.fromEntries(councilDistricts.filter(d=>d.county===3).map(d=>{
+   const n=d.district
+   const people=[['甲',1200,50],['乙',600,25],['丙',round?900:400,round?35:17]]
+   const html='<b>臺中市 直轄市議員選舉 第'+n+'選舉區 候選人得票數</b>應選人數: '+d.seats+' 已送投票所數/總投票所數: 10/20 <table><tbody>'+people.map(([name,votes,rate],i)=>'<tr><td class="electmark"></td><td>'+(i+1)+'</td><td>測試'+name+n+'</td><td>男</td><td>'+votes+'</td><td>'+rate+'</td><td>中國國民黨</td></tr>').join('')+'</tbody></table>'
+   return [cecCodes[3]+'-'+n,{collectedAt,result:parseCecCouncil(html,'臺中市',n)}]
+  }))
+  return r.fulfill({json:{schemaVersion:1,collectedAt,mayors:{},council,failedKeys:[],history:[]}})
+ })
+ await page.goto('/#/council')
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
+ const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
+ if(hasTouch)await county.tap();else await county.hover()
+ const panel=hasTouch?page.getByTestId('county-sheet'):page.getByTestId('county-card')
+ const preview=panel.getByTestId('district-vote-leaders')
+ await expect(preview).toContainText('測試乙1')
+ round=1
+ await expect(preview).toContainText('測試丙1',{timeout:40000})
+ await expect(preview).not.toContainText('測試乙1')
+ await expect(preview).toContainText('900')
+ await expect(panel).toBeVisible()
+})

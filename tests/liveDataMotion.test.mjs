@@ -22,3 +22,19 @@ test('rank motion is small, visible-only and disabled for unchanged order',()=>{
  assert.equal(rankOffset(2,1,false,true),0)
  assert.equal(rankOffset(2,1,true,false),0)
 })
+
+test('district preview ranks only candidates in the selected district and breaks ties by ballot number',async()=>{
+ const {districtVoteLeaders}=await import('../src/domain/councilResults.ts')
+ const a={number:3,votes:100},b={number:1,votes:100},c={number:2,votes:90}
+ const districts=[{district:1,result:{people:[a,b,c]}},{district:2,result:{people:[{number:1,votes:9999}]}}]
+ assert.deepEqual(districtVoteLeaders(districts,1),[b,a])
+ assert.deepEqual(districtVoteLeaders(districts,2),districts[1].result.people)
+ assert.deepEqual(districtVoteLeaders(districts,99),[])
+ const next=[{district:1,result:{people:[a,b,{...c,votes:120}]}},districts[1]]
+ assert.deepEqual(districtVoteLeaders(next,1).map(p=>p.number),[2,1])
+})
+test('refresh cues require changed content in the same visible scope with motion enabled',async()=>{
+ const {shouldCue}=await import('../src/lib/liveNumber.ts')
+ assert.equal(shouldCue('A','A','10','11',true,true),true)
+ for(const args of [['A','B','10','11',true,true],['A','A','10','10',true,true],['A','A','10','11',false,true],['A','A','10','11',true,false]])assert.equal(shouldCue(...args),false)
+})

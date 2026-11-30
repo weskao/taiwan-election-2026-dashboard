@@ -421,3 +421,10 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [ ] Verify shared visible-only delta count-up, interruption, unchanged/offscreen values and motion setting in CI.
 - [ ] Verify hover/pinned map, charts, directory list/table and candidate identity on rank swaps across browser projects.
 - [ ] Measure equivalent before/after refresh profiles on desktop and mobile, then verify physical devices.
+
+## Live Data Motion Phase 2
+- [ ] Verify mayor third-place replacement and rank swaps in hover, pinned card, sheet, detail and race list.
+- [ ] Verify council top-two preview per district, candidate replacement and full directory updates without cross-district comparisons.
+- [ ] Verify finite refresh cues, geometry transitions, actual-change-only status cues, and Settings / reduced-motion cancellation.
+- [ ] Verify history inspection, selection, scroll, pagination, accessibility and hidden/offscreen cancellation.
+- [ ] Run cross-browser CI, measure before/after refresh performance and verify physical devices.

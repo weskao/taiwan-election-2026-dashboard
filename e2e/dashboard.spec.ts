@@ -436,3 +436,26 @@ for(const motion of [true,false])test('visible live vote delta respects motion '
  expect(values.every(n=>n>=120000&&n<=140000)).toBe(true)
  if(motion)expect(values.some(n=>n>120000&&n<140000)).toBe(true)
 })
+
+test('third mayor candidate replaces runner-up in open hover or sheet and inspector',async({page,hasTouch})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.addInitScript(()=>localStorage.setItem('election-data-motion','true'))
+ let round=0
+ await liveRefreshSetup(page,i=>({status:200,body:cecFragment({county:countyNames[i],sent:50,total:100,candidates:round===0?
+ [['測試甲',120000,'60','民主進步黨'],['測試乙',50000,'25','中國國民黨'],['測試丙',30000,'15','臺灣民眾黨']]:
+ [['測試甲',125000,'50','民主進步黨'],['測試乙',55000,'22','中國國民黨'],['測試丙',70000,'28','臺灣民眾黨']]})}))
+ await nav(page,'縣市長')
+ const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
+ const card=page.getByTestId('county-card')
+ if(hasTouch){await county.tap()}else{await county.hover()}
+ const panel=hasTouch?page.getByTestId('county-sheet'):card
+ await expect(panel.getByTestId('mayor-runner-up')).toContainText('測試乙')
+ round=1
+ await page.clock.fastForward(61_000)
+ await expect(panel.getByTestId('mayor-runner-up')).toContainText('測試丙')
+ await expect(panel.getByTestId('mayor-runner-up')).toContainText('70,000')
+ await expect(panel.getByTestId('mayor-runner-up')).toContainText('28%')
+ await expect(panel.getByTestId('mayor-runner-up')).not.toContainText('測試乙')
+ await expect(page.getByTestId('race').nth(3).getByTestId('mayor-runner-up')).toContainText('測試丙')
+ await expect(panel).toBeVisible()
+})
