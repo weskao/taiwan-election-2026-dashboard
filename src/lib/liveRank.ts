@@ -20,7 +20,7 @@ export const liveRank:ObjectDirective<HTMLElement,number>={
  },
  updated(el,binding){
   const state=states.get(el)
-  if(!state||binding.oldValue===undefined)return
+  if(!state||typeof binding.oldValue!=='number')return
   const offset=rankOffset(binding.oldValue,binding.value,state.visible,useDisplayStore().effectiveMotion&&!document.hidden)
   if(!offset||typeof el.animate!=='function')return
   state.animation?.cancel()
