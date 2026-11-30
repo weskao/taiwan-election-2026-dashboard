@@ -79,3 +79,15 @@ test('manual refresh feedback distinguishes actual changes, unchanged checks, pa
  assert.deepEqual(refreshFeedback(empty,true,true),{state:'failed',...empty})
  assert.equal(refreshFeedback({...empty,history:true},true,false).state,'changed')
 })
+
+test('vote gap requires two distinct valid candidates in the same race and keeps pair identity through a rank swap',async()=>{
+ const {voteGap}=await import('../src/domain/voteGap.ts')
+ const a={id:'甲|0',name:'甲',votes:120000,rate:60},b={id:'乙|1',name:'乙',votes:80000,rate:40}
+ assert.deepEqual(voteGap('3',[a,b]),{votes:40000,points:20,identity:JSON.stringify(['3','甲|0','乙|1'])})
+ assert.deepEqual(voteGap('3',[b,a]),voteGap('3',[a,b]))
+ assert.equal(voteGap('3',[a,{...b,votes:120000}]).votes,0)
+ assert.notEqual(voteGap('3',[a,b]).identity,voteGap('8',[a,b]).identity)
+ assert.notEqual(voteGap('3',[a,b]).identity,voteGap('3',[a,{...b,id:'丙|2'}]).identity)
+ for(const candidates of [[a],[a,{...b,name:'—'}],[a,{...b,votes:null}],[a,{...b,votes:-1}],[a,{...b,id:a.id}],[a,b,{...b,id:'c'}]])assert.equal(voteGap('3',candidates),null)
+ assert.equal(voteGap('3',[{...a,votes:0,rate:0},{...b,votes:0,rate:0}]).votes,0)
+})

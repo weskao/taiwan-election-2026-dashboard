@@ -480,3 +480,5 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 ## Mobile map readability and manual refresh feedback
 - [ ] Verify 22 real county labels at readable physical CSS-pixel sizes in both locales, compact portrait and landscape, across all map routes; use native search and sheet activation, no clipped/overlapping labels or page overflow.
 - [ ] Verify shared manual refresh controls show busy, changed, unchanged and failed/partial states using actual accepted snapshot changes, with motion on/off and reduced motion; retain valid data and avoid duplicate network requests.
+
+- [ ] Shared vote-gap row across mayor hover/pin/sheet/inspector/details/races and same-district top-two council previews; exact gap, tie/missing semantics, stable identity, motion gate and bilingual browser verification.

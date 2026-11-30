@@ -484,3 +484,23 @@ test('live motion: manual refresh reports checking, actual changes, unchanged da
  await expect(popover.getByTestId('refresh-feedback')).toHaveAttribute('data-refresh-state','failed')
  await expect(popover.getByTestId('refresh-feedback')).toContainText('保留')
 })
+
+test('live motion: vote margin stays visible and updates in county panels including a rank swap',async({page,hasTouch})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ let round=0
+ await liveRefreshSetup(page,i=>({status:200,body:cecFragment({county:countyNames[i],candidates:round===0?[['測試甲',120000,'60','民主進步黨'],['測試乙',80000,'40','中國國民黨']]:[['測試甲',125000,'48','民主進步黨'],['測試乙',135000,'52','中國國民黨']]})}))
+ await nav(page,'縣市長')
+ const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
+ if(hasTouch)await county.tap();else await county.hover()
+ const panel=hasTouch?page.getByTestId('county-sheet'):page.getByTestId('county-card')
+ const gap=panel.getByTestId('vote-gap')
+ await expect(gap).toContainText('票差')
+ await expect(gap.locator('.count').first()).toHaveText('40,000')
+ round=1
+ await refreshOpenPanel(page)
+ await expect(gap.locator('.count').first()).toHaveText('10,000')
+ await expect(panel.getByTestId('mayor-leader')).toContainText('測試乙')
+ await expect(page.getByTestId('map-inspector').getByTestId('vote-gap').locator('.count').first()).toHaveText('10,000')
+ await expect(panel).toBeVisible()
+ expect(await noOverflow(page)).toBe(true)
+})
