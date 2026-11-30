@@ -74,7 +74,7 @@ const elected=(d:typeof results.value[number])=>d.result.people.filter(p=>p.stat
                     <span><I18nT keypath="people.officialStations" tag="span"><template #sent><CountUp :value="d.result.sent" :entrance="false" /></template><template #total>{{ d.result.total }}</template></I18nT></span>
                     <a :href="upstream(d.key)??undefined" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 text-primary hover:underline">{{ t('people.officialSource') }}<ExternalLink class="size-3" aria-hidden="true" /></a>
                   </div>
-                  <CouncilCandidateRow v-for="p in d.result.people" :key="p.number" :candidate="p" />
+                  <CouncilCandidateRow v-for="(p,rank) in d.result.people" v-live-rank="rank" :key="p.number" :candidate="p" />
                 </div>
               </div>
             </div>

@@ -12,7 +12,7 @@ import {mayorStatus} from '@/domain/format'
 import {useElectionStore} from '@/stores/election'
 // One county's 議員 and 縣市長 summaries filtered by the lens. mini = hover preview rows;
 // full = pinned card, bottom sheet and detail card (a single-category lens expands its section).
-const props=defineProps<{index:number;lens:Lens;mini?:boolean}>()
+const props=defineProps<{index:number;lens:Lens;mini?:boolean;preview?:boolean}>()
 const store=useElectionStore()
 const id=useId()
 const row=computed(()=>store.data.rows[props.index])
@@ -31,7 +31,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
   <div v-if="mini" class="grid gap-2 text-sm">
     <div v-if="showMayor" class="grid min-w-0 gap-2">
       <div class="flex flex-wrap items-center justify-between gap-1"><small class="text-xs text-muted-foreground">{{ t('section.mayor') }}</small><small class="text-xs text-muted-foreground">{{ mayorStatus(m[8]) }}</small></div>
-      <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+c.name+'|'+c.party" v-bind="c" :secondary="j===1" compact />
+      <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-live-rank="j" v-bind="c" :secondary="j===1" :live-only="preview" compact />
     </div>
     <div v-if="showCouncil" class="grid gap-1" :class="{'border-t pt-2':showMayor}">
       <div class="flex items-center justify-between gap-2">
@@ -51,7 +51,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
         <h4 :id="id+'-m'" class="text-sm font-semibold">{{ t('section.mayor') }}</h4>
         <Badge :variant="m[8]?'default':'outline'">{{ mayorStatus(m[8]) }}</Badge>
       </div>
-      <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+c.name+'|'+c.party" v-bind="c" :secondary="j===1" />
+      <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-live-rank="j" v-bind="c" :secondary="j===1" :live-only="preview" />
       <dl v-if="expanded" class="grid gap-1 text-sm">
         <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('col.margin') }}</dt><dd class="font-semibold"><I18nT keypath="count.votes" tag="span"><template #n><CountUp :value="m[2]-m[6]" :identity-key="index" /></template></I18nT></dd></div>
         <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('section.rateGap') }}</dt><dd class="font-semibold"><I18nT keypath="section.points" tag="span"><template #n><CountUp :value="m[3]-m[7]" :decimals="2" :identity-key="index" /></template></I18nT></dd></div>
@@ -64,7 +64,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
         <I18nT keypath="section.seatsLine" tag="small" class="text-xs text-muted-foreground"><template #n><b class="text-foreground"><CountUp :value="row[1]" /></b></template><template #majority><CountUp :value="majority" /></template></I18nT>
       </div>
       <CountyPartySeats :key="index" :index="index" :seats="projected" :confirmed="confirmed" :show-majority="expanded" />
-      <small class="text-xs text-muted-foreground">{{ t('section.footer',{n:projected[4],extra:confirmed[4]!==projected[4]?t('section.confirmedOnly',{n:confirmed[4]}):''}) }}</small>
+      <small class="text-xs text-muted-foreground"><I18nT keypath="section.footer" tag="span"><template #n><CountUp :value="projected[4]" :identity-key="index" :entrance="false" /></template><template #extra><I18nT v-if="confirmed[4]!==projected[4]" keypath="section.confirmedOnly" tag="span"><template #n><CountUp :value="confirmed[4]" :identity-key="index" :entrance="false" /></template></I18nT></template></I18nT></small>
     </section>
   </div>
 </template>

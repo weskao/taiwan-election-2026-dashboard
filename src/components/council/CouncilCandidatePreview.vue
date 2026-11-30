@@ -102,11 +102,11 @@ async function toggleExpanded(){
         <div v-for="n in 2" :key="n" class="atlas-preview-skeleton grid gap-2 rounded-lg bg-secondary/50 p-3"><div class="h-3 w-2/5 rounded bg-track"/><div class="h-2 w-4/5 rounded bg-track"/></div>
       </div>
       <div v-else-if="visible.length" v-data-reveal :key="county+'-'+active" class="atlas-preview-enter min-w-0">
-        <CouncilCandidateRow v-for="{district,p} in initialRows" :key="district+'-'+p.number" :candidate="p" :district="district" />
+        <CouncilCandidateRow v-for="({district,p},rank) in initialRows" v-live-rank="rank" :key="district+'-'+p.number" :candidate="p" :district="district" />
         <div :id="id+'-expanded'" :inert="!expanded" :aria-hidden="!expanded">
           <Transition name="atlas-party-fold" :css="display.effectiveMotion" @after-enter="expanded&&reveal(candidate(4)??heading(),false)">
             <div v-if="extraRows.length" class="atlas-party-panel">
-              <div class="min-h-0 min-w-0 overflow-hidden"><CouncilCandidateRow v-for="{district,p} in extraRows" :key="district+'-'+p.number" :candidate="p" :district="district" /></div>
+              <div class="min-h-0 min-w-0 overflow-hidden"><CouncilCandidateRow v-for="({district,p},rank) in extraRows" v-live-rank="rank+4" :key="district+'-'+p.number" :candidate="p" :district="district" /></div>
             </div>
           </Transition>
         </div>

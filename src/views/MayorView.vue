@@ -48,8 +48,8 @@ const csv=()=>downloadCsv('election-mayor.csv',[[t('col.county'),t('col.highestV
         <template #inspector>
           <MapInspector v-if="paths.length" :title="countyLabel(counties[shown])" :caption="hover!==null?t('map.preview'):t('map.selected')" :badge="mayorStatus(mayors[shown][8])" :color="fill(shown)">
             <div class="grid min-w-0 gap-2">
-              <CandidateVoteRow :name="mayors[shown][0]" :party="mayors[shown][1]" :votes="mayors[shown][2]" :rate="mayors[shown][3]" :result="mayorCandidateResult(mayors[shown])" compact />
-              <CandidateVoteRow :name="mayors[shown][4]" :party="mayors[shown][5]" :votes="mayors[shown][6]" :rate="mayors[shown][7]" compact secondary />
+              <CandidateVoteRow :key="shown+'|'+mayors[shown][0]" :name="mayors[shown][0]" :party="mayors[shown][1]" :votes="mayors[shown][2]" :rate="mayors[shown][3]" :result="mayorCandidateResult(mayors[shown])" compact />
+              <CandidateVoteRow :key="shown+'|'+mayors[shown][4]+'-other'" :name="mayors[shown][4]" :party="mayors[shown][5]" :votes="mayors[shown][6]" :rate="mayors[shown][7]" compact secondary />
             </div>
           </MapInspector>
         </template>

@@ -6,6 +6,7 @@ import {router} from './router'
 import {i18n} from './i18n'
 import {applyInstallBrand} from './i18n/install-brand'
 import {dataReveal} from './lib/dataReveal'
+import {liveRank} from './lib/liveRank'
 applyInstallBrand()
 window.addEventListener('languagechange',applyInstallBrand)
-createApp(App).use(createPinia()).use(router).use(i18n).directive('data-reveal',dataReveal).mount('#app')
+createApp(App).use(createPinia()).use(router).use(i18n).directive('data-reveal',dataReveal).directive('live-rank',liveRank).mount('#app')

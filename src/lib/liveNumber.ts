@@ -5,3 +5,7 @@ export function interpolateNumber(from:number,to:number,progress:number){
  const p=Math.max(0,Math.min(1,progress))
  return p===1?to:from+(to-from)*(1-Math.pow(1-p,3))
 }
+
+export function rankOffset(previous:number,next:number,visible:boolean,enabled:boolean){
+ return visible&&enabled?Math.sign(previous-next)*8:0
+}

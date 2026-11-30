@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {I18nT} from 'vue-i18n'
+import CountUp from '@/components/common/CountUp.vue'
 import {t} from '@/i18n'
 import {computed} from 'vue'
 import {RefreshCw} from '@lucide/vue'
@@ -35,9 +37,9 @@ const toggle=()=>store.setIntervalSeconds(store.interval?0:store.resumeInterval)
           <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('monitor.councilDataTime') }}</dt><dd class="min-w-0 text-right tabular-nums">{{ store.councilLast??t('status.neverUpdated') }}</dd></div>
           <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('monitor.lastAttempt') }}</dt><dd class="min-w-0 text-right tabular-nums">{{ store.lastAttempt??t('status.neverAttempted') }}</dd></div>
           <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.next') }}</dt><dd class="tabular-nums"><Countdown /></dd></div>
-          <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.mayor') }}</dt><dd class="text-right tabular-nums">{{ store.mayorOk===null?t('popover.mayorNever'):t('popover.mayorOk',{ok:store.mayorOk,total:store.counties.length}) }}</dd></div>
+          <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.mayor') }}</dt><dd class="text-right tabular-nums"><template v-if="store.mayorOk===null">{{ t('popover.mayorNever') }}</template><I18nT v-else keypath="popover.mayorOk" tag="span"><template #ok><CountUp :value="store.mayorOk" :entrance="false" /></template><template #total>{{ store.counties.length }}</template></I18nT></dd></div>
           <p class="text-xs text-destructive empty:hidden">{{ store.mayorFail }}</p>
-          <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.council') }}</dt><dd class="text-right">{{ t('council.coverage',{received:store.councilReceived,total:store.districtCount,complete:store.councilComplete}) }}<span v-if="store.councilFailures" class="block">{{ t('council.failed',{n:store.councilFailures}) }}</span></dd></div>
+          <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.council') }}</dt><dd class="text-right"><I18nT keypath="council.coverage" tag="span"><template #received><CountUp :value="store.councilReceived" :entrance="false" /></template><template #total>{{ store.districtCount }}</template><template #complete><CountUp :value="store.councilComplete" :entrance="false" /></template></I18nT><span v-if="store.councilFailures" class="block">{{ t('council.failed',{n:store.councilFailures}) }}</span></dd></div>
         </dl>
         <p class="text-xs text-muted-foreground">{{ t('popover.silent') }}</p>
         <div class="flex gap-2">

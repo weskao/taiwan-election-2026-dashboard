@@ -83,11 +83,11 @@ function toggle(i:number){
             <div class="atlas-party-names mx-2 mb-3 grid min-w-0 gap-1 pl-3 pr-1 pt-2 pb-1">
               <div class="flex flex-wrap items-center justify-between gap-1 text-xs text-muted-foreground">
                 <strong class="font-medium text-foreground">{{ t(i===4?'partyDisclosure.pending':'partyDisclosure.winners',{n:members[i].length}) }}</strong>
-                <span>{{ t('inspector.coverage',{received:results.length,total:districts.length}) }}</span>
+                <span><I18nT keypath="inspector.coverage" tag="span"><template #received><CountUp :value="results.length" :entrance="false" /></template><template #total>{{ districts.length }}</template></I18nT></span>
               </div>
               <p v-if="i===4" class="py-2 text-xs leading-relaxed text-muted-foreground">{{ t('partyDisclosure.pendingNote') }}</p>
               <template v-else>
-                <CouncilCandidateRow v-for="{district,p} in members[i]" :key="district+'-'+p.number" :candidate="p" :district="district" />
+                <CouncilCandidateRow v-for="({district,p},rank) in members[i]" v-live-rank="rank" :key="district+'-'+p.number" :candidate="p" :district="district" />
                 <p v-if="!members[i].length" role="status" class="py-3 text-xs leading-relaxed text-muted-foreground">{{ t(store.busy?'people.officialLoading':results.length?'partyDisclosure.empty':'inspector.noData') }}</p>
                 <p v-if="results.length<districts.length" class="pb-2 text-xs leading-relaxed text-muted-foreground">{{ t('partyDisclosure.partial') }}</p>
               </template>

@@ -24,7 +24,7 @@ const ranks=computed(()=>props.rows.map((r,i)=>({r,i,v:props.seats[i]})).sort((a
       <li v-for="(name,i) in names" :key="i" class="flex items-center gap-1.5"><i class="size-2.5 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ name }}</li>
     </ul>
     <div class="grid gap-1">
-      <button v-for="x in ranks" :key="x.i" type="button" :aria-pressed="x.i===selected" :aria-label="t('ranks.rowLabel',{county:countyLabel(x.r[0]),total:x.r[1],breakdown:x.v.map((n,i)=>t('ranks.segmentTitle',{party:names[i],n,pct:pct(n,x.r[1])})).join('、')})"
+      <button v-for="(x,rank) in ranks" :key="x.i" v-live-rank="rank" type="button" :aria-pressed="x.i===selected" :aria-label="t('ranks.rowLabel',{county:countyLabel(x.r[0]),total:x.r[1],breakdown:x.v.map((n,i)=>t('ranks.segmentTitle',{party:names[i],n,pct:pct(n,x.r[1])})).join('、')})"
         class="grid min-h-11 grid-cols-[4rem_minmax(0,1fr)_3.25rem] items-center gap-2 rounded-lg px-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_3.5rem] sm:gap-3 text-left text-sm transition-colors hover:bg-secondary aria-pressed:bg-secondary aria-pressed:ring-1 aria-pressed:ring-primary/60"
         @click="emit('select',x.i)">
         <span class="min-w-0 break-words">{{ countyLabel(x.r[0],true) }}</span>
@@ -38,9 +38,9 @@ const ranks=computed(()=>props.rows.map((r,i)=>({r,i,v:props.seats[i]})).sort((a
       <Table role="region" tabindex="0" :aria-label="t('ranks.tableLabel')" class="min-w-[640px]">
         <TableHeader><TableRow><TableHead>{{ t('col.county') }}</TableHead><TableHead>{{ t('col.seatsShort') }}</TableHead><TableHead v-for="n in names" :key="n">{{ n }}</TableHead></TableRow></TableHeader>
         <TableBody>
-          <TableRow v-for="x in ranks" :key="x.i">
+          <TableRow v-for="(x,rank) in ranks" :key="x.i" v-live-rank="rank">
             <TableHead scope="row" class="text-foreground">{{ countyLabel(x.r[0]) }}</TableHead>
-            <TableCell>{{ x.r[1] }}</TableCell>
+            <TableCell><CountUp :value="x.r[1]" :entrance="false" /></TableCell>
             <TableCell v-for="(n,i) in x.v" :key="i"><b :style="{color:PARTY_COLORS[i]}"><CountUp :value="n" /></b><small class="block text-muted-foreground"><CountUp v-if="x.r[1]" :value="x.r[1]?n/x.r[1]*100:0" :decimals="1" suffix="%" /><span v-else>—</span></small></TableCell>
           </TableRow>
         </TableBody>

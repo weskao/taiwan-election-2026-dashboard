@@ -4,7 +4,7 @@ import CandidateName from '@/components/common/CandidateName.vue'
 import type {CandidateResult} from '@/domain/model'
 import {PARTY_COLORS,partyName} from '@/domain/parties'
 import {t} from '@/i18n'
-withDefaults(defineProps<{name:string;party:number;votes:number;rate:number;secondary?:boolean;compact?:boolean;result?:CandidateResult}>(),{secondary:false,compact:false})
+withDefaults(defineProps<{name:string;party:number;votes:number;rate:number;secondary?:boolean;compact?:boolean;liveOnly?:boolean;result?:CandidateResult}>(),{secondary:false,compact:false})
 </script>
 
 <template>
@@ -16,8 +16,8 @@ withDefaults(defineProps<{name:string;party:number;votes:number;rate:number;seco
           <small class="flex min-w-0 items-center gap-1.5 text-muted-foreground"><i class="size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[party]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ partyName(party) }}</span></small>
         </div>
         <div class="shrink-0 text-right tabular-nums">
-          <b class="block leading-tight" :class="compact?(secondary?'font-medium':'font-semibold'):secondary?'text-base font-medium':'text-xl font-semibold'"><CountUp :value="rate" :identity-key="name+party" :entrance="!compact" suffix="%" /></b>
-          <small class="text-xs text-muted-foreground"><CountUp :value="votes" :identity-key="name+party" :entrance="!compact" /> {{ t('unit.vote') }}</small>
+          <b class="block leading-tight" :class="compact?(secondary?'font-medium':'font-semibold'):secondary?'text-base font-medium':'text-xl font-semibold'"><CountUp :value="rate" :identity-key="name+party" :entrance="!compact&&!liveOnly" suffix="%" /></b>
+          <small class="text-xs text-muted-foreground"><CountUp :value="votes" :identity-key="name+party" :entrance="!compact&&!liveOnly" /> {{ t('unit.vote') }}</small>
         </div>
       </div>
       <div v-if="!compact" v-data-reveal class="atlas-vote-track" aria-hidden="true"><span :style="{width:Math.max(0,Math.min(100,rate))+'%',background:PARTY_COLORS[party]}"/></div>
