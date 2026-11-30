@@ -254,3 +254,11 @@ test('mayor and council comparison names use the same compact typography contrac
  const css=read('src/styles/main.css')
  assert.match(css,/\.atlas-live-candidate\[data-compact="true"\] \.atlas-comparison-name\s*\{[^}]*font-size:\s*\.875rem/)
 })
+
+test('maps use available space without decorative coordinate captions or a short landscape cap',()=>{
+ const map=read('src/components/map/TaiwanMap.vue'),css=read('src/styles/main.css')
+ assert.doesNotMatch(map,/25°N|120°E|122°E|22°N/)
+ assert.match(map,/:viewBox="viewBox"/)
+ assert.doesNotMatch(css,/\.atlas-map-svg\[data-map-layout="readable"\]\s*\{\s*max-width:440px/)
+ assert.doesNotMatch(css,/\.atlas-map-svg\[data-map-layout="standard"\]\s*\{\s*max-height:78vh/)
+})

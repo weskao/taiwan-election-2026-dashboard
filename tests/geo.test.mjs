@@ -59,3 +59,18 @@ test('readable callouts preserve geographic anchors, ordered coast rails and iso
  assert.equal(standard.labelX,p.lx-50);assert.equal(standard.labelY,p.ly-14)
  assert.equal(standard.x,p.lx);assert.equal(standard.y,p.ly)
 })
+
+test('map presentation reclaims unused space and enlarges geography without distortion',async()=>{
+ const {layoutMapLabels,mapViewBox,mapInsets}=await import('../src/domain/geo.ts')
+ const paths=makePaths(geo)
+ const standard=mapViewBox(false),readable=mapViewBox(true)
+ assert.ok(standard[2]<520&&standard[3]<690)
+ assert.ok(readable[2]<=560)
+ const labels=layoutMapLabels(paths,true)
+ const mainland=labels.filter(l=>l.side!=='inset')
+ assert.ok(mainland.every(l=>l.scale>=.85))
+ assert.equal(new Set(mainland.map(l=>[l.scale,l.tx,l.ty].join(','))).size,1)
+ const mainlandBounds=mainland.flatMap(l=>rings(l.d).flat().map(([x,y])=>[x*l.scale+l.tx,y*l.scale+l.ty]))
+ assert.ok(Math.max(...mainlandBounds.map(p=>p[1]))<Math.min(...mapInsets(true).map(i=>i.y)))
+ assert.ok(mainlandBounds.every(([x,y])=>x>=readable[0]&&x<=readable[0]+readable[2]&&y>=readable[1]&&y<=readable[1]+readable[3]))
+})

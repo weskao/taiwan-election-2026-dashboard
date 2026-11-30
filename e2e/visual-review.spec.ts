@@ -1236,6 +1236,9 @@ for(const viewport of [{width:320,height:740},{width:740,height:360}])for(const 
    }))
    expect(aligned).toBe(true)
    const bounds=(await map.boundingBox())!
+   const surface=await map.locator('..').boundingBox()
+   expect(bounds.width).toBeGreaterThanOrEqual(Math.min(surface!.width-2,viewport.width===740?580:viewport.width-48))
+   await expect(map.locator('..')).not.toContainText(/25°N|120°E|122°E|22°N/)
    expect(bounds.height).toBeGreaterThanOrEqual(350)
    for(const l of labels){
     expect(l.font,l.name??'').toBeGreaterThanOrEqual(11.5)
