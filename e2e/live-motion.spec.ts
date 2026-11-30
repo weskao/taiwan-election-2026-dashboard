@@ -1,4 +1,6 @@
 import {test,expect,type Page} from '@playwright/test'
+import {readFileSync} from 'node:fs'
+import type {CecSnapshot} from '../src/services/cecSnapshot'
 import {cecCodes,councilDistricts} from './fixtures/sources'
 import {parseCecMayor,parseCecCouncil} from '../src/services/cecMayor'
 import {mayorSeatCounts} from '../src/domain/model'
@@ -293,4 +295,75 @@ test('live motion: touch sheet keeps bounds and controls stable through a large 
  await info.attach('mobile-refresh-sheet.png',{body:await page.screenshot(),contentType:'image/png'})
  await close.tap()
  await expect(sheet).toBeHidden()
+})
+
+test('live motion: whole snapshot refresh preserves chart and directory layout',async({page},info)=>{
+ const original=JSON.parse(readFileSync(new URL('../public/data/cec.json',import.meta.url),'utf8')) as CecSnapshot
+ let round=0,requests=0
+ const errors:string[]=[]
+ page.on('pageerror',error=>errors.push(error.message))
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.addInitScript(()=>{localStorage.setItem('election-refresh-seconds','0');localStorage.setItem('election-data-motion','true')})
+ await page.route('**/data/cec.json',route=>{
+  requests++
+  const next=structuredClone(original)
+  const time=Date.parse(original.collectedAt??'2026-11-28T00:00:00Z')+round*120000
+  next.collectedAt=new Date(time).toISOString()
+  for(const record of Object.values(next.mayors)){
+   record.collectedAt=next.collectedAt
+   if(round&&record.result[2]>0){record.result[2]+=round*13000;record.result[6]+=round*7000}
+  }
+  for(const record of Object.values(next.council)){
+   record.collectedAt=next.collectedAt
+   if(round){
+    for(const p of record.result.people){p.votes+=round*(p.number%3+1)*1700;if(p.status==='elected'||p.status==='reserved')p.party=(p.party+round)%4}
+    record.result.people.sort((a,b)=>b.votes-a.votes||a.number-b.number)
+   }
+  }
+  return route.fulfill({json:next})
+ })
+ await page.goto('/#/council')
+ const refresh=page.locator('#monitor').getByRole('button',{name:'立即更新',exact:true})
+ const status=page.getByTestId('live-status')
+ await refresh.evaluate((el:HTMLElement)=>el.click())
+ await expect(status).toContainText('已更新')
+ await expect(page.getByTestId('seat-columns')).toBeVisible()
+ const bar=page.getByTestId('county-seat-bar').first()
+ await bar.scrollIntoViewIfNeeded()
+ const before=await bar.boundingBox()
+ await bar.evaluate(el=>{
+  const w=window as any;w.__seatGeometry=[]
+  const capture=()=>{
+   if(!el.isConnected)return
+   const rect=el.getBoundingClientRect()
+   const segments=[...el.querySelectorAll('.atlas-county-seat-segment')].map(n=>n.getBoundingClientRect())
+   const widths=segments.reduce((sum,r)=>sum+r.width,0)
+   const gaps=segments.slice(1).some((r,i)=>Math.abs(r.left-segments[i].right)>1.5)
+   w.__seatGeometry.push({width:rect.width,widths,gaps,overflow:document.documentElement.scrollWidth-innerWidth})
+   if(w.__seatGeometry.length<120)requestAnimationFrame(capture)
+  };requestAnimationFrame(capture)
+ })
+ round=1
+ const previous=await status.textContent()
+ await refresh.evaluate((el:HTMLElement)=>el.click())
+ await expect(status).not.toHaveText(previous??'')
+ await expect(status).toContainText('已更新')
+ await expect.poll(()=>bar.evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a.playState==='running').length)).toBe(0)
+ const after=await bar.boundingBox()
+ expect(Math.abs(before!.width-after!.width)).toBeLessThanOrEqual(1)
+ const samples=await page.evaluate(()=>(window as any).__seatGeometry as {width:number;widths:number;gaps:boolean;overflow:number}[])
+ expect(samples.length).toBeGreaterThan(0)
+ expect(samples.every(s=>!s.gaps&&Math.abs(s.width-s.widths)<=2&&s.overflow<=1)).toBe(true)
+ await info.attach('whole-snapshot-council.png',{body:await page.screenshot(),contentType:'image/png'})
+ await nav(page,'名錄')
+ await expect(page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr')).toHaveCount(100)
+ round=2
+ const prev=await status.textContent()
+ await refresh.evaluate((el:HTMLElement)=>el.click())
+ await expect(status).not.toHaveText(prev??'')
+ await expect(status).toContainText('已更新')
+ await expect(page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr')).toHaveCount(100)
+ expect(await noOverflow(page)).toBe(true)
+ expect(requests).toBe(3)
+ expect(errors).toEqual([])
 })

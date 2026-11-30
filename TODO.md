@@ -455,3 +455,5 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 
 - [x] Implement visibility-paused election/traffic timers, deferred hidden result publication, mobile-paced numeric frame queue, sheet-only active motion and linear district top-two selection. Regression tests added; exact-HEAD browser verification pending.
 - [x] Add narrow candidate layout fallback, safe-area sheet padding, stable district selection and clipped stacked-bar geometry; add browser layout sampling and screenshot attachment for large refresh. Exact-HEAD acceptance pending.
+
+- [x] Add whole-official-snapshot mobile/desktop refresh test, sampling stacked segment adjacency, overflow and stable width; check bounded directory rows and runtime errors and attach actual browser screenshots. Full matrix results pending.

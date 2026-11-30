@@ -41,7 +41,7 @@ test('identical council and mayor counts are not repeated in visible summaries',
 })
 test('candidate comparisons keep vote data in the same right-aligned group',()=>{
  const row=read('src/components/charts/CandidateVoteRow.vue')
- assert.match(row,/class="shrink-0 text-right tabular-nums"/)
+ assert.match(row,/class="[^"]*\batlas-live-candidate-values\b[^"]*\bshrink-0 text-right tabular-nums"/)
  assert.match(row,/background:PARTY_COLORS\[party\]/)
  assert.match(row,/t\('unit.vote'\)/)
 })
