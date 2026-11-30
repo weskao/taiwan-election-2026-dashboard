@@ -117,3 +117,5 @@
 - For hover-to-pin controls, pointer preview, keyboard focus preview and committed selection must not clear one another. Scope pointer exit to the control group when moving between siblings; guard blur by its own focus identity. Commit the selection and clear transient state together, without an intermediate fallback to the old selection. Update mutually exclusive selection highlights immediately (no fading old selected border/background); preserve keyboard focus indication and touch activation. Regress the actual pointer-down/blur/up event sequence, not only the final click state.
 
 - Use the live-data-motion rules for numeric changes, rank identity, finite effects and lifecycle cleanup; use the performance rules for bounded processing and evidence.
+
+- Listener ownership is mandatory: every subscription/observer/timer/frame registration returns an idempotent disposer tied to its own registration; stale cleanup or queued callbacks must never affect a newer registration. Prefer Vue scope cleanup and shared lifecycle primitives; follow the listener rules in `.claude/rules/live-data-motion.md`.

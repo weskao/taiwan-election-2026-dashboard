@@ -15,21 +15,28 @@ export function latestTask<T>(schedule:(run:()=>void)=>void,run:(value:T)=>void)
 }
 export function createFrameQueue(requestFrame:(run:FrameRequestCallback)=>number,cancelFrame:(id:number)=>void,minimumInterval=()=>0){
  let frame:number|undefined,lastPaint:number|undefined
- const callbacks=new Set<FrameRequestCallback>()
- function schedule(){if(frame===undefined&&callbacks.size)frame=requestFrame(flush)}
+ let generation=0
+ const callbacks=new Map<FrameRequestCallback,object>()
+ function schedule(){
+  if(frame!==undefined||!callbacks.size)return
+  const ticket=++generation
+  frame=requestFrame(time=>{if(ticket===generation&&frame!==undefined)flush(time)})
+ }
  function flush(time:number){
   frame=undefined
   if(lastPaint!==undefined&&time-lastPaint<minimumInterval()){schedule();return}
   lastPaint=time
-  for(const callback of [...callbacks])if(callbacks.delete(callback))callback(time)
+  for(const [callback,registration] of [...callbacks])if(callbacks.get(callback)===registration){callbacks.delete(callback);callback(time)}
   if(!callbacks.size)lastPaint=undefined
   schedule()
  }
  return {request(callback:FrameRequestCallback){
-  callbacks.add(callback);schedule()
+  const registration={}
+  callbacks.set(callback,registration);schedule()
   return ()=>{
+   if(callbacks.get(callback)!==registration)return
    callbacks.delete(callback)
-   if(!callbacks.size){if(frame!==undefined)cancelFrame(frame);frame=undefined;lastPaint=undefined}
+   if(!callbacks.size){generation++;if(frame!==undefined)cancelFrame(frame);frame=undefined;lastPaint=undefined}
   }
  }}
 }
@@ -40,11 +47,12 @@ export const animationFrames=createFrameQueue(fn=>requestAnimationFrame(fn),id=>
  return coarsePointer?.matches?30:15
 })
 export function createVisibleTicker<T>(tick:()=>void,schedule:(run:()=>void)=>T,cancel:(id:T)=>void){
- let timer:T|undefined
+ let timer:T|undefined,generation=0
  return {setVisible(visible:boolean){
-  if(!visible){if(timer!==undefined)cancel(timer);timer=undefined;return}
+  if(!visible){generation++;if(timer!==undefined)cancel(timer);timer=undefined;return}
   if(timer!==undefined)return
-  timer=schedule(tick);tick()
+  const ticket=++generation
+  timer=schedule(()=>{if(ticket===generation)tick()});tick()
  }}
 }
 export function scheduleIdle(run:()=>void){
@@ -106,13 +114,17 @@ export function scheduleRenderBatch(run:()=>void){
 type CounterVisibility={inside:boolean;listeners:Set<(visible:boolean)=>void>}
 const visibleCounters=new Map<Element,CounterVisibility>()
 let counterObserver:IntersectionObserver|undefined
-let motionSurface:Element|null=null
-function isVisible(element:Element,state:CounterVisibility){return state.inside&&!document.hidden&&(!motionSurface||motionSurface.contains(element))}
-function reportVisibility(){for(const [element,state] of visibleCounters)for(const update of state.listeners)update(isVisible(element,state))}
+let motionSurface:{element:Element}|null=null
+function isVisible(element:Element,state:CounterVisibility){return state.inside&&!document.hidden&&(!motionSurface||motionSurface.element.contains(element))}
+function notifyVisibility(element:Element,state:CounterVisibility){
+ for(const listener of [...state.listeners])if(state.listeners.has(listener))listener(isVisible(element,state))
+}
+function reportVisibility(){for(const [element,state] of [...visibleCounters])if(visibleCounters.get(element)===state)notifyVisibility(element,state)}
 // A modal obscures the dashboard: only its own visible data may animate.
 export function restrictMotionTo(surface:Element){
- motionSurface=surface;document.documentElement.setAttribute('data-motion-covered','');reportVisibility()
- return ()=>{if(motionSurface===surface){motionSurface=null;document.documentElement.removeAttribute('data-motion-covered');reportVisibility()}}
+ const registration={element:surface}
+ motionSurface=registration;document.documentElement.setAttribute('data-motion-covered','');reportVisibility()
+ return ()=>{if(motionSurface===registration){motionSurface=null;document.documentElement.removeAttribute('data-motion-covered');reportVisibility()}}
 }
 export function observeCounterVisibility(element:Element,update:(visible:boolean)=>void){
  if(typeof IntersectionObserver==='undefined')return ()=>{}
@@ -120,10 +132,11 @@ export function observeCounterVisibility(element:Element,update:(visible:boolean
   const observer=new IntersectionObserver(entries=>{
    if(counterObserver!==observer)return
    for(const entry of entries){
+    if(counterObserver!==observer)return
     const state=visibleCounters.get(entry.target)
     if(!state)continue
     state.inside=entry.isIntersecting
-    for(const listener of state.listeners)listener(isVisible(entry.target,state))
+    notifyVisibility(entry.target,state)
    }
   })
   counterObserver=observer
@@ -131,12 +144,14 @@ export function observeCounterVisibility(element:Element,update:(visible:boolean
  }
  let state=visibleCounters.get(element)
  if(!state){state={inside:false,listeners:new Set()};visibleCounters.set(element,state);counterObserver.observe(element)}
- state.listeners.add(update)
- if(state.inside)update(isVisible(element,state))
- return ()=>{
+ const registration=(visible:boolean)=>update(visible)
+ state.listeners.add(registration)
+ const stop=()=>{
   const current=visibleCounters.get(element)
-  if(!current||!current.listeners.delete(update))return
+  if(current!==state||!current.listeners.delete(registration))return
   if(!current.listeners.size){visibleCounters.delete(element);counterObserver?.unobserve(element)}
   if(!visibleCounters.size){counterObserver?.disconnect();counterObserver=undefined;document.removeEventListener('visibilitychange',reportVisibility)}
  }
+ try{if(state.inside)registration(isVisible(element,state))}catch(error){stop();throw error}
+ return stop
 }

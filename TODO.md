@@ -474,3 +474,5 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Skip unchanged race and directory row rendering with identity/rank/group/locale-aware memoization; avoid SVG filter effects in live map cues. Add regression coverage for unrelated-county roster layout reads. Exact-HEAD verification pending.
 
 - [x] CI 46464840700 (8226d5a): unit/build/performance comparison pass; 940 browser cases passed, 35 failed, 43 skipped. Corrected modal-aware test scheduling (no synthetic outside click or ARIA-hidden button lookup), first-entry evidence, full-document overview lens setup and deterministic numeric animation sampling. Re-run full matrix before merging.
+
+- [x] Listener lifecycle hardening: independent same-callback subscriptions, idempotent scope cleanup, registration-specific observer/frame cleanup, generation-guarded timer/frame callbacks and modal ownership. Seven isolated Node regression tests reproduced all seven failures before the fix and passed afterward; exact-HEAD full CI and browser acceptance pending.
