@@ -490,3 +490,5 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Replace arbitrary mobile/English map label slots with geographic anchor-aligned, latitude-ordered coast callouts and explicit island insets; shared compact/full candidate name typography. Geometry and typography regression tests added. Browser acceptance pending.
 
 - [x] Remove latitude/longitude decoration from the shared map, crop unused standard-view whitespace, enlarge the readable mainland uniformly (.78 → .86), and let phone landscape use up to 680px width rather than 440px. Two test-first CI failures reproduced in run 46486721899; exact-HEAD verification pending.
+
+- [x] Chromium text-width audit identified Hsinchu Co. selected width 146.33 SVG units exceeding its 144-unit west rail. Preserve 25-unit font size and add small English tracking adjustment; browser selected-label boundary check added.

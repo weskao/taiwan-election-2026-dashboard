@@ -531,6 +531,8 @@ html[data-motion-covered] #app *::after {
 .atlas-map-svg[data-map-layout="readable"] { aspect-ratio:560/730; }
 .atlas-map-svg[data-map-layout="readable"] .map-label { font-family:system-ui,sans-serif; font-size:25px; font-weight:600; stroke-width:3px; }
 .atlas-map-svg[data-map-layout="readable"] .map-label polyline { stroke-width:1.3px; opacity:.82; }
+/* Preserve font size while making the longest English county abbreviation fit. */
+html[lang="en"] .atlas-map-svg[data-map-layout="readable"] .map-label text { letter-spacing:-.025em; }
 .atlas-map-svg[data-map-layout="readable"] .map-label-active text { fill:var(--primary); font-weight:700; }
 .atlas-map-svg[data-map-layout="readable"] .map-label-active polyline { stroke:var(--primary); stroke-width:2.5px; opacity:1; }
 .atlas-map-svg[data-map-layout="readable"] .map-label-active circle { fill:var(--primary); }

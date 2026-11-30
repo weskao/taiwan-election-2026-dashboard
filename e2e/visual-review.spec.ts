@@ -1249,6 +1249,16 @@ for(const viewport of [{width:320,height:740},{width:740,height:360}])for(const 
     const a=labels[i],b=labels[j]
     expect(a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y,a.name+' / '+b.name).toBe(false)
    }
+   // Check long English labels in their selected weight as well, including the text halo.
+   if(locale==='en'){
+    const long=map.locator('[data-county-label="7"]')
+    const group=long.locator('..')
+    await group.evaluate(el=>el.classList.add('map-label-active'))
+    const b=(await long.boundingBox())!,m=(await map.boundingBox())!
+    expect(b.x).toBeGreaterThanOrEqual(m.x+1)
+    expect(b.x+b.width).toBeLessThanOrEqual(m.x+m.width-1)
+    await group.evaluate(el=>el.classList.remove('map-label-active'))
+   }
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
    const picker=page.getByTestId('map-county-picker').getByRole('combobox')
    if(hasTouch)await picker.tap();else await picker.click()
