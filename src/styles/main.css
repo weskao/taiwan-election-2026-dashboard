@@ -538,3 +538,13 @@ html[data-motion-covered] #app *::after {
 .atlas-vote-gap { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:.25rem .65rem; min-width:0; padding:.45rem .65rem; border:1px solid var(--border); border-radius:.5rem; background:color-mix(in srgb,var(--primary) 7%,var(--card)); }
 .atlas-vote-gap strong { color:var(--primary); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 .atlas-vote-gap small { color:var(--muted-foreground); }
+
+.atlas-refresh-feedback { background:color-mix(in srgb,var(--primary) 6%,var(--card)); color:var(--foreground); }
+.atlas-refresh-feedback[data-refresh-state="changed"] { border-color:color-mix(in srgb,#8fce9b 45%,var(--border)); }
+.atlas-refresh-feedback[data-refresh-state="changed"] > div > svg { color:#8fce9b; }
+.atlas-refresh-feedback:is([data-refresh-state="failed"],[data-refresh-state="partial"]) { border-color:color-mix(in srgb,var(--destructive) 60%,var(--border)); }
+.atlas-refresh-feedback:is([data-refresh-state="failed"],[data-refresh-state="partial"]) > div > svg { color:var(--destructive); }
+.atlas-refresh-progress i { display:block; width:35%; height:100%; background:var(--primary); border-radius:inherit; }
+html[data-data-motion="on"] .atlas-refresh-progress i { animation:atlas-refresh-progress 1.2s ease-in-out infinite alternate; }
+@keyframes atlas-refresh-progress { from { transform:translateX(0); } to { transform:translateX(185%); } }
+.atlas-manual-refresh { min-width:0; max-width:100%; }

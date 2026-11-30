@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import RefreshButton from '@/components/common/RefreshButton.vue'
+import RefreshFeedback from '@/components/common/RefreshFeedback.vue'
 import {I18nT} from 'vue-i18n'
 import CountUp from '@/components/common/CountUp.vue'
 import {t} from '@/i18n'
@@ -11,7 +13,7 @@ import {hhmm,intervalText} from '@/domain/format'
 import {useElectionStore} from '@/stores/election'
 const store=useElectionStore()
 const failed=computed(()=>store.liveState==='status.failed')
-const label=computed(()=>failed.value?t('status.failedShort'):store.liveState==='status.updated'&&store.mayorLastAt?t('status.updatedAt',{time:hhmm(store.mayorLastAt)}):t(store.liveState))
+const label=computed(()=>store.busy?t('status.updating'):failed.value?t('status.failedShort'):store.liveState==='status.updated'&&store.mayorLastAt?t('status.updatedAt',{time:hhmm(store.mayorLastAt)}):t(store.liveState))
 const tone=computed(()=>failed.value?'bg-destructive':store.liveState==='status.updated'?'bg-[#8fce9b]':'bg-muted-foreground')
 const schedule=computed(()=>store.interval?t('popover.schedule',{interval:intervalText(store.interval)}):t('popover.paused'))
 const unlabel=(e:Event)=>(e.target as HTMLElement).querySelector('[role=dialog]')?.removeAttribute('aria-labelledby')
@@ -42,8 +44,9 @@ const toggle=()=>store.setIntervalSeconds(store.interval?0:store.resumeInterval)
           <div class="flex justify-between gap-3"><dt class="text-muted-foreground">{{ t('popover.council') }}</dt><dd class="text-right"><I18nT keypath="council.coverage" tag="span"><template #received><CountUp :value="store.councilReceived" :entrance="false" /></template><template #total>{{ store.districtCount }}</template><template #complete><CountUp :value="store.councilComplete" :entrance="false" /></template></I18nT><span v-if="store.councilFailures" class="block"><I18nT keypath="council.failed" tag="span"><template #n><CountUp :value="store.councilFailures" :entrance="false" /></template></I18nT></span></dd></div>
         </dl>
         <p class="text-xs text-muted-foreground">{{ t('popover.silent') }}</p>
-        <div class="flex gap-2">
-          <Button class="h-11 flex-1" :disabled="store.busy" :aria-busy="store.busy" @click="store.refresh">{{ t('monitor.refreshNow') }}</Button>
+        <RefreshFeedback />
+        <div class="flex flex-wrap gap-2">
+          <RefreshButton class="flex-1" />
           <Button variant="outline" class="h-11 flex-1" @click="toggle">{{ store.interval?t('monitor.pause'):t('popover.resume') }}</Button>
         </div>
       </div>

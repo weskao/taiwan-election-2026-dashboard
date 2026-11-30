@@ -230,7 +230,9 @@
       "loading": "載入中",
       "loaded": "22 縣市真實行政區圖資已載入",
       "failed": "行政區圖資載入失敗：{reason}"
-    }
+    },
+    "findCounty": "在地圖尋找縣市",
+    "readableHint": "點選地圖或搜尋縣市查看開票資訊。"
   },
   "float": {
     "clickHint": "點擊查看完整資訊",
@@ -252,7 +254,8 @@
     "footer": "官方註記 · 待確認 {n} 席{extra} · 中選會",
     "confirmedOnly": "（僅確認口徑 {n} 席）",
     "rateGap": "得票率差",
-    "points": "{n} 個百分點"
+    "points": "{n} 個百分點",
+    "voteTie": "同票"
   },
   "overview": {
     "subtitle": "總覽 · 縣市長與議員 · 22 縣市 · 開票資料",
@@ -590,5 +593,17 @@
     "barHint": "席次分布",
     "barDetail": "點選色塊查看當選名單",
     "previewNames": "{names} · 已確認 {n} 人"
+  },
+  "refresh": {
+    "checking": "更新中 · 正在檢查最新資料",
+    "changed": "更新完成 · 資料已變動",
+    "unchanged": "檢查完成 · 暫無新資料",
+    "partial": "部分更新完成 · 保留其餘有效資料",
+    "failed": "更新未成功 · 保留最近有效資料",
+    "mayors": "縣市長：{n} 縣市",
+    "districts": "議員：{n} 選區",
+    "counties": "共 {n} 縣市受影響",
+    "history": "歷史走勢已更新",
+    "separator": " · "
   }
 }

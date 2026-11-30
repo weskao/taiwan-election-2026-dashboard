@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import RefreshButton from '@/components/common/RefreshButton.vue'
+import RefreshFeedback from '@/components/common/RefreshFeedback.vue'
 import {I18nT} from 'vue-i18n'
 import CountUp from '@/components/common/CountUp.vue'
 import {computed,ref,watch,nextTick} from 'vue'
@@ -97,7 +99,8 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       <strong>{{ t(data.people.length?'people.empty.title':'people.empty.unavailable') }}</strong>
       <p class="text-sm text-muted-foreground">{{ t(data.people.length?'people.empty.hint':'people.empty.sourceHint') }}</p>
       <Button v-if="data.people.length" variant="outline" class="h-11" @click="clear">{{ t('people.empty.clear') }}</Button>
-      <Button v-else variant="outline" class="h-11" :disabled="store.busy" @click="store.refresh">{{ t(store.busy?'people.officialLoading':'map.missing.retry') }}</Button>
+      <RefreshButton v-else variant="outline" :label="t('map.missing.retry')" />
+      <RefreshFeedback />
     </div>
     <ul v-else-if="listView" data-testid="directory-list" class="grid min-w-0 divide-y">
       <li v-for="(p,i) in visiblePeople.items" v-memo="[p,i,sort,districtStart(p,i),currentLocale()]" v-live-rank="i" :key="JSON.stringify([p[0],p[1],p[2],p[3]])" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-3">

@@ -146,7 +146,7 @@ function sheetClosed(e:Event){
 
 <template>
   <div ref="box" class="relative atlas-map-surface">
-    <div v-if="paths.length" data-testid="map-county-picker" class="grid gap-1 px-3 pb-2"><AppSelect :model-value="selected<0?'none':String(selected)" :label="t('map.findCounty')" :options="countyOptions" @update:model-value="chooseCounty" /><small class="text-xs text-muted-foreground">{{ t('map.readableHint') }}</small></div>
+    <div v-if="paths.length" data-testid="map-county-picker" class="grid gap-1 px-3 pb-2"><AppSelect :model-value="'none'" :label="t('map.findCounty')" :options="countyOptions" @update:model-value="chooseCounty" /><small class="text-xs text-muted-foreground">{{ t('map.readableHint') }}</small></div>
     <div v-if="!readable" class="pointer-events-none absolute inset-y-3 right-3 flex flex-col items-end justify-between text-[.6rem] tabular-nums text-muted-foreground/70" aria-hidden="true">
       <span>25°N</span><span>120°E — 122°E</span><span>22°N</span>
     </div>

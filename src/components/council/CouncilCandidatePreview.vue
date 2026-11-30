@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import RefreshButton from '@/components/common/RefreshButton.vue'
+import RefreshFeedback from '@/components/common/RefreshFeedback.vue'
 import {finishRosterLeave} from '@/lib/motion'
 import {I18nT} from 'vue-i18n'
 import CountUp from '@/components/common/CountUp.vue'
 import {computed,ref,watch,useId,nextTick,onBeforeUnmount} from 'vue'
 import {scheduleRenderBatch,renderBatches} from '@/lib/performance'
 import {reveal} from '@/lib/reveal'
-import {ArrowUpRight,ChevronDown,RefreshCw} from '@lucide/vue'
+import {ArrowUpRight,ChevronDown} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
 import CouncilCandidateRow from '@/components/council/CouncilCandidateRow.vue'
 import {PARTY_COLORS,partyName,partyShort} from '@/domain/parties'
@@ -116,13 +118,14 @@ async function toggleExpanded(){
       </div>
       <div v-else class="grid justify-items-start gap-2 py-4 text-sm text-muted-foreground">
         <p>{{ t(results.length?'inspector.noMatch':'inspector.noData') }}</p>
-        <Button v-if="!results.length" variant="outline" class="h-11" :disabled="loading" @click="store.loadCouncilCounty(index)"><RefreshCw class="size-4" aria-hidden="true" />{{ t(errors?'inspector.retry':'people.officialLoad') }}</Button>
+        <RefreshButton v-if="!results.length" variant="outline" :county="index" :label="t(errors?'inspector.retry':'people.officialLoad')" />
       </div>
       <div class="flex flex-wrap items-center justify-between gap-1 border-t pt-2">
         <Button v-if="matches.length>4" variant="ghost" class="h-11" :aria-expanded="expanded" :aria-controls="id+'-expanded'" @click="toggleExpanded">{{ t(expanded?'inspector.collapse':'inspector.expand') }}<ChevronDown class="size-4" :class="{'rotate-180':expanded}" aria-hidden="true" /></Button>
         <RouterLink :to="{path:'/people',query:{county}}" class="inline-flex min-h-11 items-center gap-1 text-sm text-primary hover:underline">{{ t('inspector.directory') }}<ArrowUpRight class="size-4" aria-hidden="true" /></RouterLink>
-        <Button v-if="errors&&results.length" variant="ghost" class="h-11" :disabled="loading" @click="store.loadCouncilCounty(index)">{{ t('inspector.retry') }}</Button>
+        <RefreshButton v-if="errors&&results.length" variant="ghost" :county="index" :label="t('inspector.retry')" />
       </div>
+      <RefreshFeedback :county="index" />
     </div>
   </section>
 </template>

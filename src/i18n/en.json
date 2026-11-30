@@ -230,7 +230,9 @@
       "loading": "Loading",
       "loaded": "Official boundaries for 22 counties and cities loaded",
       "failed": "Map data could not load: {reason}"
-    }
+    },
+    "findCounty": "Find a county / city on the map",
+    "readableHint": "Tap the map or search for a county to view results."
   },
   "float": {
     "clickHint": "Click for full details",
@@ -252,7 +254,8 @@
     "footer": "Official marks · {n} pending seats{extra} · CEC",
     "confirmedOnly": " (confirmed only: {n} seats)",
     "rateGap": "Vote share gap",
-    "points": "{n} percentage points"
+    "points": "{n} percentage points",
+    "voteTie": "Tied"
   },
   "overview": {
     "subtitle": "Overview · Mayors and councils · 22 counties and cities · Results",
@@ -590,5 +593,17 @@
     "barHint": "Seat distribution",
     "barDetail": "Select a segment to view elected candidates",
     "previewNames": "{names} · {n} confirmed"
+  },
+  "refresh": {
+    "checking": "Checking for updates…",
+    "changed": "Update complete · Data changed",
+    "unchanged": "Check complete · No new data",
+    "partial": "Partial update · Other valid results retained",
+    "failed": "Update failed · Valid results retained",
+    "mayors": "Mayors: {n} counties / cities",
+    "districts": "Council: {n} districts",
+    "counties": "{n} counties / cities affected",
+    "history": "History updated",
+    "separator": " · "
   }
 }

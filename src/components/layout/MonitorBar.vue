@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import RefreshButton from '@/components/common/RefreshButton.vue'
+import RefreshFeedback from '@/components/common/RefreshFeedback.vue'
 import {I18nT} from 'vue-i18n'
 import CountUp from '@/components/common/CountUp.vue'
 import {msg,t} from '@/i18n'
 import {computed,ref,watch} from 'vue'
-import {RefreshCw,Timer,ChevronDown} from '@lucide/vue'
+import {Timer,ChevronDown} from '@lucide/vue'
 import {useDisplayStore} from '@/stores/display'
 import {intervalText} from '@/domain/format'
 import {Button} from '@/components/ui/button'
@@ -35,8 +37,9 @@ const apply=(n:number)=>store.setIntervalSeconds(n)
         <span class="grid size-11 shrink-0 place-items-center rounded-full bg-accent/40 text-primary"><Timer class="size-5" aria-hidden="true" /></span>
         <div class="min-w-0"><h2 class="font-semibold">{{ t('monitor.title') }}</h2><p class="text-xs text-muted-foreground">{{ store.interval?t('popover.schedule',{interval:intervalText(store.interval)}):t('popover.paused') }} · <Countdown /></p></div>
       </div>
-      <Button class="h-11" :disabled="store.busy" :aria-busy="store.busy" @click="store.refresh"><RefreshCw :class="{'atlas-refresh-spin':store.busy}" aria-hidden="true" />{{ t('monitor.refreshNow') }}</Button>
+      <RefreshButton />
     </div>
+    <RefreshFeedback />
     <p class="text-xs text-muted-foreground">{{ t(store.liveMode?'monitor.liveDefault':'monitor.default') }}</p>
     <div data-testid="monitor-note" class="atlas-monitor-note min-w-0 border-t pt-3">
       <!-- Only status changes are announced; timestamps are not live regions. -->

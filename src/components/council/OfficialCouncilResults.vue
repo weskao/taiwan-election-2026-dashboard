@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import RefreshButton from '@/components/common/RefreshButton.vue'
+import RefreshFeedback from '@/components/common/RefreshFeedback.vue'
 import {I18nT} from 'vue-i18n'
 import CountUp from '@/components/common/CountUp.vue'
 import CouncilCandidateRow from '@/components/council/CouncilCandidateRow.vue'
@@ -48,12 +50,13 @@ const elected=(d:typeof results.value[number])=>d.result.people.filter(p=>p.stat
     <p v-else-if="!districts.length" class="text-sm">{{ t('people.officialUnavailable') }}</p>
     <template v-else>
       <div class="flex flex-wrap gap-2">
-        <Button variant="outline" class="h-11" :disabled="store.councilLoading[index]" @click="store.loadCouncilCounty(index)">{{ t(store.councilLoading[index]?'people.officialLoading':results.length?'people.officialReload':'people.officialLoad') }}</Button>
+        <RefreshButton variant="outline" :county="index" :label="t(results.length?'people.officialReload':'people.officialLoad')" />
         <template v-if="results.length">
           <Button variant="ghost" class="h-11" @click="all(true)">{{ t('people.officialExpand') }}</Button>
           <Button variant="ghost" class="h-11" @click="all(false)">{{ t('people.officialCollapse') }}</Button>
         </template>
       </div>
+      <RefreshFeedback :county="index" />
       <p data-testid="official-results-status" aria-live="polite" class="text-xs text-muted-foreground">
         <I18nT keypath="people.officialReady" tag="span"><template #n><CountUp :value="results.length" :identity-key="index" :entrance="false" /></template><template #total>{{ districts.length }}</template></I18nT>
         <span v-if="store.councilErrors[index]" class="text-destructive"><I18nT keypath="people.officialFailed" tag="span"><template #n><CountUp :value="store.councilErrors[index]" :identity-key="index" :entrance="false" /></template></I18nT></span>

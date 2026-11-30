@@ -5,6 +5,7 @@ import {useRoute} from 'vue-router'
 import {version} from '../package.json'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import MonitorBar from '@/components/layout/MonitorBar.vue'
+import RefreshFeedback from '@/components/common/RefreshFeedback.vue'
 import TrafficMetrics from '@/components/layout/TrafficMetrics.vue'
 import {useElectionStore} from '@/stores/election'
 import {t} from '@/i18n'
@@ -24,6 +25,7 @@ onMounted(()=>{
 
 <template>
   <AppHeader />
+  <RefreshFeedback announcement />
   <!-- Phone bottom padding reserves the fixed tab bar (3.5rem + safe area) plus a gap, so nothing ends up under it. -->
   <main class="atlas-main mx-auto w-full max-w-[1600px] px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-4 md:px-6 md:pb-10">
     <!-- No route transition; only data presentation has an optional entrance animation. -->
