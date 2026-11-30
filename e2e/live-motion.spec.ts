@@ -214,3 +214,31 @@ test('live motion: history inspection survives a new snapshot',async({page})=>{
  await expect(slider).toHaveAttribute('aria-valuetext',previous??'')
  await expect(slider).toHaveValue('0')
 })
+
+test('live motion: background suspends refresh and resumes once without a burst',async({page})=>{
+ let requests=0
+ await page.addInitScript(()=>{
+  let hidden=false
+  Object.defineProperty(document,'hidden',{configurable:true,get:()=>hidden})
+  Object.defineProperty(window,'__setElectionHidden',{value:(value:boolean)=>{hidden=value;document.dispatchEvent(new Event('visibilitychange'))}})
+ })
+ await page.route('**/data/cec.json',r=>{
+  requests++
+  const collectedAt=new Date(Date.UTC(2026,10,28)+requests*60000).toISOString()
+  return r.fulfill({json:{schemaVersion:1,collectedAt,mayors:{},council:{},failedKeys:[],history:[]}})
+ })
+ await page.clock.install()
+ await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','30'))
+ await page.reload()
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
+ const before=requests
+ await page.evaluate(()=>(window as any).__setElectionHidden(true))
+ await page.clock.fastForward(180000)
+ expect(requests).toBe(before)
+ const response=page.waitForResponse(r=>r.url().includes('/data/cec.json'))
+ await page.evaluate(()=>(window as any).__setElectionHidden(false))
+ await response
+ await expect.poll(()=>requests).toBe(before+1)
+ await page.clock.runFor(1000)
+ expect(requests).toBe(before+1)
+})

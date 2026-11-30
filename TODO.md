@@ -444,3 +444,9 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Stabilize column scale across small live deltas, cue material axis changes, remove conflicting browser fixture defaults and count cold map requests in live profile; acceptance remains pending.
 
 - [x] Address observed iPhone WebKit profiling failure (detached previous-route map inspector) by waiting for route-specific UI before measuring; extend rank-swap and historical-selection regression coverage. Re-run acceptance pending.
+
+## Mobile live data resilience
+- [ ] Verify visibility lifecycle suspends all periodic timers and coalesces hidden refresh results; no resume request burst.
+- [ ] Verify shared mobile counter pacing, large snapshot updates, unchanged rows and responsiveness during touch interactions.
+- [ ] Verify mobile sheet safe area, narrow/landscape scroll, dialog controls and accessibility on Android and iOS.
+- [ ] Run browser matrix, comparable live refresh profiling and physical thermal/device acceptance.

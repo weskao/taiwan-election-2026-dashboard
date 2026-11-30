@@ -58,3 +58,12 @@ test('column scale retains headroom for small changes and adapts to larger chang
  assert.equal(nextColumnScale([30,12],160),40)
  assert.equal(nextColumnScale([919,0]),1200)
 })
+
+test('large incoming rankings retain correct top two without mutating official rows',async()=>{
+ const {districtVoteLeaders}=await import('../src/domain/councilResults.ts')
+ const people=Array.from({length:2000},(_,i)=>({number:i+1,votes:i%30}))
+ const before=people.map(p=>p.number)
+ const expected=[...people].sort((a,b)=>b.votes-a.votes||a.number-b.number).slice(0,2)
+ assert.deepEqual(districtVoteLeaders([{district:1,result:{people}}],1),expected)
+ assert.deepEqual(people.map(p=>p.number),before)
+})

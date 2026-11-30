@@ -117,3 +117,26 @@ test('user-requested batches finish without animation frames and cancel pending 
  await new Promise(resolve=>setTimeout(resolve,30))
  assert.equal(called,false)
 })
+
+test('visible ticker stops background timers and runs only one catch-up on return',()=>{
+ let id=0,calls=0
+ const timers=new Map()
+ const ticker=perf.createVisibleTicker(()=>calls++,fn=>{timers.set(++id,fn);return id},n=>timers.delete(n))
+ ticker.setVisible(false);assert.equal(timers.size,0);assert.equal(calls,0)
+ ticker.setVisible(true);assert.equal(timers.size,1);assert.equal(calls,1)
+ ticker.setVisible(true);assert.equal(calls,1)
+ ticker.setVisible(false);assert.equal(timers.size,0)
+ ticker.setVisible(true);assert.equal(timers.size,1);assert.equal(calls,2)
+ ticker.setVisible(false);assert.equal(timers.size,0)
+})
+test('a paced shared animation queue caps high-refresh mobile work without losing callbacks',()=>{
+ let id=0
+ const frames=new Map(),calls=[]
+ const q=perf.createFrameQueue(fn=>{frames.set(++id,fn);return id},n=>frames.delete(n),()=>32)
+ const tick=t=>{const [n,fn]=frames.entries().next().value;frames.delete(n);fn(t)}
+ const animate=t=>{calls.push(t);if(t<64)q.request(animate)}
+ q.request(animate)
+ for(const t of [0,8,16,24,32,40,48,56,64])tick(t)
+ assert.deepEqual(calls,[0,32,64]);assert.equal(frames.size,0)
+ q.request(animate);tick(65);assert.equal(calls.at(-1),65)
+})
