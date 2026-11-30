@@ -1210,10 +1210,9 @@ test('first actual tap after choosing a county reveals its heading without fixed
  if(!hasTouch)await expect(button).toBeFocused()
 })
 
-test('readable mobile map keeps all 22 bilingual labels legible and supports county search',async({page,hasTouch},info)=>{
- for(const viewport of [{width:320,height:740},{width:740,height:360}]){
+for(const viewport of [{width:320,height:740},{width:740,height:360}])for(const locale of ['zh-TW','en'])test('English UI and Chinese readable map anchors and labels '+viewport.width+' '+locale,async({page,hasTouch},info)=>{
+ test.setTimeout(90_000)
  await page.setViewportSize(viewport)
- for(const locale of ['zh-TW','en']){
   await page.goto('/#/overview')
   await page.evaluate(value=>localStorage.setItem('election-ui-locale',value),locale)
   for(const route of ['overview','mayor','council']){
@@ -1229,7 +1228,7 @@ test('readable mobile map keeps all 22 bilingual labels legible and supports cou
    }))
    expect(labels).toHaveLength(22)
    const aligned=await map.locator('.map-label[data-map-county]').evaluateAll(groups=>groups.every(group=>{
-    const path=group.ownerSVGElement?.querySelector('path[data-county-path="'+group.getAttribute('data-map-county')+'"]') as SVGGeometryElement|null
+    const path=(group as SVGElement).ownerSVGElement?.querySelector('path[data-county-path="'+group.getAttribute('data-map-county')+'"]') as SVGGeometryElement|null
     const point=group.querySelector('circle') as SVGCircleElement|null
     if(!path||!point)return false
     const p= new DOMPoint(point.cx.baseVal.value,point.cy.baseVal.value).matrixTransform(point.getScreenCTM()!).matrixTransform(path.getScreenCTM()!.inverse())
@@ -1268,6 +1267,4 @@ test('readable mobile map keeps all 22 bilingual labels legible and supports cou
    await expect(sheet).toBeHidden()
    await info.attach('map-'+viewport.width+'-'+locale+'-'+route+'.png',{body:await map.screenshot(),contentType:'image/png'})
   }
- }
- }
 })

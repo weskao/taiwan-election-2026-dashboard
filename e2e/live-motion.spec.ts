@@ -505,3 +505,40 @@ test('live motion: vote margin stays visible and updates in county panels includ
  await expect(panel).toBeVisible()
  expect(await noOverflow(page)).toBe(true)
 })
+
+test('live motion: map mayor and council names share typography in both locales',async({page,hasTouch})=>{
+ await page.addInitScript(()=>{localStorage.setItem('election-refresh-seconds','0');localStorage.setItem('election-data-motion','false')})
+ const collectedAt='2026-11-28T21:00:00Z'
+ await page.route('**/data/cec.json',r=>{
+  const mayor=parseCecMayor(cecFragment({county:'臺中市',candidates:[['測試市長甲',120000,'60.00','民主進步黨'],['測試市長乙',80000,'40.00','中國國民黨']]}),'臺中市')
+  const council=Object.fromEntries(councilDistricts.filter(d=>d.county===3).map(d=>{
+   const n=d.district
+   const html='<b>臺中市 直轄市議員選舉 第'+n+'選舉區 候選人得票數</b>應選人數: '+d.seats+' 已送投票所數/總投票所數: 10/20 <table><tbody><tr><td class="electmark"></td><td>1</td><td>測試議員甲</td><td>男</td><td>1200</td><td>60.00</td><td>民主進步黨</td></tr><tr><td class="electmark"></td><td>2</td><td>測試議員乙</td><td>女</td><td>800</td><td>40.00</td><td>中國國民黨</td></tr></tbody></table>'
+   return [cecCodes[3]+'-'+n,{collectedAt,result:parseCecCouncil(html,'臺中市',n)}]
+  }))
+  return r.fulfill({json:{schemaVersion:1,collectedAt,mayors:{[cecCodes[3]]:{collectedAt,result:mayor}},council,failedKeys:[],history:[]}})
+ })
+ test.setTimeout(90_000)
+ for(const locale of ['zh-TW','en']){
+  await page.evaluate(value=>localStorage.setItem('election-ui-locale',value),locale)
+  await page.goto('/?typography='+locale+'#/overview?lens=all')
+  await expect(page.locator('html')).toHaveAttribute('lang',locale)
+  const monitor=page.locator('#monitor').getByTestId('manual-refresh-button')
+  if(hasTouch)await monitor.tap();else await monitor.click()
+  await expect(monitor).toBeEnabled()
+  const path=page.getByTestId('map').locator('[data-county-path="3"]')
+  if(hasTouch)await path.tap();else await path.hover()
+  const panel=hasTouch?page.getByTestId('county-sheet'):page.getByTestId('county-card')
+  await expect(panel).toBeVisible()
+  await expect(panel.getByTestId('mayor-leader')).toContainText('測試市長甲')
+  await expect(panel.getByTestId('district-vote-leaders')).toContainText('測試議員甲')
+  const names=panel.locator('.atlas-comparison-name > strong')
+  await expect(names).toHaveCount(4)
+  const typography=await names.evaluateAll(elements=>elements.map(el=>{
+   const s=getComputedStyle(el);return [s.fontSize,s.fontWeight,s.lineHeight]
+  }))
+  expect(typography.every(value=>JSON.stringify(value)===JSON.stringify(typography[0]))).toBe(true)
+  expect(parseFloat(typography[0][0])).toBeGreaterThanOrEqual(14)
+  await page.keyboard.press('Escape')
+ }
+})
