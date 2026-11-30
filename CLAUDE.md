@@ -8,7 +8,7 @@
 - Do not change party data colors, sources or statistical definitions. Never equate leading with confirmed, fabricate historical observations or hide source status.
 - CI on develop and feature branches verifies only, never deploys. Do not merge into main without authorization.
 - Fixed navigation ancestors must not use transform, filter, backdrop-filter or other properties that create a fixed-position containing block. Overlays in short viewports must scroll internally.
-- Preserve manual history selection by timestamp; refresh adds only actual observations and never resets inspection. Data motion defaults on and uses shared CountUp, CSS reveals and persisted settings. First visible entry and explicit detail switches may animate from zero, while background updates show real values in place. Disabled or reduced motion renders final values on the first frame.
+- Preserve manual history selection by timestamp; refresh adds only actual observations and never resets inspection. Data motion defaults on and uses shared CountUp, CSS reveals and persisted settings. First visible entry and explicit detail switches may animate from zero; changed visible values on background refresh animate from their current displayed value, never from zero, while offscreen values settle immediately. Disabled or reduced motion renders final values on the first frame.
 - Avoid duplicate fixed navigation in short landscape viewports. Never clip chart percentages into incorrect numbers; hide internal labels in narrow segments while preserving complete legends and accessible details. Focus the actual scrollable table region.
 - Base UI review on actual tests across all five pages, narrow phones, landscape, tablets and desktop in Chromium, WebKit and Firefox. Record outstanding physical-device validation.
 
@@ -18,7 +18,7 @@
 
 - Donuts, columns, trends and all data progress indicators share motion settings and reduced-motion support. On desktop, leaving an overview donut party clears the selection; touch retains a dismissible preview. Quantitative map coloring must match legends, units and real data.
 
-- Mayor previews and details show the top two candidates with lower visual emphasis but complete information for the secondary candidate. Do not display ordinal rank labels beside candidate names; communicate hierarchy through spacing, dividers, typography and the official elected badge. Keep CSV headers descriptive rather than ordinal. Reuse candidate rows and motion settings; hover displays static real values.
+- Mayor previews and details show the top two candidates with lower visual emphasis but complete information for the secondary candidate. Do not display ordinal rank labels beside candidate names; communicate hierarchy through spacing, dividers, typography and the official elected badge. Keep CSV headers descriptive rather than ordinal. Reuse candidate rows and motion settings; hover opens with actual values and animates subsequent updates for the same candidate only.
 
 - Read the site version only from package.json. Use a shared, quiet footer without adding fixed layout or hard-coded versions; allow wrapping on narrow viewports but never clip the version string.
 
@@ -75,7 +75,7 @@
 
 ## Performance and asynchronous data contract
 
-- Follow [.claude/rules/performance.md](.claude/rules/performance.md) for the full performance contract. Keep valid data immediately readable, deduplicate network and CPU work, use bounded cancellable background tasks, and never replay data motion on silent refresh. Keep source truth, accessibility and responsiveness intact.
+- Follow [.claude/rules/performance.md](.claude/rules/performance.md) for the full performance contract. Keep valid data immediately readable, deduplicate network and CPU work, use bounded cancellable background tasks, and never replay entrance motion on silent refresh. Keep source truth, accessibility and responsiveness intact.
 - TDD and verified before/after evidence are mandatory for performance work; implementation completion is not equivalent to browser or physical-device acceptance. Do not check unverified acceptance tasks.
 
 ## Universal disclosure and UI transition contract
@@ -118,3 +118,5 @@
 - Follow `.claude/rules/i18n-ui-ux.md`: evaluate each control's actual container width (including desktop floating cards, dialogs, mobile sheets and settings), never viewport-only padding. Preserve complete labels, stable geometry, first-tap feedback, visible selection, keyboard focus, safe scroll targeting and reduced motion. Test all consumers and both locales; fix the shared root cause rather than adding one-off locale or device CSS.
 
 - For hover-to-pin controls, pointer preview, keyboard focus preview and committed selection must not clear one another. Scope pointer exit to the control group when moving between siblings; guard blur by its own focus identity. Commit the selection and clear transient state together, without an intermediate fallback to the old selection. Update mutually exclusive selection highlights immediately (no fading old selected border/background); preserve keyboard focus indication and touch activation. Regress the actual pointer-down/blur/up event sequence, not only the final click state.
+
+- Live numeric updates use the shared CountUp and shared viewport observer/frame queue. Animate only changed visible finite values, from the current display to the latest validated target; settle offscreen, in hidden tabs or with motion disabled. Use stable candidate/county/party identities rather than rank indices; never interpolate between different candidates or hover categories. Keep ranks sorted by real values and preserve focus, selection and scroll; no per-frame sorting or geometry reads.

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CountUp from '@/components/common/CountUp.vue'
 import {countyLabel} from '@/domain/localizedElection'
 import {computed,nextTick,ref,watch} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
@@ -64,7 +65,7 @@ async function setLens(l:Lens){
         <li v-for="i in [0,1,2,3,4]" :key="i" class="flex items-center gap-1.5"><i class="size-2 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ i===4&&colorBy==='council'?t('overview.legendTie'):partyShort(i) }}</li>
       </ul>
       <div v-else data-testid="metric-legend" class="grid gap-1 text-xs text-muted-foreground" :aria-label="t('map.legend')">
-        <div class="flex flex-wrap items-baseline justify-between gap-x-3"><strong class="text-foreground">{{ t('overview.color.'+metric) }}</strong><span v-if="shown!==null">{{ countyLabel(store.counties[shown]) }} · {{ formatted(shown) }}</span></div>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-3"><strong class="text-foreground">{{ t('overview.color.'+metric) }}</strong><span v-if="shown!==null">{{ countyLabel(store.counties[shown]) }} · <CountUp v-if="metric!=='mayorComplete'&&value(shown)!==null" :value="value(shown)!" :decimals="1" :suffix="metric==='mayorMargin'?t('overview.metricPoints'):'%'" :identity-key="shown+'|'+metric" :entrance="false" /><template v-else>{{ formatted(shown) }}</template></span></div>
         <div v-if="metric==='mayorComplete'" class="flex gap-3"><span>{{ t('overview.metricIncomplete') }}</span><span class="text-primary">{{ t('overview.metricComplete') }}</span></div>
         <template v-else><div class="h-2 rounded-full" :style="{background:'linear-gradient(90deg,#42363a,'+palette+')'}"/><div class="flex justify-between"><span>0{{ metric==='mayorMargin'?t('overview.metricPoints'):'%' }}</span><span>{{ ceiling }}{{ metric==='mayorMargin'?t('overview.metricPoints')+'+':'%' }}</span></div></template>
         <span>{{ t('overview.metricBasis') }}</span>

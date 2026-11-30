@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {I18nT} from 'vue-i18n'
+import CountUp from '@/components/common/CountUp.vue'
 import CouncilCandidateRow from '@/components/council/CouncilCandidateRow.vue'
 import {computed,ref,watch,nextTick,onBeforeUnmount,useId} from 'vue'
 import {useDisplayStore} from '@/stores/display'
@@ -69,7 +71,7 @@ const elected=(d:typeof results.value[number])=>d.result.people.filter(p=>p.stat
               <div class="min-h-0 min-w-0 overflow-hidden">
                 <div class="grid min-w-0 gap-3 pb-4">
                   <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                    <span>{{ t('people.officialStations',{sent:d.result.sent,total:d.result.total}) }}</span>
+                    <span><I18nT keypath="people.officialStations" tag="span"><template #sent><CountUp :value="d.result.sent" :entrance="false" /></template><template #total>{{ d.result.total }}</template></I18nT></span>
                     <a :href="upstream(d.key)??undefined" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 text-primary hover:underline">{{ t('people.officialSource') }}<ExternalLink class="size-3" aria-hidden="true" /></a>
                   </div>
                   <CouncilCandidateRow v-for="p in d.result.people" :key="p.number" :candidate="p" />

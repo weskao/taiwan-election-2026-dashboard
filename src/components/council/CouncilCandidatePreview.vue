@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {I18nT} from 'vue-i18n'
 import CountUp from '@/components/common/CountUp.vue'
 import {computed,ref,watch,useId,nextTick,onBeforeUnmount} from 'vue'
 import {scheduleRenderBatch,renderBatches} from '@/lib/performance'
@@ -88,7 +89,7 @@ async function toggleExpanded(){
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="min-w-0">
           <h3 :id="id" data-testid="council-preview-heading" class="atlas-scroll-target font-serif text-lg font-semibold leading-snug">{{ title }}</h3>
-          <p class="text-xs leading-relaxed text-muted-foreground">{{ t('inspector.coverage',{received:results.length,total:districts.length}) }}</p>
+          <p class="text-xs leading-relaxed text-muted-foreground"><I18nT keypath="inspector.coverage" tag="span"><template #received><CountUp :value="results.length" :identity-key="index" :entrance="false" /></template><template #total>{{ districts.length }}</template></I18nT></p>
         </div>
         <Button variant="ghost" class="h-11 shrink-0" :aria-pressed="selected===null" @click="select(null)">{{ t('inspector.all') }}</Button>
       </div>

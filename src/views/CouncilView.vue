@@ -58,7 +58,7 @@ const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'
     <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
       <MapPanel :subtitle="t('nav.council')" :freshness="t('council.freshness',{time:store.councilLast??t('status.neverUpdated')})" :ribbon="all" :status="msg(mapStatus)" @csv="csv">
         <template #notice>
-          <p role="note" class="flex items-start gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-sm"><Info class="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" /><span>{{ t('council.coverage',{received:store.councilReceived,total:store.districtCount,complete:store.councilComplete}) }}<span v-if="store.councilFailures"> · {{ t('council.failed',{n:store.councilFailures}) }}</span></span></p>
+          <p role="note" class="flex items-start gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-sm"><Info class="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" /><span><I18nT keypath="council.coverage" tag="span"><template #received><CountUp :value="store.councilReceived" :entrance="false" /></template><template #total>{{ store.districtCount }}</template><template #complete><CountUp :value="store.councilComplete" :entrance="false" /></template></I18nT><span v-if="store.councilFailures"> · {{ t('council.failed',{n:store.councilFailures}) }}</span></span></p>
         </template>
         <template #controls>
           <AppSelect v-if="distinctModes" v-model="mode" :caption="t('control.basis')" :label="t('control.mode')" :options="modeOptions" />
@@ -89,7 +89,7 @@ const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'
       <Card class="gap-3 p-4 md:p-5">
         <h2 class="font-semibold">{{ t('council.overview.title') }}</h2>
         <p class="text-sm text-muted-foreground">{{ t('council.overview.note',{basis:t(mode===2?'council.overview.basisConfirmed':'council.overview.basisProjected')}) }}</p>
-        <I18nT v-if="leader[0].n>leader[1].n" keypath="council.overview.leader" tag="p" class="font-serif text-xl leading-relaxed"><template #party>{{ names[leader[0].i] }}</template><template #n><b class="text-primary"><CountUp :value="leader[0].n" /></b></template><template #gap><b class="text-primary"><CountUp :value="leader[0].n-leader[1].n" /></b></template></I18nT>
+        <I18nT v-if="leader[0].n>leader[1].n" keypath="council.overview.leader" tag="p" class="font-serif text-xl leading-relaxed"><template #party>{{ names[leader[0].i] }}</template><template #n><b class="text-primary"><CountUp :value="leader[0].n" :identity-key="leader[0].i" /></b></template><template #gap><b class="text-primary"><CountUp :value="leader[0].n-leader[1].n" /></b></template></I18nT>
         <p v-else class="text-sm text-muted-foreground">{{ t('section.noLeader') }}</p>
         <div class="flex justify-between border-t pt-2 text-sm"><span>{{ t('council.overview.blueGreen') }}</span><b><CountUp :value="(all[0]+all[1])/total*100" :decimals="1" suffix="%" /></b></div>
         <div class="flex justify-between border-t pt-2 text-sm"><span>{{ t('council.overview.kmtTpp') }}</span><b><CountUp :value="(all[1]+all[2])/total*100" :decimals="1" suffix="%" /></b></div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {I18nT} from 'vue-i18n'
 import CountUp from '@/components/common/CountUp.vue'
 import {t} from '@/i18n'
 import {computed,ref} from 'vue'
@@ -28,7 +29,7 @@ const share=(n:number)=>props.total?n/props.total*100:0
       <div v-data-reveal class="h-2 overflow-hidden rounded-full bg-track" role="progressbar" :aria-label="t('national.progress')" :aria-valuenow="confirmed" :aria-valuemax="total" aria-valuemin="0">
         <span class="atlas-bar-fill block h-full rounded-full bg-primary" :style="{width:pct(confirmed,total)}" />
       </div>
-      <div class="flex justify-between text-xs text-muted-foreground"><span>{{ t('national.pending',{n:total-confirmed}) }}</span><strong class="text-foreground"><CountUp :value="share(confirmed)" :decimals="1" suffix="%" /></strong></div>
+      <div class="flex justify-between text-xs text-muted-foreground"><span><I18nT keypath="national.pending" tag="span"><template #n><CountUp :value="total-confirmed" /></template></I18nT></span><strong class="text-foreground"><CountUp :value="share(confirmed)" :decimals="1" suffix="%" /></strong></div>
     </div>
     <SeatDonut v-if="display.seatChartView==='chart'" :values="values" :labels="labels" :colors="PARTY_COLORS" :active="active" :selected="selected" @preview="hover=$event" @select="select" />
     <PartyLegend :values="values" :labels="labels" :total="total" :active="active" :selected="selected" @preview="hover=$event" @select="select" />

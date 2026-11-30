@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {I18nT} from 'vue-i18n'
 import CountUp from '@/components/common/CountUp.vue'
 import {computed,ref} from 'vue'
 import {useMediaQuery} from '@vueuse/core'
@@ -34,7 +35,7 @@ const confirmedSeats=computed(()=>totals(store.data.rows,2).slice(0,4).reduce((a
       <h2 data-summary-heading="mayor" class="atlas-section-title atlas-scroll-target">{{ t('mayor.national') }}</h2>
       <div data-testid="overview-mayor-progress" class="grid gap-1 border-b pb-3">
         <span class="text-xs text-muted-foreground">{{ t('overview.mayorProgress') }}</span>
-        <div class="flex flex-wrap items-baseline justify-between gap-2"><b class="text-2xl tabular-nums"><CountUp :value="done" /> / {{ store.data.mayors.length }}</b><strong class="text-sm tabular-nums text-primary">{{ pct(done,store.data.mayors.length) }}</strong></div>
+        <div class="flex flex-wrap items-baseline justify-between gap-2"><b class="text-2xl tabular-nums"><CountUp :value="done" /> / {{ store.data.mayors.length }}</b><strong class="text-sm tabular-nums text-primary"><CountUp :value="store.data.mayors.length?done/store.data.mayors.length*100:0" :decimals="1" suffix="%" /></strong></div>
       </div>
       <ul class="grid gap-4 text-sm">
         <li v-for="i in [1,0,2,3]" :key="i" class="grid gap-1">
@@ -54,10 +55,10 @@ const confirmedSeats=computed(()=>totals(store.data.rows,2).slice(0,4).reduce((a
       <h2 data-summary-heading="council" class="atlas-section-title atlas-scroll-target">{{ t('council.national') }}</h2>
       <div data-testid="overview-council-progress" class="grid gap-1 border-b pb-3">
         <span class="text-xs text-muted-foreground">{{ t('overview.councilProgress') }}</span>
-        <div class="flex flex-wrap items-baseline justify-between gap-2"><b class="text-2xl tabular-nums"><CountUp :value="confirmedSeats" /> / {{ seatTotal }}</b><strong class="text-sm tabular-nums text-primary">{{ pct(confirmedSeats,seatTotal) }}</strong></div>
-        <small class="text-xs text-muted-foreground">{{ t('national.pending',{n:seatTotal-confirmedSeats}) }}</small>
+        <div class="flex flex-wrap items-baseline justify-between gap-2"><b class="text-2xl tabular-nums"><CountUp :value="confirmedSeats" /> / {{ seatTotal }}</b><strong class="text-sm tabular-nums text-primary"><CountUp :value="seatTotal?confirmedSeats/seatTotal*100:0" :decimals="1" suffix="%" /></strong></div>
+        <small class="text-xs text-muted-foreground"><I18nT keypath="national.pending" tag="span"><template #n><CountUp :value="seatTotal-confirmedSeats" /></template></I18nT></small>
       </div>
-      <p class="text-xs leading-relaxed text-muted-foreground">{{ t('council.coverage',{received:store.councilReceived,total:store.districtCount,complete:store.councilComplete}) }}</p>
+      <p class="text-xs leading-relaxed text-muted-foreground"><I18nT keypath="council.coverage" tag="span"><template #received><CountUp :value="store.councilReceived" :entrance="false" /></template><template #total>{{ store.districtCount }}</template><template #complete><CountUp :value="store.councilComplete" :entrance="false" /></template></I18nT></p>
       <div v-if="display.seatChartView==='chart'" class="mx-auto w-full max-w-[280px]"><SeatDonut :values="seats" :labels="labels" :colors="PARTY_COLORS" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" /></div>
       <PartyLegend prefix="overview-series" :show-share="display.seatChartView==='legend'" :values="seats" :labels="labels" :total="seatTotal" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" />
     </Card>

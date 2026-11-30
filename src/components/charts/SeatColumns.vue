@@ -72,14 +72,14 @@ async function select(i:number|null){
         <span v-else class="shrink-0 text-xs text-muted-foreground">{{ t(active===null?'columns.summaryTag':'map.preview') }}</span>
       </div>
       <div class="mt-2 grid grid-cols-2 gap-3">
-        <div><small class="text-xs text-muted-foreground">{{ t(active===null?'columns.confirmed':'columns.seats') }}</small><p class="text-2xl font-semibold leading-tight tabular-nums">{{ fmt(activeSeats) }}<small class="ml-1 text-xs font-normal text-muted-foreground">{{ t('unit.seat') }}</small></p></div>
-        <div class="border-l pl-3"><small class="text-xs text-muted-foreground">{{ t('columns.share') }}</small><p class="text-2xl font-semibold leading-tight tabular-nums">{{ pct(activeSeats,total) }}</p></div>
+        <div><small class="text-xs text-muted-foreground">{{ t(active===null?'columns.confirmed':'columns.seats') }}</small><p class="text-2xl font-semibold leading-tight tabular-nums"><CountUp :value="activeSeats" :identity-key="active" :entrance="false" /><small class="ml-1 text-xs font-normal text-muted-foreground">{{ t('unit.seat') }}</small></p></div>
+        <div class="border-l pl-3"><small class="text-xs text-muted-foreground">{{ t('columns.share') }}</small><p class="text-2xl font-semibold leading-tight tabular-nums"><CountUp v-if="total" :value="activeSeats/total*100" :decimals="1" suffix="%" :identity-key="active" :entrance="false" /><span v-else>—</span></p></div>
       </div>
       <div class="mt-3 border-t pt-3">
         <p class="mb-2 text-xs font-medium text-muted-foreground">{{ t(active===null?'columns.categoryBreakdown':'columns.countyBreakdown') }}</p>
         <div class="grid min-w-0 gap-2">
           <div v-for="row in breakdown" :key="row.name" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 text-xs">
-            <span class="min-w-0 break-words">{{ row.name }}</span><b class="tabular-nums">{{ fmt(row.n) }} {{ t('unit.seat') }}</b>
+            <span class="min-w-0 break-words">{{ row.name }}</span><b class="tabular-nums"><CountUp :value="row.n" :identity-key="active" :entrance="false" /> {{ t('unit.seat') }}</b>
             <div v-data-reveal class="col-span-2 h-1 overflow-hidden rounded-full bg-track" aria-hidden="true"><span class="atlas-bar-fill block h-full rounded-full" :style="{width:pct(row.n,active===null?total:activeSeats),background:row.color}"/></div>
           </div>
           <p v-if="!breakdown.length" class="py-2 text-xs text-muted-foreground">{{ t('columns.empty') }}</p>

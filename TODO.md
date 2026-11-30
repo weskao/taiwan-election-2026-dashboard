@@ -415,3 +415,9 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 
 - [x] Separate inspector pointer preview and keyboard focus from committed selection, clear hover on group exit and remove selected-tile color transitions. Local reconstructed Chromium event fixture reproduced A → B → A → B before and A → B → B → B after, including hover exit and keyboard selection.
 - [ ] Verify the actual inspector regression and all shared-filter E2E on exact-HEAD CI.
+
+## Live data motion
+
+- [ ] Verify shared visible-only delta count-up, interruption, unchanged/offscreen values and motion setting in CI.
+- [ ] Verify hover/pinned map, charts, directory list/table and candidate identity on rank swaps across browser projects.
+- [ ] Measure equivalent before/after refresh profiles on desktop and mobile, then verify physical devices.

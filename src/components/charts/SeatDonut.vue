@@ -28,6 +28,6 @@ const activeValue=computed(()=>props.active===null?total.value:props.values[prop
   </template>
   </g>
  </svg>
- <div class="pointer-events-none absolute inset-[29%] flex min-w-0 flex-col items-center justify-center text-center leading-tight" data-testid="chart-selection" :class="{'series-active':active!==null}"><small class="text-[.7rem] text-muted-foreground">{{active===null?t('donut.total'):labels[active]}}</small><b class="text-[clamp(26px,3vw,38px)] tracking-tight"><CountUp :value="activeValue" :replay-key="selected" /></b><span class="text-xs text-muted-foreground">{{active===null?t('unit.seat'):(total?activeValue/total*100:0).toFixed(1)+'%'}}</span></div>
+ <div class="pointer-events-none absolute inset-[29%] flex min-w-0 flex-col items-center justify-center text-center leading-tight" data-testid="chart-selection" :class="{'series-active':active!==null}"><small class="text-[.7rem] text-muted-foreground">{{active===null?t('donut.total'):labels[active]}}</small><b class="text-[clamp(26px,3vw,38px)] tracking-tight"><CountUp :value="activeValue" :replay-key="selected" :identity-key="active" /></b><span class="text-xs text-muted-foreground"><template v-if="active===null">{{ t('unit.seat') }}</template><CountUp v-else :value="total?activeValue/total*100:0" :decimals="1" suffix="%" :identity-key="active" :entrance="false" /></span></div>
 </div>
 </template>
