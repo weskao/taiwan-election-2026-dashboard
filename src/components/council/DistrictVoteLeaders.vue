@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import VoteGap from '@/components/common/VoteGap.vue'
 import {finishRosterLeave} from '@/lib/motion'
 import {computed,ref,watch} from 'vue'
 import {useElectionStore} from '@/stores/election'
@@ -34,6 +35,7 @@ const roster=computed(()=>leaders.value.map(p=>p.number).join(','))
      <CouncilCandidateRow v-for="p in leaders" :key="index+'|'+district+'|'+p.number" :candidate="p" :compact="compact" live-only />
    </TransitionGroup>
   </div>
+  <VoteGap :scope="index+'|'+district" :candidates="leaders" />
   <small class="text-xs text-muted-foreground">{{ t('section.districtLeadersHint') }}</small>
  </section>
 </template>

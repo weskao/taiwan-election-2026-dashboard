@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import {useElectionStore} from '@/stores/election'
 import {countyLabel} from '@/domain/localizedElection'
-import {t} from '@/i18n'
+import {t,currentLocale} from '@/i18n'
 import {computed,nextTick,ref,shallowRef,watch} from 'vue'
 import {useFloating,offset,flip,shift} from '@floating-ui/vue'
 import {onClickOutside,onKeyStroke,useMediaQuery,useResizeObserver} from '@vueuse/core'
 import {MapPinned,Upload} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
-import {LABEL_OFFSETS,type MapPath} from '@/domain/geo'
+import {mapLabelLayout,type MapPath} from '@/domain/geo'
+import AppSelect from '@/components/common/AppSelect.vue'
 import type {Lens} from '@/domain/model'
 import {reveal} from '@/lib/reveal'
 import {placeCountyCard,type Rect} from '@/domain/countyCardPosition'
@@ -23,13 +24,15 @@ const emit=defineEmits<{select:[number];hover:[number|null];retry:[];import:[Fil
 const sheetMode=useMediaQuery('(pointer: coarse), (max-width: 639px)')
 const sheetOpen=ref(false),sheetIndex=ref<number|null>(null)
 let toDetails=false
-const labels=computed(()=>props.paths.map(p=>{const [dx,dy]=LABEL_OFFSETS[p.i]??[0,0];return {i:p.i,name:countyLabel(props.counties[p.i],true),x:p.lx,y:p.ly,dx,dy}}))
+const readable=computed(()=>sheetMode.value||currentLocale()==='en')
+const labels=computed(()=>props.paths.map(p=>({i:p.i,name:countyLabel(props.counties[p.i],true),...mapLabelLayout(p,readable.value)})))
+const countyOptions=computed(()=>[['none',t('map.findCounty')] as const,...props.counties.map((name,i)=>[String(i),countyLabel(name)] as const)])
 function onFile(e:Event){const f=(e.target as HTMLInputElement).files?.[0];if(f)emit('import',f)}
 
 // Floating county card: follows the mouse while hovering; pins at the county centroid on click, tap, Enter or Space.
 const box=ref<HTMLElement>(),card=ref<HTMLElement>()
 const active=ref<number|null>(null),pinned=ref(false)
-let origin:SVGPathElement|null=null,restoring=false
+let origin:SVGPathElement|HTMLElement|null=null,restoring=false
 const anchor=shallowRef<{getBoundingClientRect:()=>DOMRect}|null>(null)
 const at=(x:number,y:number)=>{anchor.value={getBoundingClientRect:()=>new DOMRect(x,y,0,0)}}
 const centroid=(el:Element)=>{const r=el.getBoundingClientRect();at(r.x+r.width/2,r.y+r.height/2)}
@@ -50,11 +53,11 @@ function locate(i:number){
  const visibleBottom=Math.min(b.bottom,innerHeight)
  return placeCountyCard({x:0,y:visibleTop-b.top,width:b.width,height:visibleBottom-visibleTop},{x:left-b.left,y:top-b.top,width:right-left,height:bottom-top})
 }
-async function openSheet(i:number){
+async function openSheet(i:number,keepCountyVisible=true){
  pinned.value=false;active.value=null;fixed.value=null;sheetIndex.value=i;sheetOpen.value=true
  await nextTick()
  const sheet=document.querySelector<HTMLElement>('[data-testid="county-sheet"]')
- if(!sheet||!origin)return
+ if(!sheet||!origin||!keepCountyVisible)return
  // Keep the tapped county in the strip above the fixed-height sheet (offsetHeight ignores the slide-in transform).
  const r=origin.getBoundingClientRect(),top=headerBottom(),bottom=innerHeight-sheet.offsetHeight
  if(r.height<=bottom-top&&(r.top<top||r.bottom>bottom))scrollBy({top:r.top+r.height/2-(top+bottom)/2,behavior:'instant'})
@@ -108,6 +111,14 @@ async function pin(e:Event,i:number){
  active.value=i;pinned.value=true
  await nextTick();card.value?.focus({preventScroll:true})
 }
+async function chooseCounty(value:string){
+ if(value==='none')return
+ const i=Number(value)
+ if(!Number.isInteger(i)||!props.counties[i])return
+ emit('hover',null);emit('select',i)
+ origin=box.value?.querySelector<HTMLElement>('[data-testid="map-county-picker"] [role="combobox"]')??null
+ await openSheet(i,false)
+}
 function close(restore:boolean){
  if(!pinned.value)return
  pinned.value=false;active.value=null;fixed.value=null
@@ -134,14 +145,15 @@ function sheetClosed(e:Event){
 </script>
 
 <template>
-  <div ref="box" class="relative">
-    <div class="pointer-events-none absolute inset-y-3 right-3 flex flex-col items-end justify-between text-[.6rem] tabular-nums text-muted-foreground/70" aria-hidden="true">
+  <div ref="box" class="relative atlas-map-surface">
+    <div v-if="paths.length" data-testid="map-county-picker" class="grid gap-1 px-3 pb-2"><AppSelect :model-value="selected<0?'none':String(selected)" :label="t('map.findCounty')" :options="countyOptions" @update:model-value="chooseCounty" /><small class="text-xs text-muted-foreground">{{ t('map.readableHint') }}</small></div>
+    <div v-if="!readable" class="pointer-events-none absolute inset-y-3 right-3 flex flex-col items-end justify-between text-[.6rem] tabular-nums text-muted-foreground/70" aria-hidden="true">
       <span>25°N</span><span>120°E — 122°E</span><span>22°N</span>
     </div>
-    <svg v-if="paths.length" data-testid="map" viewBox="0 0 520 690" role="group" :aria-label="t('map.aria')" class="atlas-map-svg mx-auto block max-h-[78vh] w-full">
+    <svg v-if="paths.length" data-testid="map" :data-map-layout="readable?'readable':'standard'" viewBox="0 0 520 690" role="group" :aria-label="t('map.aria')" class="atlas-map-svg mx-auto block w-full">
       <g class="map-inset">
         <rect x="22" y="430" width="126" height="100" rx="12"/><rect x="22" y="545" width="126" height="100" rx="12"/>
-        <text x="32" y="449">{{ t('map.insetKinmen') }}</text><text x="32" y="564">{{ t('map.insetMatsu') }}</text>
+        <text v-if="!readable" x="32" y="449">{{ t('map.insetKinmen') }}</text><text v-if="!readable" x="32" y="564">{{ t('map.insetMatsu') }}</text>
       </g>
       <path v-for="p in paths" :key="p.i" v-live-cue="{scope:p.i,value:fill(p.i)+'|'+(opacity?.(p.i)??1),revision:liveStore.dataRevision,kind:'map'}" :d="p.d" :fill="fill(p.i)" :fill-opacity="opacity?.(p.i)??1" class="county" :class="{chosen:p.i===selected}"
         tabindex="0" role="button" :aria-label="describe(p.i)" :aria-pressed="p.i===selected"
@@ -150,8 +162,8 @@ function sheetClosed(e:Event){
         @click="pin($event,p.i)" @keydown.enter.prevent="pin($event,p.i)" @keydown.space.prevent="pin($event,p.i)">
       </path>
       <g v-for="l in labels" :key="l.i" class="map-label">
-        <template v-if="l.dx||l.dy"><line :x1="l.x" :y1="l.y" :x2="l.x+l.dx" :y2="l.y+l.dy"/><circle :cx="l.x" :cy="l.y" r="1.6"/></template>
-        <text :data-county-label="l.i" :x="l.x+l.dx" :y="l.y+l.dy" text-anchor="middle" dominant-baseline="central">{{ l.name }}</text>
+        <template v-if="l.x!==l.labelX||l.y!==l.labelY"><line :x1="l.x" :y1="l.y" :x2="l.labelX" :y2="l.labelY"/><circle :cx="l.x" :cy="l.y" r="2"/></template>
+        <text :data-county-label="l.i" :x="l.labelX" :y="l.labelY" text-anchor="middle" dominant-baseline="central">{{ l.name }}</text>
       </g>
     </svg>
     <div v-else class="grid place-items-center gap-3 rounded-xl border border-dashed p-6 text-center">

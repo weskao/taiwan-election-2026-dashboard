@@ -71,7 +71,7 @@ async function setLens(l:Lens){
         <span>{{ t('overview.metricBasis') }}</span>
       </div>
       <!-- Phone: the map fits above the tab bar at rest; desktop: the sticky card fits the viewport. -->
-      <div class="[&_svg[data-testid=map]]:max-h-[max(14rem,calc(100dvh-21rem-env(safe-area-inset-bottom)))] lg:[&_svg[data-testid=map]]:max-h-[calc(100dvh-13rem)]">
+      <div class="min-w-0">
         <TaiwanMap v-model:lens="store.lens" lens-control details-target="[data-county-detail]" :paths="store.paths" :fill="fill" :describe="describe" :selected="picked??-1" :counties="store.counties" @select="select" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
       </div>
     </Card>

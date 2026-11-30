@@ -1,7 +1,6 @@
 <script setup lang="ts">
+import VoteGap from '@/components/common/VoteGap.vue'
 import {finishRosterLeave} from '@/lib/motion'
-import {I18nT} from 'vue-i18n'
-import CountUp from '@/components/common/CountUp.vue'
 import {countyLabel} from '@/domain/localizedElection'
 import {computed,ref} from 'vue'
 import {Card} from '@/components/ui/card'
@@ -33,7 +32,7 @@ const candidates=(m:Mayor)=>[{name:m[0],party:m[1],votes:m[2],rate:m[3],result:m
         <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
           <CandidateVoteRow v-for="(c,j) in candidates(x.m)" :key="c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j" v-bind="c" :secondary="j===1" />
         </TransitionGroup>
-        <small class="pt-1 text-xs text-muted-foreground"><I18nT keypath="races.margin" tag="span"><template #n><CountUp :value="x.m[2]-x.m[6]" /></template></I18nT></small>
+        <VoteGap :scope="x.i" :candidates="candidates(x.m)" />
       </article>
     </div>
   </Card>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import VoteGap from '@/components/common/VoteGap.vue'
 import {finishRosterLeave} from '@/lib/motion'
 import {countyLabel} from '@/domain/localizedElection'
 import {computed,ref} from 'vue'
@@ -58,6 +59,7 @@ const csv=()=>downloadCsv('election-mayor.csv',[[t('col.county'),t('col.highestV
               <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
                 <CandidateVoteRow v-for="(c,j) in candidates" :key="shown+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :secondary="j===1" compact />
               </TransitionGroup>
+              <VoteGap :scope="shown" :candidates="candidates" />
             </div>
           </MapInspector>
         </template>

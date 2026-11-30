@@ -33,3 +33,10 @@ export function makePaths(raw:unknown){return Array.from(mapFeatures(raw),([i,f]
 export type MapPath=ReturnType<typeof makePaths>[number]
 // Leader-line offsets (SVG units) for counties too small to hold their own name.
 export const LABEL_OFFSETS:Record<number,[number,number]>={0:[-50,-14],17:[44,-14],18:[-52,10],19:[-48,8]}
+
+const READABLE_LABELS:Record<number,[number,number]>={0:[260,35],1:[434,85],2:[260,85],3:[260,235],4:[260,440],5:[260,485],6:[434,185],7:[260,135],8:[260,185],9:[86,280],10:[260,300],11:[86,330],12:[260,395],13:[260,575],14:[434,490],15:[434,380],16:[86,380],17:[434,35],18:[86,120],19:[260,350],20:[85,505],21:[85,620]}
+export function mapLabelLayout(path:MapPath,readable:boolean){
+ const [dx,dy]=LABEL_OFFSETS[path.i]??[0,0]
+ const [labelX,labelY]=readable?(READABLE_LABELS[path.i]??[path.lx,path.ly]):[path.lx+dx,path.ly+dy]
+ return {x:path.lx,y:path.ly,labelX,labelY}
+}

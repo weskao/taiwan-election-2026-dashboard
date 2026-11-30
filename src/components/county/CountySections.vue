@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import VoteGap from '@/components/common/VoteGap.vue'
 import {finishRosterLeave} from '@/lib/motion'
 import DistrictVoteLeaders from '@/components/council/DistrictVoteLeaders.vue'
 import CountUp from '@/components/common/CountUp.vue'
@@ -35,6 +36,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
       <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
         <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :secondary="j===1" :live-only="preview" compact />
       </TransitionGroup>
+      <VoteGap :scope="index" :candidates="candidates" />
     </div>
     <div v-if="showCouncil" class="grid gap-1" :class="{'border-t pt-2':showMayor}">
       <div class="flex items-center justify-between gap-2">
@@ -58,10 +60,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
       <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
         <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :secondary="j===1" :live-only="preview" />
       </TransitionGroup>
-      <dl v-if="expanded" class="grid gap-1 text-sm">
-        <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('col.margin') }}</dt><dd class="font-semibold"><I18nT keypath="count.votes" tag="span"><template #n><CountUp :value="m[2]-m[6]" :identity-key="index" /></template></I18nT></dd></div>
-        <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('section.rateGap') }}</dt><dd class="font-semibold"><I18nT keypath="section.points" tag="span"><template #n><CountUp :value="m[3]-m[7]" :decimals="2" :identity-key="index" /></template></I18nT></dd></div>
-      </dl>
+      <VoteGap :scope="index" :candidates="candidates" :show-points="expanded" />
     </section>
 
     <section v-if="showCouncil" :aria-labelledby="id+'-c'" data-testid="section-council" class="grid gap-2" :class="{'border-t pt-4':showMayor}">

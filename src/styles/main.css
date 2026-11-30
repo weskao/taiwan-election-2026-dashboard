@@ -207,7 +207,7 @@ html[data-data-motion="off"] :is(.atlas-toggle-item,.atlas-nav-link) { transitio
 @media (min-width: 640px) and (max-height: 500px) {
   .atlas-header-inner { height: 3.25rem; }
   .atlas-main { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
-  .atlas-map .atlas-map-svg { height: 26.25rem; max-height: none; }
+  .atlas-map .atlas-map-svg { min-height: 350px; }
   .atlas-main [data-county-detail], .atlas-main [data-testid="map-inspector"] { scroll-margin-bottom: 1rem; }
 }
 @media (min-width: 640px) and (max-width: 767px) and (max-height: 500px) {
@@ -427,7 +427,7 @@ html[lang="en"] .atlas-header-inner > a { flex-shrink: 1; }
 html[lang="en"] .atlas-nav-link { min-width: 0; }
 html[lang="en"] .atlas-nav-link span { font-size: .75rem; }
 
-html[lang="en"] .map-label { font-size: 8px; }
+
 html[lang="en"] .atlas-nav { min-width: 0; }
 html[lang="en"] .atlas-main :is(h1,h2,h3,p,dd) { overflow-wrap: anywhere; }
 html[lang="en"] [data-slot="select-trigger"] { min-width: 0; max-width: 100%; height: auto; min-height: 44px; }
@@ -525,3 +525,16 @@ html[data-motion-covered] #app *::before,
 html[data-motion-covered] #app *::after {
  animation:none!important;transition:none!important;scroll-behavior:auto!important;
 }
+
+/* Let the map use its width; short screens scroll naturally instead of shrinking labels. */
+.atlas-map-svg { height:auto; max-width:620px; aspect-ratio:520/690; }
+.atlas-map-svg[data-map-layout="standard"] { max-height:78vh; }
+.atlas-map-svg[data-map-layout="readable"] .map-label { font-size:23px; font-weight:600; stroke-width:3.6px; }
+.atlas-map-svg[data-map-layout="readable"] .map-label line { stroke-width:1.2px; opacity:.75; }
+@media(max-width:639px) {
+ .atlas-map-surface { margin-inline:-12px; }
+ .atlas-map-svg { max-height:none; }
+}
+.atlas-vote-gap { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:.25rem .65rem; min-width:0; padding:.45rem .65rem; border:1px solid var(--border); border-radius:.5rem; background:color-mix(in srgb,var(--primary) 7%,var(--card)); }
+.atlas-vote-gap strong { color:var(--primary); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.atlas-vote-gap small { color:var(--muted-foreground); }
