@@ -38,3 +38,5 @@
 - Entry reveal state is separate from live geometry. Once the motion preference is disabled, mounted reveal groups settle and cannot replay merely because the preference is enabled again. Reserve numeric columns where practical and limit layout measurement to bounded small ranking groups.
 
 - Mobile live refresh: use the shared paced frame queue; do not animate hidden, obscured or unchanged values. Stop periodic election and traffic timers while hidden. Publish a deferred validated result on visibility return; skip missed ticks rather than replay them. Top-two district selection scans once without sorting or copying the whole candidate list. Avoid backdrop blur on the frequently refreshed floating preview. Preserve sheet size/controls, selection and scroll while testing large updates.
+
+- MotionPolicy broadcasts preference changes once, MotionScope joins it with shared visibility, and the reusable effect strategy owns imperative animation cancellation. Use the root CSS kill switch for all transitions, including UI primitives; use the scope gate for live geometry. Keep numeric and chart data independent of motion state.

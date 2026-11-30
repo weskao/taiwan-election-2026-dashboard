@@ -511,3 +511,17 @@ html[data-data-motion="off"] .atlas-count-status { transition:none; }
  .atlas-county-sheet [data-slot="select-trigger"] { min-height:44px; height:auto; padding-block:.5rem; }
  .atlas-county-sheet [data-slot="select-trigger"] span { min-width:0; overflow-wrap:anywhere; }
 }
+
+/* One global kill switch: includes Tailwind transitions, SVG, teleported overlays
+   and pseudo-elements. State changes still apply immediately. */
+html[data-data-motion="off"] *, html[data-data-motion="off"] *::before, html[data-data-motion="off"] *::after {
+ animation: none !important;
+ transition: none !important;
+ scroll-behavior: auto !important;
+}
+/* The teleported county sheet remains interactive; the covered dashboard settles. */
+html[data-data-motion="on"] body:has([data-testid="county-sheet"][data-state="open"]) #app *,
+html[data-data-motion="on"] body:has([data-testid="county-sheet"][data-state="open"]) #app *::before,
+html[data-data-motion="on"] body:has([data-testid="county-sheet"][data-state="open"]) #app *::after {
+ animation:none!important;transition:none!important;scroll-behavior:auto!important;
+}

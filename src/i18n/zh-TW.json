@@ -534,7 +534,7 @@
   "settings": {
     "title": "顯示設定",
     "dataMotion": "數據動畫",
-    "dataMotionHint": "首次顯示及背景資料變動時播放數字、圖表與排名動畫；關閉後直接呈現最新資料。",
+    "dataMotionHint": "控制數字、圖表、排名、刷新提示及介面過渡動畫；關閉後直接呈現最新資料。",
     "reducedMotion": "系統已啟用減少動態效果，目前暫停數據動畫。",
     "seatChartView": "席次圖表檢視",
     "chartAndLegend": "圓環圖與明細",

@@ -1,6 +1,7 @@
 import {defineStore} from 'pinia'
-import {computed} from 'vue'
-import {useMediaQuery,useStorage} from '@vueuse/core'
+import {computed,markRaw,ref,watch} from 'vue'
+import {useEventListener,useMediaQuery,useStorage} from '@vueuse/core'
+import {createMotionPolicy} from '@/lib/motionPolicy'
 
 // User preference is persisted; OS reduced motion always takes priority.
 export const useDisplayStore=defineStore('display',()=>{
@@ -8,6 +9,10 @@ export const useDisplayStore=defineStore('display',()=>{
  const directoryView=useStorage<'auto'|'list'|'table'>('election-directory-view','auto')
  const seatChartView=useStorage<'chart'|'legend'>('election-seat-chart-view','chart')
  const reducedMotion=useMediaQuery('(prefers-reduced-motion: reduce)')
- const effectiveMotion=computed(()=>animateData.value&&!reducedMotion.value)
- return {animateData,reducedMotion,effectiveMotion,directoryView,seatChartView}
+ const pageVisible=ref(typeof document==='undefined'||!document.hidden)
+ if(typeof document!=='undefined')useEventListener(document,'visibilitychange',()=>{pageVisible.value=!document.hidden})
+ const effectiveMotion=computed(()=>animateData.value&&!reducedMotion.value&&pageVisible.value)
+ const motionPolicy=markRaw(createMotionPolicy(effectiveMotion.value))
+ watch(effectiveMotion,on=>motionPolicy.setEnabled(on),{flush:'sync'})
+ return {animateData,reducedMotion,effectiveMotion,motionPolicy,directoryView,seatChartView}
 })

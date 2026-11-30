@@ -10,7 +10,7 @@ import {useElectionStore} from '@/stores/election'
 import {t} from '@/i18n'
 import {useDisplayStore} from '@/stores/display'
 const store=useElectionStore(),display=useDisplayStore()
-watchEffect(()=>{document.documentElement.dataset.dataMotion=display.effectiveMotion?'on':'off'})
+watchEffect(()=>{document.documentElement.dataset.dataMotion=display.effectiveMotion?'on':'off'},{flush:'sync'})
 const route=useRoute()
 watchEffect(()=>{
  const name=t('app.name'),key=route.meta.titleKey

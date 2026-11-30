@@ -461,3 +461,5 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 ## Shared motion policy
 - [ ] Centralize CSS, JS, visibility and reduced-motion cancellation in one shared policy and scope lifecycle; remove per-component preference watchers.
 - [ ] Verify actual settings toggle, OS override, active animation cancellation and portal/pseudo-element CSS coverage on all configured browsers.
+
+- [x] Implement shared motion policy/scope and imperative-effect strategy, root CSS kill switch, bilingual setting hint, and preference/OS regression tests. Exact-HEAD full browser acceptance pending.

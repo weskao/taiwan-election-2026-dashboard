@@ -534,7 +534,7 @@
   "settings": {
     "title": "Display settings",
     "dataMotion": "Data animation",
-    "dataMotionHint": "Animate numbers, charts and ranking on entry and live updates. Turn off to show actual values immediately.",
+    "dataMotionHint": "Control number, chart, ranking, refresh and interface transitions. Turn off to show current values immediately.",
     "reducedMotion": "System reduced motion is enabled; data animations are paused.",
     "seatChartView": "Seat chart view",
     "chartAndLegend": "Donut and details",
