@@ -28,15 +28,19 @@
 
 ## 操作展示
 
-以下素材由網站正式建置版本透過 Playwright 實際瀏覽及錄製，使用內建中選會資料快照。
+以下影片由網站正式建置版本透過 Playwright 實際操作及錄製，使用內建中選會資料快照，並開啟資料動態效果，完整呈現互動與動態表現。
 
 ### 桌面版操作展示
 
-[![桌面版操作預覽](docs/videos/desktop-demo.gif)](docs/videos/desktop-demo.mp4)
+滑鼠移過縣市即時預覽、點擊釘選縣市卡片並切換檢視、數字與圖表進場動畫、向下捲動，以及五個分頁切換。
+
+https://github.com/user-attachments/assets/5c83caaf-65a1-4af3-906b-dd2613372c60
 
 ### 手機版操作展示
 
-[![手機版操作預覽](docs/videos/mobile-demo.gif)](docs/videos/mobile-demo.mp4)
+點選任意縣市開啟底部面板、查看詳情、向下捲動，以及底部導覽切換（圈圈標示實際觸控點）。
+
+https://github.com/user-attachments/assets/eb41d5f3-0e97-414b-bfda-15aa63a58028
 
 ### English UI
 
