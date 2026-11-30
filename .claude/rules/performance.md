@@ -40,3 +40,5 @@
 - Mobile live refresh: use the shared paced frame queue; do not animate hidden, obscured or unchanged values. Stop periodic election and traffic timers while hidden. Publish a deferred validated result on visibility return; skip missed ticks rather than replay them. Top-two district selection scans once without sorting or copying the whole candidate list. Avoid backdrop blur on the frequently refreshed floating preview. Preserve sheet size/controls, selection and scroll while testing large updates.
 
 - MotionPolicy broadcasts preference changes once, MotionScope joins it with shared visibility, and the reusable effect strategy owns imperative animation cancellation. Use the root CSS kill switch for all transitions, including UI primitives; use the scope gate for live geometry. Keep numeric and chart data independent of motion state.
+
+- Keep candidate directory row identity when district progress changes without candidate changes. Normalize searchable text at index construction and reuse locale aliases per region. Use the explicit covered-surface marker rather than document-wide relational CSS selectors.

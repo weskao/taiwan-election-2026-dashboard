@@ -463,3 +463,7 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [ ] Verify actual settings toggle, OS override, active animation cancellation and portal/pseudo-element CSS coverage on all configured browsers.
 
 - [x] Implement shared motion policy/scope and imperative-effect strategy, root CSS kill switch, bilingual setting hint, and preference/OS regression tests. Exact-HEAD full browser acceptance pending.
+
+- [x] Shared motion policy Red/Green and production build verified on 4cdfd95 (CI 46450655150); browser matrix still requires exact-HEAD confirmation.
+- [x] Previous full refresh comparison produced 18 valid samples (3 per revision/device; CI 46448502321). Desktop/Android P95 frame intervals ~16.8ms; iPhone WebKit emulation median 205→230ms, Android total long-task median 194→220ms. One map and seven snapshot requests per sample. Re-measure after the shared policy and directory optimization; do not claim physical thermal acceptance.
+- [x] Preserve directory row references for progress-only snapshots, normalize search strings once per index, cache localized region aliases per rebuild and use an explicit covered-surface CSS marker. Tests added; exact-HEAD acceptance pending.

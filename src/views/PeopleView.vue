@@ -38,7 +38,15 @@ const query=ref(''),county=ref(counties.value.includes(initial)?initial:'all'),p
 const countyOptions=computed(()=>[['all',t('filter.allCounties')] as const,...counties.value.map(c=>[c,countyLabel(c)] as const)])
 const sortOptions=computed(()=>[['region',t('sort.region')],['vote',t('sort.vote')],['rate',t('sort.rate')]] as const)
 const partyOptions=computed(()=>partyFilterOptions())
-const sortedPeople=computed(()=>indexPeople(data.value.people,sort.value,currentLocale(),p=>[countyLabel(p[0]),districtLabel(p[1])]))
+const sortedPeople=computed(()=>{
+ const aliases=new Map<string,string[]>()
+ return indexPeople(data.value.people,sort.value,currentLocale(),p=>{
+  const key=p[0]+'\u0000'+p[1]
+  let labels=aliases.get(key)
+  if(!labels){labels=[countyLabel(p[0]),districtLabel(p[1])];aliases.set(key,labels)}
+  return labels
+ })
+})
 const people=computed(()=>filterPeople(sortedPeople.value,query.value,county.value,party.value,status.value))
 const page=ref(1)
 const visiblePeople=computed(()=>pageWindow(people.value,page.value,100))

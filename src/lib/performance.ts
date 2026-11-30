@@ -111,8 +111,8 @@ function isVisible(element:Element,state:CounterVisibility){return state.inside&
 function reportVisibility(){for(const [element,state] of visibleCounters)for(const update of state.listeners)update(isVisible(element,state))}
 // A modal obscures the dashboard: only its own visible data may animate.
 export function restrictMotionTo(surface:Element){
- motionSurface=surface;reportVisibility()
- return ()=>{if(motionSurface===surface){motionSurface=null;reportVisibility()}}
+ motionSurface=surface;document.documentElement.setAttribute('data-motion-covered','');reportVisibility()
+ return ()=>{if(motionSurface===surface){motionSurface=null;document.documentElement.removeAttribute('data-motion-covered');reportVisibility()}}
 }
 export function observeCounterVisibility(element:Element,update:(visible:boolean)=>void){
  if(typeof IntersectionObserver==='undefined')return ()=>{}

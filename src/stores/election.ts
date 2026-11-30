@@ -14,7 +14,7 @@ import type {CouncilResult} from '@/services/cecMayor'
 import {loadMapPaths} from '@/services/geometry'
 import {cecCodes,councilDistricts,councilKey,councilSeats} from '../../relay/upstreams'
 import {sameHistory} from '@/domain/snapshotValidation'
-import {aggregateCouncil,reconcileCouncilResult} from '@/domain/councilResults'
+import {aggregateCouncil,reconcileCouncilResult,reconcilePeopleRows} from '@/domain/councilResults'
 import {createVisibleTicker} from '@/lib/performance'
 
 const STORAGE_KEY='election-refresh-seconds'
@@ -124,8 +124,13 @@ export const useElectionStore=defineStore('election',()=>{
     const group=peopleByCounty.get(person[0])
     if(group)group.push(person);else peopleByCounty.set(person[0],[person])
    }
-   for(const index of changed)peopleByCounty.set(counties.value[index],applyCouncilCounty(index))
-   data.value.people=markRaw(counties.value.flatMap(county=>peopleByCounty.get(county)??[]))
+   let directoryChanged=false
+   for(const index of changed){
+    const county=counties.value[index],previous=peopleByCounty.get(county)??[]
+    const next=reconcilePeopleRows(previous,applyCouncilCounty(index))
+    if(next!==previous){peopleByCounty.set(county,next);directoryChanged=true}
+   }
+   if(directoryChanged)data.value.people=markRaw(counties.value.flatMap(county=>peopleByCounty.get(county)??[]))
   }
   if(!initial&&(mayorChanged||changed.size))dataRevision.value++
   const failures=new Set(snapshot.failedKeys)

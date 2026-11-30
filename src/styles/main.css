@@ -520,8 +520,8 @@ html[data-data-motion="off"] *, html[data-data-motion="off"] *::before, html[dat
  scroll-behavior: auto !important;
 }
 /* The teleported county sheet remains interactive; the covered dashboard settles. */
-html[data-data-motion="on"] body:has([data-testid="county-sheet"][data-state="open"]) #app *,
-html[data-data-motion="on"] body:has([data-testid="county-sheet"][data-state="open"]) #app *::before,
-html[data-data-motion="on"] body:has([data-testid="county-sheet"][data-state="open"]) #app *::after {
+html[data-motion-covered] #app *,
+html[data-motion-covered] #app *::before,
+html[data-motion-covered] #app *::after {
  animation:none!important;transition:none!important;scroll-behavior:auto!important;
 }
