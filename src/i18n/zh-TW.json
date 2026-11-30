@@ -239,6 +239,9 @@
   "section": {
     "council": "議員",
     "mayor": "縣市長",
+    "districtLeaders": "選區得票前二名",
+    "districtSelect": "選擇議員選區",
+    "districtLeadersHint": "僅比較同選區票數，不代表當選。",
     "miniCouncil": "議員 · {n} 席",
     "noLeader": "無單一最大黨",
     "topSeats": "{party} {n} 席",
@@ -529,7 +532,7 @@
   "settings": {
     "title": "顯示設定",
     "dataMotion": "數據動畫",
-    "dataMotionHint": "首次顯示時播放數字跑分與圖表進度動畫；關閉後直接顯示實際數據。",
+    "dataMotionHint": "首次顯示及背景資料變動時播放數字、圖表與排名動畫；關閉後直接呈現最新資料。",
     "reducedMotion": "系統已啟用減少動態效果，目前暫停數據動畫。",
     "seatChartView": "席次圖表檢視",
     "chartAndLegend": "圓環圖與明細",

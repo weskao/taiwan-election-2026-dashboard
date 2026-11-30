@@ -1,0 +1,35 @@
+<script setup lang="ts">
+import {computed,ref,watch} from 'vue'
+import {useElectionStore} from '@/stores/election'
+import {councilDistricts,councilKey} from '../../../relay/upstreams'
+import {districtVoteLeaders} from '@/domain/councilResults'
+import {t} from '@/i18n'
+import AppSelect from '@/components/common/AppSelect.vue'
+import CouncilCandidateRow from './CouncilCandidateRow.vue'
+const props=defineProps<{index:number;compact?:boolean}>()
+const store=useElectionStore()
+const districts=computed(()=>councilDistricts.filter(d=>d.county===props.index).flatMap(d=>{
+ const result=store.councilResults[councilKey(d)]
+ return result?[{district:d.district,result}]:[]
+}))
+const picked=ref<number|null>(null)
+watch(()=>props.index,()=>{picked.value=null})
+const district=computed(()=>districts.value.some(d=>d.district===picked.value)?picked.value!:districts.value[0]?.district??null)
+const options=computed(()=>districts.value.map(d=>[d.district,t('people.officialDistrict',{n:d.district})] as const))
+const leaders=computed(()=>district.value===null?[]:districtVoteLeaders(districts.value,district.value))
+const roster=computed(()=>leaders.value.map(p=>p.number).join(','))
+</script>
+<template>
+ <section v-if="leaders.length&&district!==null" data-testid="district-vote-leaders" class="grid min-w-0 gap-1.5 border-t pt-2">
+  <div class="flex flex-wrap items-center justify-between gap-1 text-xs text-muted-foreground">
+   <strong class="text-foreground">{{ t('section.districtLeaders') }}</strong>
+   <span v-if="compact">{{ t('people.officialDistrict',{n:district}) }}</span>
+  </div>
+  <AppSelect v-if="!compact&&options.length>1" :model-value="district" :options="options" :label="t('section.districtSelect')" @update:model-value="picked=$event" />
+  <span v-else-if="!compact" class="text-xs text-muted-foreground">{{ t('people.officialDistrict',{n:district}) }}</span>
+  <div v-live-cue="{scope:index+'|'+district,value:roster,kind:'roster'}" class="min-w-0 rounded-md">
+   <CouncilCandidateRow v-for="(p,rank) in leaders" :key="index+'|'+district+'|'+p.number" v-live-rank="rank" :candidate="p" :compact="compact" live-only />
+  </div>
+  <small class="text-xs text-muted-foreground">{{ t('section.districtLeadersHint') }}</small>
+ </section>
+</template>

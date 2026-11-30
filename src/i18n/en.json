@@ -239,6 +239,9 @@
   "section": {
     "council": "Council",
     "mayor": "Mayor",
+    "districtLeaders": "Top two by district votes",
+    "districtSelect": "Choose council district",
+    "districtLeadersHint": "Votes are compared within this district only; rank does not certify election.",
     "miniCouncil": "Council · {n} seats",
     "noLeader": "No single largest party",
     "topSeats": "{party}: {n} seats",
@@ -529,7 +532,7 @@
   "settings": {
     "title": "Display settings",
     "dataMotion": "Data animation",
-    "dataMotionHint": "Animate numbers and charts on first entry. Turn off to show actual values immediately.",
+    "dataMotionHint": "Animate numbers, charts and ranking on entry and live updates. Turn off to show actual values immediately.",
     "reducedMotion": "System reduced motion is enabled; data animations are paused.",
     "seatChartView": "Seat chart view",
     "chartAndLegend": "Donut and details",

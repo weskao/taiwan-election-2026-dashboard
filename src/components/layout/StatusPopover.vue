@@ -21,11 +21,11 @@ const toggle=()=>store.setIntervalSeconds(store.interval?0:store.resumeInterval)
 <template>
   <Popover>
     <PopoverTrigger as-child>
-      <Button variant="outline" data-testid="live-status" class="h-11 min-w-11 gap-2 rounded-full px-3 text-xs tabular-nums">
+      <Button v-live-cue="{value:store.dataRevision,kind:'status'}" variant="outline" data-testid="live-status" class="h-11 min-w-11 gap-2 rounded-full px-3 text-xs tabular-nums">
         <i class="size-2 shrink-0 rounded-full" :class="tone" aria-hidden="true" />
         <span class="truncate">{{ label }}</span>
         <!-- The only busy cue: space is always reserved, it spins only while busy (and never under reduced motion). -->
-        <RefreshCw class="size-3.5 shrink-0 text-muted-foreground" :class="{'motion-safe:animate-spin':store.busy}" aria-hidden="true" />
+        <RefreshCw class="size-3.5 shrink-0 text-muted-foreground" :class="{'atlas-refresh-spin':store.busy}" aria-hidden="true" />
       </Button>
     </PopoverTrigger>
     <!-- Reka hard-wires aria-labelledby to the trigger (the changing status text) and wins over any attr, so drop it and let the fixed aria-label name the dialog. -->

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DistrictVoteLeaders from '@/components/council/DistrictVoteLeaders.vue'
 import {countyLabel} from '@/domain/localizedElection'
 import CountUp from '@/components/common/CountUp.vue'
 import {computed,ref,nextTick} from 'vue'
@@ -29,6 +30,7 @@ const majority=computed(()=>Math.floor(props.row[1]/2)+1)
       <div class="atlas-detail-kpi leading-tight"><CountUp :value="row[1]" :replay-key="row[0]" /><small class="ml-1 text-base text-muted-foreground">{{ t('unit.seat') }}</small></div>
     </div>
     <p class="text-xs text-muted-foreground">{{ t('county.majority',{n:majority}) }}</p>
+    <DistrictVoteLeaders :index="selected" />
     <CountyPartySeats :key="selected" :index="selected" :seats="seats" show-majority />
     <Button variant="secondary" class="h-11 w-full" @click="emit('people')">{{ t('county.viewPeople') }}<ArrowRight aria-hidden="true" /></Button>
     <a class="inline-flex min-h-11 items-center gap-1 text-sm text-primary underline-offset-4 hover:underline" :href="councilSource" target="_blank" rel="noopener">{{ t('county.sourceLink') }}<ExternalLink class="size-3.5" aria-hidden="true" /></a>

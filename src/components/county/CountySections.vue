@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DistrictVoteLeaders from '@/components/council/DistrictVoteLeaders.vue'
 import CountUp from '@/components/common/CountUp.vue'
 import {computed,useId} from 'vue'
 import {Badge} from '@/components/ui/badge'
@@ -29,7 +30,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
 
 <template>
   <div v-if="mini" class="grid gap-2 text-sm">
-    <div v-if="showMayor" class="grid min-w-0 gap-2">
+    <div v-if="showMayor" v-live-cue="{scope:index,value:JSON.stringify(candidates.map(c=>[c.name,c.party])),kind:'roster'}" class="grid min-w-0 gap-2 rounded-md">
       <div class="flex flex-wrap items-center justify-between gap-1"><small class="text-xs text-muted-foreground">{{ t('section.mayor') }}</small><small class="text-xs text-muted-foreground">{{ mayorStatus(m[8]) }}</small></div>
       <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-live-rank="j" v-bind="c" :secondary="j===1" :live-only="preview" compact />
     </div>
@@ -38,15 +39,16 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
         <small class="text-xs text-muted-foreground">{{ t('section.miniCouncil',{n:row[1]}) }}</small>
         <span class="flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs"><i class="size-2 rounded-full" :style="{background:PARTY_COLORS[top]}" aria-hidden="true" /><template v-if="top===4">{{ t('section.noLeader') }}</template><I18nT v-else keypath="section.topSeats" tag="span"><template #party>{{ partyShort(top) }}</template><template #n><CountUp :value="current[top]" :identity-key="index+'|'+top" :entrance="false" /></template></I18nT></span>
       </div>
-      <div class="flex h-1.5 overflow-hidden rounded-full bg-track" aria-hidden="true"><i v-for="(n,i) in current" :key="i" :style="{flexGrow:n,background:PARTY_COLORS[i]}" /></div>
+      <div v-live-geometry class="atlas-mini-stack flex h-1.5 overflow-hidden rounded-full bg-track" aria-hidden="true"><i v-for="(n,i) in current" :key="i" :style="{flexGrow:n,background:PARTY_COLORS[i]}" /></div>
       <ul data-testid="mini-shares" class="flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
         <li v-for="i in [0,1,2]" :key="i" class="flex items-center gap-1"><i class="size-2 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ partyShort(i) }} <b class="tabular-nums"><CountUp v-if="row[1]" :value="current[i]/row[1]*100" :decimals="1" suffix="%" :entrance="false" :identity-key="index" /><span v-else>—</span></b></li>
       </ul>
+      <DistrictVoteLeaders :index="index" compact />
     </div>
   </div>
 
   <div v-else class="grid min-w-0 gap-4">
-    <section v-if="showMayor" :aria-labelledby="id+'-m'" data-testid="section-mayor" class="grid gap-2">
+    <section v-if="showMayor" v-live-cue="{scope:index,value:JSON.stringify(candidates.map(c=>[c.name,c.party])),kind:'roster'}" :aria-labelledby="id+'-m'" data-testid="section-mayor" class="grid gap-2">
       <div class="flex items-center justify-between gap-2">
         <h4 :id="id+'-m'" class="text-sm font-semibold">{{ t('section.mayor') }}</h4>
         <Badge :variant="m[8]?'default':'outline'">{{ mayorStatus(m[8]) }}</Badge>
@@ -63,6 +65,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
         <h4 :id="id+'-c'" class="text-sm font-semibold">{{ t('section.council') }}</h4>
         <I18nT keypath="section.seatsLine" tag="small" class="text-xs text-muted-foreground"><template #n><b class="text-foreground"><CountUp :value="row[1]" /></b></template><template #majority><CountUp :value="majority" /></template></I18nT>
       </div>
+      <DistrictVoteLeaders :index="index" />
       <CountyPartySeats :key="index" :index="index" :seats="projected" :confirmed="confirmed" :show-majority="expanded" :preview="preview" />
       <small class="text-xs text-muted-foreground"><I18nT keypath="section.footer" tag="span"><template #n><CountUp :value="projected[4]" :identity-key="index" :entrance="false" /></template><template #extra><I18nT v-if="confirmed[4]!==projected[4]" keypath="section.confirmedOnly" tag="span"><template #n><CountUp :value="confirmed[4]" :identity-key="index" :entrance="false" /></template></I18nT></template></I18nT></small>
     </section>
