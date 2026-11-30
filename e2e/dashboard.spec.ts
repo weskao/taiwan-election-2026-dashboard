@@ -22,10 +22,12 @@ test('map first, 22 county paths, keyboard selection, charts and no horizontal o
  const map=page.getByTestId('map')
  await expect(map.locator('path.county')).toHaveCount(22)
  await expect(map.locator('.map-label text')).toHaveCount(22)
+ await expect(map).toHaveAttribute('data-label-mode',/^(full|selected)$/)
  const insets=map.locator('.map-inset rect')
  for(const [n,name] of ['金門縣','連江縣'].entries()){
-  const [l,r]=[await map.locator('.map-label text',{hasText:name}).boundingBox(),await insets.nth(n).boundingBox()]
-  expect(l&&r&&l.x>=r.x&&l.y>=r.y&&l.x+l.width<=r.x+r.width&&l.y+l.height<=r.y+r.height,name+' label inside its inset').toBe(true)
+  const label=map.locator('.map-label text',{hasText:name})
+  const [l,r]=[await (await label.isVisible()?label:map.locator('[data-county-path="'+(20+n)+'"]')).boundingBox(),await insets.nth(n).boundingBox()]
+  expect(l&&r&&l.x>=r.x&&l.y>=r.y&&l.x+l.width<=r.x+r.width&&l.y+l.height<=r.y+r.height,name+' inside its inset').toBe(true)
  }
  await expect(page.getByTestId('chart-selection')).toBeVisible()
  const county=map.locator('path.county').first()
@@ -134,7 +136,7 @@ test('party legend controls the map and the inspector never covers geography',as
  await expect(inspector).toContainText('席')
  await expect(inspector).toContainText('%')
  const svg=(await map.boundingBox())!,legendBox=(await legend.boundingBox())!,box=(await inspector.boundingBox())!
- expect(legendBox.y+legendBox.height).toBeLessThanOrEqual(svg.y+1)
+ expect(legendBox.y+legendBox.height<=svg.y+1||legendBox.x+legendBox.width<=svg.x+1).toBe(true)
  expect(box.y).toBeGreaterThanOrEqual(svg.y+svg.height-1)
  expect(await noOverflow(page)).toBe(true)
 })

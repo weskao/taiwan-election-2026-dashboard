@@ -232,7 +232,8 @@
       "failed": "行政區圖資載入失敗：{reason}"
     },
     "findCounty": "在地圖尋找縣市",
-    "readableHint": "點選地圖或搜尋縣市查看開票資訊。"
+    "readableHint": "點選地圖或搜尋縣市查看開票資訊。",
+    "fitHint": "地圖完整呈現；空間不足時可點選行政區或搜尋縣市查看名稱。"
   },
   "float": {
     "clickHint": "點擊查看完整資訊",

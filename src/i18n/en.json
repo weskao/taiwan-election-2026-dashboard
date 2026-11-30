@@ -232,7 +232,8 @@
       "failed": "Map data could not load: {reason}"
     },
     "findCounty": "Find a county / city on the map",
-    "readableHint": "Tap the map or search for a county to view results."
+    "readableHint": "Tap the map or search for a county to view results.",
+    "fitHint": "The complete map is visible. Select a region or search for its name when space is limited."
   },
   "float": {
     "clickHint": "Click for full details",

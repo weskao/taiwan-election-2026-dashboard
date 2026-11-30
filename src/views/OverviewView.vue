@@ -8,6 +8,7 @@ import {Card} from '@/components/ui/card'
 import AppSelect from '@/components/common/AppSelect.vue'
 import LensToggle from '@/components/common/LensToggle.vue'
 import TaiwanMap from '@/components/map/TaiwanMap.vue'
+import MapStage from '@/components/map/MapStage.vue'
 import CountySections from '@/components/county/CountySections.vue'
 import CouncilCandidatePreview from '@/components/council/CouncilCandidatePreview.vue'
 import NationalSummary from '@/components/overview/NationalSummary.vue'
@@ -54,13 +55,12 @@ async function setLens(l:Lens){
 <template>
   <div class="atlas-overview grid gap-5 lg:items-stretch">
     <Card class="atlas-map min-w-0 gap-3 p-4 md:p-5">
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <div>
+      <MapStage>
+        <template #title>
           <h1 class="font-serif text-2xl leading-tight tracking-tight md:text-3xl">{{ t('map.title.prefix') }}<span class="text-primary">{{ t('map.title.accent') }}</span><sup class="ml-1 text-sm text-muted-foreground tabular-nums">{{ t('app.year') }}</sup></h1>
           <p class="text-xs text-muted-foreground">{{ t('overview.subtitle') }}</p>
-        </div>
-        <AppSelect v-model="colorBy" :caption="t('overview.colorBy')" :label="t('overview.colorBy')" :options="colorOptions" />
-      </div>
+        </template>
+        <template #toolbar>
       <ul v-if="!metric" class="flex flex-wrap gap-x-3 gap-y-0.5 text-xs" :aria-label="t('map.legend')">
         <li v-for="i in [0,1,2,3,4]" :key="i" class="flex items-center gap-1.5"><i class="size-2 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ i===4&&colorBy==='council'?t('overview.legendTie'):partyShort(i) }}</li>
       </ul>
@@ -70,10 +70,10 @@ async function setLens(l:Lens){
         <template v-else><div class="h-2 rounded-full" :style="{background:'linear-gradient(90deg,#42363a,'+palette+')'}"/><div class="flex justify-between"><span>0{{ metric==='mayorMargin'?t('overview.metricPoints'):'%' }}</span><span>{{ ceiling }}{{ metric==='mayorMargin'?t('overview.metricPoints')+'+':'%' }}</span></div></template>
         <span>{{ t('overview.metricBasis') }}</span>
       </div>
-      <!-- Map prioritizes geographic detail and readable text over fitting the first viewport. -->
-      <div class="min-w-0">
+          <AppSelect v-model="colorBy" :caption="t('overview.colorBy')" :label="t('overview.colorBy')" :options="colorOptions" />
+        </template>
         <TaiwanMap v-model:lens="store.lens" lens-control details-target="[data-county-detail]" :paths="store.paths" :fill="fill" :describe="describe" :selected="picked??-1" :counties="store.counties" @select="select" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
-      </div>
+      </MapStage>
     </Card>
 
     <div class="atlas-overview-stats grid min-w-0 content-start gap-5 lg:grid-rows-[auto_auto_1fr]">

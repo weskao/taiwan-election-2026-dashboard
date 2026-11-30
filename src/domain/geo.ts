@@ -40,25 +40,32 @@ type Side='west'|'east'|'inset'|'standard'
 type Label=MapPath&{x:number;y:number;labelX:number;labelY:number;scale:number;tx:number;ty:number;side:Side;textAnchor:'start'|'middle'|'end';leader:Point[]}
 const WEST=new Set([2,3,4,5,7,8,9,11,12,13,18,19])
 const ISLANDS:Record<number,{scale:number;tx:number;ty:number}>={16:{scale:.65,tx:65,ty:385},20:{scale:.9,tx:198,ty:200},21:{scale:.9,tx:386,ty:92}}
-export const mapViewBox=(readable:boolean):readonly [number,number,number,number]=>readable?[0,0,560,730]:[0,32,466,636]
-export const mapInsets=(readable:boolean)=>readable?[
+export const mapViewBox=(readable:boolean,wide=false):readonly [number,number,number,number]=>wide?[0,0,650,450]:readable?[0,0,560,730]:[0,32,466,636]
+export function fitMapViewport(width:number,height:number,view:readonly [number,number,number,number],fontSize:number){
+ const scale=Math.max(0,Math.min(width/view[2],height/view[3]))
+ return {scale,showLabels:scale*fontSize>=12}
+}
+const WIDE_ISLANDS:typeof ISLANDS={16:{scale:.65,tx:531,ty:-170},20:{scale:.9,tx:483,ty:-220},21:{scale:.9,tx:486,ty:-185}}
+export const mapInsets=(readable:boolean,wide=false)=>wide?[
+ {i:20,x:505,y:155,w:140,h:140},{i:21,x:505,y:305,w:140,h:140},{i:16,x:505,y:5,w:140,h:140}
+]:readable?[
  {i:20,x:194,y:586,w:172,h:138},{i:21,x:380,y:586,w:172,h:138},{i:16,x:8,y:586,w:172,h:138}
 ]:[{i:20,x:22,y:430,w:126,h:100},{i:21,x:22,y:545,w:126,h:100}]
-export function layoutMapLabels(paths:readonly MapPath[],readable:boolean):Label[]{
+export function layoutMapLabels(paths:readonly MapPath[],readable:boolean,wide=false):Label[]{
  const labels:Label[]=paths.map(p=>{
   if(!readable){
    const [dx,dy]=LABEL_OFFSETS[p.i]??[0,0]
    return {...p,x:p.lx,y:p.ly,labelX:p.lx+dx,labelY:p.ly+dy,scale:1,tx:0,ty:0,side:'standard',textAnchor:'middle',leader:dx||dy?[[p.lx,p.ly],[p.lx+dx,p.ly+dy]]:[]}
   }
-  const island=ISLANDS[p.i],{scale,tx,ty}=island??{scale:.86,tx:40,ty:12}
+  const island=(wide?WIDE_ISLANDS:ISLANDS)[p.i],{scale,tx,ty}=island??(wide?{scale:.63,tx:70,ty:10}:{scale:.86,tx:40,ty:12})
   const x=p.lx*scale+tx,y=p.ly*scale+ty
   if(island){
-   const inset=mapInsets(true).find(i=>i.i===p.i)!
-   const labelX=inset.x+inset.w/2,labelY=699
+   const inset=mapInsets(true,wide).find(i=>i.i===p.i)!
+   const labelX=inset.x+inset.w/2,labelY=wide?inset.y+inset.h-20:699
    return {...p,x,y,labelX,labelY,scale,tx,ty,side:'inset',textAnchor:'middle',leader:[[x,y],[labelX,labelY-15]]}
   }
   const west=WEST.has(p.i)
-  return {...p,x,y,labelX:west?144:422,labelY:y,scale,tx,ty,side:west?'west':'east',textAnchor:west?'end':'start',leader:[]}
+  return {...p,x,y,labelX:west?144:wide?360:422,labelY:y,scale,tx,ty,side:west?'west':'east',textAnchor:west?'end':'start',leader:[]}
  })
  // Order by real latitude, then spread only as much as needed. Both line endpoints
  // keep that order; the elbow's diagonal segment stays outside the mainland.
@@ -68,10 +75,10 @@ export function layoutMapLabels(paths:readonly MapPath[],readable:boolean):Label
   for(const l of rail){l.labelY=Math.max(l.y,previous+32);previous=l.labelY}
   if(!rail.length)continue
   const shift=rail.reduce((sum,l)=>sum+l.labelY-l.y,0)/rail.length
-  const adjustment=Math.max(rail[rail.length-1].labelY-560,Math.min(shift,rail[0].labelY-35))
+  const adjustment=Math.max(rail[rail.length-1].labelY-(wide?425:560),Math.min(shift,rail[0].labelY-35))
   for(const l of rail){
    l.labelY-=adjustment
-   l.leader=[[l.x,l.y],[side==='west'?147:418,l.y],[side==='west'?146:420,l.labelY]]
+   l.leader=[[l.x,l.y],[side==='west'?147:wide?350:418,l.y],[side==='west'?146:wide?357:420,l.labelY]]
   }
  }
  return labels
