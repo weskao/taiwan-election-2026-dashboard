@@ -38,3 +38,13 @@ test('refresh cues require changed content in the same visible scope with motion
  assert.equal(shouldCue('A','A','10','11',true,true),true)
  for(const args of [['A','B','10','11',true,true],['A','A','10','10',true,true],['A','A','10','11',false,true],['A','A','10','11',true,false]])assert.equal(shouldCue(...args),false)
 })
+
+test('a settled reveal is irreversible and never starts in a hidden document',async()=>{
+ const {nextRevealState}=await import('../src/lib/liveNumber.ts')
+ assert.equal(nextRevealState('waiting',true,false,true),'entered')
+ assert.equal(nextRevealState('waiting',false,false,false),'settled')
+ assert.equal(nextRevealState('waiting',true,true,false),'settled')
+ assert.equal(nextRevealState('settled',true,false,true),'settled')
+ assert.equal(nextRevealState('entered',false,false,false),'settled')
+ assert.equal(nextRevealState('entered',true,false,true),'entered')
+})

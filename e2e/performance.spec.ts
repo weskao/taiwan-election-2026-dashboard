@@ -214,3 +214,18 @@ test('turning data motion off then on does not replay an already visible donut',
  await expect(group).toHaveAttribute('data-reveal','settled')
  await expect(ring).toHaveCSS('animation-name','none')
 })
+
+test('disabled offscreen reveal does not restart when the switch is enabled',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.addInitScript(()=>{localStorage.setItem('election-data-motion','false');localStorage.setItem('election-refresh-seconds','0')})
+ await page.goto('/#/overview')
+ const ring=page.getByTestId('overview-national').getByTestId('donut-reveal')
+ const group=ring.locator('xpath=ancestor::*[@data-reveal][1]')
+ await expect(group).toHaveAttribute('data-reveal','settled')
+ await page.getByRole('button',{name:'顯示設定',exact:true}).click()
+ await page.getByRole('switch',{name:'數據動畫'}).click()
+ await page.keyboard.press('Escape')
+ await ring.scrollIntoViewIfNeeded()
+ await expect(group).toHaveAttribute('data-reveal','settled')
+ await expect(ring).toHaveCSS('animation-name','none')
+})
