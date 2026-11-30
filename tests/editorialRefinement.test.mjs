@@ -75,7 +75,8 @@ test('county mayor detail shares the candidate comparison hierarchy and both gap
 test('directory regional headings preserve a single row per candidate',()=>{
  const s=read('src/views/PeopleView.vue')
  assert.match(s,/data-testid="directory-district-heading"/)
- assert.match(s,/sort==='region'/)
+ assert.match(s,/sort\.value==='region'/)
+ assert.match(s,/v-if="districtStart\(p,i\)"/)
  assert.match(s,/t\('common.clearSearch'\)/)
 })
 test('overview presents both national progress ratios from the source counts',()=>{
