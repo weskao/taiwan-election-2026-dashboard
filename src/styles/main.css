@@ -548,3 +548,7 @@ html[data-motion-covered] #app *::after {
 html[data-data-motion="on"] .atlas-refresh-progress i { animation:atlas-refresh-progress 1.2s ease-in-out infinite alternate; }
 @keyframes atlas-refresh-progress { from { transform:translateX(0); } to { transform:translateX(185%); } }
 .atlas-manual-refresh { min-width:0; max-width:100%; }
+
+/* Labels are a second pointer target; keyboard and assistive technology use the canonical county path. */
+.atlas-map-svg .map-label text { pointer-events:auto; cursor:pointer; }
+.atlas-map-svg[data-map-layout="standard"] .map-label { font-size:14px; stroke-width:3px; }

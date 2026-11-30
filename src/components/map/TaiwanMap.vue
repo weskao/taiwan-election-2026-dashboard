@@ -103,7 +103,7 @@ function blurCounty(){
 async function pin(e:Event,i:number){
  emit('hover',null)
  emit('select',i)
- origin=e.currentTarget as SVGPathElement
+ origin=box.value?.querySelector<SVGPathElement>(`[data-county-path="${i}"]`)??e.currentTarget as SVGPathElement
  if(pinned.value&&active.value===i)return close(true)
  if(sheetMode.value){openSheet(i);return}
  fixed.value=locate(i)
@@ -125,7 +125,7 @@ function close(restore:boolean){
  if(restore&&origin){restoring=true;origin.focus({preventScroll:true});restoring=false}
 }
 onKeyStroke('Escape',()=>close(true))
-onClickOutside(card,()=>close(false),{ignore:['path.county']})
+onClickOutside(card,()=>close(false),{ignore:['path.county','text[data-county-label]']})
 // "Details" action only (never hover or refresh): bring the normal-flow detail card into view and focus its heading.
 const revealDetails=()=>reveal(document.querySelector<HTMLElement>(props.detailsTarget))
 async function details(){
@@ -155,7 +155,7 @@ function sheetClosed(e:Event){
         <rect x="22" y="430" width="126" height="100" rx="12"/><rect x="22" y="545" width="126" height="100" rx="12"/>
         <text v-if="!readable" x="32" y="449">{{ t('map.insetKinmen') }}</text><text v-if="!readable" x="32" y="564">{{ t('map.insetMatsu') }}</text>
       </g>
-      <path v-for="p in paths" :key="p.i" v-live-cue="{scope:p.i,value:fill(p.i)+'|'+(opacity?.(p.i)??1),revision:liveStore.dataRevision,kind:'map'}" :d="p.d" :fill="fill(p.i)" :fill-opacity="opacity?.(p.i)??1" class="county" :class="{chosen:p.i===selected}"
+      <path v-for="p in paths" :key="p.i" :data-county-path="p.i" v-live-cue="{scope:p.i,value:fill(p.i)+'|'+(opacity?.(p.i)??1),revision:liveStore.dataRevision,kind:'map'}" :d="p.d" :fill="fill(p.i)" :fill-opacity="opacity?.(p.i)??1" class="county" :class="{chosen:p.i===selected}"
         tabindex="0" role="button" :aria-label="describe(p.i)" :aria-pressed="p.i===selected"
         @pointerenter="enterCounty($event,p.i)" @pointerleave="leaveCounty" @focus="focusCounty($event,p.i)" @blur="blurCounty"
         @pointermove="$event.pointerType==='mouse'&&preview($event,p.i)"
@@ -163,7 +163,7 @@ function sheetClosed(e:Event){
       </path>
       <g v-for="l in labels" :key="l.i" class="map-label">
         <template v-if="l.x!==l.labelX||l.y!==l.labelY"><line :x1="l.x" :y1="l.y" :x2="l.labelX" :y2="l.labelY"/><circle :cx="l.x" :cy="l.y" r="2"/></template>
-        <text :data-county-label="l.i" :x="l.labelX" :y="l.labelY" text-anchor="middle" dominant-baseline="central">{{ l.name }}</text>
+        <text :data-county-label="l.i" aria-hidden="true" @click="pin($event,l.i)" @pointerenter="enterCounty($event,l.i)" @pointerleave="leaveCounty" @pointermove="$event.pointerType==='mouse'&&preview($event,l.i)" :x="l.labelX" :y="l.labelY" text-anchor="middle" dominant-baseline="central">{{ l.name }}</text>
       </g>
     </svg>
     <div v-else class="grid place-items-center gap-3 rounded-xl border border-dashed p-6 text-center">

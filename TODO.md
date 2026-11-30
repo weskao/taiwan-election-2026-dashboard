@@ -482,3 +482,7 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [ ] Verify shared manual refresh controls show busy, changed, unchanged and failed/partial states using actual accepted snapshot changes, with motion on/off and reduced motion; retain valid data and avoid duplicate network requests.
 
 - [ ] Shared vote-gap row across mayor hover/pin/sheet/inspector/details/races and same-district top-two council previews; exact gap, tie/missing semantics, stable identity, motion gate and bilingual browser verification.
+
+- [x] Implement shared bilingual readable map labels/search and pointer-selectable label callouts; remove overview viewport height compression. Add map-label layout unit and real browser geometry checks.
+- [x] Implement shared manual refresh controls and outcome feedback from accepted snapshot differences (mayor counties, council districts, affected counties, history); no extra requests. Add outcome and control integration tests.
+- [x] Implement shared VoteGap across all mayor top-two surfaces and council district top-two; stable unordered pair identity, no fake zero for missing data. Add regression tests. Browser/CI acceptance remains separate and pending.

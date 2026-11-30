@@ -1213,7 +1213,8 @@ test('first actual tap after choosing a county reveals its heading without fixed
 test('readable mobile map keeps all 22 bilingual labels legible and supports county search',async({page,hasTouch},info)=>{
  await page.setViewportSize({width:320,height:740})
  for(const locale of ['zh-TW','en']){
-  await page.addInitScript(value=>localStorage.setItem('election-ui-locale',value),locale)
+  await page.goto('/#/overview')
+  await page.evaluate(value=>localStorage.setItem('election-ui-locale',value),locale)
   for(const route of ['overview','mayor','council']){
    await page.goto('/?map-readable='+locale+'-'+route+'#/'+route)
    await expect(page.locator('html')).toHaveAttribute('lang',locale)
@@ -1239,7 +1240,7 @@ test('readable mobile map keeps all 22 bilingual labels legible and supports cou
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
    const picker=page.getByTestId('map-county-picker').getByRole('combobox')
    if(hasTouch)await picker.tap();else await picker.click()
-   const input=page.getByRole('textbox',{name:locale==='en'?'Search options':'搜尋選項'}).or(page.getByRole('combobox',{name:locale==='en'?'Search options':'搜尋選項'}))
+   const input=page.getByPlaceholder(locale==='en'?'Search options':'搜尋選項')
    await input.fill(locale==='en'?'Taichung':'臺中')
    const option=page.getByRole('option',{name:locale==='en'?'Taichung City':'臺中市',exact:true})
    if(hasTouch)await option.tap();else await option.click()
@@ -1247,6 +1248,12 @@ test('readable mobile map keeps all 22 bilingual labels legible and supports cou
    await expect(sheet).toBeVisible()
    await expect(sheet).toContainText(locale==='en'?'Taichung City':'臺中市')
    const close=sheet.getByRole('button',{name:locale==='en'?'Close county details':'關閉縣市資訊'})
+   if(hasTouch)await close.tap();else await close.click()
+   await expect(sheet).toBeHidden()
+   const label=map.locator('[data-county-label="3"]')
+   if(hasTouch)await label.tap();else await label.click()
+   await expect(sheet).toBeVisible()
+   await expect(sheet).toContainText(locale==='en'?'Taichung City':'臺中市')
    if(hasTouch)await close.tap();else await close.click()
    await expect(sheet).toBeHidden()
    await info.attach('map-'+locale+'-'+route+'.png',{body:await map.screenshot(),contentType:'image/png'})

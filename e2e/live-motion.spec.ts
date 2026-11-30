@@ -493,7 +493,7 @@ test('live motion: vote margin stays visible and updates in county panels includ
  const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
  if(hasTouch)await county.tap();else await county.hover()
  const panel=hasTouch?page.getByTestId('county-sheet'):page.getByTestId('county-card')
- const gap=panel.getByTestId('vote-gap')
+ const gap=panel.getByTestId('vote-gap').first()
  await expect(gap).toContainText('票差')
  await expect(gap.locator('.count').first()).toHaveText('40,000')
  round=1
