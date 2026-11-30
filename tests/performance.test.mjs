@@ -35,3 +35,15 @@ test('automatic refresh runs only when visible, due, enabled and idle',async()=>
  assert.equal(shouldAutoRefresh(0,1000,1000,false,false),false)
  assert.equal(shouldAutoRefresh(60,1001,1000,false,false),false)
 })
+
+test('unchanged directory rows survive progress-only snapshots and reuse unaffected identities',()=>{
+ const a=['臺中市','第1選舉區','甲',0,120,60,'待確認'],b=['臺中市','第1選舉區','乙',1,80,40,'待確認']
+ const previous=[a,b]
+ assert.equal(council.reconcilePeopleRows(previous,structuredClone(previous)),previous)
+ const next=[structuredClone(a),[...b.slice(0,4),95,40,'待確認']]
+ const rows=council.reconcilePeopleRows(previous,next)
+ assert.notEqual(rows,previous)
+ assert.equal(rows[0],a);assert.equal(rows[1],next[1])
+ assert.deepEqual(council.reconcilePeopleRows(previous,[b,a]),[b,a])
+ assert.deepEqual(council.reconcilePeopleRows(previous,[]),[])
+})

@@ -165,3 +165,12 @@ test('scoped motion settles when hidden or disabled, without replaying on return
  const before=changes.length;policy.setEnabled(false);assert.equal(changes.length,before)
  assert.deepEqual(changes,[[true,false,false],[true,true,true],[false,true,false],[false,false,false],[true,false,false],[true,true,true]])
 })
+
+test('candidate search normalizes once and retains translated aliases',async()=>{
+ const {indexPeople,filterPeople}=await import('../src/domain/peopleSearch.ts')
+ const rows=[['台中市','第1選舉區','Alice',0,10,60,''],['臺北市','第2選舉區','Bob',1,8,40,'']]
+ const entries=indexPeople(rows,'vote','en',p=>[p[0]==='台中市'?'Taichung':'Taipei'])
+ assert.equal(entries[0].search,'臺中市 第1選舉區 alice taichung')
+ assert.deepEqual(filterPeople(entries,'  TAICHUNG ','all','all'),[rows[0]])
+ assert.deepEqual(filterPeople(entries,'台中市','all','all'),[rows[0]])
+})
