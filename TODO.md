@@ -450,3 +450,5 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [ ] Verify shared mobile counter pacing, large snapshot updates, unchanged rows and responsiveness during touch interactions.
 - [ ] Verify mobile sheet safe area, narrow/landscape scroll, dialog controls and accessibility on Android and iOS.
 - [ ] Run browser matrix, comparable live refresh profiling and physical thermal/device acceptance.
+
+- [ ] Verify continuous stacked bar edges (including zero-to-positive shares), no horizontal clipping or overlapping candidate text during large live updates, stable mobile sheet and reachable close/details controls.

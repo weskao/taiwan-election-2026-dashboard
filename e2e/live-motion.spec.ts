@@ -242,3 +242,55 @@ test('live motion: background suspends refresh and resumes once without a burst'
  await page.clock.runFor(1000)
  expect(requests).toBe(before+1)
 })
+
+test('live motion: touch sheet keeps bounds and controls stable through a large vote update',async({page,hasTouch},info)=>{
+ test.skip(!hasTouch,'touch sheet regression')
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.addInitScript(()=>localStorage.setItem('election-data-motion','true'))
+ let updated=false
+ const longName='測試候選人甲長姓名測試'
+ await liveRefreshSetup(page,i=>({status:200,body:cecFragment({county:countyNames[i],sent:50,total:100,candidates:[
+  ['測試甲',updated?9800000:120000,'60.00','民主進步黨'],
+  ['測試乙',updated?130000:80000,'15.00','中國國民黨'],
+  [longName,updated?2700000:40000,'25.00','臺灣民眾黨']
+ ]})}))
+ await nav(page,'縣市長')
+ await county(page,'臺中市').tap()
+ const sheet=page.getByTestId('county-sheet')
+ const scroll=sheet.locator('.atlas-county-scroll')
+ const close=sheet.getByRole('button',{name:'關閉縣市資訊'})
+ const details=sheet.getByRole('button',{name:'查看詳情'})
+ await expect(sheet).toBeVisible()
+ await sheet.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
+ const before=await sheet.boundingBox()
+ await sheet.evaluate(el=>{
+  const w=window as any;w.__refreshLayouts=[]
+  const capture=()=>{
+   const body=el.querySelector('.atlas-county-scroll') as HTMLElement
+   const rect=el.getBoundingClientRect()
+   const rows=[...el.querySelectorAll('[data-testid="mayor-leader"],[data-testid="mayor-runner-up"]')].filter(r=>r.getClientRects().length>0)
+   w.__refreshLayouts.push({overflow:body.scrollWidth-body.clientWidth,inside:rect.left>=-1&&rect.right<=innerWidth+1,overlaps:rows.some(row=>{
+    const name=row.querySelector('.atlas-candidate-name'),number=row.querySelector('.count')
+    return name&&number&&name.getBoundingClientRect().right>number.getBoundingClientRect().left+1
+   })})
+   if(w.__refreshLayouts.length<180)requestAnimationFrame(capture)
+  };requestAnimationFrame(capture)
+ })
+ updated=true
+ await page.clock.fastForward(61_000)
+ await expect(sheet.locator('[data-testid="mayor-runner-up"]:visible')).toContainText(longName)
+ await page.clock.runFor(700)
+ await expect(sheet.locator('[data-testid="mayor-runner-up"]:visible')).toContainText('2,700,000')
+ const after=await sheet.boundingBox()
+ expect(Math.abs(before!.height-after!.height)).toBeLessThanOrEqual(1)
+ expect(Math.abs(before!.y-after!.y)).toBeLessThanOrEqual(1)
+ expect(await scroll.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true)
+ const samples=await page.evaluate(()=>(window as any).__refreshLayouts as {overflow:number;inside:boolean;overlaps:boolean}[])
+ expect(samples.length).toBeGreaterThan(0)
+ expect(samples.every(s=>s.overflow<=1&&s.inside&&!s.overlaps)).toBe(true)
+ await expect(close).toBeInViewport()
+ await expect(details).toBeInViewport()
+ await info.attach('mobile-refresh-sheet.png',{body:await page.screenshot(),contentType:'image/png'})
+ await close.tap()
+ await expect(sheet).toBeHidden()
+})

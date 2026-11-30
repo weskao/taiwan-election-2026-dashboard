@@ -209,3 +209,14 @@ test('counting progress labels do not describe candidate rank in either locale',
   assert.equal(j.result.label.leading,leading)
  }
 })
+
+test('refresh geometry keeps the seat bar clipped to one continuous rounded track',()=>{
+ const css=read('src/styles/main.css')
+ assert.match(css,/\.atlas-county-seat-bar\s*\{[^}]*overflow:\s*hidden/)
+ assert.match(css,/\.atlas-county-seat-fill\s*\{[^}]*clip-path:\s*inset\(/)
+ assert.match(read('src/components/council/CountyPartySeats.vue'),/v-live-geometry/)
+})
+test('district preview keeps a selected district during new data arrival',()=>{
+ const s=read('src/components/council/DistrictVoteLeaders.vue')
+ assert.match(s,/watch\(district,[\s\S]*picked\.value=/)
+})
