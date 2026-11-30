@@ -486,3 +486,5 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Implement shared bilingual readable map labels/search and pointer-selectable label callouts; remove overview viewport height compression. Add map-label layout unit and real browser geometry checks.
 - [x] Implement shared manual refresh controls and outcome feedback from accepted snapshot differences (mayor counties, council districts, affected counties, history); no extra requests. Add outcome and control integration tests.
 - [x] Implement shared VoteGap across all mayor top-two surfaces and council district top-two; stable unordered pair identity, no fake zero for missing data. Add regression tests. Browser/CI acceptance remains separate and pending.
+
+- [x] Replace arbitrary mobile/English map label slots with geographic anchor-aligned, latitude-ordered coast callouts and explicit island insets; shared compact/full candidate name typography. Geometry and typography regression tests added. Browser acceptance pending.

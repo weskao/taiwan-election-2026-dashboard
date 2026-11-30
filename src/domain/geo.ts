@@ -34,9 +34,44 @@ export type MapPath=ReturnType<typeof makePaths>[number]
 // Leader-line offsets (SVG units) for counties too small to hold their own name.
 export const LABEL_OFFSETS:Record<number,[number,number]>={0:[-50,-14],17:[44,-14],18:[-52,10],19:[-48,8]}
 
-const READABLE_LABELS:Record<number,[number,number]>={0:[260,35],1:[434,85],2:[260,85],3:[260,235],4:[260,440],5:[260,485],6:[434,185],7:[260,135],8:[260,185],9:[86,280],10:[260,300],11:[86,330],12:[260,395],13:[260,575],14:[434,490],15:[434,380],16:[86,380],17:[434,35],18:[86,120],19:[260,350],20:[85,505],21:[85,620]}
-export function mapLabelLayout(path:MapPath,readable:boolean){
- const [dx,dy]=LABEL_OFFSETS[path.i]??[0,0]
- const [labelX,labelY]=readable?(READABLE_LABELS[path.i]??[path.lx,path.ly]):[path.lx+dx,path.ly+dy]
- return {x:path.lx,y:path.ly,labelX,labelY}
+// Readable layout uses the same projected geography. Uniform transforms preserve
+// shape and anchor alignment; the three island groups have explicit inset frames.
+type Side='west'|'east'|'inset'|'standard'
+type Label=MapPath&{x:number;y:number;labelX:number;labelY:number;scale:number;tx:number;ty:number;side:Side;textAnchor:'start'|'middle'|'end';leader:Point[]}
+const WEST=new Set([2,3,4,5,7,8,9,11,12,13,18,19])
+const ISLANDS:Record<number,{scale:number;tx:number;ty:number}>={16:{scale:.65,tx:65,ty:385},20:{scale:.9,tx:198,ty:200},21:{scale:.9,tx:386,ty:92}}
+export const mapInsets=(readable:boolean)=>readable?[
+ {i:20,x:194,y:586,w:172,h:138},{i:21,x:380,y:586,w:172,h:138},{i:16,x:8,y:586,w:172,h:138}
+]:[{i:20,x:22,y:430,w:126,h:100},{i:21,x:22,y:545,w:126,h:100}]
+export function layoutMapLabels(paths:readonly MapPath[],readable:boolean):Label[]{
+ const labels:Label[]=paths.map(p=>{
+  if(!readable){
+   const [dx,dy]=LABEL_OFFSETS[p.i]??[0,0]
+   return {...p,x:p.lx,y:p.ly,labelX:p.lx+dx,labelY:p.ly+dy,scale:1,tx:0,ty:0,side:'standard',textAnchor:'middle',leader:dx||dy?[[p.lx,p.ly],[p.lx+dx,p.ly+dy]]:[]}
+  }
+  const island=ISLANDS[p.i],{scale,tx,ty}=island??{scale:.78,tx:65,ty:35}
+  const x=p.lx*scale+tx,y=p.ly*scale+ty
+  if(island){
+   const inset=mapInsets(true).find(i=>i.i===p.i)!
+   const labelX=inset.x+inset.w/2,labelY=699
+   return {...p,x,y,labelX,labelY,scale,tx,ty,side:'inset',textAnchor:'middle',leader:[[x,y],[labelX,labelY-15]]}
+  }
+  const west=WEST.has(p.i)
+  return {...p,x,y,labelX:west?138:422,labelY:y,scale,tx,ty,side:west?'west':'east',textAnchor:west?'end':'start',leader:[]}
+ })
+ // Order by real latitude, then spread only as much as needed. Both line endpoints
+ // keep that order; the elbow's diagonal segment stays outside the mainland.
+ for(const side of ['west','east'] as const){
+  const rail=labels.filter(l=>l.side===side).sort((a,b)=>a.y-b.y||a.i-b.i)
+  let previous=-Infinity
+  for(const l of rail){l.labelY=Math.max(l.y,previous+32);previous=l.labelY}
+  if(!rail.length)continue
+  const shift=rail.reduce((sum,l)=>sum+l.labelY-l.y,0)/rail.length
+  const adjustment=Math.max(rail[rail.length-1].labelY-560,Math.min(shift,rail[0].labelY-35))
+  for(const l of rail){
+   l.labelY-=adjustment
+   l.leader=[[l.x,l.y],[side==='west'?150:410,l.y],[side==='west'?144:416,l.labelY]]
+  }
+ }
+ return labels
 }

@@ -7,7 +7,7 @@ import {useFloating,offset,flip,shift} from '@floating-ui/vue'
 import {onClickOutside,onKeyStroke,useMediaQuery,useResizeObserver} from '@vueuse/core'
 import {MapPinned,Upload} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
-import {mapLabelLayout,type MapPath} from '@/domain/geo'
+import {layoutMapLabels,mapInsets,type MapPath} from '@/domain/geo'
 import AppSelect from '@/components/common/AppSelect.vue'
 import type {Lens} from '@/domain/model'
 import {reveal} from '@/lib/reveal'
@@ -21,11 +21,12 @@ const props=withDefaults(defineProps<{paths:MapPath[];fill:(i:number)=>string;op
 const lens=defineModel<Lens>('lens',{required:true})
 const emit=defineEmits<{select:[number];hover:[number|null];retry:[];import:[File]}>()
 // Touch or phone width: a tap opens the bottom sheet instead of the floating card.
-const sheetMode=useMediaQuery('(pointer: coarse), (max-width: 639px)')
+const sheetMode=useMediaQuery('(pointer: coarse), (max-width: 639px), (max-width: 1023px) and (max-height: 500px)')
 const sheetOpen=ref(false),sheetIndex=ref<number|null>(null)
 let toDetails=false
 const readable=computed(()=>sheetMode.value||currentLocale()==='en')
-const labels=computed(()=>props.paths.map(p=>({i:p.i,name:countyLabel(props.counties[p.i],true),...mapLabelLayout(p,readable.value)})))
+const labels=computed(()=>layoutMapLabels(props.paths,readable.value).map(p=>({...p,name:countyLabel(props.counties[p.i],true)})))
+const insets=computed(()=>mapInsets(readable.value))
 const countyOptions=computed(()=>[['none',t('map.findCounty')] as const,...props.counties.map((name,i)=>[String(i),countyLabel(name)] as const)])
 function onFile(e:Event){const f=(e.target as HTMLInputElement).files?.[0];if(f)emit('import',f)}
 
@@ -150,20 +151,20 @@ function sheetClosed(e:Event){
     <div v-if="!readable" class="pointer-events-none absolute inset-y-3 right-3 flex flex-col items-end justify-between text-[.6rem] tabular-nums text-muted-foreground/70" aria-hidden="true">
       <span>25°N</span><span>120°E — 122°E</span><span>22°N</span>
     </div>
-    <svg v-if="paths.length" data-testid="map" :data-map-layout="readable?'readable':'standard'" viewBox="0 0 520 690" role="group" :aria-label="t('map.aria')" class="atlas-map-svg mx-auto block w-full">
+    <svg v-if="paths.length" data-testid="map" :data-map-layout="readable?'readable':'standard'" :viewBox="readable?'0 0 560 730':'0 0 520 690'" role="group" :aria-label="t('map.aria')" class="atlas-map-svg mx-auto block w-full">
       <g class="map-inset">
-        <rect x="22" y="430" width="126" height="100" rx="12"/><rect x="22" y="545" width="126" height="100" rx="12"/>
+        <rect v-for="inset in insets" :key="inset.i" :x="inset.x" :y="inset.y" :width="inset.w" :height="inset.h" rx="12" />
         <text v-if="!readable" x="32" y="449">{{ t('map.insetKinmen') }}</text><text v-if="!readable" x="32" y="564">{{ t('map.insetMatsu') }}</text>
       </g>
-      <path v-for="p in paths" :key="p.i" :data-county-path="p.i" v-live-cue="{scope:p.i,value:fill(p.i)+'|'+(opacity?.(p.i)??1),revision:liveStore.dataRevision,kind:'map'}" :d="p.d" :fill="fill(p.i)" :fill-opacity="opacity?.(p.i)??1" class="county" :class="{chosen:p.i===selected}"
+      <path v-for="p in labels" :key="p.i" :data-county-path="p.i" :transform="readable?`translate(${p.tx} ${p.ty}) scale(${p.scale})`:undefined" v-live-cue="{scope:p.i,value:fill(p.i)+'|'+(opacity?.(p.i)??1),revision:liveStore.dataRevision,kind:'map'}" :d="p.d" :fill="fill(p.i)" :fill-opacity="opacity?.(p.i)??1" class="county" :class="{chosen:p.i===selected}"
         tabindex="0" role="button" :aria-label="describe(p.i)" :aria-pressed="p.i===selected"
         @pointerenter="enterCounty($event,p.i)" @pointerleave="leaveCounty" @focus="focusCounty($event,p.i)" @blur="blurCounty"
         @pointermove="$event.pointerType==='mouse'&&preview($event,p.i)"
         @click="pin($event,p.i)" @keydown.enter.prevent="pin($event,p.i)" @keydown.space.prevent="pin($event,p.i)">
       </path>
-      <g v-for="l in labels" :key="l.i" class="map-label">
-        <template v-if="l.x!==l.labelX||l.y!==l.labelY"><line :x1="l.x" :y1="l.y" :x2="l.labelX" :y2="l.labelY"/><circle :cx="l.x" :cy="l.y" r="2"/></template>
-        <text :data-county-label="l.i" aria-hidden="true" @click="pin($event,l.i)" @pointerenter="enterCounty($event,l.i)" @pointerleave="leaveCounty" @pointermove="$event.pointerType==='mouse'&&preview($event,l.i)" :x="l.labelX" :y="l.labelY" text-anchor="middle" dominant-baseline="central">{{ l.name }}</text>
+      <g v-for="l in labels" :key="l.i" class="map-label" :data-map-county="l.i" :class="{'map-label-active':l.i===(active??selected)}">
+        <template v-if="l.leader.length"><polyline :points="l.leader.map(p=>p.join(',')).join(' ')" /><circle :cx="l.x" :cy="l.y" :r="readable?3:2"/></template>
+        <text :data-county-label="l.i" aria-hidden="true" @click="pin($event,l.i)" @pointerenter="enterCounty($event,l.i)" @pointerleave="leaveCounty" @pointermove="$event.pointerType==='mouse'&&preview($event,l.i)" :x="l.labelX" :y="l.labelY" :text-anchor="l.textAnchor" dominant-baseline="central">{{ l.name }}</text>
       </g>
     </svg>
     <div v-else class="grid place-items-center gap-3 rounded-xl border border-dashed p-6 text-center">

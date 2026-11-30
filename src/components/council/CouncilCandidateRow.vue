@@ -10,11 +10,11 @@ defineProps<{candidate:CouncilCandidate;district?:number;liveOnly?:boolean;compa
 </script>
 
 <template>
-  <div data-testid="council-candidate-row" class="atlas-live-candidate atlas-scroll-target atlas-council-candidate grid min-w-0 gap-2 border-b last:border-b-0" :class="compact?'py-1.5':'py-3'">
+  <div data-testid="council-candidate-row" class="atlas-live-candidate atlas-scroll-target atlas-council-candidate grid min-w-0 gap-2 border-b last:border-b-0" :data-compact="compact?'true':'false'" :class="compact?'py-1.5':'py-3'">
     <div class="atlas-live-candidate-line flex min-w-0 items-start justify-between gap-3">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <CandidateName :name="candidate.name" :result="isElected(candidate)?(candidate.status==='reserved'?'reserved':'elected'):undefined" class="text-base leading-snug font-semibold" :class="isElected(candidate)?'text-foreground':'text-muted-foreground'" />
+          <CandidateName :name="candidate.name" :result="isElected(candidate)?(candidate.status==='reserved'?'reserved':'elected'):undefined" class="atlas-comparison-name" :class="isElected(candidate)?'text-foreground':'text-muted-foreground'" />
           <small v-if="district!==undefined" class="text-xs text-muted-foreground">{{ t('people.officialDistrict',{n:district}) }}</small>
         </div>
         <small class="mt-1 flex items-center gap-1.5 text-xs leading-relaxed text-muted-foreground"><i class="size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[candidate.party]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ officialPartyLabel(candidate.party,candidate.partyLabel) }}</span></small>

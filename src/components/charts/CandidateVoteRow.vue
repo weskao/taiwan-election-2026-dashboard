@@ -8,11 +8,11 @@ withDefaults(defineProps<{name:string;party:number;votes:number;rate:number;seco
 </script>
 
 <template>
-  <div :data-testid="secondary?'mayor-runner-up':'mayor-leader'" class="atlas-live-candidate grid min-w-0 gap-1.5" :class="secondary?'atlas-candidate-secondary':'atlas-candidate-primary'">
+  <div :data-testid="secondary?'mayor-runner-up':'mayor-leader'" class="atlas-live-candidate grid min-w-0 gap-1.5" :data-compact="compact?'true':'false'" :class="secondary?'atlas-candidate-secondary':'atlas-candidate-primary'">
     <template v-if="name&&name!=='—'">
       <div class="atlas-live-candidate-line flex items-start justify-between gap-3" :class="secondary?'text-xs':'text-sm'">
         <div class="grid min-w-0 gap-1">
-          <CandidateName :name="name" :result="secondary?undefined:result" :class="secondary?'font-medium':compact?'font-semibold':'text-base font-semibold'" />
+          <CandidateName :name="name" :result="secondary?undefined:result" class="atlas-comparison-name" />
           <small class="flex min-w-0 items-center gap-1.5 text-muted-foreground"><i class="size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[party]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ partyName(party) }}</span></small>
         </div>
         <div class="atlas-live-candidate-values shrink-0 text-right tabular-nums">
