@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import CountUp from '@/components/common/CountUp.vue'
 import {computed,useId} from 'vue'
-import {useMediaQuery} from '@vueuse/core'
 import {t} from '@/i18n'
 const props=defineProps<{values:number[];labels:string[];colors:string[];active:number|null;selected:number|null}>()
 const emit=defineEmits<{preview:[number|null];select:[number]}>()
 const maskId='donut-'+useId()
-const finePointer=useMediaQuery('(hover: hover) and (pointer: fine)')
 const total=computed(()=>props.values.reduce((a,b)=>a+b,0))
 const segments=computed(()=>{
  let offset=0
@@ -26,7 +24,7 @@ const activeValue=computed(()=>props.active===null?total.value:props.values[prop
   <g :mask="'url(#'+maskId+')'">
   <template v-for="s in segments" :key="s.i">
    <!-- Always rendered (a zero share is a zero-length dash): a refresh never adds or removes elements. -->
-   <circle class="donut-segment" :class="{dimmed:active!==null&&active!==s.i,emphasized:active===s.i}" cx="110" cy="110" r="86" pathLength="100" transform="rotate(-90 110 110)" fill="none" :stroke="colors[s.i]" stroke-width="23" :stroke-dasharray="s.share+' '+(100-s.share)" :stroke-dashoffset="-s.offset" role="button" :tabindex="s.share>0?0:-1" :aria-hidden="s.share>0?undefined:true" :aria-label="t('count.partySeats',{party:labels[s.i],n:values[s.i]})" :aria-pressed="selected===s.i" @pointerenter="s.share>0&&finePointer&&$event.pointerType==='mouse'&&emit('preview',s.i)" @pointerleave="s.share>0&&finePointer&&$event.pointerType==='mouse'&&emit('preview',null)" @focus="s.share>0&&($event.currentTarget as Element).matches(':focus-visible')&&emit('preview',s.i)" @blur="s.share>0&&emit('preview',null)" @click="s.share>0&&emit('select',s.i)" @keydown.enter.prevent="emit('select',s.i)" @keydown.space.prevent="emit('select',s.i)"><title>{{t('donut.segment',{label:labels[s.i],n:values[s.i],pct:s.share.toFixed(1)})}}</title></circle>
+   <circle class="donut-segment" :class="{dimmed:active!==null&&active!==s.i,emphasized:active===s.i}" cx="110" cy="110" r="86" pathLength="100" transform="rotate(-90 110 110)" fill="none" :stroke="colors[s.i]" stroke-width="23" :stroke-dasharray="s.share+' '+(100-s.share)" :stroke-dashoffset="-s.offset" role="button" :tabindex="s.share>0?0:-1" :aria-hidden="s.share>0?undefined:true" :aria-label="t('count.partySeats',{party:labels[s.i],n:values[s.i]})" :aria-pressed="selected===s.i" @pointerenter="s.share>0&&$event.pointerType==='mouse'&&emit('preview',s.i)" @pointerleave="s.share>0&&$event.pointerType==='mouse'&&emit('preview',null)" @focus="s.share>0&&($event.currentTarget as Element).matches(':focus-visible')&&emit('preview',s.i)" @blur="s.share>0&&emit('preview',null)" @click="s.share>0&&emit('select',s.i)" @keydown.enter.prevent="emit('select',s.i)" @keydown.space.prevent="emit('select',s.i)"><title>{{t('donut.segment',{label:labels[s.i],n:values[s.i],pct:s.share.toFixed(1)})}}</title></circle>
   </template>
   </g>
  </svg>
