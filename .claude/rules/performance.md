@@ -11,7 +11,7 @@
 - Track implementation, unit verification, browser verification and physical-device measurements separately. Only check a task when its acceptance evidence exists; an interrupted or queued CI run is not a pass.
 
 - Render large expand-all lists in cancellable frame-sized batches without changing the complete search/export data. Use shallow/raw state only for replacement-only immutable collections; never mutate them in place.
-- Use one-shot shared viewport observation for chart entrance and clean it up on unmount. Unsupported observers must show actual final values. Respect reduced motion and never require offscreen animations to finish before interacting.
+- Use shared persistent viewport observation with one-shot entrance state and clean it up on unmount. Unsupported observers must show actual final values. Never require offscreen animations to finish before interacting.
 - Speculative prefetch is optional, idle-only, bounded and disabled for hidden tabs, data-saver or slow connections; it must not trigger upstream data requests. Prefer the existing cache until measured capacity or latency requires a storage migration.
 - Performance profiles must record fixture size, cold/warm route timings, request counts, long tasks (unsupported = null), DOM/worker lifetime and optional heap data. Distinguish driver wall time from user INP and real-device measurements; compare identical fixtures and environments.
 
@@ -31,16 +31,11 @@
 
 - Keep diagnostic profiling (CPU, layout tracing and controlled garbage collection) separate from timing benchmarks. Record equivalent route checkpoints and inspect maximum DOM growth as well as final counts. Do not use Chromium-only diagnostics as WebKit or physical-device evidence.
 
-- Live counter deltas use one shared persistent IntersectionObserver and frame queue; cancel on unmount, viewport exit or motion disable. Retarget from the current displayed value and keep the accessible target exact. Offscreen/hidden/unchanged data requires no animation. Do not introduce per-row timers, per-frame layout reads, rank calculations or extra network polling.
+## Live refresh and resource budgets
 
-- Keep live visual transitions viewport-scoped: 420ms for geometry and deltas, 220ms rank cue, 250ms map cue, 350ms result badge. Preserve zero-width stacked segments while they transition so shares remain contiguous. Reuse one persistent observer, one visibility listener, shared frame queue; never add polling, per-frame sorting or full-chart redraw loops. Display new entrants at real values; animate membership changes separately. A new historical point must not reset an inspected observation.
-
-- Entry reveal state is separate from live geometry. Once the motion preference is disabled, mounted reveal groups settle and cannot replay merely because the preference is enabled again. Reserve numeric columns where practical and limit layout measurement to bounded small ranking groups.
-
-- Mobile live refresh: use the shared paced frame queue; do not animate hidden, obscured or unchanged values. Stop periodic election and traffic timers while hidden. Publish a deferred validated result on visibility return; skip missed ticks rather than replay them. Top-two district selection scans once without sorting or copying the whole candidate list. Avoid backdrop blur on the frequently refreshed floating preview. Preserve sheet size/controls, selection and scroll while testing large updates.
-
-- MotionPolicy broadcasts preference changes once, MotionScope joins it with shared visibility, and the reusable effect strategy owns imperative animation cancellation. Use the root CSS kill switch for all transitions, including UI primitives; use the scope gate for live geometry. Keep numeric and chart data independent of motion state.
-
-- Keep candidate directory row identity when district progress changes without candidate changes. Normalize searchable text at index construction and reuse locale aliases per region. Use the explicit covered-surface marker rather than document-wide relational CSS selectors.
-
-- For large live collections, memoize immutable candidate rows and unchanged race cards with rank, grouping and locale dependencies. Keep settings and visibility in the shared motion policy, not in per-row render dependencies. Do not use SVG filters for refresh cues when an opacity cue suffices.
+- Follow [live-data-motion.md](live-data-motion.md) for animation semantics, shared motion primitives, visible-scope gating and interaction regression tests. Do not create independent observers, per-row timers or frame loops.
+- Keep election and optional traffic polling single-flight; stop periodic timers while hidden. Publish deferred validated results when visible and run at most one due refresh, not a burst of missed ticks. Never block the foreground UI on a background result; keep the previous valid snapshot visible.
+- Reconcile immutable candidate and history records; retain unchanged references. Progress-only district updates must not rebuild the entire directory index. Normalize search text at index construction, reuse locale aliases per region, and find the top two in each district with a bounded single pass. Keep full search/export data and a maximum of 100 rendered directory rows per page.
+- Memoize only immutable rows/cards when dependencies include rank, grouping, locale and every other rendered input. Settings and visibility belong to the shared motion policy, not per-row render dependencies. Check that unchanged races avoid extra roster layout reads, while changed rows and language still update.
+- Pace shared numeric text updates on coarse pointers at approximately 30fps (not a global frame-rate cap); desktop may use a higher bounded rate. Avoid SVG filters or backdrop blur for frequently refreshed previews where opacity or solid color suffices. Use an explicit covered-surface marker instead of document-wide relational selectors. Keep chart geometry, actual data and user input independent of animation frequency.
+- Profile real full-snapshot updates in equivalent desktop, Android Chromium and iPhone WebKit environments. Record refresh request counts, map reuse, repeated medians, frame intervals, Long Tasks where supported, layout shifts, DOM/worker lifetime and exact revisions. Benchmark foreground and resume scenarios; distinguish no regression budget breach from actual speedup. Emulated WebKit latency is not physical iPhone FPS, temperature, energy or battery evidence. Keep physical-device acceptance open until measured.

@@ -2,13 +2,13 @@
 
 - Follow DESIGN.md. Use Vue, TypeScript, Tailwind CSS v4 and shadcn-vue; preserve the existing Pinia, i18n and domain/service layers.
 - Write a failing regression test before implementation and refactoring. Run npm test, npm run build and npm run test:e2e; never claim passing tests without observing the results.
-- Place all UI copy, hints and accessibility labels in src/i18n/zh-TW.json; never use source election data as translation keys.
+- Place all UI copy, hints and accessibility labels in both src/i18n/zh-TW.json and src/i18n/en.json with matching keys and parameters; never use source election data as translation keys.
 - Unify design tokens, numeric typography, legends and charts. Avoid duplicate components, unnecessary dependencies, repetitive same-size cards, page-wide horizontal overflow and occlusion by fixed elements.
 - Support 320px through wide displays, both orientations, safe areas, 44px touch targets and keyboard focus. Respect prefers-reduced-motion; background updates replace values in place and preserve selection, focus, scroll and geometry.
 - Do not change party data colors, sources or statistical definitions. Never equate leading with confirmed, fabricate historical observations or hide source status.
 - CI on develop and feature branches verifies only, never deploys. Do not merge into main without authorization.
 - Fixed navigation ancestors must not use transform, filter, backdrop-filter or other properties that create a fixed-position containing block. Overlays in short viewports must scroll internally.
-- Preserve manual history selection by timestamp; refresh adds only actual observations and never resets inspection. Data motion defaults on and uses shared CountUp, CSS reveals and persisted settings. First visible entry and explicit detail switches may animate from zero; changed visible values on background refresh animate from their current displayed value, never from zero, while offscreen values settle immediately. Disabled or reduced motion renders final values on the first frame.
+- Preserve manual history selection by timestamp; refresh adds only actual observations and never resets inspection. Data motion defaults on; follow the global motion contract for entrance, live deltas, cancellation and exact values.
 - Avoid duplicate fixed navigation in short landscape viewports. Never clip chart percentages into incorrect numbers; hide internal labels in narrow segments while preserving complete legends and accessible details. Focus the actual scrollable table region.
 - Base UI review on actual tests across all five pages, narrow phones, landscape, tablets and desktop in Chromium, WebKit and Firefox. Record outstanding physical-device validation.
 
@@ -40,7 +40,7 @@
 
 - Each Map Inspector party or pending-seat tile supports hover, keyboard, click-to-pin and mobile tap. Present official candidates by district and official marks; never rank votes across districts or infer missing names. Reuse CouncilCandidateRow, the national JSON snapshot and the 60-second global preview request cooldown with hover debounce. Never request additional upstream county data. Respect shared motion settings and reduced motion.
 
-- Bound candidate table rendering to 100 rows per page without restricting search or CSV export. Pause automatic network polling in hidden tabs; manual refresh remains available.
+- Bound candidate table rendering to 100 rows per page without restricting search or CSV export. Pause periodic refresh and traffic timers in hidden documents; manual refresh remains available in the visible page.
 
 - Use shared CandidateName with gold text and a solid check badge for elected candidates, independently of party colors. A mayor is marked elected only when counting is complete and the unique highest-vote candidate has the CEC elected mark. Highest votes and leading are not elected. Retain original council candidate status codes rather than interpreting translated labels.
 
@@ -64,14 +64,11 @@
 
 - Hydrate the published app's shared election store from the validated build-time CEC JSON and any newer cached observations before mounting route content, even when automatic refresh is paused. Remote refresh must merge with that baseline, retain valid districts on partial or failed responses, and never gate map colors, counts, candidate lists or tab navigation. Keep initial snapshot provenance distinct from a successful network refresh; cover all five tabs on desktop, touch and WebKit with the remote publication delayed or unavailable.
 
-## Global data motion contract (all charts and data visuals)
+## Global motion and live data contract
 
-- All charts and data visualizations (bar/column, donut/pie, line/trend, stacked bars, progress bars, gauges, KPI count-ups, chart highlights, tooltips with data transitions and future chart types) MUST respect the single persisted Settings switch “Data motion” via useDisplayStore().effectiveMotion and the shared html[data-data-motion] token. Do not create independent switches or hard-code animation outside this gate. OS prefers-reduced-motion always takes precedence.
-- When disabled, show final real values and geometry immediately: no count-up, reveal, tween, stagger, data-driven pulse or chart transition; cancel running data animations. Maintain accurate accessible labels and full interactive hover/tap/focus behavior regardless of motion preference. Non-data UI feedback must still respect reduced motion.
-- **Mandatory first-viewport-entry animation (all chart and data visualizations):** when effectiveMotion is enabled, every chart, progress bar, gauge and associated count-up MUST play its entrance animation only when the actual visual first enters the viewport, including after scrolling, tab navigation or opening a detail panel. Above-the-fold visuals may animate immediately once visible; below-the-fold visuals MUST NOT start or finish their animation during route mount. Use a one-shot IntersectionObserver or an equivalent shared visibility helper, not scroll-event polling or arbitrary timers.
-- Play once per mounted visualization. Scrolling away and back, resizing, orientation changes, hover and background refresh MUST NOT replay the entrance animation. Preserve selection, focus, scroll and chart scale. Explicit user-triggered replay is allowed only when effectiveMotion is enabled.
-- If the global motion switch is off or reduced motion is requested, render the final values and geometry immediately, including offscreen content; switching motion off must cancel active or queued animations and settle values. Unsupported observers must fall back to readable final values, never permanently hidden or zero-valued content. Apply the same policy to desktop, iOS and Android; reuse shared visibility and animation logic rather than duplicating observers per datum.
-- Verify enabled, disabled, persistence after reload, reduced motion, first viewport entry, repeated scrolling and live data updates in regression tests. Preserve desktop hover, native mobile tap and keyboard interaction in both motion modes.
+- Follow [.claude/rules/live-data-motion.md](.claude/rules/live-data-motion.md) for every data visualization, ranking, animated status, overlay, disclosure and new motion effect. Use the single persisted Settings switch, OS reduced motion and page visibility via the shared MotionPolicy, MotionScope and root CSS gate.
+- Show accurate values immediately when motion is disabled or unavailable. Never restart entrance motion on refresh or re-enable; preserve candidate identity, open panels, selection, history, scroll and focus. Background updates must not compromise native interactions, data semantics or responsive geometry.
+- Use the shared policy/effect/visibility/frame primitives, not duplicate per-feature settings watchers or direct imperative animations. Verify actual settings, automatic refresh while a modal is open, live rank replacement, and device/browser coverage before merging.
 
 ## Performance and asynchronous data contract
 
@@ -119,21 +116,4 @@
 
 - For hover-to-pin controls, pointer preview, keyboard focus preview and committed selection must not clear one another. Scope pointer exit to the control group when moving between siblings; guard blur by its own focus identity. Commit the selection and clear transient state together, without an intermediate fallback to the old selection. Update mutually exclusive selection highlights immediately (no fading old selected border/background); preserve keyboard focus indication and touch activation. Regress the actual pointer-down/blur/up event sequence, not only the final click state.
 
-- Live numeric updates use the shared CountUp and shared viewport observer/frame queue. Animate only changed visible finite values, from the current display to the latest validated target; settle offscreen, in hidden tabs or with motion disabled. Use stable candidate/county/party identities rather than rank indices; never interpolate between different candidates or hover categories. Keep ranks sorted by real values and preserve focus, selection and scroll; no per-frame sorting or geometry reads.
-
-### Live data presentation — Phase 2
-- On every accepted snapshot, replace the entire displayed candidate record, not only its numeric fields. Stable keys identify county/district/candidate (never rank). A newly visible candidate begins at the actual value; only an existing candidate interpolates their own values. Keep open hover/pin/sheet, filters, page and historical selection stable. No sorting across council districts in district leader previews; official election marks alone determine badges.
-- All data motion, including chart geometry, roster cues, map cues, refresh icon, status and rank changes, shares effectiveMotion (persisted switch + OS reduced motion). Stop when hidden/offscreen/unmounted or disabled; do not replay when re-enabled. Use finite, restrained cues only on real changes. Keep map party fill exact; signal changes without hue interpolation.
-
-- Small leader lists (2–4 rows) may use viewport-gated TransitionGroup move/enter effects. Never preserve an outgoing candidate as stale visible content. Larger directory/table lists use composited rank cues instead of full-list FLIP. Turning data motion back on must not replay a completed reveal.
-
-- Use MayorCountStatus for all visible mayor counting-state labels (hover, pinned, sheet, inspector, detail, race cards). Counting complete uses a restrained outlined gold dot pill; official elected retains the solid gold check badge. Never infer election from count completion. Animate changes only in the same county through the shared motion gate.
-
-- Live column axes retain readable headroom during small deltas and adapt only on overflow or a material drop; keep five integer ticks, and cue a changed scale without restarting the chart.
-
-### Mobile live refresh resilience
-- Do not keep periodic election/traffic timers running in hidden documents; resume one due refresh on visibility return. Defer completed hidden snapshot presentation until visible. Keep the request single-flight. Pace shared numeric text animation on coarse pointers at approximately 30fps; preserve exact final values. A county sheet is the only active data animation surface while open.
-- Use fixed sheet controls, safe-area insets, 44px touch targets, bounded scroll, and no forced scroll/focus changes on data refresh. Keep candidate name and numeric columns independent; narrow cards may stack instead of clip. Preserve the chosen council district while new districts arrive. Keep stacked bars continuous, including zero-to-positive segments. Require browser geometry assertions and real-device thermal verification before claiming full acceptance.
-
-### Shared motion policy
-- The persisted Settings switch, OS reduced motion and page visibility determine one effectiveMotion policy. All CSS (including portals and pseudo-elements) uses the root data-motion gate; imperative effects use observeDataMotion or createMotionEffect. Never add an independent preference watcher per row, a separate animation setting, or direct element.animate calls in feature components. Cancel/settle on policy or scope loss, dispose on unmount, and never restart a completed entry on preference enable. Bounded roster FLIP and CSS transitions remain native; no class hierarchy or animation library.
+- Use the live-data-motion rules for numeric changes, rank identity, finite effects and lifecycle cleanup; use the performance rules for bounded processing and evidence.
