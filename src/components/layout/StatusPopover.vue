@@ -43,7 +43,7 @@ const toggle=()=>store.setIntervalSeconds(store.interval?0:store.resumeInterval)
         </dl>
         <p class="text-xs text-muted-foreground">{{ t('popover.silent') }}</p>
         <div class="flex gap-2">
-          <Button class="h-11 flex-1" @click="store.refresh">{{ t('monitor.refreshNow') }}</Button>
+          <Button class="h-11 flex-1" :disabled="store.busy" :aria-busy="store.busy" @click="store.refresh">{{ t('monitor.refreshNow') }}</Button>
           <Button variant="outline" class="h-11 flex-1" @click="toggle">{{ store.interval?t('monitor.pause'):t('popover.resume') }}</Button>
         </div>
       </div>

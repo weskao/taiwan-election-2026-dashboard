@@ -4,17 +4,20 @@ import {onMounted,onUnmounted,ref} from 'vue'
 import {Users,ChartNoAxesCombined} from '@lucide/vue'
 import {t} from '@/i18n'
 import {trafficEnabled,trafficHeartbeat} from '@/services/traffic'
+import {createVisibleTicker} from '@/lib/performance'
 import type {TrafficMetrics} from '@/domain/traffic'
 const metrics=ref<TrafficMetrics>(),stale=ref(false)
-let timer:ReturnType<typeof setInterval>|undefined,busy=false,lastAttempt=0
+let busy=false,lastAttempt=0
 async function update(){
  if(!trafficEnabled||document.hidden||busy||Date.now()-lastAttempt<60000)return
  busy=true;lastAttempt=Date.now()
  try{const result=await trafficHeartbeat();if(result){metrics.value=result;stale.value=false}else stale.value=true}
  finally{busy=false}
 }
-onMounted(()=>{if(!trafficEnabled)return;void update();timer=setInterval(update,120000);document.addEventListener('visibilitychange',update)})
-onUnmounted(()=>{if(timer)clearInterval(timer);document.removeEventListener('visibilitychange',update)})
+const ticker=createVisibleTicker(()=>{void update()},fn=>setInterval(fn,120000),id=>clearInterval(id))
+const visibilityChanged=()=>ticker.setVisible(!document.hidden)
+onMounted(()=>{if(!trafficEnabled)return;document.addEventListener('visibilitychange',visibilityChanged);visibilityChanged()})
+onUnmounted(()=>{ticker.setVisible(false);document.removeEventListener('visibilitychange',visibilityChanged)})
 </script>
 <template>
  <section :aria-label="t('traffic.title')" class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">

@@ -13,24 +13,40 @@ export function latestTask<T>(schedule:(run:()=>void)=>void,run:(value:T)=>void)
  }
  return Object.assign(enqueue,{flush})
 }
-export function createFrameQueue(requestFrame:(run:FrameRequestCallback)=>number,cancelFrame:(id:number)=>void){
- let frame:number|undefined
+export function createFrameQueue(requestFrame:(run:FrameRequestCallback)=>number,cancelFrame:(id:number)=>void,minimumInterval=()=>0){
+ let frame:number|undefined,lastPaint:number|undefined
  const callbacks=new Set<FrameRequestCallback>()
+ function schedule(){if(frame===undefined&&callbacks.size)frame=requestFrame(flush)}
  function flush(time:number){
   frame=undefined
-  const batch=[...callbacks]
-  for(const callback of batch)if(callbacks.delete(callback))callback(time)
+  if(lastPaint!==undefined&&time-lastPaint<minimumInterval()){schedule();return}
+  lastPaint=time
+  for(const callback of [...callbacks])if(callbacks.delete(callback))callback(time)
+  if(!callbacks.size)lastPaint=undefined
+  schedule()
  }
  return {request(callback:FrameRequestCallback){
-  callbacks.add(callback)
-  if(frame===undefined)frame=requestFrame(flush)
+  callbacks.add(callback);schedule()
   return ()=>{
    callbacks.delete(callback)
-   if(!callbacks.size&&frame!==undefined){cancelFrame(frame);frame=undefined}
+   if(!callbacks.size){if(frame!==undefined)cancelFrame(frame);frame=undefined;lastPaint=undefined}
   }
  }}
 }
-export const animationFrames=createFrameQueue(fn=>requestAnimationFrame(fn),id=>cancelAnimationFrame(id))
+let coarsePointer:MediaQueryList|undefined
+// Numeric text needs no 120Hz repaint. Keep mobile near 30fps and desktop near 60fps.
+export const animationFrames=createFrameQueue(fn=>requestAnimationFrame(fn),id=>cancelAnimationFrame(id),()=>{
+ coarsePointer??=typeof matchMedia==='function'?matchMedia('(pointer: coarse)'):undefined
+ return coarsePointer?.matches?30:15
+})
+export function createVisibleTicker<T>(tick:()=>void,schedule:(run:()=>void)=>T,cancel:(id:T)=>void){
+ let timer:T|undefined
+ return {setVisible(visible:boolean){
+  if(!visible){if(timer!==undefined)cancel(timer);timer=undefined;return}
+  if(timer!==undefined)return
+  timer=schedule(tick);tick()
+ }}
+}
 export function scheduleIdle(run:()=>void){
  if(typeof requestIdleCallback==='function')requestIdleCallback(run,{timeout:1000})
  else setTimeout(run,0)
@@ -90,7 +106,14 @@ export function scheduleRenderBatch(run:()=>void){
 type CounterVisibility={inside:boolean;listeners:Set<(visible:boolean)=>void>}
 const visibleCounters=new Map<Element,CounterVisibility>()
 let counterObserver:IntersectionObserver|undefined
-function reportVisibility(){for(const state of visibleCounters.values())for(const update of state.listeners)update(state.inside&&!document.hidden)}
+let motionSurface:Element|null=null
+function isVisible(element:Element,state:CounterVisibility){return state.inside&&!document.hidden&&(!motionSurface||motionSurface.contains(element))}
+function reportVisibility(){for(const [element,state] of visibleCounters)for(const update of state.listeners)update(isVisible(element,state))}
+// A modal obscures the dashboard: only its own visible data may animate.
+export function restrictMotionTo(surface:Element){
+ motionSurface=surface;reportVisibility()
+ return ()=>{if(motionSurface===surface){motionSurface=null;reportVisibility()}}
+}
 export function observeCounterVisibility(element:Element,update:(visible:boolean)=>void){
  if(typeof IntersectionObserver==='undefined')return ()=>{}
  if(!counterObserver){
@@ -100,7 +123,7 @@ export function observeCounterVisibility(element:Element,update:(visible:boolean
     const state=visibleCounters.get(entry.target)
     if(!state)continue
     state.inside=entry.isIntersecting
-    for(const listener of state.listeners)listener(state.inside&&!document.hidden)
+    for(const listener of state.listeners)listener(isVisible(entry.target,state))
    }
   })
   counterObserver=observer
@@ -109,7 +132,7 @@ export function observeCounterVisibility(element:Element,update:(visible:boolean
  let state=visibleCounters.get(element)
  if(!state){state={inside:false,listeners:new Set()};visibleCounters.set(element,state);counterObserver.observe(element)}
  state.listeners.add(update)
- if(state.inside)update(!document.hidden)
+ if(state.inside)update(isVisible(element,state))
  return ()=>{
   const current=visibleCounters.get(element)
   if(!current||!current.listeners.delete(update))return

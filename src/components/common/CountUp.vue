@@ -59,4 +59,4 @@ watch([()=>props.value,()=>props.replayKey,()=>props.ready,()=>props.identityKey
 watch(()=>settings.effectiveMotion,on=>{if(!on)settle()})
 onBeforeUnmount(()=>{cancelFrame?.();stopVisibility?.()})
 </script>
-<template><span ref="element" class="count" :aria-label="accessibleValue" :data-value="value" :data-count-phase="phase" :data-count-kind="kind" aria-live="off">{{ formatted }}</span></template>
+<template><span ref="element" class="count" :aria-label="accessibleValue" :data-value="value" :data-count-phase="phase" :data-count-kind="kind" aria-live="off"><span aria-hidden="true">{{ formatted }}</span></span></template>

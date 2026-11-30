@@ -15,6 +15,7 @@ import {loadMapPaths} from '@/services/geometry'
 import {cecCodes,councilDistricts,councilKey,councilSeats} from '../../relay/upstreams'
 import {sameHistory} from '@/domain/snapshotValidation'
 import {aggregateCouncil,reconcileCouncilResult} from '@/domain/councilResults'
+import {createVisibleTicker} from '@/lib/performance'
 
 const STORAGE_KEY='election-refresh-seconds'
 const districtsByCounty=cecCodes.map((_,index)=>councilDistricts.filter(d=>d.county===index))
@@ -64,7 +65,7 @@ export const useElectionStore=defineStore('election',()=>{
  // Preview never requests individual upstream districts. Share the national snapshot and cooldown.
  let lastPreviewAttempt=-Infinity
  async function ensureCouncilCounty(index:number){
-  if(!districtsByCounty[index]||districtsByCounty[index].every(d=>councilResults.value[councilKey(d)])||pending||Date.now()-lastPreviewAttempt<60_000)return
+  if(document.hidden||!districtsByCounty[index]||districtsByCounty[index].every(d=>councilResults.value[councilKey(d)])||pending||Date.now()-lastPreviewAttempt<60_000)return
   lastPreviewAttempt=Date.now()
   await loadCouncilCounty(index)
  }
@@ -141,9 +142,11 @@ export const useElectionStore=defineStore('election',()=>{
  }
 
  // Fetch one published snapshot; never contact an upstream election site from the browser.
- let pending:Promise<void>|undefined,refreshAbort:AbortController|undefined
+ let pending:Promise<void>|undefined,refreshAbort:AbortController|undefined,deferredOutcome:(()=>void)|undefined
+ function publish(outcome:()=>void){if(document.hidden)deferredOutcome=outcome;else outcome()}
  function refresh(){
   if(pending)return pending
+  if(document.hidden)return Promise.resolve()
   busy.value=true;councilRefreshing.value=true;lastAttemptAt.value=Date.now();lastPreviewAttempt=Date.now()
   if(liveState.value==='status.snapshot')liveState.value='status.updating'
   const controller=new AbortController()
@@ -152,31 +155,39 @@ export const useElectionStore=defineStore('election',()=>{
    try{
     const {snapshot,fallbackError,source}=await loadCecSnapshot(controller.signal)
     if(controller.signal.aborted)return
-    applySnapshot({snapshot,fallbackError,source})
+    publish(()=>applySnapshot({snapshot,fallbackError,source}))
    }catch(e){
     if(controller.signal.aborted)return
-    mayorOk.value=0;mayorError.value=e;failedSourceCount.value=0;liveState.value='status.failed'
-    for(const [index] of counties.value.entries())councilErrors.value[index]=districtsByCounty[index].length
-    messageState.value={key:'status.message.failed'}
+    publish(()=>{
+     mayorOk.value=0;mayorError.value=e;failedSourceCount.value=0;liveState.value='status.failed'
+     for(const [index] of counties.value.entries())councilErrors.value[index]=districtsByCounty[index].length
+     messageState.value={key:'status.message.failed'}
+    })
    }finally{busy.value=false;councilRefreshing.value=false;next.value=interval.value?Date.now()+interval.value*1000:0;pending=undefined;refreshAbort=undefined}
   })()
   return pending
  }
 
- let ticker:ReturnType<typeof setInterval>|undefined
- onScopeDispose(()=>{if(ticker!==undefined)clearInterval(ticker);ticker=undefined;mapAbort?.abort();refreshAbort?.abort()})
+ let started=false
+ function tick(){
+  if(document.hidden)return
+  const outcome=deferredOutcome;deferredOutcome=undefined;outcome?.()
+  clock.value=Date.now()
+  if(!customInterval&&interval.value!==defaultInterval.value){setIntervalSeconds(defaultInterval.value,false);next.value=clock.value}
+  if(shouldAutoRefresh(interval.value,next.value,clock.value,busy.value,false))void refresh()
+ }
+ const ticker=createVisibleTicker(tick,fn=>setInterval(fn,1000),id=>clearInterval(id))
+ function visibilityChanged(){ticker.setVisible(!document.hidden)}
+ onScopeDispose(()=>{ticker.setVisible(false);document.removeEventListener('visibilitychange',visibilityChanged);deferredOutcome=undefined;mapAbort?.abort();refreshAbort?.abort()})
  function start(){
-  if(ticker)return
+  if(started)return
+  started=true
   let n=defaultRefreshSeconds()
   try{const x=localStorage.getItem(STORAGE_KEY);if(x!==null&&validInterval(+x)){n=+x;customInterval=true}}catch{}
   setIntervalSeconds(n,false)
-  ticker=setInterval(()=>{
-   if(document.hidden)return
-   clock.value=Date.now()
-   if(!customInterval&&interval.value!==defaultInterval.value){setIntervalSeconds(defaultInterval.value,false);next.value=clock.value}
-   if(shouldAutoRefresh(interval.value,next.value,clock.value,busy.value,document.hidden))void refresh()
-  },1000)
-  if(n){if(document.hidden)next.value=Date.now();else void refresh()}
+  if(n)next.value=Date.now()
+  document.addEventListener('visibilitychange',visibilityChanged)
+  visibilityChanged()
  }
 
  // Hydrate synchronously before any route mounts, even when automatic updates are paused.

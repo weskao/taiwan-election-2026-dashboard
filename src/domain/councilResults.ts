@@ -20,5 +20,8 @@ export function reconcileCouncilResult(previous:CouncilResult|undefined,next:Cou
  // Compare votes only within a single district; never imply an official election mark.
 export function districtVoteLeaders(districts:readonly {district:number;result:CouncilResult}[],district:number){
  const people=districts.find(d=>d.district===district)?.result.people??[]
- return [...people].sort((a,b)=>b.votes-a.votes||a.number-b.number).slice(0,2)
+ const best:CouncilResult['people']=[]
+ const before=(a:CouncilResult['people'][number],b:CouncilResult['people'][number])=>a.votes>b.votes||(a.votes===b.votes&&a.number<b.number)
+ for(const person of people){if(!best[0]||before(person,best[0])){best.unshift(person);if(best.length>2)best.pop()}else if(!best[1]||before(person,best[1]))best[1]=person}
+ return best
 }

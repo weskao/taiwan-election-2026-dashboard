@@ -35,7 +35,7 @@ const apply=(n:number)=>store.setIntervalSeconds(n)
         <span class="grid size-11 shrink-0 place-items-center rounded-full bg-accent/40 text-primary"><Timer class="size-5" aria-hidden="true" /></span>
         <div class="min-w-0"><h2 class="font-semibold">{{ t('monitor.title') }}</h2><p class="text-xs text-muted-foreground">{{ store.interval?t('popover.schedule',{interval:intervalText(store.interval)}):t('popover.paused') }} · <Countdown /></p></div>
       </div>
-      <Button class="h-11" @click="store.refresh"><RefreshCw :class="{'atlas-refresh-spin':store.busy}" aria-hidden="true" />{{ t('monitor.refreshNow') }}</Button>
+      <Button class="h-11" :disabled="store.busy" :aria-busy="store.busy" @click="store.refresh"><RefreshCw :class="{'atlas-refresh-spin':store.busy}" aria-hidden="true" />{{ t('monitor.refreshNow') }}</Button>
     </div>
     <p class="text-xs text-muted-foreground">{{ t(store.liveMode?'monitor.liveDefault':'monitor.default') }}</p>
     <div data-testid="monitor-note" class="atlas-monitor-note min-w-0 border-t pt-3">

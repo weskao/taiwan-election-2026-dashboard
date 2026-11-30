@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {ref,watch} from 'vue'
+import {restrictMotionTo} from '@/lib/performance'
 import {countyLabel} from '@/domain/localizedElection'
 import {ArrowRight} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
@@ -14,6 +16,11 @@ const open=defineModel<boolean>('open',{required:true})
 const lens=defineModel<Lens>('lens',{required:true})
 const emit=defineEmits<{details:[];closeFocus:[Event]}>()
 const store=useElectionStore()
+const scrollBody=ref<HTMLElement|null>(null)
+watch([open,scrollBody],([shown,body],_,cleanup)=>{
+ const surface=body?.closest('[data-slot="sheet-content"]')
+ if(shown&&surface)cleanup(restrictMotionTo(surface))
+},{flush:'post'})
 </script>
 
 <template>
@@ -24,7 +31,7 @@ const store=useElectionStore()
         <SheetDescription>{{ t('sheet.description') }}</SheetDescription>
       </div>
       <div v-if="lensControl" class="shrink-0 px-4 pb-2"><LensToggle v-model="lens" /></div>
-      <div :key="lens" class="atlas-county-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain border-t px-4 py-3">
+      <div ref="scrollBody" :key="lens" class="atlas-county-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain border-t px-4 py-3">
         <CountySections :index="index" :lens="lens" />
       </div>
       <div class="shrink-0 border-t px-4 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))]">

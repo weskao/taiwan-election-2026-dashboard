@@ -482,3 +482,16 @@ html[data-data-motion="off"] .count { transition:none; }
  html[data-data-motion="on"] .atlas-count-status { transition:color 200ms var(--ease),border-color 200ms var(--ease),background-color 200ms var(--ease); }
 }
 html[data-data-motion="off"] .atlas-count-status { transition:none; }
+
+/* Refresh must not change the sheet's available touch area or clip long translated labels. */
+.atlas-county-sheet { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+.atlas-county-scroll { min-width:0; overscroll-behavior-y:contain; overflow-anchor:auto; }
+.atlas-county-sheet .atlas-count-status { flex-shrink:0; }
+@media (pointer:coarse) {
+ .atlas-county-scroll { scrollbar-gutter:auto; }
+ .atlas-county-sheet input, .atlas-county-sheet [role="combobox"] { font-size:16px; }
+ .atlas-candidate-primary small > .count,.atlas-candidate-secondary small > .count,.atlas-council-candidate small > .count { min-inline-size:0; }
+}
+@media (max-height:500px) and (pointer:coarse) {
+ .atlas-county-sheet { height: min(94dvh, 38rem); max-height:94dvh; }
+}
