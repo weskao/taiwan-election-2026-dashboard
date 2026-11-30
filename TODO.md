@@ -496,3 +496,5 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Implement first-viewport MapStage across overview, mayor and council, wide landscape geometry, complete island bounds, measured label legibility fallback and no browser zoom requirement. RED run 46489855041 reproduced missing stage/fit contract; exact-HEAD browser verification pending.
 
 - [x] Replace scale-triggered missing labels with a fitted 22-label layout in CSS pixel coordinates; worker-computed geographic bounds, measured bilingual name widths, geographic rails and aspect-aware island insets. Reuse the stage heading for county search to reclaim map space. RED run 46491532704 reproduced both missing behavior tests; exact-HEAD verification pending.
+
+- [ ] Verify direct interior county labels, collision-only callouts and shared geographic island projection across all map routes. Geometry regression reproduced zero direct names at 760×600 on 37ee2c5; implementation and browser tests added. Full CI, rendered screenshots and physical-device acceptance pending.

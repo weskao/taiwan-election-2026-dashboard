@@ -43,7 +43,6 @@ const textWidths=computed(()=>{
 })
 const layout=computed(()=>layoutFittedMap(props.paths,mapSize.value.width||320,mapSize.value.height||400,textWidths.value,fontSize.value))
 const labels=computed(()=>layout.value.labels.map(p=>({...p,name:names.value[p.i]})))
-const insets=computed(()=>layout.value.insets)
 const viewBox=computed(()=>layout.value.view.join(' '))
 const labelMode=computed(()=>mapSize.value.width&&mapSize.value.height?'full':'pending')
 const countyOptions=computed(()=>[['none',t('map.findCounty')] as const,...props.counties.map((name,i)=>[String(i),countyLabel(name)] as const)])
@@ -170,9 +169,6 @@ function sheetClosed(e:Event){
       <div ref="picker" data-testid="map-county-picker" class="atlas-map-picker min-w-0"><AppSelect :model-value="'none'" :label="t('map.findCounty')" :options="countyOptions" @update:model-value="chooseCounty" /></div>
     </Teleport>
     <svg v-if="paths.length" ref="mapSvg" data-testid="map" data-map-layout="readable" :data-label-mode="labelMode" :style="{'--map-label-size':layout.fontSize+'px'}" :viewBox="viewBox" preserveAspectRatio="xMidYMid meet" role="group" :aria-label="t('map.aria')" class="atlas-map-svg mx-auto block w-full">
-      <g class="map-inset">
-        <rect v-for="inset in insets" :key="inset.i" :x="inset.x" :y="inset.y" :width="inset.w" :height="inset.h" rx="12" />
-      </g>
       <path v-for="p in labels" :key="p.i" :data-county-path="p.i" :transform="`translate(${p.tx} ${p.ty}) scale(${p.scale})`" v-live-cue="{scope:p.i,value:fill(p.i)+'|'+(opacity?.(p.i)??1),revision:liveStore.dataRevision,kind:'map'}" :d="p.d" :fill="fill(p.i)" :fill-opacity="opacity?.(p.i)??1" class="county" :class="{chosen:p.i===selected}"
         tabindex="0" role="button" :aria-label="describe(p.i)" :aria-pressed="p.i===selected"
         @pointerenter="enterCounty($event,p.i)" @pointerleave="leaveCounty" @focus="focusCounty($event,p.i)" @blur="blurCounty"

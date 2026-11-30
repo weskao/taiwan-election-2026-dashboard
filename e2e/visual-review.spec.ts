@@ -1231,8 +1231,10 @@ for(const viewport of [{width:320,height:740},{width:740,height:360}])for(const 
    const aligned=await map.locator('.map-label[data-map-county]').evaluateAll(groups=>groups.every(group=>{
     const path=(group as SVGElement).ownerSVGElement?.querySelector('path[data-county-path="'+group.getAttribute('data-map-county')+'"]') as SVGGeometryElement|null
     const point=group.querySelector('circle') as SVGCircleElement|null
-    if(!path||!point)return false
-    const p= new DOMPoint(point.cx.baseVal.value,point.cy.baseVal.value).matrixTransform(point.getScreenCTM()!).matrixTransform(path.getScreenCTM()!.inverse())
+    const label=group.querySelector('text') as SVGTextElement|null
+    if(!path||!label)return false
+    const anchor=point?new DOMPoint(point.cx.baseVal.value,point.cy.baseVal.value):new DOMPoint(label.x.baseVal.getItem(0).value,label.y.baseVal.getItem(0).value)
+    const p=anchor.matrixTransform(label.getScreenCTM()!).matrixTransform(path.getScreenCTM()!.inverse())
     return path.isPointInFill(p)
    }))
    expect(aligned).toBe(true)
@@ -1309,4 +1311,23 @@ for(const viewport of [{width:320,height:740},{width:390,height:844},{width:740,
     expect(Math.min(...fonts)).toBeGreaterThanOrEqual(11.5)
   }
  }
+})
+
+test('desktop county names are printed on their own map regions by default',async({page})=>{
+ await page.setViewportSize({width:1700,height:860})
+ await page.goto('/#/overview')
+ await page.evaluate(()=>localStorage.setItem('election-ui-locale','zh-TW'))
+ await page.reload()
+ const map=page.getByTestId('map')
+ await expect(map.locator('.map-label text')).toHaveCount(22)
+ await expect(map).toHaveAttribute('data-label-mode','full')
+ await expect(map.locator('.map-inset rect')).toHaveCount(0)
+ await expect.poll(async()=>map.locator('.map-label').evaluateAll(groups=>groups.filter(g=>!g.querySelector('polyline')).length)).toBeGreaterThanOrEqual(12)
+ const inside=await map.locator('.map-label').evaluateAll(groups=>groups.filter(g=>!g.querySelector('polyline')).every(g=>{
+   const text=g.querySelector('text') as SVGTextElement
+   const path=(g as SVGElement).ownerSVGElement?.querySelector('path[data-county-path="'+g.getAttribute('data-map-county')+'"]') as SVGGeometryElement|null
+   if(!path)return false
+   return path.isPointInFill(new DOMPoint(text.x.baseVal.getItem(0).value,text.y.baseVal.getItem(0).value).matrixTransform(text.getScreenCTM()!).matrixTransform(path.getScreenCTM()!.inverse()))
+ }))
+ expect(inside).toBe(true)
 })

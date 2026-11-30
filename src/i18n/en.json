@@ -210,7 +210,7 @@
       "accent": " Election map"
     },
     "header": "{subtitle} · 22 counties and cities · Election results",
-    "footnote": "{status} · Kinmen, Matsu and Penghu are insets. Boundaries use simplified government open data. Warm gray indicates pending or tied results.",
+    "footnote": "{status} · Kinmen, Matsu and Penghu are shown in their geographic locations. Boundaries use simplified government open data. Warm gray indicates pending or tied results.",
     "aria": "Taiwan administrative map",
     "legend": "Map legend",
     "partyFilter": "Map party filter",

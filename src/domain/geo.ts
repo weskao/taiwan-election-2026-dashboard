@@ -4,8 +4,6 @@ const R=NAMES.map(name=>[name]);
 const CODES=['63000','65000','68000','66000','67000','64000','10002','10004','10005','10007','10008','10009','10010','10013','10014','10015','10016','10017','10018','10020','09020','09007'];
 function mapFeatures(j:unknown){if(!j||typeof j!=='object'||!('type' in j)||j.type!=='FeatureCollection'||!('features' in j)||!Array.isArray(j.features))throw Error('error.geo.notCollection');const out=new Map<number,Feature>();for(const f of j.features as Feature[]){let ps=Object.values(f.properties||{}).map(x=>String(x).replaceAll('台','臺'));let i=R.findIndex(r=>ps.includes(r[0]));if(i<0)i=CODES.findIndex(c=>ps.includes(c)||String(f.id)===c);if(i<0)continue;if(!['Polygon','MultiPolygon'].includes(f.geometry?.type))throw Error('error.geo.badGeometry');if(out.has(i))throw Error('error.geo.duplicate');out.set(i,f)}if(out.size!==22)throw new Error('error.geo.partial',{cause:{n:out.size}});return out}
 const xy=([lon,lat]:Point)=>[255+(lon-120.85)*158,45+(25.35-lat)*174];
-const inset=(i:number)=>i===20?{x:22,y:430,w:126,h:100,c:[118.32,24.44],scale:245}:i===21?{x:22,y:545,w:126,h:100,c:[119.94,26.16],scale:190}:null;
-function proj(i:number,p:Point){const k=inset(i);return k?[k.x+k.w/2+(p[0]-k.c[0])*k.scale,k.y+k.h/2-(p[1]-k.c[1])*k.scale]:xy(p)}
 function visible(i:number,ring:Ring){let p=ring[0];if(!p)return false;return i===20?Math.abs(p[0]-118.32)<.45&&Math.abs(p[1]-24.44)<.35:i===21?Math.abs(p[0]-119.94)<.5&&Math.abs(p[1]-26.16)<.4:p[0]>=119.1&&p[0]<=122.2&&p[1]>=21.8&&p[1]<=25.5}
 // Even-odd test over all rings, so holes (e.g. Taipei inside New Taipei) count as outside.
 function inside([x,y]:Point,rings:Ring[]){let c=false;for(const r of rings)for(let a=0,b=r.length-1;a<r.length;b=a++){const xa=r[a][0],ya=r[a][1],xb=r[b][0],yb=r[b][1];if((ya>y)!==(yb>y)&&x<(xb-xa)*(y-ya)/(yb-ya)+xa)c=!c}return c}
@@ -24,119 +22,94 @@ function labelAnchor(polys:Ring[][]):Point{
  return best
 }
 export function makePaths(raw:unknown){return Array.from(mapFeatures(raw),([i,f])=>{
- const polys=(f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates).filter(p=>visible(i,p[0])).map(poly=>poly.map(ring=>ring.map(p=>proj(i,p))))
+ const polys=(f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates).filter(p=>visible(i,p[0])).map(poly=>poly.map(ring=>ring.map(xy)))
  const d=polys.flatMap(poly=>poly.map(ring=>ring.map((p,j)=>(j?'L':'M')+p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ')+' Z')).join(' ')
  if(!d)throw new Error('error.geo.empty',{cause:{county:R[i][0]}})
  const [lx,ly]=labelAnchor(polys)
  const bounds:[number,number,number,number]=[Infinity,Infinity,-Infinity,-Infinity]
  for(const poly of polys)for(const ring of poly)for(const [x,y] of ring){bounds[0]=Math.min(bounds[0],x);bounds[1]=Math.min(bounds[1],y);bounds[2]=Math.max(bounds[2],x);bounds[3]=Math.max(bounds[3],y)}
- return {i,d,lx,ly,bounds}
+ // Precompute nearby interior alternatives once, in the geometry worker.
+ const candidates:Point[]=[]
+ for(let dx=-36;dx<=36;dx+=6)for(let dy=-36;dy<=36;dy+=6){
+  if(!dx&&!dy)continue
+  const p=[lx+dx,ly+dy]
+  if(polys.some(rings=>inside(p,rings)&&edgeDistance(p,rings,2)>2))candidates.push(p)
+ }
+ candidates.sort((a,b)=>(a[0]-lx)**2+(a[1]-ly)**2-((b[0]-lx)**2+(b[1]-ly)**2))
+ return {i,d,lx,ly,bounds,candidates}
 })}
 export type MapPath=ReturnType<typeof makePaths>[number]
-// Leader-line offsets (SVG units) for counties too small to hold their own name.
-export const LABEL_OFFSETS:Record<number,[number,number]>={0:[-50,-14],17:[44,-14],18:[-52,10],19:[-48,8]}
 
-// Readable layout uses the same projected geography. Uniform transforms preserve
-// shape and anchor alignment; the three island groups have explicit inset frames.
-type Side='west'|'east'|'inset'|'standard'
-type Label=MapPath&{x:number;y:number;labelX:number;labelY:number;scale:number;tx:number;ty:number;side:Side;textAnchor:'start'|'middle'|'end';leader:Point[]}
-const WEST=new Set([2,3,4,5,7,8,9,11,12,13,18,19])
-const ISLANDS:Record<number,{scale:number;tx:number;ty:number}>={16:{scale:.65,tx:65,ty:385},20:{scale:.9,tx:198,ty:200},21:{scale:.9,tx:386,ty:92}}
-export const mapViewBox=(readable:boolean,wide=false):readonly [number,number,number,number]=>wide?[0,0,650,450]:readable?[0,0,560,730]:[0,32,466,636]
-export function fitMapViewport(width:number,height:number,view:readonly [number,number,number,number],fontSize:number){
- const scale=Math.max(0,Math.min(width/view[2],height/view[3]))
- return {scale,showLabels:scale*fontSize>=12}
-}
-const WIDE_ISLANDS:typeof ISLANDS={16:{scale:.65,tx:531,ty:-170},20:{scale:.9,tx:483,ty:-220},21:{scale:.9,tx:486,ty:-185}}
-export const mapInsets=(readable:boolean,wide=false)=>wide?[
- {i:20,x:505,y:155,w:140,h:140},{i:21,x:505,y:305,w:140,h:140},{i:16,x:505,y:5,w:140,h:140}
-]:readable?[
- {i:20,x:194,y:586,w:172,h:138},{i:21,x:380,y:586,w:172,h:138},{i:16,x:8,y:586,w:172,h:138}
-]:[{i:20,x:22,y:430,w:126,h:100},{i:21,x:22,y:545,w:126,h:100}]
-export function layoutMapLabels(paths:readonly MapPath[],readable:boolean,wide=false):Label[]{
- const labels:Label[]=paths.map(p=>{
-  if(!readable){
-   const [dx,dy]=LABEL_OFFSETS[p.i]??[0,0]
-   return {...p,x:p.lx,y:p.ly,labelX:p.lx+dx,labelY:p.ly+dy,scale:1,tx:0,ty:0,side:'standard',textAnchor:'middle',leader:dx||dy?[[p.lx,p.ly],[p.lx+dx,p.ly+dy]]:[]}
-  }
-  const island=(wide?WIDE_ISLANDS:ISLANDS)[p.i],{scale,tx,ty}=island??(wide?{scale:.63,tx:70,ty:10}:{scale:.86,tx:40,ty:12})
-  const x=p.lx*scale+tx,y=p.ly*scale+ty
-  if(island){
-   const inset=mapInsets(true,wide).find(i=>i.i===p.i)!
-   const labelX=inset.x+inset.w/2,labelY=wide?inset.y+inset.h-20:699
-   return {...p,x,y,labelX,labelY,scale,tx,ty,side:'inset',textAnchor:'middle',leader:[[x,y],[labelX,labelY-15]]}
-  }
-  const west=WEST.has(p.i)
-  return {...p,x,y,labelX:west?144:wide?360:422,labelY:y,scale,tx,ty,side:west?'west':'east',textAnchor:west?'end':'start',leader:[]}
- })
- // Order by real latitude, then spread only as much as needed. Both line endpoints
- // keep that order; the elbow's diagonal segment stays outside the mainland.
- for(const side of ['west','east'] as const){
-  const rail=labels.filter(l=>l.side===side).sort((a,b)=>a.y-b.y||a.i-b.i)
-  let previous=-Infinity
-  for(const l of rail){l.labelY=Math.max(l.y,previous+32);previous=l.labelY}
-  if(!rail.length)continue
-  const shift=rail.reduce((sum,l)=>sum+l.labelY-l.y,0)/rail.length
-  const adjustment=Math.max(rail[rail.length-1].labelY-(wide?425:560),Math.min(shift,rail[0].labelY-35))
-  for(const l of rail){
-   l.labelY-=adjustment
-   l.leader=[[l.x,l.y],[side==='west'?147:wide?350:418,l.y],[side==='west'?146:wide?357:420,l.labelY]]
-  }
- }
- return labels
-}
-
-// Layout in actual CSS pixels, not a fixed SVG coordinate system. The expensive
-// polygon bounds are computed once in makePaths (normally in the geometry worker).
-const FIT_WEST=new Set([2,3,4,5,8,9,11,12,18,19])
-const INSET_IDS=[20,21,16]
-type FitRect={x:number;y:number;w:number;h:number}
-function fitBounds(bounds:MapPath['bounds'],rect:FitRect){
- const [minX,minY,maxX,maxY]=bounds
- const w=maxX-minX,h=maxY-minY
- const scale=Math.max(.0001,Math.min(rect.w/Math.max(w,.001),rect.h/Math.max(h,.001)))
- const tx=rect.x+(rect.w-w*scale)/2-minX*scale,ty=rect.y+(rect.h-h*scale)/2-minY*scale
- return {scale,tx,ty,left:minX*scale+tx,right:maxX*scale+tx}
-}
+// A single uniform geographic transform; measured CSS-pixel name placement.
+type Label=MapPath&{x:number;y:number;labelX:number;labelY:number;scale:number;tx:number;ty:number;textAnchor:'middle';leader:Point[]}
+type LabelBox={x:number;y:number;w:number;h:number}
 export function layoutFittedMap(paths:readonly MapPath[],width:number,height:number,textWidths:Readonly<Record<number,number>>,fontSize=12){
- const pad=5,gap=6
  const view:[number,number,number,number]=[0,0,width,height]
- if(!paths.length)return {view,fontSize,labels:[] as Label[],insets:[] as (FitRect&{i:number})[]}
- const mainland=paths.filter(p=>!INSET_IDS.includes(p.i))
- const bounds:[number,number,number,number]=[Math.min(...mainland.map(p=>p.bounds[0])),Math.min(...mainland.map(p=>p.bounds[1])),Math.max(...mainland.map(p=>p.bounds[2])),Math.max(...mainland.map(p=>p.bounds[3]))]
- const westWidth=Math.max(fontSize,...mainland.filter(p=>FIT_WEST.has(p.i)).map(p=>textWidths[p.i]??fontSize*4))
- const eastWidth=Math.max(fontSize,...mainland.filter(p=>!FIT_WEST.has(p.i)).map(p=>textWidths[p.i]??fontSize*4))
- const islandWidth=Math.max(70,...INSET_IDS.map(i=>(textWidths[i]??fontSize*4)+2*pad))
- const wide=width>=360&&width>=height*1.16
- const insetHeight=Math.min(86,Math.max(54,height*.18))
- const rowWidth=(width-2*pad-2*gap)/3
- const columnHeight=(height-2*pad-2*gap)/3
- const insets=INSET_IDS.map((i,n)=>wide?{i,x:width-pad-islandWidth,y:pad+n*(columnHeight+gap),w:islandWidth,h:columnHeight}:{i,x:pad+n*(rowWidth+gap),y:height-pad-insetHeight,w:rowWidth,h:insetHeight})
- const rightLimit=wide?width-pad-islandWidth-gap:width-pad
- const bottomLimit=wide?height-pad:height-pad-insetHeight-gap
- const left=pad+westWidth+gap,right=rightLimit-eastWidth-gap
- const transform=fitBounds(bounds,{x:left,y:pad,w:Math.max(1,right-left),h:Math.max(1,bottomLimit-pad)})
+ if(!paths.length)return {view,fontSize,labels:[] as Label[]}
+ const pad=5,halfH=fontSize*.72+1
+ const minX=Math.min(...paths.map(p=>p.bounds[0])),minY=Math.min(...paths.map(p=>p.bounds[1]))
+ const maxX=Math.max(...paths.map(p=>p.bounds[2])),maxY=Math.max(...paths.map(p=>p.bounds[3]))
+ const scale=Math.max(.0001,Math.min((width-2*pad)/Math.max(maxX-minX,.001),(height-2*pad)/Math.max(maxY-minY,.001)))
+ const tx=(width-(maxX-minX)*scale)/2-minX*scale,ty=(height-(maxY-minY)*scale)/2-minY*scale
  const labels:Label[]=paths.map(p=>{
-  const inset=insets.find(i=>i.i===p.i)
-  if(inset){
-   const {scale,tx,ty}=fitBounds(p.bounds,{x:inset.x+pad,y:inset.y+pad,w:Math.max(1,inset.w-2*pad),h:Math.max(1,inset.h-fontSize-2*pad-3)})
-   const x=p.lx*scale+tx,y=p.ly*scale+ty,labelX=inset.x+inset.w/2,labelY=inset.y+inset.h-fontSize/2-3
-   return {...p,x,y,scale,tx,ty,labelX,labelY,side:'inset',textAnchor:'middle',leader:[[x,y],[labelX,labelY-fontSize*.65]]}
-  }
-  const {scale,tx,ty}=transform,x=p.lx*scale+tx,y=p.ly*scale+ty,west=FIT_WEST.has(p.i)
-  return {...p,x,y,scale,tx,ty,labelX:west?transform.left-gap:transform.right+gap,labelY:y,side:west?'west':'east',textAnchor:west?'end':'start',leader:[]}
+  const x=p.lx*scale+tx,y=p.ly*scale+ty
+  return {...p,x,y,scale,tx,ty,labelX:x,labelY:y,textAnchor:'middle',leader:[]}
  })
- for(const side of ['west','east'] as const){
-  const rail=labels.filter(l=>l.side===side).sort((a,b)=>a.y-b.y||a.i-b.i)
-  const top=pad+fontSize*.72,bottom=bottomLimit-fontSize*.72
-  const pitch=Math.min(fontSize+4,(bottom-top)/Math.max(1,rail.length-1))
-  let previous=top-pitch
-  for(let i=0;i<rail.length;i++){
-   const l=rail[i]
-   l.labelY=Math.max(previous+pitch,Math.min(l.y,bottom-(rail.length-1-i)*pitch))
-   previous=l.labelY
-   l.leader=[[l.x,l.y],[side==='west'?transform.left-2:transform.right+2,l.y],[l.labelX+(side==='west'?1:-1),l.labelY]]
+ const boxes:LabelBox[]=[],pending:Label[]=[]
+ const halfW=(l:Label)=>Math.min(width/2-pad,(textWidths[l.i]??fontSize*4)/2+1)
+ const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n))
+ const valid=(x:number,y:number,w:number)=>x-w>=pad&&x+w<=width-pad&&y-halfH>=pad&&y+halfH<=height-pad
+ const overlaps=(x:number,y:number,w:number)=>boxes.some(b=>Math.abs(x-b.x)<w+b.w+1&&Math.abs(y-b.y)<halfH+b.h+1)
+ const place=(l:Label,x:number,y:number,w:number)=>{
+  l.labelX=x;l.labelY=y;boxes.push({x,y,w,h:halfH})
+  const dx=x-l.x,dy=y-l.y
+  const ratio=Math.min(1,w/Math.max(Math.abs(dx),.001),halfH/Math.max(Math.abs(dy),.001))
+  l.leader=dx||dy?[[l.x,l.y],[x-dx*ratio,y-dy*ratio]]:[]
+ }
+ // First try the real interior anchor, then nearby verified interior points.
+ // Only move the text outside the county if these positions are occupied.
+ const area=(l:Label)=>(l.bounds[2]-l.bounds[0])*(l.bounds[3]-l.bounds[1])
+ for(const l of [...labels].sort((a,b)=>area(b)-area(a)||a.i-b.i)){
+  const w=halfW(l)
+  const point=[[l.lx,l.ly],...l.candidates].find(([x,y])=>valid(x*scale+tx,y*scale+ty,w)&&!overlaps(x*scale+tx,y*scale+ty,w))
+  if(point){
+   l.x=point[0]*scale+tx;l.y=point[1]*scale+ty
+   place(l,l.x,l.y,w)
+  }else pending.push(l)
+ }
+ let crowded=false
+ for(const l of pending){
+  const w=halfW(l),left=pad+w,right=width-pad-w,top=pad+halfH,bottom=height-pad-halfH
+  const x0=clamp(l.x,left,right),y0=clamp(l.y,top,bottom)
+  // Search the edges of occupied rectangles, not every pixel or polygon.
+  const xs=[x0,left,right,...boxes.flatMap(b=>[b.x-b.w-w-2,b.x+b.w+w+2])]
+  const ys=[y0,top,bottom,...boxes.flatMap(b=>[b.y-b.h-halfH-2,b.y+b.h+halfH+2])]
+  let best=Infinity,bx=x0,by=y0
+  for(const x of xs)for(const y of ys){
+   if(!valid(x,y,w)||overlaps(x,y,w))continue
+   const d=(x-l.x)**2+(y-l.y)**2
+   if(d<best){best=d;bx=x;by=y}
+  }
+  if(!Number.isFinite(best))crowded=true
+  place(l,bx,by,w)
+ }
+ // Repack only when a very short viewport fragments the available space.
+ if(crowded){
+  const w=Math.max(...labels.map(halfW)),cols=Math.max(1,Math.floor((width-2*pad+2)/(2*w+2))),rows=Math.ceil(labels.length/cols)
+  const pitch=rows>1?(height-2*pad-2*halfH)/(rows-1):0
+  if(rows===1||pitch>=2*halfH+1){
+   const slots=Array.from({length:rows*cols},(_,i)=>[
+    cols===1?width/2:pad+w+(i%cols)*(width-2*pad-2*w)/(cols-1),
+    rows===1?height/2:pad+halfH+Math.floor(i/cols)*pitch
+   ])
+   boxes.length=0
+   for(const l of [...labels].sort((a,b)=>a.y-b.y||a.x-b.x)){
+    let best=0
+    for(let i=1;i<slots.length;i++)if((slots[i][0]-l.x)**2+(slots[i][1]-l.y)**2<(slots[best][0]-l.x)**2+(slots[best][1]-l.y)**2)best=i
+    const [[x,y]]=slots.splice(best,1)
+    place(l,x,y,halfW(l))
+   }
   }
  }
- return {view,fontSize,labels,insets}
+ return {view,fontSize,labels}
 }
