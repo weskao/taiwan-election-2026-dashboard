@@ -1211,7 +1211,8 @@ test('first actual tap after choosing a county reveals its heading without fixed
 })
 
 test('readable mobile map keeps all 22 bilingual labels legible and supports county search',async({page,hasTouch},info)=>{
- await page.setViewportSize({width:320,height:740})
+ for(const viewport of [{width:320,height:740},{width:740,height:360}]){
+ await page.setViewportSize(viewport)
  for(const locale of ['zh-TW','en']){
   await page.goto('/#/overview')
   await page.evaluate(value=>localStorage.setItem('election-ui-locale',value),locale)
@@ -1220,12 +1221,21 @@ test('readable mobile map keeps all 22 bilingual labels legible and supports cou
    await expect(page.locator('html')).toHaveAttribute('lang',locale)
    const map=page.getByTestId('map')
    await expect(map.locator('path.county')).toHaveCount(22)
+   // Force the same readable layout in short landscape, independent of pointer type.
    await expect(map).toHaveAttribute('data-map-layout','readable')
    const labels=await map.locator('.map-label text').evaluateAll(nodes=>nodes.map(n=>{
     const e=n as SVGTextElement,m=e.getScreenCTM()!,r=e.getBoundingClientRect()
     return {name:e.textContent,font:parseFloat(getComputedStyle(e).fontSize)*Math.hypot(m.a,m.b),x:r.x,y:r.y,w:r.width,h:r.height}
    }))
    expect(labels).toHaveLength(22)
+   const aligned=await map.locator('.map-label[data-map-county]').evaluateAll(groups=>groups.every(group=>{
+    const path=group.ownerSVGElement?.querySelector('path[data-county-path="'+group.getAttribute('data-map-county')+'"]') as SVGGeometryElement|null
+    const point=group.querySelector('circle') as SVGCircleElement|null
+    if(!path||!point)return false
+    const p= new DOMPoint(point.cx.baseVal.value,point.cy.baseVal.value).matrixTransform(point.getScreenCTM()!).matrixTransform(path.getScreenCTM()!.inverse())
+    return path.isPointInFill(p)
+   }))
+   expect(aligned).toBe(true)
    const bounds=(await map.boundingBox())!
    expect(bounds.height).toBeGreaterThanOrEqual(350)
    for(const l of labels){
@@ -1256,7 +1266,8 @@ test('readable mobile map keeps all 22 bilingual labels legible and supports cou
    await expect(sheet).toContainText(locale==='en'?'Taichung City':'臺中市')
    if(hasTouch)await close.tap();else await close.click()
    await expect(sheet).toBeHidden()
-   await info.attach('map-'+locale+'-'+route+'.png',{body:await map.screenshot(),contentType:'image/png'})
+   await info.attach('map-'+viewport.width+'-'+locale+'-'+route+'.png',{body:await map.screenshot(),contentType:'image/png'})
   }
+ }
  }
 })

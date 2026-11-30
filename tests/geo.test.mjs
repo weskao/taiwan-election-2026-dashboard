@@ -25,17 +25,37 @@ test('every county label anchor lies inside its own projected polygon and no oth
  }
 })
 
-test('readable map labels reserve separate slots without losing real county anchors',async()=>{
- const {mapLabelLayout}=await import('../src/domain/geo.ts')
- const paths=makePaths(geo),labels=paths.map(p=>mapLabelLayout(p,true))
+test('readable callouts preserve geographic anchors, ordered coast rails and isolated island insets',async()=>{
+ const {layoutMapLabels,mapInsets}=await import('../src/domain/geo.ts')
+ const paths=makePaths(geo),labels=layoutMapLabels(paths,true)
  assert.equal(labels.length,22)
- for(let i=0;i<paths.length;i++){
-  const p=paths[i],l=labels[i]
-  assert.equal(l.x,p.lx);assert.equal(l.y,p.ly)
-  assert.ok(l.labelX>=55&&l.labelX<=465&&l.labelY>=20&&l.labelY<=660)
-  if(p.i===20||p.i===21)assert.ok(l.labelX>=22&&l.labelX<=148&&l.labelY>=(p.i===20?430:545)&&l.labelY<=(p.i===20?530:645))
-  for(let j=0;j<i;j++)assert.ok(Math.abs(l.labelX-labels[j].labelX)>=120||Math.abs(l.labelY-labels[j].labelY)>=30,'label slots '+p.i+' and '+paths[j].i)
+ const insets=mapInsets(true)
+ assert.deepEqual(insets.map(x=>x.i).sort((a,b)=>a-b),[16,20,21])
+ for(const l of labels){
+  const p=paths.find(p=>p.i===l.i)
+  assert.ok(insidePath([(l.x-l.tx)/l.scale,(l.y-l.ty)/l.scale],p.d),'rendered anchor inside its county '+l.i)
+  assert.ok(l.labelY>=20&&l.labelY<=720)
+  const inset=insets.find(x=>x.i===l.i)
+  if(inset){
+   for(const [x,y] of [[l.x,l.y],[l.labelX,l.labelY]])assert.ok(x>inset.x&&x<inset.x+inset.w&&y>inset.y&&y<inset.y+inset.h,'island stays in inset '+l.i)
+   assert.equal(l.textAnchor,'middle')
+  }else{
+   assert.ok(l.x>150&&l.x<410)
+   assert.ok(Math.abs(l.y-l.labelY)<=60,'label remains near county latitude '+l.i)
+   assert.equal(l.textAnchor,l.side==='west'?'end':'start')
+   assert.equal(l.labelX,l.side==='west'?138:422)
+   assert.ok(l.leader.length===3)
+   assert.deepEqual(l.leader[0],[l.x,l.y])
+   assert.equal(l.leader[1][1],l.y)
+   assert.equal(l.leader[2][1],l.labelY)
+  }
  }
+ for(const side of ['west','east']){
+  const rail=labels.filter(l=>l.side===side).sort((a,b)=>a.y-b.y)
+  for(let i=1;i<rail.length;i++)assert.ok(rail[i].labelY-rail[i-1].labelY>=30,'noncrossing ordered callouts '+side)
+ }
+ const standard=layoutMapLabels(paths,false).find(p=>p.i===0)
  const p=paths.find(p=>p.i===0)
- assert.deepEqual(mapLabelLayout(p,false),{x:p.lx,y:p.ly,labelX:p.lx-50,labelY:p.ly-14})
+ assert.equal(standard.labelX,p.lx-50);assert.equal(standard.labelY,p.ly-14)
+ assert.equal(standard.x,p.lx);assert.equal(standard.y,p.ly)
 })

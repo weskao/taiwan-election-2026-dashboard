@@ -244,3 +244,13 @@ test('unchanged rows skip rendering while preserving rank, grouping and locale d
  assert.match(people,/v-memo="\[p,i,sort,districtStart\(p,i\),currentLocale\(\)\]"/)
  assert.match(people,/v-memo="\[p,i,currentLocale\(\)\]"/)
 })
+
+test('mayor and council comparison names use the same compact typography contract',()=>{
+ const mayor=read('src/components/charts/CandidateVoteRow.vue'),council=read('src/components/council/CouncilCandidateRow.vue')
+ for(const row of [mayor,council]){
+  assert.match(row,/:data-compact="compact\?'true':'false'"/)
+  assert.match(row,/<CandidateName\b[^>]*class="atlas-comparison-name"/)
+ }
+ const css=read('src/styles/main.css')
+ assert.match(css,/\.atlas-live-candidate\[data-compact="true"\] \.atlas-comparison-name\s*\{[^}]*font-size:\s*\.875rem/)
+})
