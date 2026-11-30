@@ -443,3 +443,44 @@ test('live motion: an unrelated county refresh does not remeasure an unchanged r
  await expect(race.getByTestId('mayor-leader')).toContainText('120,000')
  expect(await page.evaluate(()=>(window as Window&{__unchangedRosterReads?:number}).__unchangedRosterReads)).toBe(0)
 })
+
+test('live motion: manual refresh reports checking, actual changes, unchanged data and failure with shared controls',async({page,hasTouch})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.addInitScript(()=>{localStorage.setItem('election-refresh-seconds','0');localStorage.setItem('election-data-motion','true')})
+ let round=0,release:()=>void=()=>{}
+ let gate=Promise.resolve()
+ await page.route('**/data/cec.json',async route=>{
+  await gate
+  if(round===3)return route.fulfill({status:503,body:'unavailable'})
+  const collectedAt='2026-11-28T00:00:00Z'
+  const mayors=Object.fromEntries(cecCodes.map((code,i)=>[code,{collectedAt,result:parseCecMayor(cecFragment({county:countyNames[i],candidates:[['測試甲',round&&i===3?140000:120000,'60','民主進步黨'],['測試乙',80000,'40','中國國民黨']]}),countyNames[i])}]))
+  return route.fulfill({json:{schemaVersion:1,collectedAt,mayors,council:{},failedKeys:[],history:[]}})
+ })
+ await page.reload()
+ const monitor=page.locator('#monitor')
+ const refresh=monitor.getByTestId('manual-refresh-button')
+ const feedback=monitor.getByTestId('refresh-feedback')
+ const activate=async(button:ReturnType<Page['locator']>)=>{if(hasTouch)await button.tap();else await button.click()}
+ await activate(refresh)
+ await expect(feedback).toHaveAttribute('data-refresh-state','changed')
+ round=1;gate=new Promise<void>(resolve=>{release=resolve})
+ await activate(refresh)
+ await expect(refresh).toBeDisabled()
+ await expect(feedback).toHaveAttribute('data-refresh-state','checking')
+ await expect(feedback).toContainText('更新中')
+ await expect(refresh.locator('.atlas-refresh-spin')).toHaveCSS('animation-name','atlas-refresh-rotation')
+ release()
+ await expect(feedback).toHaveAttribute('data-refresh-state','changed')
+ await expect(feedback).toContainText('縣市長：1 縣市')
+ const trigger=page.getByTestId('live-status')
+ await activate(trigger)
+ const popover=page.getByRole('dialog',{name:'更新資訊'})
+ await expect(popover.getByTestId('refresh-feedback')).toHaveAttribute('data-refresh-state','changed')
+ round=2
+ await activate(popover.getByTestId('manual-refresh-button'))
+ await expect(popover.getByTestId('refresh-feedback')).toHaveAttribute('data-refresh-state','unchanged')
+ round=3
+ await activate(popover.getByTestId('manual-refresh-button'))
+ await expect(popover.getByTestId('refresh-feedback')).toHaveAttribute('data-refresh-state','failed')
+ await expect(popover.getByTestId('refresh-feedback')).toContainText('保留')
+})

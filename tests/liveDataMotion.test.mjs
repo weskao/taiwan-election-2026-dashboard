@@ -67,3 +67,15 @@ test('large incoming rankings retain correct top two without mutating official r
  assert.deepEqual(districtVoteLeaders([{district:1,result:{people}}],1),expected)
  assert.deepEqual(people.map(p=>p.number),before)
 })
+
+test('manual refresh feedback distinguishes actual changes, unchanged checks, partial and unavailable data',async()=>{
+ const {refreshFeedback}=await import('../src/domain/refreshFeedback.ts')
+ const changes={mayors:2,districts:3,counties:2,history:true}
+ assert.deepEqual(refreshFeedback(changes,true,false),{state:'changed',...changes})
+ assert.deepEqual(refreshFeedback(changes,true,true),{state:'partial',...changes})
+ const empty={mayors:0,districts:0,counties:0,history:false}
+ assert.deepEqual(refreshFeedback(empty,true,false),{state:'unchanged',...empty})
+ assert.deepEqual(refreshFeedback(empty,false,false),{state:'failed',...empty})
+ assert.deepEqual(refreshFeedback(empty,true,true),{state:'failed',...empty})
+ assert.equal(refreshFeedback({...empty,history:true},true,false).state,'changed')
+})

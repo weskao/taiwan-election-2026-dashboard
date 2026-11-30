@@ -1209,3 +1209,47 @@ test('first actual tap after choosing a county reveals its heading without fixed
  })).toBe(true)
  if(!hasTouch)await expect(button).toBeFocused()
 })
+
+test('readable mobile map keeps all 22 bilingual labels legible and supports county search',async({page,hasTouch},info)=>{
+ await page.setViewportSize({width:320,height:740})
+ for(const locale of ['zh-TW','en']){
+  await page.addInitScript(value=>localStorage.setItem('election-ui-locale',value),locale)
+  for(const route of ['overview','mayor','council']){
+   await page.goto('/?map-readable='+locale+'-'+route+'#/'+route)
+   await expect(page.locator('html')).toHaveAttribute('lang',locale)
+   const map=page.getByTestId('map')
+   await expect(map.locator('path.county')).toHaveCount(22)
+   await expect(map).toHaveAttribute('data-map-layout','readable')
+   const labels=await map.locator('.map-label text').evaluateAll(nodes=>nodes.map(n=>{
+    const e=n as SVGTextElement,m=e.getScreenCTM()!,r=e.getBoundingClientRect()
+    return {name:e.textContent,font:parseFloat(getComputedStyle(e).fontSize)*Math.hypot(m.a,m.b),x:r.x,y:r.y,w:r.width,h:r.height}
+   }))
+   expect(labels).toHaveLength(22)
+   const bounds=(await map.boundingBox())!
+   expect(bounds.height).toBeGreaterThanOrEqual(350)
+   for(const l of labels){
+    expect(l.font,l.name??'').toBeGreaterThanOrEqual(11.5)
+    expect(l.x,l.name??'').toBeGreaterThanOrEqual(bounds.x-1)
+    expect(l.x+l.w,l.name??'').toBeLessThanOrEqual(bounds.x+bounds.width+1)
+   }
+   for(let i=0;i<labels.length;i++)for(let j=0;j<i;j++){
+    const a=labels[i],b=labels[j]
+    expect(a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y,a.name+' / '+b.name).toBe(false)
+   }
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+   const picker=page.getByTestId('map-county-picker').getByRole('combobox')
+   if(hasTouch)await picker.tap();else await picker.click()
+   const input=page.getByRole('textbox',{name:locale==='en'?'Search options':'搜尋選項'}).or(page.getByRole('combobox',{name:locale==='en'?'Search options':'搜尋選項'}))
+   await input.fill(locale==='en'?'Taichung':'臺中')
+   const option=page.getByRole('option',{name:locale==='en'?'Taichung City':'臺中市',exact:true})
+   if(hasTouch)await option.tap();else await option.click()
+   const sheet=page.getByTestId('county-sheet')
+   await expect(sheet).toBeVisible()
+   await expect(sheet).toContainText(locale==='en'?'Taichung City':'臺中市')
+   const close=sheet.getByRole('button',{name:locale==='en'?'Close county details':'關閉縣市資訊'})
+   if(hasTouch)await close.tap();else await close.click()
+   await expect(sheet).toBeHidden()
+   await info.attach('map-'+locale+'-'+route+'.png',{body:await map.screenshot(),contentType:'image/png'})
+  }
+ }
+})

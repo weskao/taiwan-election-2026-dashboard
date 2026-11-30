@@ -476,3 +476,7 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] CI 46464840700 (8226d5a): unit/build/performance comparison pass; 940 browser cases passed, 35 failed, 43 skipped. Corrected modal-aware test scheduling (no synthetic outside click or ARIA-hidden button lookup), first-entry evidence, full-document overview lens setup and deterministic numeric animation sampling. Re-run full matrix before merging.
 
 - [x] Listener lifecycle hardening: independent same-callback subscriptions, idempotent scope cleanup, registration-specific observer/frame cleanup, generation-guarded timer/frame callbacks and modal ownership. Seven isolated Node regression tests reproduced all seven failures before the fix and passed afterward; exact-HEAD full CI and browser acceptance pending.
+
+## Mobile map readability and manual refresh feedback
+- [ ] Verify 22 real county labels at readable physical CSS-pixel sizes in both locales, compact portrait and landscape, across all map routes; use native search and sheet activation, no clipped/overlapping labels or page overflow.
+- [ ] Verify shared manual refresh controls show busy, changed, unchanged and failed/partial states using actual accepted snapshot changes, with motion on/off and reduced motion; retain valid data and avoid duplicate network requests.

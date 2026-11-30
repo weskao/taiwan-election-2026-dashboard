@@ -24,3 +24,18 @@ test('every county label anchor lies inside its own projected polygon and no oth
   for(const q of paths)if(q!==p)assert.ok(!insidePath([p.lx,p.ly],q.d),'anchor of '+p.i+' not inside '+q.i)
  }
 })
+
+test('readable map labels reserve separate slots without losing real county anchors',async()=>{
+ const {mapLabelLayout}=await import('../src/domain/geo.ts')
+ const paths=makePaths(geo),labels=paths.map(p=>mapLabelLayout(p,true))
+ assert.equal(labels.length,22)
+ for(let i=0;i<paths.length;i++){
+  const p=paths[i],l=labels[i]
+  assert.equal(l.x,p.lx);assert.equal(l.y,p.ly)
+  assert.ok(l.labelX>=55&&l.labelX<=465&&l.labelY>=20&&l.labelY<=660)
+  if(p.i===20||p.i===21)assert.ok(l.labelX>=22&&l.labelX<=148&&l.labelY>=(p.i===20?430:545)&&l.labelY<=(p.i===20?530:645))
+  for(let j=0;j<i;j++)assert.ok(Math.abs(l.labelX-labels[j].labelX)>=120||Math.abs(l.labelY-labels[j].labelY)>=30,'label slots '+p.i+' and '+paths[j].i)
+ }
+ const p=paths.find(p=>p.i===0)
+ assert.deepEqual(mapLabelLayout(p,false),{x:p.lx,y:p.ly,labelX:p.lx-50,labelY:p.ly-14})
+})
