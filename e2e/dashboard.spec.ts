@@ -459,3 +459,24 @@ test('third mayor candidate replaces runner-up in open hover or sheet and inspec
  await expect(page.getByTestId('race').nth(3).getByTestId('mayor-runner-up')).toContainText('測試丙')
  await expect(panel).toBeVisible()
 })
+
+test('mayor count badge updates in an open map panel without implying election',async({page,hasTouch})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ let complete=false
+ await liveRefreshSetup(page,i=>({status:200,body:cecFragment({county:countyNames[i],sent:complete?100:50,total:100,candidates:[['測試甲',120000,'60.00','民主進步黨'],['測試乙',80000,'40.00','中國國民黨']]})}))
+ await nav(page,'縣市長')
+ const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
+ if(hasTouch)await county.tap();else await county.hover()
+ const panel=hasTouch?page.getByTestId('county-sheet'):page.getByTestId('county-card')
+ const badge=panel.getByTestId('mayor-count-status')
+ await expect(badge).toHaveAttribute('data-count-status','counting')
+ complete=true
+ await page.clock.fastForward(61_000)
+ await expect(badge).toHaveAttribute('data-count-status','complete')
+ await expect(badge).toHaveText('開票完成')
+ await expect(panel.getByTestId('elected-badge')).toHaveCount(0)
+ await expect(panel).toBeVisible()
+ await expect(page.getByTestId('map-inspector').getByTestId('mayor-count-status')).toHaveAttribute('data-count-status','complete')
+ await expect(page.getByTestId('race').nth(3).getByTestId('mayor-count-status')).toHaveAttribute('data-count-status','complete')
+ if(!hasTouch){await county.click();await expect(panel.getByTestId('mayor-count-status')).toHaveClass(await badge.getAttribute('class')??'')}
+})

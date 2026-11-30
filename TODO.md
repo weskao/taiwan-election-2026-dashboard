@@ -430,3 +430,5 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [ ] Run cross-browser CI, measure before/after refresh performance and verify physical devices.
 
 - [ ] Verify actual switch off/on does not replay completed chart entrance; verify visible small-list move/enter transitions and stable vote column width.
+
+- [ ] Share a compact semantic mayor counting-status badge across hover, pinned, sheet, inspector, detail and race list; distinguish completion from official election and verify live transition.

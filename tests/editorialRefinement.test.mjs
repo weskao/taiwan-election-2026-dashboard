@@ -190,3 +190,14 @@ test('SVG donut uses its arc emphasis instead of rectangular focus or tap feedba
  assert.match(chart,/@keydown.space.prevent/)
  assert.match(chart,/:aria-pressed=/)
 })
+
+test('mayor count status is one semantic badge across all presentation contexts',()=>{
+ const sections=read('src/components/county/CountySections.vue')
+ assert.equal((sections.match(/<MayorCountStatus\b/g)||[]).length,2)
+ for(const path of ['src/components/mayor/CountyMayorCard.vue','src/components/mayor/MayorRaces.vue','src/views/MayorView.vue'])assert.match(read(path),/<MayorCountStatus\b/)
+ const badge=read('src/components/mayor/MayorCountStatus.vue')
+ assert.match(badge,/mayorStatus\(complete\)/)
+ assert.match(badge,/data-count-status/)
+ assert.match(badge,/v-live-cue/)
+ assert.doesNotMatch(badge,/elected-badge|result\.label\.elected/)
+})
