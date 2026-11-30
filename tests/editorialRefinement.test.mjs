@@ -81,7 +81,7 @@ test('overview presents both national progress ratios from the source counts',()
  const s=read('src/components/overview/NationalSummary.vue')
  assert.match(s,/data-testid="overview-mayor-progress"/)
  assert.match(s,/data-testid="overview-council-progress"/)
- assert.match(s,/t\('national.pending'/)
+ assert.match(s,/<I18nT\b[^>]*keypath="national\.pending"[^>]*>[\s\S]*?<template #n><CountUp :value="seatTotal-confirmedSeats"/)
 })
 test('trend uses the full official observation date in the selected time label',()=>{
  const s=read('src/components/charts/TrendChart.vue')

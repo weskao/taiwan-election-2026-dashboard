@@ -403,3 +403,36 @@ test('non-map routes do not request map geometry until needed; navigation reuses
  await expect(page.getByTestId('map').locator('path.county')).toHaveCount(22)
  expect(calls).toBe(1)
 })
+
+for(const motion of [true,false])test('visible live vote delta respects motion '+motion,async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.addInitScript(on=>localStorage.setItem('election-data-motion',String(on)),motion)
+ let updated=false
+ await liveRefreshSetup(page,i=>({status:200,body:cecFragment({county:countyNames[i],candidates:[
+  ['測試甲',updated?140000:120000,updated?'70.00':'60.00','民主進步黨'],
+  ['測試乙',updated?60000:80000,updated?'30.00':'40.00','中國國民黨']
+ ]})}))
+ await nav(page,'縣市長')
+ const counter=page.getByTestId('race').first().getByTestId('mayor-leader').locator('.count').nth(1)
+ await counter.scrollIntoViewIfNeeded()
+ await expect(counter).toHaveText('120,000')
+ await counter.evaluate(el=>{
+  const w=window as any
+  w.__liveValues=[];w.__livePhases=[]
+  new MutationObserver(()=>{
+   w.__liveValues.push(el.textContent)
+   w.__livePhases.push(el.getAttribute('data-count-phase'))
+  }).observe(el,{subtree:true,childList:true,characterData:true,attributes:true})
+ })
+ updated=true
+ await page.clock.fastForward(61_000)
+ await expect(counter).toHaveAttribute('data-value','140000')
+ await page.clock.runFor(700)
+ await expect(counter).toHaveText('140,000')
+ await expect(counter).toHaveAttribute('data-count-phase','settled')
+ const observed=await page.evaluate(()=>({values:(window as any).__liveValues as string[],phases:(window as any).__livePhases as string[]}))
+ expect(observed.phases.includes('running')).toBe(motion)
+ const values=observed.values.map(v=>Number(v.replaceAll(',','')))
+ expect(values.every(n=>n>=120000&&n<=140000)).toBe(true)
+ if(motion)expect(values.some(n=>n>120000&&n<140000)).toBe(true)
+})
