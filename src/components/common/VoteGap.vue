@@ -11,6 +11,6 @@ const gap=computed(()=>voteGap(props.scope,props.candidates.map(c=>({...c,id:c.n
  <div v-if="gap" data-testid="vote-gap" class="atlas-vote-gap text-xs">
   <span class="text-muted-foreground">{{ t('col.margin') }}</span>
   <strong class="text-sm"><I18nT keypath="count.votes" tag="span"><template #n><CountUp :value="gap.votes" :identity-key="gap.identity" :entrance="false" /></template></I18nT><span v-if="gap.votes===0" class="ml-1 text-xs font-normal">{{ t('section.voteTie') }}</span></strong>
-  <small v-if="showPoints&&gap.points!==null" class="basis-full text-right"><I18nT keypath="section.points" tag="span"><template #n><CountUp :value="gap.points" :decimals="2" :identity-key="gap.identity" :entrance="false" /></template></I18nT></small>
+  <small v-if="showPoints&&gap.points!==null" class="basis-full flex flex-wrap justify-between gap-x-2"><span>{{ t('section.rateGap') }}</span><I18nT keypath="section.points" tag="span"><template #n><CountUp :value="gap.points" :decimals="2" :identity-key="gap.identity" :entrance="false" /></template></I18nT></small>
  </div>
 </template>

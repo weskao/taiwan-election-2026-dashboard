@@ -498,6 +498,7 @@ test('live motion: vote margin stays visible and updates in county panels includ
  await expect(gap.locator('.count').first()).toHaveText('40,000')
  round=1
  await refreshOpenPanel(page)
+ await expect(gap.locator('.count').first()).toHaveAttribute('data-value','10000')
  await expect(gap.locator('.count').first()).toHaveText('10,000')
  await expect(panel.getByTestId('mayor-leader')).toContainText('測試乙')
  await expect(page.getByTestId('map-inspector').getByTestId('vote-gap').locator('.count').first()).toHaveText('10,000')

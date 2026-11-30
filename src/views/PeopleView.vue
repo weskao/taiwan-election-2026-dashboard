@@ -100,7 +100,6 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       <p class="text-sm text-muted-foreground">{{ t(data.people.length?'people.empty.hint':'people.empty.sourceHint') }}</p>
       <Button v-if="data.people.length" variant="outline" class="h-11" @click="clear">{{ t('people.empty.clear') }}</Button>
       <RefreshButton v-else variant="outline" :label="t('map.missing.retry')" />
-      <RefreshFeedback />
     </div>
     <ul v-else-if="listView" data-testid="directory-list" class="grid min-w-0 divide-y">
       <li v-for="(p,i) in visiblePeople.items" v-memo="[p,i,sort,districtStart(p,i),currentLocale()]" v-live-rank="i" :key="JSON.stringify([p[0],p[1],p[2],p[3]])" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-3">
@@ -137,5 +136,6 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       </div>
       <p id="directory-page-hint" :class="validPage===null?'text-xs text-muted-foreground':'sr-only'" role="status">{{ t('people.pageRange',{total:visiblePeople.pages}) }}</p>
     </form>
+  <RefreshFeedback />
   </Card>
 </template>

@@ -70,7 +70,11 @@ test('county mayor detail shares the candidate comparison hierarchy and both gap
  const s=read('src/components/mayor/CountyMayorCard.vue')
  assert.match(s,/result:mayorCandidateResult\(race\)/)
  assert.match(s,/<CandidateVoteRow\b[^>]*v-for="\(c,j\) in candidates"[^>]*v-bind="c"/)
- assert.match(s,/t\('section.rateGap'\)/)
+ assert.match(s,/<VoteGap\b[^>]*:candidates="candidates"[^>]*show-points/)
+ const gap=read('src/components/common/VoteGap.vue')
+ assert.match(gap,/t\('section.rateGap'\)/)
+ assert.match(gap,/:value="gap\.votes"/)
+ assert.match(gap,/:value="gap\.points"/)
 })
 test('directory regional headings preserve a single row per candidate',()=>{
  const s=read('src/views/PeopleView.vue')
@@ -125,7 +129,8 @@ test('continuous stacked bars reveal as a single visual rather than separate gap
 test('directory distinguishes unavailable source data from an empty filtered result',()=>{
  const s=read('src/views/PeopleView.vue')
  assert.match(s,/data-testid="directory-empty"/)
- assert.match(s,/store\.refresh/)
+ assert.match(s,/<RefreshButton\b[^>]*v-else/)
+ assert.match(read('src/components/common/RefreshButton.vue'),/store\.refreshManually\(/)
  assert.match(s,/data\.people\.length/)
  assert.match(s,/aria-describedby="directory-page-hint"/)
 })
