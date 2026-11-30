@@ -1102,6 +1102,7 @@ test('donut arc hover, native tap and keyboard focus never draw a rectangular ou
   const segment=page.locator('.donut-segment[tabindex="0"]').first()
   const svg=segment.locator('xpath=ancestor::*[local-name()="svg"][1]')
   await expect(segment).toBeAttached()
+  for(const empty of await svg.locator('.donut-segment[aria-hidden="true"]').all())await expect(empty).toHaveCSS('pointer-events','none')
   await svg.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
   // The SVG bounding box includes the empty centre: target the middle of the actual painted arc.
   const point=await segment.evaluate(e=>{
