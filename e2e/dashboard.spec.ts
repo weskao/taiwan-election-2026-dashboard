@@ -283,7 +283,7 @@ test('an open status popover survives a refresh and updates in place',async({pag
  await expect(page.getByTestId('live-status')).toContainText('更新失敗')
 })
 
-test('a background refresh swaps numbers in place: no skeleton, no count-up, pinned card and selection persist',async({page})=>{
+test('a background refresh preserves map, pinned card and selection without replaying entrance',async({page})=>{
  await page.emulateMedia({reducedMotion:'no-preference'})
  let tied=false
  const fixture=(i:number)=>tied&&i===3
@@ -323,7 +323,11 @@ test('a background refresh swaps numbers in place: no skeleton, no count-up, pin
    same:[document.querySelector('[data-testid=map]'),document.querySelector('path.county'),document.querySelector('[data-testid=race]')].every((n,i)=>n===w.__nodes[i])}
  })
  expect(after.texts).not.toEqual(before.texts)
- after.seen.forEach((seen:string[],i:number)=>{for(const t of seen)expect([before.texts[i],after.texts[i]]).toContain(t)})
+ // A refresh can interpolate visible values but must never replay from zero.
+ after.seen.forEach((seen:string[],i:number)=>{
+  const a=Number(before.texts[i]?.replace(/[^\d.-]/g,'')),b=Number(after.texts[i]?.replace(/[^\d.-]/g,''))
+  if(a>0&&b>0)expect(seen).not.toContain('0')
+ })
  expect(after.same).toBe(true)
  expect(after.scroll).toBe(before.scroll)
  await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0)

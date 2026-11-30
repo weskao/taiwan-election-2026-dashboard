@@ -85,3 +85,25 @@ export function scheduleRenderBatch(run:()=>void){
  const timer=setTimeout(run,0)
  return ()=>clearTimeout(timer)
 }
+
+// Persistent visibility is shared by live counters; one observer, no per-frame geometry reads.
+const visibleCounters=new Map<Element,(visible:boolean)=>void>()
+let counterObserver:IntersectionObserver|undefined
+export function observeCounterVisibility(element:Element,update:(visible:boolean)=>void){
+ if(typeof IntersectionObserver==='undefined')return ()=>{}
+ if(!counterObserver){
+  const observer=new IntersectionObserver(entries=>{
+   if(counterObserver!==observer)return
+   for(const entry of entries)visibleCounters.get(entry.target)?.(entry.isIntersecting)
+  })
+  counterObserver=observer
+ }
+ visibleCounters.set(element,update)
+ counterObserver.observe(element)
+ return ()=>{
+  if(visibleCounters.get(element)!==update)return
+  visibleCounters.delete(element)
+  counterObserver?.unobserve(element)
+  if(!visibleCounters.size){counterObserver?.disconnect();counterObserver=undefined}
+ }
+}
