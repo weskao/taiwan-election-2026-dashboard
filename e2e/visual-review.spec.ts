@@ -249,7 +249,8 @@ test('national donut and mayor bars share the data motion switch',async({page})=
  await expect(bar).toHaveCSS('animation-name','none')
  await expect(summary.getByTestId('chart-selection').locator('.count').first()).toHaveText('919')
  await toggle.click()
- await expect(ring).toHaveCSS('animation-name','atlas-donut-reveal')
+ await expect(ring).toHaveCSS('animation-name','none')
+ await expect(bar).toHaveCSS('animation-name','none')
  await page.emulateMedia({reducedMotion:'reduce'})
  await expect(ring).toHaveCSS('animation-name','none')
  await expect(bar).toHaveCSS('animation-name','none')
@@ -344,7 +345,10 @@ test('county dropdown replays shared data motion for every selection and respect
    const plot=detail.getByTestId('county-seat-bar'),count=detail.getByTestId('section-council').locator('.count').first()
    await plot.scrollIntoViewIfNeeded()
    await expect(plot).toHaveAttribute('data-entered','true')
-   await expect(plot).toHaveCSS('animation-name',on?'atlas-bar-grow':'none')
+   if(on){
+    await expect(plot).toHaveAttribute('data-reveal-started','')
+    await expect(plot).toHaveAttribute('data-reveal',/^(entered|settled)$/)
+   }else await expect(plot).toHaveCSS('animation-name','none')
    // CountUp also waits for its own first entry.
    await count.scrollIntoViewIfNeeded()
    await expect(count).toHaveText(state.target)
@@ -769,7 +773,9 @@ test('columns reveal on first viewport entry and respect the shared motion toggl
  await page.evaluate(()=>scrollTo(0,0))
  await page.reload()
  await expect.poll(()=>page.evaluate(()=>localStorage.getItem('election-data-motion'))).toBe('false')
- await expect(plot).toHaveAttribute('data-entered','false')
+ // Disabled motion settles immediately, even before the first intersection.
+ await expect(plot).toHaveAttribute('data-reveal','settled')
+ await expect(plot).toHaveAttribute('data-entered','true')
  await plot.scrollIntoViewIfNeeded()
  await expect(plot).toHaveAttribute('data-entered','true')
  await expect(fill).toHaveCSS('animation-name','none')

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {finishRosterLeave} from '@/lib/motion'
 import DistrictVoteLeaders from '@/components/council/DistrictVoteLeaders.vue'
 import CountUp from '@/components/common/CountUp.vue'
 import {computed,useId} from 'vue'
@@ -31,7 +32,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
   <div v-if="mini" class="grid gap-2 text-sm">
     <div v-if="showMayor" v-live-cue="{scope:index,value:JSON.stringify(candidates.map(c=>[c.name,c.party])),kind:'roster'}" class="grid min-w-0 gap-2 rounded-md">
       <div class="flex flex-wrap items-center justify-between gap-1"><small class="text-xs text-muted-foreground">{{ t('section.mayor') }}</small><MayorCountStatus :complete="m[8]" :scope="index" /></div>
-      <TransitionGroup name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
+      <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
         <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :secondary="j===1" :live-only="preview" compact />
       </TransitionGroup>
     </div>
@@ -54,7 +55,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
         <h4 :id="id+'-m'" class="text-sm font-semibold">{{ t('section.mayor') }}</h4>
         <MayorCountStatus :complete="m[8]" :scope="index" />
       </div>
-      <TransitionGroup name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
+      <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
         <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :secondary="j===1" :live-only="preview" />
       </TransitionGroup>
       <dl v-if="expanded" class="grid gap-1 text-sm">

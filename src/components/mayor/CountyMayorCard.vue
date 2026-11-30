@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {finishRosterLeave} from '@/lib/motion'
 import {I18nT} from 'vue-i18n'
 import CountUp from '@/components/common/CountUp.vue'
 import {countyLabel} from '@/domain/localizedElection'
@@ -27,7 +28,7 @@ const options=computed(()=>props.counties.map((c,i)=>[i,countyLabel(c)] as const
     <h2 class="text-sm font-semibold tracking-wide text-muted-foreground">{{ t('county.details') }}</h2>
     <AppSelect v-model="selected" @update:model-value="revealSelection" :label="t('county.select')" :options="options" />
     <div class="flex flex-wrap items-center justify-between gap-2"><h3 ref="heading" class="atlas-scroll-target font-serif text-2xl">{{ countyLabel(county) }}</h3><MayorCountStatus :complete="race[8]" :scope="county" /></div>
-    <TransitionGroup name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
+    <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
       <CandidateVoteRow v-for="(c,j) in candidates" :key="county+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :secondary="j===1" />
     </TransitionGroup>
     <dl class="grid gap-2 text-sm">

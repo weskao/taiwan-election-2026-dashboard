@@ -8,6 +8,8 @@ export const dataReveal:ObjectDirective<Element,(()=>void)|undefined>={
   const scope=observeDataMotion(el,motion=>{
    if(!motion.visible&&state==='entered')state='settled'
    state=nextRevealState(state,motion.enabled,false,motion.visible)
+   // Persistent diagnostic records first actual entry, not a replay or a disabled settle.
+   if(state==='entered')el.setAttribute('data-reveal-started','')
    el.setAttribute('data-reveal',state)
    if(state!=='waiting'&&!notified){notified=true;binding.value?.()}
   })

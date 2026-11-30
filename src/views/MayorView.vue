@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {finishRosterLeave} from '@/lib/motion'
 import {countyLabel} from '@/domain/localizedElection'
 import {computed,ref} from 'vue'
 import {storeToRefs} from 'pinia'
@@ -54,7 +55,7 @@ const csv=()=>downloadCsv('election-mayor.csv',[[t('col.county'),t('col.highestV
           <MapInspector v-if="paths.length" :title="countyLabel(counties[shown])" :caption="hover!==null?t('map.preview'):t('map.selected')" :color="fill(shown)">
             <template #badge><MayorCountStatus :complete="mayors[shown][8]" :scope="shown" /></template>
             <div v-live-cue="{scope:shown,value:JSON.stringify(candidates.map(c=>[c.name,c.party])),revision:store.dataRevision,kind:'roster'}" class="grid min-w-0 gap-2 rounded-md">
-              <TransitionGroup name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
+              <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
                 <CandidateVoteRow v-for="(c,j) in candidates" :key="shown+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :secondary="j===1" compact />
               </TransitionGroup>
             </div>

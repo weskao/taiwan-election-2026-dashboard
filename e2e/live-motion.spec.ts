@@ -15,6 +15,14 @@ test.beforeEach(async({page})=>{
  await page.goto('/#/council')
 })
 
+async function refreshNow(page:Page){
+ const button=page.locator('#monitor').getByRole('button',{name:'立即更新',exact:true})
+ await expect(button).toBeEnabled()
+ const response=page.waitForResponse(r=>r.url().includes('/data/cec.json'))
+ await button.evaluate((el:HTMLElement)=>el.click())
+ await response
+ await expect(button).toBeEnabled()
+}
 const countyNames=['臺北市','新北市','桃園市','臺中市','臺南市','高雄市','宜蘭縣','新竹縣','苗栗縣','彰化縣','南投縣','雲林縣','嘉義縣','屏東縣','臺東縣','花蓮縣','澎湖縣','基隆市','新竹市','嘉義市','金門縣','連江縣']
 async function mockMayorSnapshots(page:Page,body:(i:number)=>{status:number;body:string}){
  const history:{t:number;v:number[]}[]=[]
@@ -63,9 +71,8 @@ for(const motion of [true,false])test('live motion: visible vote delta respects 
   }).observe(el,{subtree:true,childList:true,characterData:true,attributes:true})
  })
  updated=true
- await page.clock.fastForward(61_000)
+ await refreshNow(page)
  await expect(counter).toHaveAttribute('data-value','140000')
- await page.clock.runFor(700)
  await expect(counter).toHaveText('140,000')
  await expect(counter).toHaveAttribute('data-count-phase','settled')
  const observed=await page.evaluate(()=>({values:(window as any).__liveValues as string[],phases:(window as any).__livePhases as string[]}))
@@ -90,7 +97,7 @@ test('live motion: third mayor candidate replaces runner-up in open hover or she
  const panel=hasTouch?page.getByTestId('county-sheet'):card
  await expect(panel.locator('[data-testid="mayor-runner-up"]:visible')).toContainText('測試乙')
  round=1
- await page.clock.fastForward(61_000)
+ await refreshNow(page)
  await expect(panel.locator('[data-testid="mayor-runner-up"]:visible')).toContainText('測試丙')
  await expect(panel.locator('[data-testid="mayor-runner-up"]:visible')).toContainText('70,000')
  await expect(panel.locator('[data-testid="mayor-runner-up"]:visible')).toContainText('28%')
@@ -99,7 +106,7 @@ test('live motion: third mayor candidate replaces runner-up in open hover or she
  await expect(panel).toBeVisible()
  if(!hasTouch)await county.click()
  round=2
- await page.clock.fastForward(61_000)
+ await refreshNow(page)
  await expect(panel.locator('[data-testid="mayor-leader"]:visible')).toContainText('測試丙')
  await expect(panel.locator('[data-testid="mayor-leader"]:visible')).toContainText('156,000')
  await expect(panel.locator('[data-testid="mayor-runner-up"]:visible')).toContainText('測試甲')
@@ -118,7 +125,7 @@ test('live motion: mayor count badge updates in an open map panel without implyi
  const badge=panel.getByTestId('mayor-count-status')
  await expect(badge).toHaveAttribute('data-count-status','counting')
  complete=true
- await page.clock.fastForward(61_000)
+ await refreshNow(page)
  await expect(badge).toHaveAttribute('data-count-status','complete')
  await expect(badge).toHaveText('開票完成')
  await expect(panel.getByTestId('elected-badge')).toHaveCount(0)
@@ -141,8 +148,9 @@ test('live motion: district preview replaces third-place candidate without cross
   }))
   return r.fulfill({json:{schemaVersion:1,collectedAt,mayors:{},council,failedKeys:[],history:[]}})
  })
+ // A hash-only goto does not run init scripts or restart the store.
  await page.clock.install()
- await page.goto('/#/council')
+ await page.reload()
  await expect(page.getByTestId('live-status')).toContainText('已更新')
  const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
  if(hasTouch)await county.tap();else await county.hover()
@@ -150,7 +158,7 @@ test('live motion: district preview replaces third-place candidate without cross
  const preview=panel.getByTestId('district-vote-leaders')
  await expect(preview).toContainText('測試乙1')
  round=1
- await page.clock.fastForward(31_000)
+ await refreshNow(page)
  await expect(preview).toContainText('測試丙1',{timeout:40000})
  await expect(preview).not.toContainText('測試乙1')
  await expect(preview).toContainText('900')
@@ -159,6 +167,8 @@ test('live motion: district preview replaces third-place candidate without cross
 
 test('live motion: hover, pinned and touch county panels share the same count status badge',async({page,hasTouch})=>{
  await page.goto('/#/overview?lens=mayor')
+ await expect(page.getByTestId('overview-national')).toBeVisible()
+ await expect(page.getByTestId('lens').locator(':visible').getByRole('button',{name:'縣市長',exact:true}).first()).toHaveAttribute('aria-pressed','true')
  const c=county(page,'苗栗縣')
  let style:string|null=null
  if(!hasTouch){
@@ -168,7 +178,7 @@ test('live motion: hover, pinned and touch county panels share the same count st
   style=await badge.getAttribute('class')
   await c.click()
  }else await c.tap()
- const badge=page.getByRole('dialog').getByTestId('mayor-count-status')
+ const badge=(hasTouch?page.getByTestId('county-sheet'):page.getByTestId('county-card')).getByTestId('mayor-count-status')
  await expect(badge).toBeVisible()
  if(style!==null)await expect(badge).toHaveClass(style)
  await page.keyboard.press('Escape')

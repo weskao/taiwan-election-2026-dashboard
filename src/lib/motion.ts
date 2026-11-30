@@ -28,3 +28,6 @@ export function createMotionEffect<T>(select:(value:T,previous:T)=>Effect|undefi
   beforeUnmount(el){const state=states.get(el);state?.scope.dispose();state?.animation?.cancel();states.delete(el)}
  }
 }
+
+// Retired ranked rows must leave the DOM synchronously (no stale names or duplicate accessible badges).
+export function finishRosterLeave(_el:Element,done:()=>void){done()}

@@ -211,8 +211,10 @@ test('floating county card follows hover, pins on click, closes on Esc and outsi
  await expect(dialog).toBeHidden()
  await expect(county).toHaveAttribute('aria-pressed','true')
  const inspector=page.getByTestId('map-inspector')
- await expect(inspector).toBeInViewport({ratio:1})
+ // A full live district preview can exceed the usable viewport; its heading must remain visible and focused.
+ await expect(inspector.locator('[data-inspector-heading]')).toBeInViewport({ratio:1})
  await expect(inspector.locator('[data-inspector-heading]')).toBeFocused()
+ expect(await inspector.locator('[data-inspector-heading]').evaluate(el=>el.getBoundingClientRect().top>=(document.querySelector('header')?.getBoundingClientRect().bottom??0)-1)).toBe(true)
  await county.click()
  await expect(dialog).toBeVisible()
  await page.getByRole('heading',{level:1}).click()

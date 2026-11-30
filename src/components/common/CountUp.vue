@@ -19,8 +19,9 @@ function settle(){cancelFrame?.();cancelFrame=undefined;display.value=props.valu
 function animate(from:number,target:number,duration:number){
  cancelFrame?.()
  kind.value=duration===420?'live':'entry';phase.value='running';display.value=from
- const start=performance.now()
+ let start:number|undefined
  function step(t:number){
+  start??=t
   if(!scope?.allowed||t-start>=duration){settle();return}
   display.value=interpolateNumber(from,target,(t-start)/duration)
   cancelFrame=animationFrames.request(step)

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {finishRosterLeave} from '@/lib/motion'
 import {countyLabel} from '@/domain/localizedElection'
 import CountUp from '@/components/common/CountUp.vue'
 import {computed,nextTick,ref} from 'vue'
@@ -75,7 +76,7 @@ async function select(i:number|null){
       </div>
       <div class="mt-3 border-t pt-3">
         <p class="mb-2 text-xs font-medium text-muted-foreground">{{ t(active===null?'columns.categoryBreakdown':'columns.countyBreakdown') }}</p>
-        <TransitionGroup name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
+        <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
           <div v-for="row in breakdown" :key="row.name" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 text-xs">
             <span class="min-w-0 break-words">{{ row.name }}</span><b class="tabular-nums"><CountUp :value="row.n" :identity-key="active" :entrance="false" /> {{ t('unit.seat') }}</b>
             <div v-data-reveal v-live-geometry class="col-span-2 h-1 overflow-hidden rounded-full bg-track" aria-hidden="true"><span class="atlas-bar-fill block h-full rounded-full" :style="{width:pct(row.n,active===null?total:activeSeats),background:row.color}"/></div>
