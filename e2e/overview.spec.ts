@@ -143,22 +143,3 @@ test('switching tabs with animations disabled shows final numbers on the first f
  await tabBar(page).getByRole('link',{name:'議員',exact:true}).click()
  expect(await page.evaluate(()=>(window as unknown as {first:Promise<string|null>}).first)).toBe('919')
 })
-
-test('hover, pinned and touch county panels share the same count status badge',async({page,hasTouch})=>{
- await page.goto('/#/overview?lens=mayor')
- const c=county(page,'苗栗縣')
- let style:string|null=null
- if(!hasTouch){
-  await c.hover()
-  const badge=page.getByRole('tooltip').getByTestId('mayor-count-status')
-  await expect(badge).toBeVisible()
-  style=await badge.getAttribute('class')
-  await c.click()
- }else await c.tap()
- const badge=page.getByRole('dialog').getByTestId('mayor-count-status')
- await expect(badge).toBeVisible()
- if(style!==null)await expect(badge).toHaveClass(style)
- await page.keyboard.press('Escape')
- await expect(detail(page).getByTestId('mayor-count-status')).toBeVisible()
- expect(await noOverflow(page)).toBe(true)
-})

@@ -438,3 +438,5 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Preserve irreversible chart reveal state on disabled/hidden entry and reuse the shared visibility observer; add unit and browser regression cases.
 
 - [x] Add opt-in equivalent baseline/candidate live-refresh profile for mayor, council and directory (desktop, Android and iPhone WebKit; identical fixture and six refreshes). CI measurement output pending; physical devices remain separate.
+
+- [x] Move targeted live-motion regression cases to the dedicated browser spec and include it in every configured browser/device project, including landscape; exact-HEAD results remain pending.

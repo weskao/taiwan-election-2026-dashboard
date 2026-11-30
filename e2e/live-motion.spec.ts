@@ -1,0 +1,190 @@
+import {test,expect,type Page} from '@playwright/test'
+import {cecCodes,councilDistricts} from './fixtures/sources'
+import {parseCecMayor,parseCecCouncil} from '../src/services/cecMayor'
+import {mayorSeatCounts} from '../src/domain/model'
+import {cecFragment} from '../tests/fixtures/cecFragment.mjs'
+
+const noOverflow=(page:Page)=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)
+const nav=(page:Page,name:string)=>page.getByRole('navigation',{name:'分析分類'}).getByRole('link',{name,exact:true}).click()
+const detail=(page:Page)=>page.locator('[data-county-detail]')
+const county=(page:Page,name:string)=>page.getByTestId('map').getByRole('button',{name:new RegExp('^'+name)})
+test.beforeEach(async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+ await page.goto('/#/council')
+})
+
+const countyNames=['臺北市','新北市','桃園市','臺中市','臺南市','高雄市','宜蘭縣','新竹縣','苗栗縣','彰化縣','南投縣','雲林縣','嘉義縣','屏東縣','臺東縣','花蓮縣','澎湖縣','基隆市','新竹市','嘉義市','金門縣','連江縣']
+async function mockMayorSnapshots(page:Page,body:(i:number)=>{status:number;body:string}){
+ const history:{t:number;v:number[]}[]=[]
+ await page.route('**/data/cec.json',r=>{
+  const items=countyNames.map((_,i)=>body(i))
+  if(items.some(item=>item.status!==200))return r.fulfill({status:503,body:'unavailable'})
+  const results=items.map((item,i)=>parseCecMayor(item.body,countyNames[i]))
+  const t=Date.UTC(2026,10,28)+history.length*86400000
+  const collectedAt=new Date(t).toISOString()
+  history.push({t,v:mayorSeatCounts(results,2)})
+  return r.fulfill({json:{schemaVersion:1,collectedAt,mayors:Object.fromEntries(cecCodes.map((code,i)=>[code,{collectedAt,result:results[i]}])),council:{},failedKeys:[],history}})
+ })
+}
+async function liveRefreshSetup(page:Page,body:(i:number)=>{status:number;body:string}){
+ const start=Date.now()
+ await page.clock.install({time:start})
+ // Pause at a known future time before reload, rather than racing a live Date.now() sample.
+ await page.clock.pauseAt(start+60_000)
+ await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','60'))
+ await mockMayorSnapshots(page,body)
+ await page.reload()
+ await expect(page.getByTestId('live-status')).toContainText(/^已更新/)
+ // Finish the first-mount count-up (650 ms) before resuming the real clock.
+ await page.clock.runFor(1000)
+ await page.clock.resume()
+}
+
+for(const motion of [true,false])test('live motion: visible vote delta respects motion '+motion,async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.addInitScript(on=>localStorage.setItem('election-data-motion',String(on)),motion)
+ let updated=false
+ await liveRefreshSetup(page,i=>({status:200,body:cecFragment({county:countyNames[i],candidates:[
+  ['測試甲',updated?140000:120000,updated?'70.00':'60.00','民主進步黨'],
+  ['測試乙',updated?60000:80000,updated?'30.00':'40.00','中國國民黨']
+ ]})}))
+ await nav(page,'縣市長')
+ const counter=page.getByTestId('race').first().getByTestId('mayor-leader').locator('.count').nth(1)
+ await counter.scrollIntoViewIfNeeded()
+ await expect(counter).toHaveText('120,000')
+ await counter.evaluate(el=>{
+  const w=window as any
+  w.__liveValues=[];w.__livePhases=[]
+  new MutationObserver(()=>{
+   w.__liveValues.push(el.textContent)
+   w.__livePhases.push(el.getAttribute('data-count-phase'))
+  }).observe(el,{subtree:true,childList:true,characterData:true,attributes:true})
+ })
+ updated=true
+ await page.clock.fastForward(61_000)
+ await expect(counter).toHaveAttribute('data-value','140000')
+ await page.clock.runFor(700)
+ await expect(counter).toHaveText('140,000')
+ await expect(counter).toHaveAttribute('data-count-phase','settled')
+ const observed=await page.evaluate(()=>({values:(window as any).__liveValues as string[],phases:(window as any).__livePhases as string[]}))
+ expect(observed.phases.includes('running')).toBe(motion)
+ const values=observed.values.map(v=>Number(v.replaceAll(',','')))
+ expect(values.every(n=>n>=120000&&n<=140000)).toBe(true)
+ if(motion)expect(values.some(n=>n>120000&&n<140000)).toBe(true)
+})
+
+test('live motion: third mayor candidate replaces runner-up in open hover or sheet and inspector',async({page,hasTouch})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.addInitScript(()=>localStorage.setItem('election-data-motion','true'))
+ let round=0
+ await liveRefreshSetup(page,i=>({status:200,body:cecFragment({county:countyNames[i],sent:50,total:100,candidates:round===0?
+ [['測試甲',120000,'60','民主進步黨'],['測試乙',50000,'25','中國國民黨'],['測試丙',30000,'15','臺灣民眾黨']]:
+ [['測試甲',125000,'50','民主進步黨'],['測試乙',55000,'22','中國國民黨'],['測試丙',70000,'28','臺灣民眾黨']]})}))
+ await nav(page,'縣市長')
+ const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
+ const card=page.getByTestId('county-card')
+ if(hasTouch){await county.tap()}else{await county.hover()}
+ const panel=hasTouch?page.getByTestId('county-sheet'):card
+ await expect(panel.locator('[data-testid="mayor-runner-up"]:visible')).toContainText('測試乙')
+ round=1
+ await page.clock.fastForward(61_000)
+ await expect(panel.locator('[data-testid="mayor-runner-up"]:visible')).toContainText('測試丙')
+ await expect(panel.locator('[data-testid="mayor-runner-up"]:visible')).toContainText('70,000')
+ await expect(panel.locator('[data-testid="mayor-runner-up"]:visible')).toContainText('28%')
+ await expect(panel.locator('[data-testid="mayor-runner-up"]:visible')).not.toContainText('測試乙')
+ await expect(page.getByTestId('race').nth(3).locator('[data-testid="mayor-runner-up"]:visible')).toContainText('測試丙')
+ await expect(panel).toBeVisible()
+})
+
+test('live motion: mayor count badge updates in an open map panel without implying election',async({page,hasTouch})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ let complete=false
+ await liveRefreshSetup(page,i=>({status:200,body:cecFragment({county:countyNames[i],sent:complete?100:50,total:100,candidates:[['測試甲',120000,'60.00','民主進步黨'],['測試乙',80000,'40.00','中國國民黨']]})}))
+ await nav(page,'縣市長')
+ const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
+ if(hasTouch)await county.tap();else await county.hover()
+ const panel=hasTouch?page.getByTestId('county-sheet'):page.getByTestId('county-card')
+ const badge=panel.getByTestId('mayor-count-status')
+ await expect(badge).toHaveAttribute('data-count-status','counting')
+ complete=true
+ await page.clock.fastForward(61_000)
+ await expect(badge).toHaveAttribute('data-count-status','complete')
+ await expect(badge).toHaveText('開票完成')
+ await expect(panel.getByTestId('elected-badge')).toHaveCount(0)
+ await expect(panel).toBeVisible()
+ await expect(page.getByTestId('map-inspector').getByTestId('mayor-count-status')).toHaveAttribute('data-count-status','complete')
+ await expect(page.getByTestId('race').nth(3).getByTestId('mayor-count-status')).toHaveAttribute('data-count-status','complete')
+ if(!hasTouch){const style=await badge.getAttribute('class');await county.click();await expect(panel.getByTestId('mayor-count-status')).toHaveClass(style??'')}
+})
+
+test('live motion: district preview replaces third-place candidate without crossing districts',async({page,hasTouch})=>{
+ await page.addInitScript(()=>{localStorage.setItem('election-refresh-seconds','30');localStorage.setItem('election-data-motion','false')})
+ let round=0
+ await page.route('**/data/cec.json',r=>{
+  const collectedAt=round?'2026-11-30T12:10:00Z':'2026-11-30T12:00:00Z'
+  const council=Object.fromEntries(councilDistricts.filter(d=>d.county===3).map(d=>{
+   const n=d.district
+   const people=[['甲',1200,50],['乙',600,25],['丙',round?900:400,round?35:17]]
+   const html='<b>臺中市 直轄市議員選舉 第'+n+'選舉區 候選人得票數</b>應選人數: '+d.seats+' 已送投票所數/總投票所數: 10/20 <table><tbody>'+people.map(([name,votes,rate],i)=>'<tr><td class="electmark"></td><td>'+(i+1)+'</td><td>測試'+name+n+'</td><td>男</td><td>'+votes+'</td><td>'+rate+'</td><td>中國國民黨</td></tr>').join('')+'</tbody></table>'
+   return [cecCodes[3]+'-'+n,{collectedAt,result:parseCecCouncil(html,'臺中市',n)}]
+  }))
+  return r.fulfill({json:{schemaVersion:1,collectedAt,mayors:{},council,failedKeys:[],history:[]}})
+ })
+ await page.clock.install()
+ await page.goto('/#/council')
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
+ const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
+ if(hasTouch)await county.tap();else await county.hover()
+ const panel=hasTouch?page.getByTestId('county-sheet'):page.getByTestId('county-card')
+ const preview=panel.getByTestId('district-vote-leaders')
+ await expect(preview).toContainText('測試乙1')
+ round=1
+ await page.clock.fastForward(31_000)
+ await expect(preview).toContainText('測試丙1',{timeout:40000})
+ await expect(preview).not.toContainText('測試乙1')
+ await expect(preview).toContainText('900')
+ await expect(panel).toBeVisible()
+})
+
+test('live motion: hover, pinned and touch county panels share the same count status badge',async({page,hasTouch})=>{
+ await page.goto('/#/overview?lens=mayor')
+ const c=county(page,'苗栗縣')
+ let style:string|null=null
+ if(!hasTouch){
+  await c.hover()
+  const badge=page.getByRole('tooltip').getByTestId('mayor-count-status')
+  await expect(badge).toBeVisible()
+  style=await badge.getAttribute('class')
+  await c.click()
+ }else await c.tap()
+ const badge=page.getByRole('dialog').getByTestId('mayor-count-status')
+ await expect(badge).toBeVisible()
+ if(style!==null)await expect(badge).toHaveClass(style)
+ await page.keyboard.press('Escape')
+ await expect(detail(page).getByTestId('mayor-count-status')).toBeVisible()
+ expect(await noOverflow(page)).toBe(true)
+})
+
+test('live motion: unchanged snapshots do not replay the status cue',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.addInitScript(()=>localStorage.setItem('election-data-motion','true'))
+ let changed=false
+ await liveRefreshSetup(page,i=>({status:200,body:cecFragment({county:countyNames[i],candidates:[['測試甲',changed?125000:120000,'60','民主進步黨'],['測試乙',80000,'40','中國國民黨']]})}))
+ const status=page.getByTestId('live-status')
+ await expect(status).toBeInViewport()
+ await status.evaluate(el=>{
+  const w=window as Window&{__statusAnimations?:number}
+  w.__statusAnimations=0
+  const animate=el.animate.bind(el)
+  el.animate=(...args:Parameters<Element['animate']>)=>{w.__statusAnimations!++;return animate(...args)}
+ })
+ changed=true
+ await page.clock.fastForward(61_000)
+ await expect.poll(()=>page.evaluate(()=>(window as Window&{__statusAnimations?:number}).__statusAnimations??0)).toBeGreaterThan(0)
+ const before=await page.evaluate(()=>(window as Window&{__statusAnimations?:number}).__statusAnimations??0)
+ const response=page.waitForResponse(r=>r.url().includes('/data/cec.json'))
+ await page.clock.fastForward(61_000)
+ await response
+ await page.clock.runFor(700)
+ expect(await page.evaluate(()=>(window as Window&{__statusAnimations?:number}).__statusAnimations??0)).toBe(before)
+})
