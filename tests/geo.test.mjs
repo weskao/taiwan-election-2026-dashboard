@@ -74,3 +74,27 @@ test('map presentation reclaims unused space and enlarges geography without dist
  assert.ok(Math.max(...mainlandBounds.map(p=>p[1]))<Math.min(...mapInsets(true).map(i=>i.y)))
  assert.ok(mainlandBounds.every(([x,y])=>x>=readable[0]&&x<=readable[0]+readable[2]&&y>=readable[1]&&y<=readable[1]+readable[3]))
 })
+
+test('viewport fit keeps the entire map and uses a readable label fallback only when necessary',async()=>{
+ const {fitMapViewport,mapViewBox,mapInsets,layoutMapLabels}=await import('../src/domain/geo.ts')
+ const paths=makePaths(geo)
+ assert.deepEqual(fitMapViewport(300,400,[0,0,560,730],25),{scale:300/560,showLabels:true})
+ assert.deepEqual(fitMapViewport(500,180,[0,0,560,730],25),{scale:180/730,showLabels:false})
+ assert.deepEqual(fitMapViewport(0,0,[0,0,560,730],25),{scale:0,showLabels:false})
+ const view=mapViewBox(true,true),labels=layoutMapLabels(paths,true,true),insets=mapInsets(true,true)
+ assert.ok(view[3]<=450&&view[2]>view[3])
+ assert.equal(labels.length,22)
+ for(const l of labels){
+  const all=rings(l.d).flat().map(([x,y])=>[x*l.scale+l.tx,y*l.scale+l.ty])
+  assert.ok(all.every(([x,y])=>x>=view[0]&&x<=view[0]+view[2]&&y>=view[1]&&y<=view[1]+view[3]),'entire shape in landscape '+l.i)
+  assert.ok(insidePath([(l.x-l.tx)/l.scale,(l.y-l.ty)/l.scale],l.d))
+  const inset=insets.find(i=>i.i===l.i)
+  if(inset)assert.ok(all.every(([x,y])=>x>=inset.x&&x<=inset.x+inset.w&&y>=inset.y&&y<=inset.y+inset.h),'entire island in landscape inset '+l.i)
+ }
+ for(const side of ['west','east']){
+  const rail=labels.filter(l=>l.side===side).sort((a,b)=>a.y-b.y)
+  assert.ok(rail.every(l=>l.labelY>=15&&l.labelY<=view[3]-15))
+  for(let i=1;i<rail.length;i++)assert.ok(rail[i].labelY-rail[i-1].labelY>=30)
+ }
+ assert.equal(fitMapViewport(360,250,view,25).showLabels,true)
+})

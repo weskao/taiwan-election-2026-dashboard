@@ -262,3 +262,12 @@ test('maps use available space without decorative coordinate captions or a short
  assert.doesNotMatch(css,/\.atlas-map-svg\[data-map-layout="readable"\]\s*\{\s*max-width:440px/)
  assert.doesNotMatch(css,/\.atlas-map-svg\[data-map-layout="standard"\]\s*\{\s*max-height:78vh/)
 })
+
+test('all map routes use one bounded viewport stage and measured label readability',()=>{
+ const map=read('src/components/map/TaiwanMap.vue'),stage=read('src/components/map/MapStage.vue'),css=read('src/styles/main.css')
+ for(const file of ['src/views/OverviewView.vue','src/components/map/MapPanel.vue'])assert.match(read(file),/<MapStage>/)
+ assert.match(stage,/data-testid="map-stage"/)
+ assert.match(map,/fitMapViewport\(/)
+ assert.match(map,/:data-label-mode=/)
+ assert.match(css,/\.atlas-map-stage\s*\{[^}]*height:[^;]*100dvh/)
+})

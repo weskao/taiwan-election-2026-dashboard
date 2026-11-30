@@ -1281,3 +1281,38 @@ for(const viewport of [{width:320,height:740},{width:740,height:360}])for(const 
    await info.attach('map-'+viewport.width+'-'+locale+'-'+route+'.png',{body:await map.screenshot(),contentType:'image/png'})
   }
 })
+
+for(const viewport of [{width:320,height:740},{width:390,height:844},{width:740,height:360},{width:1280,height:720}])test('English UI and Chinese complete map fits first viewport '+viewport.width,async({page,hasTouch})=>{
+ test.setTimeout(90_000)
+ await page.setViewportSize(viewport)
+ for(const locale of ['zh-TW','en']){
+  await page.goto('/#/overview')
+  await page.evaluate(value=>localStorage.setItem('election-ui-locale',value),locale)
+  for(const route of ['overview','mayor','council']){
+   await page.goto('/?map-fit='+locale+'-'+route+'#/'+route)
+   const map=page.getByTestId('map')
+   await expect(map.locator('path.county')).toHaveCount(22)
+   await expect(map).toHaveAttribute('data-label-mode',/^(full|selected)$/)
+   const visible=await map.evaluate(svg=>{
+    const header=document.querySelector('header')!.getBoundingClientRect()
+    const nav=document.querySelector('[data-testid="tab-bar"]')!
+    const bottom=getComputedStyle(nav).position==='fixed'?nav.getBoundingClientRect().top:innerHeight
+    const rects=Array.from(svg.querySelectorAll('path.county,.map-inset rect,.map-label text')).filter(e=>getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0).map(e=>e.getBoundingClientRect())
+    return {top:Math.min(...rects.map(r=>r.top)),bottom:Math.max(...rects.map(r=>r.bottom)),left:Math.min(...rects.map(r=>r.left)),right:Math.max(...rects.map(r=>r.right)),header:header.bottom,limit:bottom,scroll:scrollY,width:innerWidth}
+   })
+   expect(visible.scroll).toBeLessThanOrEqual(1)
+   expect(visible.top).toBeGreaterThanOrEqual(visible.header-1)
+   expect(visible.bottom).toBeLessThanOrEqual(visible.limit+1)
+   expect(visible.left).toBeGreaterThanOrEqual(-1)
+   expect(visible.right).toBeLessThanOrEqual(visible.width+1)
+   if(await map.getAttribute('data-label-mode')==='selected'){
+    await expect(page.getByTestId('map-county-picker')).toBeInViewport({ratio:1})
+    await expect(map.locator('.map-label text:visible')).toHaveCount(0)
+   }else{
+    const fonts=await map.locator('.map-label text:visible').evaluateAll(nodes=>nodes.map(n=>parseFloat(getComputedStyle(n).fontSize)*Math.hypot((n as SVGTextElement).getScreenCTM()!.a,(n as SVGTextElement).getScreenCTM()!.b)))
+    expect(fonts).toHaveLength(22)
+    expect(Math.min(...fonts)).toBeGreaterThanOrEqual(11.5)
+   }
+  }
+ }
+})
