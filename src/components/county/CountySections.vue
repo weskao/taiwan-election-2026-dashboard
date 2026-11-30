@@ -2,14 +2,13 @@
 import DistrictVoteLeaders from '@/components/council/DistrictVoteLeaders.vue'
 import CountUp from '@/components/common/CountUp.vue'
 import {computed,useId} from 'vue'
-import {Badge} from '@/components/ui/badge'
+import MayorCountStatus from '@/components/mayor/MayorCountStatus.vue'
 import CandidateVoteRow from '@/components/charts/CandidateVoteRow.vue'
 import CountyPartySeats from '@/components/council/CountyPartySeats.vue'
 import {majorityParty,seatCounts,mayorCandidateResult,type Lens} from '@/domain/model'
 import {PARTY_COLORS,partyShort} from '@/domain/parties'
 import {t} from '@/i18n'
 import {I18nT} from 'vue-i18n'
-import {mayorStatus} from '@/domain/format'
 import {useElectionStore} from '@/stores/election'
 // One county's 議員 and 縣市長 summaries filtered by the lens. mini = hover preview rows;
 // full = pinned card, bottom sheet and detail card (a single-category lens expands its section).
@@ -31,7 +30,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
 <template>
   <div v-if="mini" class="grid gap-2 text-sm">
     <div v-if="showMayor" v-live-cue="{scope:index,value:JSON.stringify(candidates.map(c=>[c.name,c.party])),kind:'roster'}" class="grid min-w-0 gap-2 rounded-md">
-      <div class="flex flex-wrap items-center justify-between gap-1"><small class="text-xs text-muted-foreground">{{ t('section.mayor') }}</small><small class="text-xs text-muted-foreground">{{ mayorStatus(m[8]) }}</small></div>
+      <div class="flex flex-wrap items-center justify-between gap-1"><small class="text-xs text-muted-foreground">{{ t('section.mayor') }}</small><MayorCountStatus :complete="m[8]" :scope="index" /></div>
       <TransitionGroup name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
         <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :secondary="j===1" :live-only="preview" compact />
       </TransitionGroup>
@@ -53,7 +52,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
     <section v-if="showMayor" v-live-cue="{scope:index,value:JSON.stringify(candidates.map(c=>[c.name,c.party])),kind:'roster'}" :aria-labelledby="id+'-m'" data-testid="section-mayor" class="grid gap-2">
       <div class="flex items-center justify-between gap-2">
         <h4 :id="id+'-m'" class="text-sm font-semibold">{{ t('section.mayor') }}</h4>
-        <Badge :variant="m[8]?'default':'outline'">{{ mayorStatus(m[8]) }}</Badge>
+        <MayorCountStatus :complete="m[8]" :scope="index" />
       </div>
       <TransitionGroup name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
         <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :secondary="j===1" :live-only="preview" />

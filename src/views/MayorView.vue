@@ -6,6 +6,7 @@ import AppSelect from '@/components/common/AppSelect.vue'
 import MapPanel from '@/components/map/MapPanel.vue'
 import TaiwanMap from '@/components/map/TaiwanMap.vue'
 import MapInspector from '@/components/map/MapInspector.vue'
+import MayorCountStatus from '@/components/mayor/MayorCountStatus.vue'
 import NationalPanel from '@/components/charts/NationalPanel.vue'
 import TrendChart from '@/components/charts/TrendChart.vue'
 import CountyMayorCard from '@/components/mayor/CountyMayorCard.vue'
@@ -50,7 +51,8 @@ const csv=()=>downloadCsv('election-mayor.csv',[[t('col.county'),t('col.highestV
         </template>
         <TaiwanMap lens="mayor" :paths="paths" :fill="fill" :describe="describe" :selected="selected" :counties="counties" @select="selected=$event" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
         <template #inspector>
-          <MapInspector v-if="paths.length" :title="countyLabel(counties[shown])" :caption="hover!==null?t('map.preview'):t('map.selected')" :badge="mayorStatus(mayors[shown][8])" :color="fill(shown)">
+          <MapInspector v-if="paths.length" :title="countyLabel(counties[shown])" :caption="hover!==null?t('map.preview'):t('map.selected')" :color="fill(shown)">
+            <template #badge><MayorCountStatus :complete="mayors[shown][8]" :scope="shown" /></template>
             <div v-live-cue="{scope:shown,value:JSON.stringify(candidates.map(c=>[c.name,c.party])),revision:store.dataRevision,kind:'roster'}" class="grid min-w-0 gap-2 rounded-md">
               <TransitionGroup name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
                 <CandidateVoteRow v-for="(c,j) in candidates" :key="shown+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :secondary="j===1" compact />

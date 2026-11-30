@@ -432,3 +432,5 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [ ] Verify actual switch off/on does not replay completed chart entrance; verify visible small-list move/enter transitions and stable vote column width.
 
 - [ ] Share a compact semantic mayor counting-status badge across hover, pinned, sheet, inspector, detail and race list; distinguish completion from official election and verify live transition.
+
+- [x] Implement shared MayorCountStatus component across all six contexts; source and E2E regression tests added. Full browser acceptance tracked above.

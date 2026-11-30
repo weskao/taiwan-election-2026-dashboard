@@ -431,7 +431,9 @@
     },
     "status": {
       "done": "Count complete",
-      "leading": "Leading / counting"
+      "leading": "Leading / counting",
+      "doneHint": "Counting is complete; official election results are determined by the CEC.",
+      "leadingHint": "Counting is in progress; vote totals and ranks may change."
     },
     "trend": {
       "title": "Mayoral seat changes",

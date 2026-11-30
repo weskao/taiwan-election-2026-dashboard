@@ -8,7 +8,7 @@ import AppSelect from '@/components/common/AppSelect.vue'
 import {partyFilterOptions} from '@/domain/parties'
 import CandidateVoteRow from '@/components/charts/CandidateVoteRow.vue'
 import {t} from '@/i18n'
-import {mayorStatus} from '@/domain/format'
+import MayorCountStatus from '@/components/mayor/MayorCountStatus.vue'
 import {mayorCandidateResult,type Mayor} from '@/domain/model'
 const props=defineProps<{mayors:Mayor[];counties:string[]}>()
 const filter=ref('all'),sort=ref('region')
@@ -28,7 +28,7 @@ const candidates=(m:Mayor)=>[{name:m[0],party:m[1],votes:m[2],rate:m[3],result:m
     </div>
     <div class="grid gap-x-6 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
       <article v-for="(x,rank) in races" v-live-rank="rank" :key="x.i" data-testid="race" v-live-cue="{scope:x.i,value:JSON.stringify([x.m[0],x.m[1],x.m[4],x.m[5]]),kind:'roster'}" class="atlas-race grid gap-3">
-        <div class="flex items-center justify-between gap-2"><h3 class="font-serif text-lg">{{ countyLabel(counties[x.i]) }}</h3><small class="text-xs" :class="x.m[8]?'text-primary':'text-muted-foreground'">{{ mayorStatus(x.m[8]) }}</small></div>
+        <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-serif text-lg">{{ countyLabel(counties[x.i]) }}</h3><MayorCountStatus :complete="x.m[8]" :scope="x.i" /></div>
         <TransitionGroup name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
           <CandidateVoteRow v-for="(c,j) in candidates(x.m)" :key="c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j" v-bind="c" :secondary="j===1" />
         </TransitionGroup>

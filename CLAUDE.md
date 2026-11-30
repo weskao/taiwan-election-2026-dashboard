@@ -126,3 +126,5 @@
 - All data motion, including chart geometry, roster cues, map cues, refresh icon, status and rank changes, shares effectiveMotion (persisted switch + OS reduced motion). Stop when hidden/offscreen/unmounted or disabled; do not replay when re-enabled. Use finite, restrained cues only on real changes. Keep map party fill exact; signal changes without hue interpolation.
 
 - Small leader lists (2–4 rows) may use viewport-gated TransitionGroup move/enter effects. Never preserve an outgoing candidate as stale visible content. Larger directory/table lists use composited rank cues instead of full-list FLIP. Turning data motion back on must not replay a completed reveal.
+
+- Use MayorCountStatus for all visible mayor counting-state labels (hover, pinned, sheet, inspector, detail, race cards). Counting complete uses a restrained outlined gold dot pill; official elected retains the solid gold check badge. Never infer election from count completion. Animate changes only in the same county through the shared motion gate.
