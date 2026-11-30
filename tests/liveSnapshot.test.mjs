@@ -81,7 +81,7 @@ test('live failure cooldown prevents repeated browser worker requests',()=>{
 test('a partial live snapshot cannot replace newer or missing saved observations',async()=>{
  const {mergeValidSnapshots}=await import('../src/domain/snapshotValidation.ts')
  const code=Object.keys(snapshot.mayors)[0],district=Object.keys(snapshot.council)[0]
- const old=structuredClone(snapshot),fresh={schemaVersion:1,collectedAt:'2026-11-29T05:00:00Z',mayors:{},council:{},failedKeys:[],history:[]}
+ const old=structuredClone(snapshot),fresh={schemaVersion:1,collectedAt:new Date(Date.parse(snapshot.collectedAt)+3600000).toISOString(),mayors:{},council:{},failedKeys:[],history:[]}
  old.mayors[code].collectedAt='2026-11-29T04:00:00Z'
  fresh.mayors[code]={...old.mayors[code],collectedAt:'2026-11-29T03:00:00Z'}
  const merged=mergeValidSnapshots([fresh,old])
