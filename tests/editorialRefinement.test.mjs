@@ -201,3 +201,11 @@ test('mayor count status is one semantic badge across all presentation contexts'
  assert.match(badge,/v-live-cue/)
  assert.doesNotMatch(badge,/elected-badge|result\.label\.elected/)
 })
+
+test('counting progress labels do not describe candidate rank in either locale',()=>{
+ for(const [locale,counting,leading] of [['zh-TW','開票中','領先'],['en','Counting in progress','Leading']]){
+  const j=JSON.parse(read('src/i18n/'+locale+'.json'))
+  assert.equal(j.mayor.status.leading,counting)
+  assert.equal(j.result.label.leading,leading)
+ }
+})
