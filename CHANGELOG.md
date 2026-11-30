@@ -1,3 +1,43 @@
+## [0.9.0] - 2026-11-30
+
+### 🐛 Bug Fixes
+
+- **ui:** Make lens selection obvious and reveal the relevant summary safely
+- **ui:** Fit segmented lens labels to actual card width
+- **pwa:** Add png install icons, static manifest
+- **ui:** Eliminate old inspector selection flash on hover-to-click
+- Preserve compact lens labels and ignore noninteractive donut arcs
+- Use actual mouse pointer events for donut hover across browsers
+- **test:** Derive live snapshot merge fixture time from bundled snapshot
+
+### 💼 Other
+
+- Retain develop PWA compatibility and lens layout fixes
+- Integrate develop version and PWA acceptance updates
+- Integrate develop demo media into main
+
+### 🚜 Refactor
+
+- **ui:** Share container-aware tab and filter primitives
+
+### 📚 Documentation
+
+- Record integrated brand CI and separate physical PWA acceptance
+- **media:** Record motion-on demo videos, drop gifs
+
+### 🧪 Testing
+
+- Specify immediate lens feedback and unobscured scroll targets
+- Cover selected county scroll alignment and English touch layout
+- Reproduce English lens padding in narrow county cards
+- Enforce shared responsive segmented filters and bilingual bounds
+- Prevent inspector selection flash between pointer down and click
+- Match grouped pointer-leave expression including parentheses
+
+### ⚙️ Miscellaneous Tasks
+
+- **data:** Refresh official CEC snapshot
+- **media:** Regenerate screenshots and og image
 ## [0.8.0] - 2026-11-29
 
 ### 🚀 Features
