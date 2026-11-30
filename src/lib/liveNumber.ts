@@ -9,3 +9,7 @@ export function interpolateNumber(from:number,to:number,progress:number){
 export function rankOffset(previous:number,next:number,visible:boolean,enabled:boolean){
  return visible&&enabled?Math.sign(previous-next)*8:0
 }
+
+export function shouldCue(scope:unknown,previousScope:unknown,value:unknown,previousValue:unknown,visible:boolean,enabled:boolean){
+ return visible&&enabled&&Object.is(scope,previousScope)&&!Object.is(value,previousValue)
+}

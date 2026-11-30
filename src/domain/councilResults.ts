@@ -16,3 +16,9 @@ export function reconcileCouncilResult(previous:CouncilResult|undefined,next:Cou
   return p.number===n.number&&p.name===n.name&&p.party===n.party&&p.partyLabel===n.partyLabel&&p.votes===n.votes&&p.rate===n.rate&&p.status===n.status
  })?previous:next
 }
+
+ // Compare votes only within a single district; never imply an official election mark.
+export function districtVoteLeaders(districts:readonly {district:number;result:CouncilResult}[],district:number){
+ const people=districts.find(d=>d.district===district)?.result.people??[]
+ return [...people].sort((a,b)=>b.votes-a.votes||a.number-b.number).slice(0,2)
+}

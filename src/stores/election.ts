@@ -22,7 +22,7 @@ const districtsByCounty=cecCodes.map((_,index)=>councilDistricts.filter(d=>d.cou
 export const useElectionStore=defineStore('election',()=>{
  const baselineData=structuredClone(initial) as unknown as Snapshot
  baselineData.people=markRaw(baselineData.people)
- const data=ref<Snapshot>(baselineData)
+ const data=ref<Snapshot>(baselineData),dataRevision=ref(0)
  const mode=ref<Mode>(2),selected=ref(3)
  const interval=ref(defaultRefreshSeconds()),resumeInterval=ref(defaultRefreshSeconds()),next=ref(0),clock=ref(Date.now()),busy=ref(false)
  const mayorLastAt=ref(0),councilLastAt=ref(0),lastAttemptAt=ref(0),mayorOk=ref<number|null>(null)
@@ -99,12 +99,12 @@ export const useElectionStore=defineStore('election',()=>{
 
  // Use the same aggregation and validation-backed observations for startup and refresh.
  function applySnapshot({snapshot,fallbackError,source}:SnapshotLoad,initial=false){
-  let mayorCount=0,mayorTime=0,councilTime=0
+  let mayorCount=0,mayorTime=0,councilTime=0,mayorChanged=false
   cecCodes.forEach((code,i)=>{
    const record=snapshot.mayors[code]
    if(!record)return
    mayorCount++;mayorTime=Math.max(mayorTime,Date.parse(record.collectedAt))
-   if(record.result.length!==data.value.mayors[i].length||record.result.some((v,k)=>v!==data.value.mayors[i][k]))data.value.mayors[i]=record.result
+   if(record.result.length!==data.value.mayors[i].length||record.result.some((v,k)=>v!==data.value.mayors[i][k])){data.value.mayors[i]=record.result;mayorChanged=true}
   })
   const changed=new Set<number>()
   const results={...councilResults.value}
@@ -126,6 +126,7 @@ export const useElectionStore=defineStore('election',()=>{
    for(const index of changed)peopleByCounty.set(counties.value[index],applyCouncilCounty(index))
    data.value.people=markRaw(counties.value.flatMap(county=>peopleByCounty.get(county)??[]))
   }
+  if(!initial&&(mayorChanged||changed.size))dataRevision.value++
   const failures=new Set(snapshot.failedKeys)
   for(const [index] of counties.value.entries()){
    councilErrors.value[index]=districtsByCounty[index].filter(d=>failures.has(councilKey(d))).length
@@ -182,5 +183,5 @@ export const useElectionStore=defineStore('election',()=>{
  const baseline=initialCecSnapshot()
  if(baseline)applySnapshot({snapshot:baseline,source:'snapshot'},true)
 
- return {data,mode,selected,lens,councilResults,councilLoading,councilErrors,councilLast,councilRefreshing,councilReceived,councilFailures,councilComplete,districtCount,liveMode,defaultInterval,loadCouncilCounty,ensureCouncilCounty,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,ensureMap,refresh,start}
+ return {data,dataRevision,mode,selected,lens,councilResults,councilLoading,councilErrors,councilLast,councilRefreshing,councilReceived,councilFailures,councilComplete,districtCount,liveMode,defaultInterval,loadCouncilCounty,ensureCouncilCounty,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,ensureMap,refresh,start}
 })

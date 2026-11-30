@@ -86,24 +86,34 @@ export function scheduleRenderBatch(run:()=>void){
  return ()=>clearTimeout(timer)
 }
 
-// Persistent visibility is shared by live counters; one observer, no per-frame geometry reads.
-const visibleCounters=new Map<Element,(visible:boolean)=>void>()
+// Shared persistent viewport observation, including multiple subscribers per element.
+type CounterVisibility={inside:boolean;listeners:Set<(visible:boolean)=>void>}
+const visibleCounters=new Map<Element,CounterVisibility>()
 let counterObserver:IntersectionObserver|undefined
+function reportVisibility(){for(const state of visibleCounters.values())for(const update of state.listeners)update(state.inside&&!document.hidden)}
 export function observeCounterVisibility(element:Element,update:(visible:boolean)=>void){
  if(typeof IntersectionObserver==='undefined')return ()=>{}
  if(!counterObserver){
   const observer=new IntersectionObserver(entries=>{
    if(counterObserver!==observer)return
-   for(const entry of entries)visibleCounters.get(entry.target)?.(entry.isIntersecting)
+   for(const entry of entries){
+    const state=visibleCounters.get(entry.target)
+    if(!state)continue
+    state.inside=entry.isIntersecting
+    for(const listener of state.listeners)listener(state.inside&&!document.hidden)
+   }
   })
   counterObserver=observer
+  document.addEventListener('visibilitychange',reportVisibility)
  }
- visibleCounters.set(element,update)
- counterObserver.observe(element)
+ let state=visibleCounters.get(element)
+ if(!state){state={inside:false,listeners:new Set()};visibleCounters.set(element,state);counterObserver.observe(element)}
+ state.listeners.add(update)
+ if(state.inside)update(!document.hidden)
  return ()=>{
-  if(visibleCounters.get(element)!==update)return
-  visibleCounters.delete(element)
-  counterObserver?.unobserve(element)
-  if(!visibleCounters.size){counterObserver?.disconnect();counterObserver=undefined}
+  const current=visibleCounters.get(element)
+  if(!current||!current.listeners.delete(update))return
+  if(!current.listeners.size){visibleCounters.delete(element);counterObserver?.unobserve(element)}
+  if(!visibleCounters.size){counterObserver?.disconnect();counterObserver=undefined;document.removeEventListener('visibilitychange',reportVisibility)}
  }
 }
