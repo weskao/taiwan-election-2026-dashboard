@@ -50,9 +50,9 @@ function toggle(i:number){
 
 <template>
   <div class="grid min-w-0 gap-1">
-  <div ref="plot" data-testid="county-seat-bar" :data-entered="entered" :data-reveal="entered?'entered':'waiting'" role="group" :aria-label="t('partyDisclosure.barLabel')" class="atlas-county-seat-bar atlas-stacked-reveal relative flex min-w-0 items-stretch">
+  <div ref="plot" v-live-geometry data-testid="county-seat-bar" :data-entered="entered" :data-reveal="entered?'entered':'waiting'" role="group" :aria-label="t('partyDisclosure.barLabel')" class="atlas-county-seat-bar atlas-stacked-reveal relative flex min-w-0 items-stretch">
     <template v-for="(n,i) in seats" :key="i">
-      <button v-if="n>0" type="button" :data-testid="'county-seat-segment-'+i" :aria-label="t('columns.aria',{party:partyName(i),n,pct:pct(n,total)})" :aria-pressed="open===i" :aria-expanded="open===i" :aria-controls="id+'-panel-'+i" :data-active="active===i" :style="{width:width(n,total),'--party-color':PARTY_COLORS[i]}" class="atlas-county-seat-segment relative flex min-w-0 shrink-0 items-center" @pointerenter="previewParty($event,i)" @pointerleave="previewParty($event,null)" @focus="focus($event,i)" @blur="hover=null" @click="toggle(i)">
+      <button type="button" :tabindex="n>0?0:-1" :aria-hidden="n===0?true:undefined" :disabled="n===0" :data-testid="'county-seat-segment-'+i" :aria-label="t('columns.aria',{party:partyName(i),n,pct:pct(n,total)})" :aria-pressed="open===i" :aria-expanded="open===i" :aria-controls="id+'-panel-'+i" :data-active="active===i" :style="{width:width(n,total),'--party-color':PARTY_COLORS[i]}" class="atlas-county-seat-segment relative flex min-w-0 shrink-0 items-center" @pointerenter="n>0&&previewParty($event,i)" @pointerleave="previewParty($event,null)" @focus="focus($event,i)" @blur="hover=null" @click="toggle(i)">
         <span class="atlas-county-seat-fill flex w-full overflow-hidden" aria-hidden="true">
           <span :style="{width:width(confirmedPart(i,n),n),background:PARTY_COLORS[i]}" />
           <span :style="{width:width(n-confirmedPart(i,n),n),background:PARTY_COLORS[i]}" class="opacity-45" />
@@ -70,7 +70,7 @@ function toggle(i:number){
   </div>
   <ul data-testid="county-party-seats" class="atlas-party-list grid min-w-0 text-sm">
     <li v-for="(n,i) in items" :key="i" class="atlas-party-disclosure min-w-0" :class="{'atlas-party-disclosure-open':open===i}" :style="{'--party-color':PARTY_COLORS[i]}">
-      <button :id="id+'-trigger-'+i" type="button" :data-testid="'county-party-toggle-'+i" :aria-expanded="open===i" :aria-controls="id+'-panel-'+i" class="atlas-party-toggle grid min-h-11 w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-2 py-2 text-left" :data-active="active===i" @pointerenter="previewParty($event,i)" @pointerleave="previewParty($event,null)" @focus="focus($event,i)" @blur="hover=null" @click="toggle(i)">
+      <button :id="id+'-trigger-'+i" type="button" :data-testid="'county-party-toggle-'+i" :aria-expanded="open===i" :aria-controls="id+'-panel-'+i" class="atlas-party-toggle grid min-h-11 w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-2 py-2 text-left" :data-active="active===i" @pointerenter="n>0&&previewParty($event,i)" @pointerleave="previewParty($event,null)" @focus="focus($event,i)" @blur="hover=null" @click="toggle(i)">
         <span class="flex min-w-0 items-center gap-1.5"><i class="size-2.5 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ partyName(i) }}</span></span>
         <span class="flex shrink-0 items-center gap-2">
           <span class="text-right tabular-nums leading-snug"><b><CountUp :value="confirmed?.[i]??n" :replay-key="index" :ready="entered" :entrance="!preview" /></b><small v-if="confirmed&&confirmed[i]!==n" class="text-muted-foreground"> / <CountUp :value="n" :replay-key="index" :ready="entered" :entrance="!preview" /></small><small v-else class="ml-0.5 font-normal text-muted-foreground">{{ t('unit.seat') }}</small><small class="block text-muted-foreground"><CountUp :value="total?n/total*100:0" :decimals="1" suffix="%" :replay-key="index" :ready="entered" :entrance="!preview" /></small></span>
@@ -80,7 +80,7 @@ function toggle(i:number){
       <Transition name="atlas-party-fold" :css="display.effectiveMotion">
         <div v-if="open===i" :id="id+'-panel-'+i" :data-testid="'county-party-panel-'+i" role="region" :aria-labelledby="id+'-trigger-'+i" class="atlas-party-panel">
           <div class="min-h-0 min-w-0 overflow-hidden">
-            <div class="atlas-party-names mx-2 mb-3 grid min-w-0 gap-1 pl-3 pr-1 pt-2 pb-1">
+            <div v-live-cue="{scope:index+'|'+i,value:members[i].map(({district,p})=>district+'|'+p.number).join(','),revision:store.dataRevision,kind:'roster'}" class="atlas-party-names mx-2 mb-3 grid min-w-0 gap-1 pl-3 pr-1 pt-2 pb-1">
               <div class="flex flex-wrap items-center justify-between gap-1 text-xs text-muted-foreground">
                 <strong class="font-medium text-foreground"><template v-if="i===4">{{ t('partyDisclosure.pending') }}</template><I18nT v-else keypath="partyDisclosure.winners" tag="span"><template #n><CountUp :value="members[i].length" :entrance="false" /></template></I18nT></strong>
                 <span><I18nT keypath="inspector.coverage" tag="span"><template #received><CountUp :value="results.length" :entrance="false" /></template><template #total>{{ districts.length }}</template></I18nT></span>

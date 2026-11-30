@@ -43,7 +43,7 @@ const confirmedSeats=computed(()=>totals(store.data.rows,2).slice(0,4).reduce((a
             <span class="flex min-w-0 items-center gap-1.5"><i class="size-2.5 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ labels[i] }}</span></span>
             <span class="whitespace-nowrap text-xs text-muted-foreground" :aria-label="t('overview.mayorAria',{confirmed:confirmed[i],leading:leading[i]})"><b class="text-sm text-foreground tabular-nums"><CountUp :value="confirmed[i]" /></b><template v-if="confirmed[i]!==leading[i]"> / <CountUp :value="leading[i]" /></template><small v-else class="ml-1">{{ t('unit.seat') }}</small></span>
           </div>
-          <div v-data-reveal class="relative h-2.5 overflow-hidden rounded-full bg-track" aria-hidden="true">
+          <div v-data-reveal v-live-geometry class="relative h-2.5 overflow-hidden rounded-full bg-track" aria-hidden="true">
             <span class="atlas-bar-fill absolute inset-y-0 left-0 opacity-45" :style="{width:pct(leading[i],store.data.mayors.length),background:PARTY_COLORS[i]}" />
             <span class="atlas-bar-fill absolute inset-y-0 left-0" :style="{width:pct(confirmed[i],store.data.mayors.length),background:PARTY_COLORS[i]}" />
           </div>

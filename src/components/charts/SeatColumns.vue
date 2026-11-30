@@ -45,7 +45,7 @@ async function select(i:number|null){
       </div>
       <span class="shrink-0 rounded-md border px-2 py-1 text-xs tabular-nums text-muted-foreground">{{ t('columns.total',{n:fmt(total)}) }}</span>
     </div>
-    <div ref="plot" data-testid="seat-columns-plot" :data-entered="entered" class="atlas-columns grid items-stretch" role="group" :aria-label="t('columns.title')">
+    <div ref="plot" v-live-geometry data-testid="seat-columns-plot" :data-entered="entered" class="atlas-columns grid items-stretch" role="group" :aria-label="t('columns.title')">
       <div data-testid="column-scale" class="atlas-column-axis" aria-hidden="true">
         <div class="relative row-start-3 min-h-0">
           <span v-for="(tick,i) in ticks" :key="i" class="absolute right-1 -translate-y-1/2 tabular-nums" :style="{top:i*25+'%'}">{{ tick }}</span>
@@ -78,9 +78,9 @@ async function select(i:number|null){
       <div class="mt-3 border-t pt-3">
         <p class="mb-2 text-xs font-medium text-muted-foreground">{{ t(active===null?'columns.categoryBreakdown':'columns.countyBreakdown') }}</p>
         <div class="grid min-w-0 gap-2">
-          <div v-for="row in breakdown" :key="row.name" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 text-xs">
+          <div v-for="(row,rank) in breakdown" :key="row.name" v-live-rank="rank" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 text-xs">
             <span class="min-w-0 break-words">{{ row.name }}</span><b class="tabular-nums"><CountUp :value="row.n" :identity-key="active" :entrance="false" /> {{ t('unit.seat') }}</b>
-            <div v-data-reveal class="col-span-2 h-1 overflow-hidden rounded-full bg-track" aria-hidden="true"><span class="atlas-bar-fill block h-full rounded-full" :style="{width:pct(row.n,active===null?total:activeSeats),background:row.color}"/></div>
+            <div v-data-reveal v-live-geometry class="col-span-2 h-1 overflow-hidden rounded-full bg-track" aria-hidden="true"><span class="atlas-bar-fill block h-full rounded-full" :style="{width:pct(row.n,active===null?total:activeSeats),background:row.color}"/></div>
           </div>
           <p v-if="!breakdown.length" class="py-2 text-xs text-muted-foreground">{{ t('columns.empty') }}</p>
         </div>

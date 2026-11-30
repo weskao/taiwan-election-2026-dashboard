@@ -18,7 +18,7 @@ const emit=defineEmits<{csv:[]}>()
       </div>
       <Button variant="outline" class="h-11" @click="emit('csv')"><Download aria-hidden="true" />{{ t('common.csv') }}</Button>
     </div>
-    <div class="flex h-2 overflow-hidden rounded-full bg-track" aria-hidden="true">
+    <div v-live-geometry class="atlas-mini-stack flex h-2 overflow-hidden rounded-full bg-track" aria-hidden="true">
       <i v-for="(n,i) in ribbon" :key="i" class="atlas-bar-fill" :style="{flexGrow:n,background:PARTY_COLORS[i]}" />
     </div>
     <slot name="notice" />

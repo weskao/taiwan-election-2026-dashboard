@@ -54,7 +54,7 @@ const lines=computed(()=>props.labels.map((_,i)=>props.history.map(p=>[x(p.t),y(
         <g class="atlas-trend-reveal" data-testid="trend-reveal">
         <polyline v-for="(n,i) in labels" :key="i" :points="lines[i]" :stroke="PARTY_COLORS[i]" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><title>{{ n }}</title></polyline>
         </g>
-        <g :class="{'trend-inspecting':selectedAt!==null}" class="trend-marker" aria-hidden="true">
+        <g :class="{'trend-inspecting':selectedAt!==null}" class="trend-marker" v-live-cue="{scope:selectedAt===null?'latest':String(selectedAt),value:point.t,kind:'trend'}" aria-hidden="true">
           <line :x1="x(point.t)" :x2="x(point.t)" y1="30" y2="205" stroke="var(--primary)" stroke-dasharray="4 4" />
           <circle v-for="(n,i) in point.v" :key="i" :cx="x(point.t)" :cy="y(n)" r="4.5" :fill="PARTY_COLORS[i]" stroke="var(--background)" stroke-width="1.5"/>
         </g>

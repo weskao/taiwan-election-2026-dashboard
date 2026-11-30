@@ -437,3 +437,21 @@ html[lang="en"] .atlas-header-inner [data-testid="live-status"] { max-width: 10r
 html[lang="en"] .atlas-main [data-slot="select-trigger"] > span { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 html[lang="en"] .atlas-main button:not([data-slot="select-trigger"]) { max-width: 100%; }
 html[lang="en"] .atlas-main [data-slot="button"] { white-space: normal; }
+
+/* Live geometry: shared easing, visible chart groups only. */
+@media (prefers-reduced-motion: no-preference) {
+ html[data-data-motion="on"] [data-live-visible] .donut-segment {
+  transition: stroke-dasharray 420ms cubic-bezier(.215,.61,.355,1), stroke-dashoffset 420ms cubic-bezier(.215,.61,.355,1), opacity 180ms var(--ease), stroke-width 180ms var(--ease);
+ }
+ html[data-data-motion="on"] [data-live-visible] .atlas-column-fill { transition: height 420ms cubic-bezier(.215,.61,.355,1); }
+ html[data-data-motion="on"] [data-live-visible] :is(.atlas-bar-fill,.atlas-county-seat-segment,.atlas-county-seat-fill > span),
+ html[data-data-motion="on"] .atlas-vote-track[data-live-visible] > span { transition: width 420ms cubic-bezier(.215,.61,.355,1), flex-grow 420ms cubic-bezier(.215,.61,.355,1); }
+ html[data-data-motion="on"] :is(.atlas-stacked-reveal,.atlas-mini-stack)[data-live-visible] > :is(.atlas-rank-segment,i) { transition: flex-grow 420ms cubic-bezier(.215,.61,.355,1); }
+ html[data-data-motion="on"] .count[data-count-kind="live"][data-count-phase="running"] { color: var(--primary); }
+ html[data-data-motion="on"] .atlas-refresh-spin { animation: atlas-refresh-rotation 900ms linear infinite; }
+}
+@keyframes atlas-refresh-rotation { to { transform:rotate(360deg) } }
+.atlas-county-seat-segment[aria-hidden="true"] { pointer-events:none; padding:0; min-width:0; }
+html[data-data-motion="off"] [data-live-visible] :is(.atlas-column-fill,.donut-segment,.atlas-bar-fill,.atlas-rank-segment,.atlas-county-seat-segment,.atlas-county-seat-fill > span),
+html[data-data-motion="off"] .atlas-vote-track[data-live-visible] > span,
+html[data-data-motion="off"] .atlas-refresh-spin { transition:none!important;animation:none!important; }
