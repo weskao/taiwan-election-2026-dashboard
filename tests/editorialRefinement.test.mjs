@@ -220,3 +220,13 @@ test('district preview keeps a selected district during new data arrival',()=>{
  const s=read('src/components/council/DistrictVoteLeaders.vue')
  assert.match(s,/watch\(district,[\s\S]*picked\.value=/)
 })
+
+test('all CSS motion is disabled by a single root gate, including portal and pseudo-element transitions',()=>{
+ const css=read('src/styles/main.css')
+ assert.match(css,/html\[data-data-motion="off"\]\s+\*,\s*html\[data-data-motion="off"\]\s+\*::before,\s*html\[data-data-motion="off"\]\s+\*::after\s*\{[^}]*animation:\s*none\s*!important[^}]*transition:\s*none\s*!important/)
+ for(const file of ['src/lib/liveCue.ts','src/lib/liveRank.ts','src/lib/dataReveal.ts','src/components/common/CountUp.vue']){
+  const s=read(file)
+  assert.doesNotMatch(s,/watch\(\(\)=>settings\.effectiveMotion/)
+  assert.match(s,/observeDataMotion|createMotionEffect/)
+ }
+})

@@ -140,3 +140,28 @@ test('a paced shared animation queue caps high-refresh mobile work without losin
  assert.deepEqual(calls,[0,32,64]);assert.equal(frames.size,0)
  q.request(animate);tick(65);assert.equal(calls.at(-1),65)
 })
+
+test('one motion policy notifies scopes only when preference changes and removes disposed subscribers',async()=>{
+ const {createMotionPolicy}=await import('../src/lib/motionPolicy.ts')
+ const policy=createMotionPolicy(true),a=[],b=[]
+ const stop=policy.subscribe(on=>a.push(on));policy.subscribe(on=>b.push(on))
+ assert.equal(policy.enabled,true)
+ policy.setEnabled(true);policy.setEnabled(false);policy.setEnabled(false)
+ assert.deepEqual(a,[true,false]);assert.deepEqual(b,[true,false])
+ stop();policy.setEnabled(true)
+ assert.deepEqual(a,[true,false]);assert.deepEqual(b,[true,false,true])
+})
+test('scoped motion settles when hidden or disabled, without replaying on return',async()=>{
+ const {createMotionPolicy,createMotionScope}=await import('../src/lib/motionPolicy.ts')
+ const policy=createMotionPolicy(true),changes=[]
+ let visibility
+ const scope=createMotionScope(policy,fn=>{visibility=fn;return ()=>{visibility=undefined}},s=>changes.push([s.enabled,s.visible,s.allowed]))
+ assert.equal(scope.allowed,false)
+ visibility(true);assert.equal(scope.allowed,true)
+ policy.setEnabled(false);assert.equal(scope.allowed,false)
+ visibility(false);policy.setEnabled(true);assert.equal(scope.allowed,false)
+ visibility(true);assert.equal(scope.allowed,true)
+ scope.dispose();assert.equal(visibility,undefined)
+ const before=changes.length;policy.setEnabled(false);assert.equal(changes.length,before)
+ assert.deepEqual(changes,[[true,false,false],[true,true,true],[false,true,false],[false,false,false],[true,false,false],[true,true,true]])
+})

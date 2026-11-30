@@ -457,3 +457,7 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Add narrow candidate layout fallback, safe-area sheet padding, stable district selection and clipped stacked-bar geometry; add browser layout sampling and screenshot attachment for large refresh. Exact-HEAD acceptance pending.
 
 - [x] Add whole-official-snapshot mobile/desktop refresh test, sampling stacked segment adjacency, overflow and stable width; check bounded directory rows and runtime errors and attach actual browser screenshots. Full matrix results pending.
+
+## Shared motion policy
+- [ ] Centralize CSS, JS, visibility and reduced-motion cancellation in one shared policy and scope lifecycle; remove per-component preference watchers.
+- [ ] Verify actual settings toggle, OS override, active animation cancellation and portal/pseudo-element CSS coverage on all configured browsers.
