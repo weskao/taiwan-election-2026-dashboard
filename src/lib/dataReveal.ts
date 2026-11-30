@@ -14,7 +14,7 @@ export const dataReveal:ObjectDirective<Element,(()=>void)|undefined>={
   }
   apply()
   const stop=watch(()=>settings.effectiveMotion,()=>apply())
-  const unobserve=observeCounterVisibility(el,visible=>apply(visible))
+  const unobserve=observeCounterVisibility(el,visible=>{if(!visible&&state==='entered')state='settled';apply(visible)})
   // Unsupported observers show final values without replay.
   if(typeof IntersectionObserver==='undefined'){state='settled';apply()}
   cleanup.set(el,()=>{stop();unobserve()})

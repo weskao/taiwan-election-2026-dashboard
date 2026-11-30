@@ -9,7 +9,7 @@ const routes=[['總覽','overview'],['議員','council'],['縣市長','mayor'],[
 // This spec is also runnable on the base revision: copy this file into a base worktree
 // and run it against that revision's production build using the same browser/device settings.
 test('production navigation and long-session performance sample',async({page,hasTouch,browserName},info)=>{
- test.skip(!['desktop','phone portrait','Android','iPhone WebKit'].includes(info.project.name),'representative desktop and mobile profiles')
+ test.skip(process.env.PROFILE_LIVE_REFRESH==='1'||!['desktop','phone portrait','Android','iPhone WebKit'].includes(info.project.name),'representative navigation profiles')
  const cycles=Number(process.env.PROFILE_CYCLES??3)
  if(!Number.isInteger(cycles)||cycles<3||cycles>30)throw Error('PROFILE_CYCLES must be an integer from 3 to 30')
  test.setTimeout(cycles>3?600000:120000)
@@ -132,4 +132,97 @@ test('production navigation and long-session performance sample',async({page,has
  // A stable final route must not accumulate a second tree after repeatedly navigating.
  const sourceCounts=samples.filter(s=>s.route==='sources').map(s=>s.domNodes)
  expect(Math.max(...sourceCounts)).toBeLessThanOrEqual(sourceCounts[0]+20)
+})
+
+/** Run identical snapshot mutations and actual refresh UI on base and candidate builds. */
+test('live refresh performance sample',async({page},info)=>{
+ test.skip(process.env.PROFILE_LIVE_REFRESH!=='1'||!['desktop','Android','iPhone WebKit'].includes(info.project.name),'opt-in refresh profiling')
+ test.setTimeout(120000)
+ const raw=readFileSync(new URL('../public/data/cec.json',import.meta.url),'utf8')
+ const fixture=JSON.parse(raw) as import('../src/services/cecSnapshot').CecSnapshot
+ const stamp=Date.parse(fixture.collectedAt??'2026-11-28T00:00:00Z')
+ let round=0,requests=0
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.addInitScript(()=>{localStorage.setItem('election-refresh-seconds','0');localStorage.setItem('election-data-motion','true')})
+ await page.route('**/data/cec.json',route=>{
+  requests++
+  const next=structuredClone(fixture),t=stamp+round*120000
+  next.collectedAt=new Date(t).toISOString()
+  for(const observation of Object.values(next.mayors)){
+   observation.collectedAt=next.collectedAt
+   const m=observation.result
+   if(round&&m[2]>0){m[2]+=round*101;m[6]+=round*53}
+  }
+  for(const observation of Object.values(next.council)){
+   observation.collectedAt=next.collectedAt
+   if(round){
+    for(const p of observation.result.people)p.votes+=round*(p.number%3+1)*17
+    observation.result.people.sort((a,b)=>b.votes-a.votes||a.number-b.number)
+   }
+  }
+  return route.fulfill({json:next})
+ })
+ const started=Date.now()
+ await page.goto('/#/mayor')
+ // DOM click intentionally avoids scroll/focus changes, using the same store refresh path as the timer.
+ const button=page.locator('#monitor').getByRole('button',{name:'立即更新',exact:true})
+ const status=page.getByTestId('live-status')
+ await button.evaluate((el:HTMLElement)=>el.click())
+ await expect(status).toContainText('已更新')
+ await expect(page.getByTestId('map-inspector')).toBeVisible()
+ const coldDirectoryMs=Date.now()-started
+ const samples:{cycle:number;route:string;ms:number;domNodes:number;workers:number;heapBytes:number|null}[]=[]
+ const phases:{name:string;start:number;end:number}[]=[]
+ let maps=0
+ page.on('request',req=>{if(new URL(req.url()).pathname.endsWith('/maps/tw-counties.geojson'))maps++})
+ await page.evaluate(()=>{
+  const w=window as ProfileWindow
+  w.__profileTasks=[];w.__profileFrames=[];w.__layoutShiftScore=0
+  const supported=PerformanceObserver.supportedEntryTypes??[]
+  w.__profileLongTaskSupported=supported.includes('longtask')
+  if(w.__profileLongTaskSupported){
+   w.__profileObserver=new PerformanceObserver(list=>{for(const e of list.getEntries())w.__profileTasks!.push({startTime:e.startTime,duration:e.duration})})
+   w.__profileObserver.observe({type:'longtask'})
+  }
+  if(supported.includes('layout-shift')){
+   w.__layoutObserver=new PerformanceObserver(list=>{for(const e of list.getEntries() as (PerformanceEntry&{value:number;hadRecentInput:boolean})[])if(!e.hadRecentInput)w.__layoutShiftScore!+=e.value})
+   w.__layoutObserver.observe({type:'layout-shift'})
+  }
+  let last:number|undefined
+  const frame=(t:number)=>{if(last!==undefined&&w.__profileFrames!.length<10000)w.__profileFrames!.push(t-last);last=t;w.__profileFrameId=requestAnimationFrame(frame)}
+  w.__profileFrameId=requestAnimationFrame(frame)
+ })
+ for(const [name,path] of [['縣市長','mayor'],['議員','council'],['名錄','people']] as const){
+  await page.getByRole('navigation',{name:'分析分類'}).getByRole('link',{name,exact:true}).click()
+  const target=path==='people'?page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr').first():page.getByTestId('map-inspector')
+  await target.scrollIntoViewIfNeeded()
+  for(let cycle=0;cycle<2;cycle++){
+   const before=await status.textContent(),phaseStart=await page.evaluate(()=>performance.now()),begin=Date.now()
+   round++
+   await button.evaluate((el:HTMLElement)=>el.click())
+   await expect(status).not.toHaveText(before??'')
+   await expect(status).toContainText('已更新')
+   const ms=Date.now()-begin
+   // Fixed post-commit window includes the entire finite update transition on both revisions.
+   await page.waitForTimeout(650)
+   const checkpoint=await page.evaluate(()=>({end:performance.now(),domNodes:document.querySelectorAll('*').length,heapBytes:(performance as Performance&{memory?:{usedJSHeapSize:number}}).memory?.usedJSHeapSize??null}))
+   phases.push({name:path,start:phaseStart,end:checkpoint.end})
+   samples.push({cycle,route:path,ms,domNodes:checkpoint.domNodes,workers:page.workers().length,heapBytes:checkpoint.heapBytes})
+  }
+ }
+ const {tasks,...diagnostics}=await page.evaluate(()=>{
+  const w=window as ProfileWindow
+  const tasks=w.__profileTasks??[]
+  for(const e of w.__profileObserver?.takeRecords()??[])tasks.push({startTime:e.startTime,duration:e.duration})
+  w.__profileObserver?.disconnect()
+  for(const e of (w.__layoutObserver?.takeRecords()??[]) as (PerformanceEntry&{value:number;hadRecentInput:boolean})[])if(!e.hadRecentInput)w.__layoutShiftScore!+=e.value
+  w.__layoutObserver?.disconnect()
+  if(w.__profileFrameId!==undefined)cancelAnimationFrame(w.__profileFrameId)
+  const frames=[...(w.__profileFrames??[])].sort((a,b)=>a-b),supported=!!w.__profileLongTaskSupported
+  return {tasks:supported?tasks:null,frameIntervalP95Ms:frames.length?frames[Math.ceil(frames.length*.95)-1]:null,layoutShiftScore:PerformanceObserver.supportedEntryTypes.includes('layout-shift')?w.__layoutShiftScore??0:null,longTaskCount:supported?tasks.length:null,maxLongTaskMs:supported?Math.max(0,...tasks.map(x=>x.duration)):null,totalLongTaskMs:supported?tasks.reduce((n,x)=>n+x.duration,0):null,heapBytes:(performance as Performance&{memory?:{usedJSHeapSize:number}}).memory?.usedJSHeapSize??null}
+ })
+ const data={project:info.project.name,fixtureBytes:Buffer.byteLength(raw),coldDirectoryMs,snapshots:requests,maps,samples,diagnostics,longTasksByPhase:attributeLongTasks(tasks,phases)}
+ console.log('PERFORMANCE_PROFILE '+JSON.stringify(data))
+ await info.attach('live-refresh-profile.json',{body:JSON.stringify({...data,phases,longTasks:tasks},null,2),contentType:'application/json'})
+ if(process.env.PROFILE_BASELINE!=='1')expect(requests).toBe(7)
 })

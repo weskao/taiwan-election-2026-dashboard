@@ -436,3 +436,5 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Implement shared MayorCountStatus component across all six contexts; source and E2E regression tests added. Full browser acceptance tracked above.
 
 - [x] Preserve irreversible chart reveal state on disabled/hidden entry and reuse the shared visibility observer; add unit and browser regression cases.
+
+- [x] Add opt-in equivalent baseline/candidate live-refresh profile for mayor, council and directory (desktop, Android and iPhone WebKit; identical fixture and six refreshes). CI measurement output pending; physical devices remain separate.

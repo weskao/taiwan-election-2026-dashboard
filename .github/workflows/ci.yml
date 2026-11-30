@@ -48,7 +48,7 @@ jobs:
         with:
           path: dist
   performance-compare:
-    if: github.ref == 'refs/heads/feature/dashboard-performance' || github.ref == 'refs/heads/feature/ui-ux-requirements-followup'
+    if: github.ref == 'refs/heads/feature/dashboard-performance' || github.ref == 'refs/heads/feature/ui-ux-requirements-followup' || github.ref == 'refs/heads/feature/live-data-motion'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -61,13 +61,16 @@ jobs:
       - name: Compare production profiles against the integrated develop baseline
         env:
           PROFILE_INSTALL_DEPS: '1'
+          PROFILE_LIVE_REFRESH: ${{ github.ref == 'refs/heads/feature/live-data-motion' && '1' || '0' }}
         run: bash scripts/profile-compare.sh "$(git merge-base HEAD origin/develop)" performance-results
       - name: Capture CPU and browser layout trace separately from comparison
+        if: github.ref != 'refs/heads/feature/live-data-motion'
         env:
           PROFILE_CPU_TRACE: '1'
           PROFILE_LAYOUT_TRACE: '1'
         run: npx playwright test e2e/performance-profile.spec.ts --project=desktop --workers=1 --output=performance-results/diagnostics --reporter=line
       - name: Repeat 30 navigation cycles and sample retained heap
+        if: github.ref != 'refs/heads/feature/live-data-motion'
         env:
           PROFILE_CYCLES: '30'
           PROFILE_HEAP_GC: '1'

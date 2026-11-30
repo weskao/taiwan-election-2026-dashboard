@@ -20,6 +20,7 @@ cp public/maps/tw-counties.geojson "$worktree/public/maps/tw-counties.geojson"
 {
  echo "baseline=$base"
  echo "candidate=$candidate"
+ echo "live_refresh=${PROFILE_LIVE_REFRESH:-0}"
  node --version
  uname -a
  node --input-type=module -e "import {createHash} from 'node:crypto';import {readFileSync} from 'node:fs';for(const f of ['public/data/cec.json','public/maps/tw-counties.geojson'])console.log(f,createHash('sha256').update(readFileSync(f)).digest('hex'))"
