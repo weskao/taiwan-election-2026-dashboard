@@ -131,3 +131,11 @@ Vue 3.5、TypeScript、Vite、Pinia、Vue Router（hash 路由）、Tailwind CSS
 - The year-free illustrated app mark can use decorative multicolor artwork for the map, ballot and analytics. These hues and illustrative map divisions are not official election data or party encodings. The dashboard retains its existing warm theme, semantic controls and real party colors. Reuse the same 192px asset at 32 CSS px in the header; do not maintain separate density copies of identical artwork.
 
 - 新介面須同時考量中英文長度、320px 手機、橫向、平板與桌面，遵循 [.claude/rules/i18n-ui-ux.md](.claude/rules/i18n-ui-ux.md)。
+
+- 資料視角使用單一共用分段控制，總覽在全國摘要之前呈現。選中項目有銅金實色、深色文字及勾選圖示；未選項目保留等寬、44px 以上點擊高度，僅精確指標可 hover，觸控首次點擊立即更新。全部顯示雙摘要；縣市長／議員只顯示對應摘要及縣市詳情，不變更地圖著色設定。主動切換且標題未在可用視窗時，透過共用 reveal 捲至已選縣市或目前全國摘要標題，保留控制焦點；浮動卡及手機面板維持固定框架。
+
+- 資料視角的 padding 與裝飾勾選依控制項實際容器寬度調整，不使用 viewport breakpoint；窄容器以實色選取及文字置中為主，隱藏裝飾勾選、保留 ARIA 狀態及 44px 觸控高度，中英文皆不得截斷或超出膠囊。
+
+- 一般單選分段控制與篩選統一使用共用 ToggleGroup / ToggleGroupItem：短標籤等寬分段，較長政黨名稱與狀態選項採自然換行的膠囊；共用銅金色選取、可存取狀態、44px 高度、容器寬度內距與觸控回饋。路由導覽仍使用 RouterLink 與 aria-current，並共用文字不溢位規則；圖表選取及展開控制保留各自語意。不得以個別頁面或語系複製修正。
+
+- 政黨席次預覽卡 hover 轉為點選時，不得短暫恢復舊選取；滑鼠預覽、鍵盤焦點預覽、已確認選取分開處理，卡片間移動不先清除群組預覽。選中底色與框線立即更新，不保留舊卡淡出殘影，保留鍵盤焦點提示及原本觸控/捲動行為。

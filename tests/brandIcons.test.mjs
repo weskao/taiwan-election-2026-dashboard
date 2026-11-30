@@ -29,19 +29,25 @@ test('header and browser share the 192px WebP with stable 32px layout',()=>{
   assert.match(html,/rel="icon"[^>]*href="\/icon-192\.webp"/)
   assert.ok(html.includes('/favicon.ico'));assert.ok(html.includes('/apple-touch-icon.png'))
   assert.ok(!html.includes('favicon.svg'))
+  // Manifest discovery must not depend on a script setting href.
+  assert.match(html,/<link\b(?=[^>]*rel="manifest")(?=[^>]*href="\/manifest\.webmanifest")[^>]*>/)
   webp('public/icon-192.webp',192)
 })
-test('PWA has shared WebP icons, dedicated opaque maskable WebP and Apple/ICO fallback',()=>{
+test('PWA lists PNG install icons before shared WebP icons, with Apple/ICO fallback',()=>{
   const m=JSON.parse(read('public/manifest.webmanifest'))
   assert.deepEqual(m.icons.map(i=>[i.src,i.sizes,i.type,i.purpose]),[
+    ['icon-192.png','192x192','image/png','any'],
+    ['icon-512.png','512x512','image/png','any'],
+    ['icon-maskable-512.png','512x512','image/png','maskable'],
     ['icon-192.webp','192x192','image/webp','any'],
     ['icon-512.webp','512x512','image/webp','any'],
     ['icon-maskable-512.webp','512x512','image/webp','maskable']
   ])
   webp('public/icon-512.webp',512);webp('public/icon-maskable-512.webp',512,false)
   png('public/apple-touch-icon.png',180,true)
+  png('public/icon-192.png',192);png('public/icon-512.png',512);png('public/icon-maskable-512.png',512,true)
   const ico=read('public/favicon.ico');assert.equal(ico.readUInt16LE(2),1);assert.equal(ico.readUInt16LE(4),3)
-  for(const path of ['public/favicon.svg','public/brand-32.webp','public/brand-64.webp','public/brand-96.webp','public/icon-192.png','public/icon-512.png','public/icon-maskable-512.png','scripts/install-icon-wiring.py']) assert.equal(existsSync(new URL(path,root)),false,path)
+  for(const path of ['public/favicon.svg','public/brand-32.webp','public/brand-64.webp','public/brand-96.webp','scripts/install-icon-wiring.py']) assert.equal(existsSync(new URL(path,root)),false,path)
 })
 test('single master and minimal native exports are present',()=>{
   webp('assets/branding/master.webp',1024)

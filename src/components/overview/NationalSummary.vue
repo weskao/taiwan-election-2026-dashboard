@@ -5,13 +5,14 @@ import {useMediaQuery} from '@vueuse/core'
 import {Card} from '@/components/ui/card'
 import SeatDonut from '@/components/charts/SeatDonut.vue'
 import PartyLegend from '@/components/charts/PartyLegend.vue'
-import {mayorSeatCounts,totals} from '@/domain/model'
+import {mayorSeatCounts,totals,type Lens} from '@/domain/model'
 import {PARTY_COLORS,partyShort} from '@/domain/parties'
 import {t} from '@/i18n'
 import {pct} from '@/domain/format'
 import {useElectionStore} from '@/stores/election'
 import {useDisplayStore} from '@/stores/display'
 // Overview national summary: mayors by party before council seats (donut) (confirmed vs leading).
+defineProps<{lens:Lens}>()
 const store=useElectionStore(),display=useDisplayStore()
 const labels=computed(()=>[0,1,2,3,4].map(i=>partyShort(i)))
 const seats=computed(()=>totals(store.data.rows,store.mode))
@@ -29,8 +30,8 @@ const confirmedSeats=computed(()=>totals(store.data.rows,2).slice(0,4).reduce((a
 
 <template>
   <div data-testid="overview-national" class="atlas-national-grid">
-    <Card class="atlas-statistics min-w-0 gap-3 p-4">
-      <h2 class="atlas-section-title">{{ t('mayor.national') }}</h2>
+    <Card v-show="lens!=='council'" class="atlas-statistics min-w-0 gap-3 p-4">
+      <h2 data-summary-heading="mayor" class="atlas-section-title atlas-scroll-target">{{ t('mayor.national') }}</h2>
       <div data-testid="overview-mayor-progress" class="grid gap-1 border-b pb-3">
         <span class="text-xs text-muted-foreground">{{ t('overview.mayorProgress') }}</span>
         <div class="flex flex-wrap items-baseline justify-between gap-2"><b class="text-2xl tabular-nums"><CountUp :value="done" /> / {{ store.data.mayors.length }}</b><strong class="text-sm tabular-nums text-primary">{{ pct(done,store.data.mayors.length) }}</strong></div>
@@ -49,8 +50,8 @@ const confirmedSeats=computed(()=>totals(store.data.rows,2).slice(0,4).reduce((a
       </ul>
       <small v-if="confirmed.some((n,i)=>n!==leading[i])" class="mt-auto text-xs text-muted-foreground">{{ t('overview.mayorNote') }}</small>
     </Card>
-    <Card class="atlas-statistics min-w-0 gap-2 p-4">
-      <h2 class="atlas-section-title">{{ t('council.national') }}</h2>
+    <Card v-show="lens!=='mayor'" class="atlas-statistics min-w-0 gap-2 p-4">
+      <h2 data-summary-heading="council" class="atlas-section-title atlas-scroll-target">{{ t('council.national') }}</h2>
       <div data-testid="overview-council-progress" class="grid gap-1 border-b pb-3">
         <span class="text-xs text-muted-foreground">{{ t('overview.councilProgress') }}</span>
         <div class="flex flex-wrap items-baseline justify-between gap-2"><b class="text-2xl tabular-nums"><CountUp :value="confirmedSeats" /> / {{ seatTotal }}</b><strong class="text-sm tabular-nums text-primary">{{ pct(confirmedSeats,seatTotal) }}</strong></div>

@@ -11,6 +11,9 @@ for(const [locale,manifest,name,shortName] of [
   test.use({locale})
   test('manifest and Apple home-screen name follow preferred locale',async({page,request})=>{
    await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+   // The served HTML must link a manifest before any script runs.
+   const html=await (await request.get('/')).text()
+   expect(html).toMatch(/<link\b(?=[^>]*rel="manifest")(?=[^>]*href="\.?\/manifest\.webmanifest")[^>]*>/)
    await page.goto('/#/people')
    const link=page.locator('head link[rel="manifest"]')
    await expect(link).toHaveAttribute('href',new RegExp('/?'+manifest.replaceAll('.','\\.')+'$'))
@@ -21,6 +24,9 @@ for(const [locale,manifest,name,shortName] of [
    const data=await response.json()
    expect(data).toMatchObject({id:'./',start_url:'./',name,short_name:shortName})
    expect(data.icons).toEqual([
+    {src:'icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},
+    {src:'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},
+    {src:'icon-maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'},
     {src:'icon-192.webp',sizes:'192x192',type:'image/webp',purpose:'any'},
     {src:'icon-512.webp',sizes:'512x512',type:'image/webp',purpose:'any'},
     {src:'icon-maskable-512.webp',sizes:'512x512',type:'image/webp',purpose:'maskable'}

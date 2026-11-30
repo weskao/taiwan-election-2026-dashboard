@@ -116,7 +116,9 @@
 - [x] Convert PWA maskable and Android launcher assets to WebP; verify opacity, transparency, size reduction, localized manifests and remove obsolete PNGs. Keep Apple PNGs and ICO. Four assets: 382286 → 65092 bytes (83.0% reduction).
 - [x] Verify WebP conversion, repeatable generation, metadata synchronization, production build, 132 unit tests passed (1 skipped), and 72 cross-browser installation-brand tests passed ([CI #46292828568](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46292828568)).
 - [x] Center the README header, reuse the 512px WebP at 200px, and retain existing screenshots and demos (develop 074ad93).
-- [ ] Confirm the latest full Playwright CI after integration and real-device PWA installation; native app projects do not exist yet.
+- [x] Confirm full integrated Playwright CI on develop: [#46294817120](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46294817120) (6f1fdc6) and [#46304044727](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/46304044727) (43fe33a); unit tests, build and browser E2E passed. README retains centered 200 × 200px WebP.
+- [ ] Verify PWA installation, launcher icon and launch appearance on physical Android devices.
+- [ ] Verify Add to Home Screen, Apple touch icon and launch appearance on physical iOS devices. Browser emulation is not physical-device acceptance; native app projects do not exist yet.
 
 - [x] 總覽桌面雙欄等高，右側詳情填滿剩餘空間；加入跨裝置測試。
 - [x] 一般與搜尋式下拉選單共用深琥珀棕 hover 和鍵盤高亮，保留選取勾選標記。
@@ -396,3 +398,20 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Suppress native rectangular SVG outlines and tap highlights in the shared seat donut; retain arc emphasis, pointer and keyboard selection, ARIA and party colours.
 - [x] Add a source contract and real painted-arc hover/click/tap/keyboard regressions for overview and council, including both landscape smoke projects.
 - [ ] Verify the latest browser matrix and physical-device visual appearance.
+
+## Mobile and desktop lens feedback
+
+- [x] Use one shared page-level segmented lens, a persistent checked selected state and fine-pointer-only hover.
+- [x] Filter visible national summaries and county details consistently without changing map coloring or data sources.
+- [x] Reuse the shared reveal helper for the relevant heading and preserve keyboard focus; align scroll margins with actual navigation breakpoints.
+- [ ] Verify regression tests, production build, first-tap and unobscured scroll targets across device projects and full exact-HEAD CI; verify physical devices separately.
+
+- [x] Fix English lens padding using the shared container-width rule, keeping 44px targets and hiding the decorative check only in compact containers. Reconstructed Chromium fixture: baseline overflow reproduced at 198px, 60 viewport/container/selection cases passed after change.
+- [ ] Verify the actual English county floating-card and sheet label bounds in the latest full browser CI and on physical devices.
+
+- [x] Centralize responsive segmented and wrapping filter controls, selected styling, label wrapping and touch-safe feedback in the shared primitives; migrate council map and people status filters and reuse the label style in route navigation.
+- [x] Document the common control contract in CLAUDE.md, DESIGN.md and .claude/rules/i18n-ui-ux.md; add bilingual shared-filter regression tests.
+- [ ] Verify the integrated exact-HEAD full CI and physical Android/iOS devices before closing acceptance.
+
+- [x] Separate inspector pointer preview and keyboard focus from committed selection, clear hover on group exit and remove selected-tile color transitions. Local reconstructed Chromium event fixture reproduced A → B → A → B before and A → B → B → B after, including hover exit and keyboard selection.
+- [ ] Verify the actual inspector regression and all shared-filter E2E on exact-HEAD CI.

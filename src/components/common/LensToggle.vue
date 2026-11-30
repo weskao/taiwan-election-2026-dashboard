@@ -10,7 +10,7 @@ const set=(v:unknown)=>{if(isLens(v)&&v!==lens.value)lens.value=v}
 </script>
 
 <template>
-  <ToggleGroup type="single" :model-value="lens" :aria-label="t('lens.label')" data-testid="lens" class="w-full" @update:model-value="set">
+  <ToggleGroup type="single" :model-value="lens" :aria-label="t('lens.label')" data-testid="lens" @update:model-value="set">
     <ToggleGroupItem v-for="[v,label] in options" :key="v" :value="v">{{ label }}</ToggleGroupItem>
   </ToggleGroup>
 </template>

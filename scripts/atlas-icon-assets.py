@@ -109,6 +109,9 @@ def generate(source, stage):
         if path != destination:
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path,destination)
+    # PNG copies of the PWA icons: Android install (WebAPK) is the consumer, listed first in the manifest.
+    for name, image, _, _ in targets[:3]:
+        save(image, public/f'{name}.png')
     save(opaque(im).resize((180,180),R),public/'apple-touch-icon.png')
     tile(im,48).save(public/'favicon.ico',sizes=[(16,16),(32,32),(48,48)])
     ios = stage/'assets/native/ios/AppIcon.appiconset'
@@ -139,7 +142,7 @@ def main():
                     dst = ROOT/path.relative_to(stage)
                     dst.parent.mkdir(parents=True,exist_ok=True)
                     shutil.copyfile(path,dst)
-        for old in ('favicon.svg','icon-192.png','icon-512.png','icon-maskable-512.png', *[f'brand-{n}.{ext}' for n in (32,64,96) for ext in ('png','webp')], *[f'favicon-{n}.{ext}' for n in (16,32,48) for ext in ('png','webp')]):
+        for old in ('favicon.svg', *[f'brand-{n}.{ext}' for n in (32,64,96) for ext in ('png','webp')], *[f'favicon-{n}.{ext}' for n in (16,32,48) for ext in ('png','webp')]):
             (ROOT/'public'/old).unlink(missing_ok=True)
         (ROOT/'assets/branding/master.png').unlink(missing_ok=True)
         for density in ('mdpi','hdpi','xhdpi','xxhdpi','xxxhdpi'):

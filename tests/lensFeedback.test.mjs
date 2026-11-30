@@ -1,0 +1,64 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
+test('one page-level lens precedes the filtered national summary',()=>{
+ const overview=read('src/views/OverviewView.vue')
+ assert.equal((overview.match(/<LensToggle\b/g)||[]).length,1)
+ assert.match(overview,/<LensToggle[\s\S]*?<NationalSummary :lens="store\.lens" \/>/)
+})
+test('national summary reacts to the lens without discarding mounted charts',()=>{
+ const summary=read('src/components/overview/NationalSummary.vue')
+ assert.match(summary,/<Card v-show="lens!=='council'"/)
+ assert.match(summary,/<Card v-show="lens!=='mayor'"/)
+})
+test('shared lens has a visible selected check and uses touch-safe hover',()=>{
+ assert.match(read('src/components/ui/toggle-group/ToggleGroupItem.vue'),/<Check class="atlas-toggle-check/)
+ const css=read('src/styles/main.css')
+ assert.match(css,/\.atlas-toggle-item\[data-state="on"\]\s*\{[^}]*background-color:\s*var\(--primary\)/)
+ assert.match(css,/@media \(hover: hover\) and \(pointer: fine\)\s*\{\s*\.atlas-toggle-item:not\(\[data-state="on"\]\):not\(:disabled\):hover/)
+})
+test('explicit lens selection reveals a relevant heading without stealing focus',()=>{
+ const overview=read('src/views/OverviewView.vue')
+ assert.match(overview,/await nextTick\(\)[\s\S]*?reveal\(target,false\)/)
+ assert.match(overview,/overview-national.*data-summary-heading/)
+ const summary=read('src/components/overview/NationalSummary.vue')
+ assert.match(summary,/data-summary-heading="mayor"/)
+ assert.match(summary,/data-summary-heading="council"/)
+})
+
+test('lens padding responds to container rather than viewport width',()=>{
+ assert.match(read('src/components/ui/toggle-group/ToggleGroup.vue'),/atlas-toggle-group/)
+ assert.doesNotMatch(read('src/components/ui/toggle-group/ToggleGroupItem.vue'),/sm:px-/)
+ const css=read('src/styles/main.css')
+ assert.match(css,/\.atlas-toggle-group\[data-layout="segmented"\]\s*\{[^}]*container:\s*segmented\s*\/\s*inline-size/)
+ assert.match(css,/@container segmented \(max-width: 18rem\)\s*\{[\s\S]*?\.atlas-toggle-item \.atlas-toggle-check\s*\{\s*display:\s*none/)
+})
+
+test('all ordinary segmented filters use the shared primitives and the wrap layout when labels are long',()=>{
+ const lens=read('src/components/common/LensToggle.vue')
+ assert.doesNotMatch(lens,/atlas-toggle-|<Check|<span/)
+ for(const path of ['src/views/CouncilView.vue','src/views/PeopleView.vue']){
+  const page=read(path)
+  assert.match(page,/<ToggleGroup type="single" layout="wrap"/)
+  assert.match(page,/<ToggleGroupItem/)
+  assert.doesNotMatch(page,/aria-pressed:bg-primary/)
+ }
+ const root=read('src/components/ui/toggle-group/ToggleGroup.vue')
+ assert.match(root,/layout\?: "segmented" \| "wrap"/)
+ const css=read('src/styles/main.css')
+ assert.match(css,/\.atlas-toggle-group\[data-layout="wrap"\] \.atlas-toggle-item/)
+ assert.match(css,/\.atlas-control-label\s*\{[^}]*overflow-wrap:\s*anywhere/)
+ assert.match(read('src/components/layout/AppHeader.vue'),/class="atlas-control-label/)
+})
+
+test('party tile preview has independent pointer and keyboard state and no fading selection',()=>{
+ const preview=read('src/components/council/CouncilCandidatePreview.vue')
+ assert.match(preview,/const active=computed\(\(\)=>hover\.value\?\?focused\.value\?\?selected\.value\)/)
+ assert.match(preview,/<div[^>]*@pointerleave="[^"]*hover=null[^"]*"/)
+ assert.doesNotMatch(preview,/<button[^>]*@pointerleave=/)
+ assert.match(preview,/@blur="clearFocus\(i\)"/)
+ assert.match(preview,/function clearFocus\(i:number\)\{if\(focused\.value===i\)focused\.value=null\}/)
+ assert.match(preview,/selected\.value=i;hover\.value=null;focused\.value=null/)
+ assert.match(read('src/styles/main.css'),/\.atlas-inspector-tile\s*\{[^}]*transition:\s*none/)
+})

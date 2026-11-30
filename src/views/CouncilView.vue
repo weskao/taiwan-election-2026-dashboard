@@ -7,6 +7,7 @@ import {storeToRefs} from 'pinia'
 import {Info} from '@lucide/vue'
 import {Card} from '@/components/ui/card'
 import AppSelect from '@/components/common/AppSelect.vue'
+import {ToggleGroup,ToggleGroupItem} from '@/components/ui/toggle-group'
 import MapPanel from '@/components/map/MapPanel.vue'
 import TaiwanMap from '@/components/map/TaiwanMap.vue'
 import MapInspector from '@/components/map/MapInspector.vue'
@@ -31,6 +32,10 @@ const metric=ref('all'),hover=ref<number|null>(null)
 const modeOptions=computed(()=>[[2,t('council.mode.confirmed')],[3,t('council.mode.projected')]] as const satisfies readonly (readonly [Mode,string])[])
 const names=computed(()=>partyNames())
 const metricOptions=computed(()=>[['all',t('council.metric.leader')],...names.value.slice(0,4).map((n,i)=>[String(i),t('filter.share',{party:n})] as const)] as const)
+function setMetric(value:unknown){
+ if(value===''||value==null)metric.value='all'
+ else if(typeof value==='string'&&metricOptions.value.some(([key])=>key===value))metric.value=value
+}
 const rows=computed(()=>data.value.rows)
 const distinctModes=computed(()=>rows.value.some(r=>r[2].some((n,i)=>n!==r[3][i])))
 const seats=computed(()=>rows.value.map(r=>seatCounts(r,mode.value)))
@@ -60,12 +65,12 @@ const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'
           <AppSelect v-model="metric" :caption="t('control.mapView')" :label="t('control.mapColor')" :options="metricOptions" />
         </template>
         <template #legend>
-          <div data-testid="map-filters" role="group" :aria-label="t('map.partyFilter')" class="flex flex-wrap gap-1.5">
-            <button type="button" :aria-pressed="metric==='all'" class="min-h-11 rounded-full border px-4 text-sm transition-colors hover:bg-secondary aria-pressed:border-primary aria-pressed:bg-primary/15" @click="metric='all'">{{ t('common.all') }}</button>
-            <button v-for="(n,i) in names.slice(0,4)" :key="i" type="button" :aria-pressed="metric===String(i)" class="flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm transition-colors hover:bg-secondary aria-pressed:border-primary aria-pressed:bg-primary/15" @click="metric=metric===String(i)?'all':String(i)">
-              <i class="size-2.5 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ n }}
-            </button>
-          </div>
+          <ToggleGroup type="single" layout="wrap" data-testid="map-filters" :aria-label="t('map.partyFilter')" :model-value="metric" @update:model-value="setMetric">
+            <ToggleGroupItem value="all">{{ t('common.all') }}</ToggleGroupItem>
+            <ToggleGroupItem v-for="(n,i) in names.slice(0,4)" :key="i" :value="String(i)">
+              <i class="mr-1.5 inline-block size-2.5 rounded-full align-middle" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ n }}
+            </ToggleGroupItem>
+          </ToggleGroup>
         </template>
         <TaiwanMap lens="council" :paths="paths" :fill="fill" :opacity="opacity" :describe="describe" :selected="selected" :counties="counties" @select="selected=$event;store.ensureCouncilCounty($event)" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
         <template #inspector>

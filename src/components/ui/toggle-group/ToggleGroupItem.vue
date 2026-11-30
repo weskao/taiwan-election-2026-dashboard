@@ -4,6 +4,7 @@ import type { HTMLAttributes } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { ToggleGroupItem, useForwardProps } from "reka-ui"
 import { cn } from "@/lib/utils"
+import { Check } from "@lucide/vue"
 
 const props = defineProps<ToggleGroupItemProps & { class?: HTMLAttributes["class"] }>()
 const delegatedProps = reactiveOmit(props, "class")
@@ -15,8 +16,9 @@ const forwarded = useForwardProps(delegatedProps)
     v-slot="slotProps"
     data-slot="toggle-group-item"
     v-bind="forwarded"
-    :class="cn('inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground', props.class)"
+    :class="cn('atlas-toggle-item inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1 rounded-full text-center text-sm font-semibold leading-tight disabled:opacity-50', props.class)"
   >
-    <slot v-bind="slotProps" />
+    <Check class="atlas-toggle-check size-3.5 shrink-0" aria-hidden="true" />
+    <span class="atlas-control-label"><slot v-bind="slotProps" /></span>
   </ToggleGroupItem>
 </template>
