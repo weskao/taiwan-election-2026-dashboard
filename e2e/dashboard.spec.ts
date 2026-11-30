@@ -22,11 +22,11 @@ test('map first, 22 county paths, keyboard selection, charts and no horizontal o
  const map=page.getByTestId('map')
  await expect(map.locator('path.county')).toHaveCount(22)
  await expect(map.locator('.map-label text')).toHaveCount(22)
- await expect(map).toHaveAttribute('data-label-mode',/^(full|selected)$/)
+ await expect(map).toHaveAttribute('data-label-mode','full')
  const insets=map.locator('.map-inset rect')
  for(const [n,name] of ['金門縣','連江縣'].entries()){
   const label=map.locator('.map-label text',{hasText:name})
-  const [l,r]=[await (await label.isVisible()?label:map.locator('[data-county-path="'+(20+n)+'"]')).boundingBox(),await insets.nth(n).boundingBox()]
+  const [l,r]=[await label.boundingBox(),await insets.nth(n).boundingBox()]
   expect(l&&r&&l.x>=r.x&&l.y>=r.y&&l.x+l.width<=r.x+r.width&&l.y+l.height<=r.y+r.height,name+' inside its inset').toBe(true)
  }
  await expect(page.getByTestId('chart-selection')).toBeVisible()

@@ -271,3 +271,10 @@ test('all map routes use one bounded viewport stage and measured label readabili
  assert.match(map,/:data-label-mode=/)
  assert.match(css,/\.atlas-map-stage\s*\{[^}]*height:[^;]*100dvh/)
 })
+
+test('county map never hides labels based on scale and measures in CSS pixel coordinates',()=>{
+ const map=read('src/components/map/TaiwanMap.vue')
+ assert.match(map,/layoutFittedMap\(/)
+ assert.doesNotMatch(map,/v-show="labelMode==='full'"/)
+ assert.doesNotMatch(map,/fit\.value\.showLabels/)
+})

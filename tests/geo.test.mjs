@@ -98,3 +98,34 @@ test('viewport fit keeps the entire map and uses a readable label fallback only 
  }
  assert.equal(fitMapViewport(360,250,view,25).showLabels,true)
 })
+
+test('fitted map keeps all 22 labels and maximizes uniform mainland scale in real viewport coordinates',async()=>{
+ const {layoutFittedMap}=await import('../src/domain/geo.ts')
+ const paths=makePaths(geo)
+ for(const [width,height] of [[280,360],[350,480],[490,220],[650,520],[760,420]])for(const english of [false,true]){
+  const widths=Object.fromEntries(paths.map(p=>[p.i,english?78:36]))
+  const result=layoutFittedMap(paths,width,height,widths)
+  assert.equal(result.labels.length,22)
+  assert.deepEqual(result.view,[0,0,width,height])
+  assert.ok(result.fontSize>=12)
+  const mainland=result.labels.filter(l=>l.side!=='inset')
+  assert.equal(new Set(mainland.map(l=>[l.scale,l.tx,l.ty].join(','))).size,1)
+  for(const l of result.labels){
+   const points=rings(l.d).flat().map(([x,y])=>[x*l.scale+l.tx,y*l.scale+l.ty])
+   assert.ok(points.every(([x,y])=>x>=-0.01&&x<=width+0.01&&y>=-0.01&&y<=height+0.01),'shape '+l.i)
+   assert.ok(insidePath([(l.x-l.tx)/l.scale,(l.y-l.ty)/l.scale],l.d))
+   const w=widths[l.i],left=l.textAnchor==='end'?l.labelX-w:l.textAnchor==='start'?l.labelX:l.labelX-w/2
+   assert.ok(left>=0&&left+w<=width,'label width '+l.i)
+   assert.ok(l.labelY>=result.fontSize/2&&l.labelY<=height-result.fontSize/2)
+   const inset=result.insets.find(i=>i.i===l.i)
+   if(inset)assert.ok(points.every(([x,y])=>x>=inset.x&&x<=inset.x+inset.w&&y>=inset.y&&y<=inset.y+inset.h))
+  }
+  for(const side of ['west','east']){
+   const rail=mainland.filter(l=>l.side===side).sort((a,b)=>a.y-b.y)
+   for(let i=1;i<rail.length;i++)assert.ok(rail[i].labelY-rail[i-1].labelY>=14)
+  }
+  const bounds=mainland.flatMap(l=>rings(l.d).flat().map(([x,y])=>[x*l.scale+l.tx,y*l.scale+l.ty]))
+  const mapHeight=Math.max(...bounds.map(p=>p[1]))-Math.min(...bounds.map(p=>p[1]))
+  assert.ok(mapHeight>=height*.43,'mainland must occupy meaningful available space '+width+'x'+height+' '+english)
+ }
+})

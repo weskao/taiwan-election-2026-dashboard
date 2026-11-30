@@ -1222,14 +1222,12 @@ for(const viewport of [{width:320,height:740},{width:740,height:360}])for(const 
    await expect(map.locator('path.county')).toHaveCount(22)
    // Force the same readable layout in short landscape, independent of pointer type.
    await expect(map).toHaveAttribute('data-map-layout','readable')
-   await expect(map).toHaveAttribute('data-label-mode',/^(full|selected)$/)
-   const full=await map.getAttribute('data-label-mode')==='full'
+   await expect(map).toHaveAttribute('data-label-mode','full')
    const labels=await map.locator('.map-label text:visible').evaluateAll(nodes=>nodes.map(n=>{
     const e=n as SVGTextElement,m=e.getScreenCTM()!,r=e.getBoundingClientRect()
     return {name:e.textContent,font:parseFloat(getComputedStyle(e).fontSize)*Math.hypot(m.a,m.b),x:r.x,y:r.y,w:r.width,h:r.height}
    }))
-   expect(labels).toHaveLength(full?22:0)
-   if(full){
+   expect(labels).toHaveLength(22)
    const aligned=await map.locator('.map-label[data-map-county]').evaluateAll(groups=>groups.every(group=>{
     const path=(group as SVGElement).ownerSVGElement?.querySelector('path[data-county-path="'+group.getAttribute('data-map-county')+'"]') as SVGGeometryElement|null
     const point=group.querySelector('circle') as SVGCircleElement|null
@@ -1260,7 +1258,6 @@ for(const viewport of [{width:320,height:740},{width:740,height:360}])for(const 
     expect(b.x+b.width).toBeLessThanOrEqual(m.x+m.width-1)
     await group.evaluate(el=>el.classList.remove('map-label-active'))
    }
-   }
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
    const picker=page.getByTestId('map-county-picker').getByRole('combobox')
    if(hasTouch)await picker.tap();else await picker.click()
@@ -1274,7 +1271,7 @@ for(const viewport of [{width:320,height:740},{width:740,height:360}])for(const 
    const close=sheet.getByRole('button',{name:locale==='en'?'Close county details':'關閉縣市資訊'})
    if(hasTouch)await close.tap();else await close.click()
    await expect(sheet).toBeHidden()
-   const label=map.locator(full?'[data-county-label="3"]':'[data-county-path="3"]')
+   const label=map.locator('[data-county-label="3"]')
    if(hasTouch)await label.tap();else await label.click()
    await expect(sheet).toBeVisible()
    await expect(sheet).toContainText(locale==='en'?'Taichung City':'臺中市')
@@ -1294,7 +1291,7 @@ for(const viewport of [{width:320,height:740},{width:390,height:844},{width:740,
    await page.goto('/?map-fit='+locale+'-'+route+'#/'+route)
    const map=page.getByTestId('map')
    await expect(map.locator('path.county')).toHaveCount(22)
-   await expect(map).toHaveAttribute('data-label-mode',/^(full|selected)$/)
+   await expect(map).toHaveAttribute('data-label-mode','full')
    const visible=await map.evaluate(svg=>{
     const header=document.querySelector('header')!.getBoundingClientRect()
     const nav=document.querySelector('[data-testid="tab-bar"]')!
@@ -1307,14 +1304,9 @@ for(const viewport of [{width:320,height:740},{width:390,height:844},{width:740,
    expect(visible.bottom).toBeLessThanOrEqual(visible.limit+1)
    expect(visible.left).toBeGreaterThanOrEqual(-1)
    expect(visible.right).toBeLessThanOrEqual(visible.width+1)
-   if(await map.getAttribute('data-label-mode')==='selected'){
-    await expect(page.getByTestId('map-county-picker')).toBeInViewport({ratio:1})
-    await expect(map.locator('.map-label text:visible')).toHaveCount(0)
-   }else{
     const fonts=await map.locator('.map-label text:visible').evaluateAll(nodes=>nodes.map(n=>parseFloat(getComputedStyle(n).fontSize)*Math.hypot((n as SVGTextElement).getScreenCTM()!.a,(n as SVGTextElement).getScreenCTM()!.b)))
     expect(fonts).toHaveLength(22)
     expect(Math.min(...fonts)).toBeGreaterThanOrEqual(11.5)
-   }
   }
  }
 })
