@@ -34,3 +34,5 @@
 - Live counter deltas use one shared persistent IntersectionObserver and frame queue; cancel on unmount, viewport exit or motion disable. Retarget from the current displayed value and keep the accessible target exact. Offscreen/hidden/unchanged data requires no animation. Do not introduce per-row timers, per-frame layout reads, rank calculations or extra network polling.
 
 - Keep live visual transitions viewport-scoped: 420ms for geometry and deltas, 220ms rank cue, 250ms map cue, 350ms result badge. Preserve zero-width stacked segments while they transition so shares remain contiguous. Reuse one persistent observer, one visibility listener, shared frame queue; never add polling, per-frame sorting or full-chart redraw loops. Display new entrants at real values; animate membership changes separately. A new historical point must not reset an inspected observation.
+
+- Entry reveal state is separate from live geometry. Once the motion preference is disabled, mounted reveal groups settle and cannot replay merely because the preference is enabled again. Reserve numeric columns where practical and limit layout measurement to bounded small ranking groups.

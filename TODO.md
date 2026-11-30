@@ -428,3 +428,5 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [ ] Verify finite refresh cues, geometry transitions, actual-change-only status cues, and Settings / reduced-motion cancellation.
 - [ ] Verify history inspection, selection, scroll, pagination, accessibility and hidden/offscreen cancellation.
 - [ ] Run cross-browser CI, measure before/after refresh performance and verify physical devices.
+
+- [ ] Verify actual switch off/on does not replay completed chart entrance; verify visible small-list move/enter transitions and stable vote column width.

@@ -244,8 +244,8 @@ html[data-data-motion="off"] :is(.atlas-toggle-item,.atlas-nav-link) { transitio
   html[data-data-motion="on"] [data-reveal="entered"] :is(.atlas-bar-fill, .atlas-vote-track > span) {
     animation: atlas-bar-grow 650ms var(--ease) backwards;
   }
-  html[data-data-motion="on"] .atlas-columns[data-entered="false"] .atlas-column-fill { clip-path: inset(100% 0 0 0); }
-  html[data-data-motion="on"] .atlas-columns[data-entered="true"] .atlas-column-fill {
+  html[data-data-motion="on"] .atlas-columns[data-reveal="waiting"] .atlas-column-fill { clip-path: inset(100% 0 0 0); }
+  html[data-data-motion="on"] .atlas-columns[data-reveal="entered"] .atlas-column-fill {
     animation: atlas-column-grow 650ms var(--ease) backwards;
   }
 }
@@ -465,3 +465,9 @@ html[data-data-motion="off"] .atlas-refresh-spin { transition:none!important;ani
 }
 .atlas-live-roster-leave-active { display:none!important; }
 html[data-data-motion="off"] :is(.atlas-live-roster-move,.atlas-live-roster-enter-active,.atlas-live-roster-enter-from) { transition:none!important;opacity:1!important;transform:none!important; }
+
+/* Stable vote columns keep growing digits from shifting candidate labels. */
+.atlas-candidate-primary .count,.atlas-candidate-secondary .count,.atlas-council-candidate .count { font-variant-numeric:tabular-nums; }
+.atlas-candidate-primary small > .count,.atlas-candidate-secondary small > .count,.atlas-council-candidate small > .count { display:inline-block;min-inline-size:7ch;text-align:end; }
+html[data-data-motion="on"] .count { transition:color 160ms ease-out; }
+html[data-data-motion="off"] .count { transition:none; }

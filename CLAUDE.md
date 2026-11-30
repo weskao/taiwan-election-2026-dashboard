@@ -124,3 +124,5 @@
 ### Live data presentation — Phase 2
 - On every accepted snapshot, replace the entire displayed candidate record, not only its numeric fields. Stable keys identify county/district/candidate (never rank). A newly visible candidate begins at the actual value; only an existing candidate interpolates their own values. Keep open hover/pin/sheet, filters, page and historical selection stable. No sorting across council districts in district leader previews; official election marks alone determine badges.
 - All data motion, including chart geometry, roster cues, map cues, refresh icon, status and rank changes, shares effectiveMotion (persisted switch + OS reduced motion). Stop when hidden/offscreen/unmounted or disabled; do not replay when re-enabled. Use finite, restrained cues only on real changes. Keep map party fill exact; signal changes without hue interpolation.
+
+- Small leader lists (2–4 rows) may use viewport-gated TransitionGroup move/enter effects. Never preserve an outgoing candidate as stale visible content. Larger directory/table lists use composited rank cues instead of full-list FLIP. Turning data motion back on must not replay a completed reveal.

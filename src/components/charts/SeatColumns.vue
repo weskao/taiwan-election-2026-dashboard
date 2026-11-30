@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import {countyLabel} from '@/domain/localizedElection'
 import CountUp from '@/components/common/CountUp.vue'
-import {computed,nextTick,onMounted,onBeforeUnmount,ref} from 'vue'
-import {onFirstEntry} from '@/lib/performance'
+import {computed,nextTick,ref} from 'vue'
 import {Check,ChartColumnIncreasing,X} from '@lucide/vue'
 import {Card} from '@/components/ui/card'
 import {PARTY_COLORS,partyName,partyShort} from '@/domain/parties'
@@ -24,9 +23,7 @@ const breakdown=computed(()=>{
  props.countySeats.map((seats,j)=>({name:countyLabel(props.counties[j]),n:seats[i]??0,color:PARTY_COLORS[i]}))
  return rows.filter(r=>r.n>0).sort((a,b)=>b.n-a.n).slice(0,3)
 })
-let stopEntry:(()=>void)|undefined
-onMounted(()=>{if(plot.value)stopEntry=onFirstEntry(plot.value,()=>{entered.value=true});else entered.value=true})
-onBeforeUnmount(()=>stopEntry?.())
+const markEntered=()=>{entered.value=true}
 
 function preview(e:PointerEvent,i:number|null){if(e.pointerType==='mouse')hover.value=i}
 function focus(e:FocusEvent,i:number){if((e.currentTarget as Element).matches(':focus-visible'))hover.value=i}
@@ -45,7 +42,7 @@ async function select(i:number|null){
       </div>
       <span class="shrink-0 rounded-md border px-2 py-1 text-xs tabular-nums text-muted-foreground">{{ t('columns.total',{n:fmt(total)}) }}</span>
     </div>
-    <div ref="plot" v-live-geometry data-testid="seat-columns-plot" :data-entered="entered" class="atlas-columns grid items-stretch" role="group" :aria-label="t('columns.title')">
+    <div ref="plot" v-data-reveal="markEntered" v-live-geometry data-testid="seat-columns-plot" :data-entered="entered" class="atlas-columns grid items-stretch" role="group" :aria-label="t('columns.title')">
       <div data-testid="column-scale" class="atlas-column-axis" aria-hidden="true">
         <div class="relative row-start-3 min-h-0">
           <span v-for="(tick,i) in ticks" :key="i" class="absolute right-1 -translate-y-1/2 tabular-nums" :style="{top:i*25+'%'}">{{ tick }}</span>

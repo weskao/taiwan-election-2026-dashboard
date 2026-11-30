@@ -38,7 +38,7 @@ function stopInspect(e:PointerEvent){if(draggingPointer===e.pointerId)draggingPo
 function x(t:number){const a=props.history,t0=a[0]?.t??0,dt=(a.at(-1)?.t??0)-t0||1;return 42+540*(t-t0)/dt}
 function y(n:number){return 205-175*n/(props.total||1)}
 // Inspection changes only the cursor; reuse the SVG series until the underlying data changes.
-const lines=computed(()=>props.labels.map((_,i)=>props.history.map(p=>[x(p.t),y(p.v[i])].join(',')).join(' ')))
+const lines=computed(()=>props.labels.map((_,i)=>props.history.slice(0,-1).map(p=>[x(p.t),y(p.v[i])].join(',')).join(' ')))
 </script>
 
 <template>
@@ -53,6 +53,9 @@ const lines=computed(()=>props.labels.map((_,i)=>props.history.map(p=>[x(p.t),y(
         </g>
         <g class="atlas-trend-reveal" data-testid="trend-reveal">
         <polyline v-for="(n,i) in labels" :key="i" :points="lines[i]" :stroke="PARTY_COLORS[i]" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><title>{{ n }}</title></polyline>
+          <g v-live-cue="{scope:'latest-segment',value:history[history.length-1].t,kind:'trend'}">
+            <line v-for="(n,i) in labels" :key="i" :x1="x(history[history.length-2].t)" :y1="y(history[history.length-2].v[i])" :x2="x(history[history.length-1].t)" :y2="y(history[history.length-1].v[i])" :stroke="PARTY_COLORS[i]" stroke-width="3" stroke-linecap="round"/>
+          </g>
         </g>
         <g :class="{'trend-inspecting':selectedAt!==null}" class="trend-marker" v-live-cue="{scope:selectedAt===null?'latest':String(selectedAt),value:point.t,kind:'trend'}" aria-hidden="true">
           <line :x1="x(point.t)" :x2="x(point.t)" y1="30" y2="205" stroke="var(--primary)" stroke-dasharray="4 4" />

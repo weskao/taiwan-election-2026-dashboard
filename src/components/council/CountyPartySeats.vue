@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {I18nT} from 'vue-i18n'
-import {computed,ref,useId,watch,onMounted,onBeforeUnmount} from 'vue'
-import {onFirstEntry} from '@/lib/performance'
+import {computed,ref,useId,watch} from 'vue'
 import {ChevronDown} from '@lucide/vue'
 import CountUp from '@/components/common/CountUp.vue'
 import CouncilCandidateRow from '@/components/council/CouncilCandidateRow.vue'
@@ -18,9 +17,7 @@ const store=useElectionStore(),display=useDisplayStore()
 const id=useId(),open=ref<number|null>(null),hover=ref<number|null>(null)
 const active=computed(()=>hover.value??open.value)
 const plot=ref<HTMLDivElement|null>(null),entered=ref(false)
-let stopEntry:(()=>void)|undefined
-onMounted(()=>{stopEntry=onFirstEntry(plot.value!,()=>{entered.value=true})})
-onBeforeUnmount(()=>stopEntry?.())
+const markEntered=()=>{entered.value=true}
 const total=computed(()=>store.data.rows[props.index][1])
 const districts=computed(()=>councilDistricts.filter(d=>d.county===props.index))
 const results=computed(()=>districts.value.flatMap(d=>{
@@ -50,7 +47,7 @@ function toggle(i:number){
 
 <template>
   <div class="grid min-w-0 gap-1">
-  <div ref="plot" v-live-geometry data-testid="county-seat-bar" :data-entered="entered" :data-reveal="entered?'entered':'waiting'" role="group" :aria-label="t('partyDisclosure.barLabel')" class="atlas-county-seat-bar atlas-stacked-reveal relative flex min-w-0 items-stretch">
+  <div ref="plot" v-data-reveal="markEntered" v-live-geometry data-testid="county-seat-bar" :data-entered="entered" role="group" :aria-label="t('partyDisclosure.barLabel')" class="atlas-county-seat-bar atlas-stacked-reveal relative flex min-w-0 items-stretch">
     <template v-for="(n,i) in seats" :key="i">
       <button type="button" :tabindex="n>0?0:-1" :aria-hidden="n===0?true:undefined" :disabled="n===0" :data-testid="'county-seat-segment-'+i" :aria-label="t('columns.aria',{party:partyName(i),n,pct:pct(n,total)})" :aria-pressed="open===i" :aria-expanded="open===i" :aria-controls="id+'-panel-'+i" :data-active="active===i" :style="{width:width(n,total),'--party-color':PARTY_COLORS[i]}" class="atlas-county-seat-segment relative flex min-w-0 shrink-0 items-center" @pointerenter="n>0&&previewParty($event,i)" @pointerleave="previewParty($event,null)" @focus="focus($event,i)" @blur="hover=null" @click="toggle(i)">
         <span class="atlas-county-seat-fill flex w-full overflow-hidden" aria-hidden="true">
