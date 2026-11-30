@@ -193,7 +193,13 @@ test('live refresh performance sample',async({page},info)=>{
  })
  for(const [name,path] of [['縣市長','mayor'],['議員','council'],['名錄','people']] as const){
   await page.getByRole('navigation',{name:'分析分類'}).getByRole('link',{name,exact:true}).click()
+  await expect(page).toHaveURL(new RegExp('#/'+path+'(?:[?]|$)'))
+  // A hash change may precede the new route mount, especially on mobile WebKit.
+  if(path==='mayor')await expect(page.getByTestId('race')).toHaveCount(22)
+  if(path==='council')await expect(page.getByTestId('seat-columns')).toBeVisible()
+  if(path==='people')await expect(page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr')).toHaveCount(100)
   const target=path==='people'?page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr').first():page.getByTestId('map-inspector')
+  await expect(target).toBeVisible()
   await target.scrollIntoViewIfNeeded()
   for(let cycle=0;cycle<2;cycle++){
    const before=await status.textContent(),phaseStart=await page.evaluate(()=>performance.now()),begin=Date.now()

@@ -442,3 +442,5 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Move targeted live-motion regression cases to the dedicated browser spec and include it in every configured browser/device project, including landscape; exact-HEAD results remain pending.
 
 - [x] Stabilize column scale across small live deltas, cue material axis changes, remove conflicting browser fixture defaults and count cold map requests in live profile; acceptance remains pending.
+
+- [x] Address observed iPhone WebKit profiling failure (detached previous-route map inspector) by waiting for route-specific UI before measuring; extend rank-swap and historical-selection regression coverage. Re-run acceptance pending.
