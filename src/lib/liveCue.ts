@@ -17,6 +17,7 @@ export const liveCue:ObjectDirective<Element,Cue>={
  },
  updated(el,{value,oldValue}){
   const state=states.get(el)
+  if(state&&oldValue&&value.scope!==oldValue.scope)state.animation?.cancel()
   if(!state||!oldValue||(value.revision!==undefined&&value.revision===oldValue.revision)||!shouldCue(value.scope,oldValue.scope,value.value,oldValue.value,state.visible,useDisplayStore().effectiveMotion&&!document.hidden)||typeof el.animate!=='function')return
   state.animation?.cancel()
   const kind=value.kind

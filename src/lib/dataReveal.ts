@@ -1,18 +1,22 @@
 import {watch,type ObjectDirective} from 'vue'
-import {onFirstEntry} from './performance'
+import {observeCounterVisibility} from './performance'
 import {useDisplayStore} from '@/stores/display'
+import {nextRevealState,type RevealState} from './liveNumber'
 const cleanup=new WeakMap<Element,()=>void>()
 export const dataReveal:ObjectDirective<Element,(()=>void)|undefined>={
  mounted(el,binding){
   const settings=useDisplayStore()
-  el.setAttribute('data-reveal',settings.effectiveMotion&&!document.hidden?'waiting':'settled')
-  const settle=()=>el.setAttribute('data-reveal','settled')
-  const stop=watch(()=>settings.effectiveMotion,on=>{if(!on)settle()})
-  const unobserve=onFirstEntry(el,()=>{
-   if(el.getAttribute('data-reveal')==='waiting'&&settings.effectiveMotion&&!document.hidden)el.setAttribute('data-reveal','entered')
-   else settle()
-   binding.value?.()
-  })
+  let state:RevealState='waiting',notified=false
+  const apply=(entered=false)=>{
+   state=nextRevealState(state,settings.effectiveMotion,document.hidden,entered)
+   el.setAttribute('data-reveal',state)
+   if(state!=='waiting'&&!notified){notified=true;binding.value?.()}
+  }
+  apply()
+  const stop=watch(()=>settings.effectiveMotion,()=>apply())
+  const unobserve=observeCounterVisibility(el,visible=>apply(visible))
+  // Unsupported observers show final values without replay.
+  if(typeof IntersectionObserver==='undefined'){state='settled';apply()}
   cleanup.set(el,()=>{stop();unobserve()})
  },
  beforeUnmount(el){cleanup.get(el)?.();cleanup.delete(el)}

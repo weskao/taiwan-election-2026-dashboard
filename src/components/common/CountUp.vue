@@ -49,7 +49,7 @@ onMounted(()=>{
 })
 watch([()=>props.value,()=>props.replayKey,()=>props.ready,()=>props.identityKey],([value,key,ready,identity],[oldValue,oldKey,oldReady,oldIdentity])=>{
  if(!ready){settle();return}
- if(key!==oldKey||!oldReady){startWhenVisible();return}
+ if(key!==oldKey||!oldReady){if(!oldReady&&phase.value==='settled'&&visible&&!settings.effectiveMotion){settle();return}startWhenVisible();return}
  // Switching candidate, county or hover category is not a change in the same metric.
  if(identity!==oldIdentity){settle();return}
  if(phase.value==='waiting'){display.value=value;return}

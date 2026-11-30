@@ -27,7 +27,7 @@ const roster=computed(()=>leaders.value.map(p=>p.number).join(','))
   </div>
   <AppSelect v-if="!compact&&options.length>1" :model-value="district" :options="options" :label="t('section.districtSelect')" @update:model-value="picked=$event" />
   <span v-else-if="!compact" class="text-xs text-muted-foreground">{{ t('people.officialDistrict',{n:district}) }}</span>
-  <div v-live-cue="{scope:index+'|'+district,value:roster,kind:'roster'}" class="min-w-0 rounded-md">
+  <div v-live-cue="{scope:index+'|'+district,value:roster,revision:store.dataRevision,kind:'roster'}" class="min-w-0 rounded-md">
    <TransitionGroup name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
      <CouncilCandidateRow v-for="p in leaders" :key="index+'|'+district+'|'+p.number" :candidate="p" :compact="compact" live-only />
    </TransitionGroup>

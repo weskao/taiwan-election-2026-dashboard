@@ -13,3 +13,9 @@ export function rankOffset(previous:number,next:number,visible:boolean,enabled:b
 export function shouldCue(scope:unknown,previousScope:unknown,value:unknown,previousValue:unknown,visible:boolean,enabled:boolean){
  return visible&&enabled&&Object.is(scope,previousScope)&&!Object.is(value,previousValue)
 }
+
+export type RevealState='waiting'|'entered'|'settled'
+export function nextRevealState(state:RevealState,enabled:boolean,hidden:boolean,entered:boolean):RevealState{
+ if(state==='settled'||!enabled||hidden)return 'settled'
+ return entered?'entered':state
+}
