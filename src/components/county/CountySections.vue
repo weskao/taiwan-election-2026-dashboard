@@ -32,7 +32,9 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
   <div v-if="mini" class="grid gap-2 text-sm">
     <div v-if="showMayor" v-live-cue="{scope:index,value:JSON.stringify(candidates.map(c=>[c.name,c.party])),kind:'roster'}" class="grid min-w-0 gap-2 rounded-md">
       <div class="flex flex-wrap items-center justify-between gap-1"><small class="text-xs text-muted-foreground">{{ t('section.mayor') }}</small><small class="text-xs text-muted-foreground">{{ mayorStatus(m[8]) }}</small></div>
-      <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-live-rank="j" v-bind="c" :secondary="j===1" :live-only="preview" compact />
+      <TransitionGroup name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
+        <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :secondary="j===1" :live-only="preview" compact />
+      </TransitionGroup>
     </div>
     <div v-if="showCouncil" class="grid gap-1" :class="{'border-t pt-2':showMayor}">
       <div class="flex items-center justify-between gap-2">
@@ -53,7 +55,9 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
         <h4 :id="id+'-m'" class="text-sm font-semibold">{{ t('section.mayor') }}</h4>
         <Badge :variant="m[8]?'default':'outline'">{{ mayorStatus(m[8]) }}</Badge>
       </div>
-      <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-live-rank="j" v-bind="c" :secondary="j===1" :live-only="preview" />
+      <TransitionGroup name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
+        <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :secondary="j===1" :live-only="preview" />
+      </TransitionGroup>
       <dl v-if="expanded" class="grid gap-1 text-sm">
         <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('col.margin') }}</dt><dd class="font-semibold"><I18nT keypath="count.votes" tag="span"><template #n><CountUp :value="m[2]-m[6]" :identity-key="index" /></template></I18nT></dd></div>
         <div class="flex justify-between border-t pt-2"><dt class="text-muted-foreground">{{ t('section.rateGap') }}</dt><dd class="font-semibold"><I18nT keypath="section.points" tag="span"><template #n><CountUp :value="m[3]-m[7]" :decimals="2" :identity-key="index" /></template></I18nT></dd></div>

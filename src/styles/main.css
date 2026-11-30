@@ -455,3 +455,13 @@ html[lang="en"] .atlas-main [data-slot="button"] { white-space: normal; }
 html[data-data-motion="off"] [data-live-visible] :is(.atlas-column-fill,.donut-segment,.atlas-bar-fill,.atlas-rank-segment,.atlas-county-seat-segment,.atlas-county-seat-fill > span),
 html[data-data-motion="off"] .atlas-vote-track[data-live-visible] > span,
 html[data-data-motion="off"] .atlas-refresh-spin { transition:none!important;animation:none!important; }
+
+/* Only tiny leader/top-three lists use FLIP; large directory rows retain the lightweight rank cue.
+   Leaving candidates are removed immediately so outdated names and votes cannot coexist. */
+@media (prefers-reduced-motion:no-preference) {
+ html[data-data-motion="on"] [data-live-visible] > .atlas-live-roster-move { transition:transform 220ms var(--ease); }
+ html[data-data-motion="on"] [data-live-visible] > .atlas-live-roster-enter-active { transition:opacity 200ms var(--ease),transform 200ms var(--ease); }
+ html[data-data-motion="on"] [data-live-visible] > .atlas-live-roster-enter-from { opacity:0;transform:translateY(6px); }
+}
+.atlas-live-roster-leave-active { display:none!important; }
+html[data-data-motion="off"] :is(.atlas-live-roster-move,.atlas-live-roster-enter-active,.atlas-live-roster-enter-from) { transition:none!important;opacity:1!important;transform:none!important; }

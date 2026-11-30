@@ -25,7 +25,7 @@ const store=useElectionStore()
       <LensToggle v-if="pinned&&lensControl" v-model="lens" />
     </div>
     <div :key="pinned?lens:'preview'" :class="pinned?'atlas-county-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3':''">
-      <CountySections :index="index" :lens="lens" :mini="!pinned" />
+      <CountySections :index="index" :lens="lens" :mini="!pinned" :preview="!pinned" />
     </div>
     <div v-if="pinned" class="shrink-0 border-t bg-card p-3">
       <Button variant="outline" class="h-11 w-full" @click="emit('details')">{{ t('float.details') }}<ArrowRight aria-hidden="true" /></Button>

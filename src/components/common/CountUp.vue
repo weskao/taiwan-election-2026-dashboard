@@ -39,7 +39,7 @@ onMounted(()=>{
  if(!element.value)return
  stopVisibility=observeCounterVisibility(element.value,on=>{
   visible=on
-  if(!on&&phase.value==='running')settle()
+  if(!on&&(phase.value==='running'||document.hidden))settle()
   if(on&&phase.value==='waiting'){
    if(props.ready&&settings.effectiveMotion&&!document.hidden&&Number.isFinite(props.value)&&props.value!==0)animate(0,props.value,650)
    else settle()

@@ -52,7 +52,9 @@ const csv=()=>downloadCsv('election-mayor.csv',[[t('col.county'),t('col.highestV
         <template #inspector>
           <MapInspector v-if="paths.length" :title="countyLabel(counties[shown])" :caption="hover!==null?t('map.preview'):t('map.selected')" :badge="mayorStatus(mayors[shown][8])" :color="fill(shown)">
             <div v-live-cue="{scope:shown,value:JSON.stringify(candidates.map(c=>[c.name,c.party])),revision:store.dataRevision,kind:'roster'}" class="grid min-w-0 gap-2 rounded-md">
-              <CandidateVoteRow v-for="(c,j) in candidates" :key="shown+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-live-rank="j" v-bind="c" :secondary="j===1" compact />
+              <TransitionGroup name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
+                <CandidateVoteRow v-for="(c,j) in candidates" :key="shown+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :secondary="j===1" compact />
+              </TransitionGroup>
             </div>
           </MapInspector>
         </template>

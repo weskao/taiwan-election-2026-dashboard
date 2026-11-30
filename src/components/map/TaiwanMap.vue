@@ -143,7 +143,7 @@ function sheetClosed(e:Event){
         <rect x="22" y="430" width="126" height="100" rx="12"/><rect x="22" y="545" width="126" height="100" rx="12"/>
         <text x="32" y="449">{{ t('map.insetKinmen') }}</text><text x="32" y="564">{{ t('map.insetMatsu') }}</text>
       </g>
-      <path v-for="p in paths" :key="p.i" v-live-cue="{scope:p.i,value:fill(p.i),revision:liveStore.dataRevision,kind:'map'}" :d="p.d" :fill="fill(p.i)" :fill-opacity="opacity?.(p.i)??1" class="county" :class="{chosen:p.i===selected}"
+      <path v-for="p in paths" :key="p.i" v-live-cue="{scope:p.i,value:fill(p.i)+'|'+(opacity?.(p.i)??1),revision:liveStore.dataRevision,kind:'map'}" :d="p.d" :fill="fill(p.i)" :fill-opacity="opacity?.(p.i)??1" class="county" :class="{chosen:p.i===selected}"
         tabindex="0" role="button" :aria-label="describe(p.i)" :aria-pressed="p.i===selected"
         @pointerenter="enterCounty($event,p.i)" @pointerleave="leaveCounty" @focus="focusCounty($event,p.i)" @blur="blurCounty"
         @pointermove="$event.pointerType==='mouse'&&preview($event,p.i)"

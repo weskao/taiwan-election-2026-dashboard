@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DistrictVoteLeaders from '@/components/council/DistrictVoteLeaders.vue'
 import {countyLabel} from '@/domain/localizedElection'
 import CountUp from '@/components/common/CountUp.vue'
 import {computed,nextTick,ref} from 'vue'
@@ -75,6 +76,7 @@ const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'
         <TaiwanMap lens="council" :paths="paths" :fill="fill" :opacity="opacity" :describe="describe" :selected="selected" :counties="counties" @select="selected=$event;store.ensureCouncilCounty($event)" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
         <template #inspector>
           <MapInspector v-if="paths.length" :title="countyLabel(rows[shown][0])" :caption="hover!==null?t('map.preview'):t('map.selected')" :badge="t('count.seatsSpaced',{n:rows[shown][1]})" :color="fill(shown)">
+            <DistrictVoteLeaders :index="shown" :compact="hover!==null" />
             <CouncilCandidatePreview :index="shown" :seats="seats[shown]" :preview="hover!==null" />
           </MapInspector>
         </template>

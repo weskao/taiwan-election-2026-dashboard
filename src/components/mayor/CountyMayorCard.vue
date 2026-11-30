@@ -28,7 +28,9 @@ const options=computed(()=>props.counties.map((c,i)=>[i,countyLabel(c)] as const
     <h2 class="text-sm font-semibold tracking-wide text-muted-foreground">{{ t('county.details') }}</h2>
     <AppSelect v-model="selected" @update:model-value="revealSelection" :label="t('county.select')" :options="options" />
     <div class="flex items-center justify-between gap-2"><h3 ref="heading" class="atlas-scroll-target font-serif text-2xl">{{ countyLabel(county) }}</h3><Badge :variant="race[8]?'default':'outline'">{{ mayorStatus(race[8]) }}</Badge></div>
-    <CandidateVoteRow v-for="(c,j) in candidates" :key="county+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-live-rank="j" v-bind="c" :secondary="j===1" />
+    <TransitionGroup name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
+      <CandidateVoteRow v-for="(c,j) in candidates" :key="county+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :secondary="j===1" />
+    </TransitionGroup>
     <dl class="grid gap-2 text-sm">
       <div class="flex flex-wrap justify-between gap-2 border-t pt-2"><dt class="text-muted-foreground">{{ t('col.margin') }}</dt><dd class="font-semibold tabular-nums"><I18nT keypath="count.votes" tag="span"><template #n><CountUp :value="race[2]-race[6]" :identity-key="county" /></template></I18nT></dd></div>
       <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted-foreground">{{ t('section.rateGap') }}</dt><dd class="font-semibold tabular-nums"><I18nT keypath="section.points" tag="span"><template #n><CountUp :value="race[3]-race[7]" :decimals="2" :identity-key="county" /></template></I18nT></dd></div>
