@@ -7,7 +7,7 @@ import {useFloating,offset,flip,shift} from '@floating-ui/vue'
 import {onClickOutside,onKeyStroke,useMediaQuery,useResizeObserver} from '@vueuse/core'
 import {MapPinned,Upload} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
-import {layoutMapLabels,mapInsets,type MapPath} from '@/domain/geo'
+import {layoutMapLabels,mapInsets,mapViewBox,type MapPath} from '@/domain/geo'
 import AppSelect from '@/components/common/AppSelect.vue'
 import type {Lens} from '@/domain/model'
 import {reveal} from '@/lib/reveal'
@@ -27,6 +27,7 @@ let toDetails=false
 const readable=computed(()=>sheetMode.value||currentLocale()==='en')
 const labels=computed(()=>layoutMapLabels(props.paths,readable.value).map(p=>({...p,name:countyLabel(props.counties[p.i],true)})))
 const insets=computed(()=>mapInsets(readable.value))
+const viewBox=computed(()=>mapViewBox(readable.value).join(' '))
 const countyOptions=computed(()=>[['none',t('map.findCounty')] as const,...props.counties.map((name,i)=>[String(i),countyLabel(name)] as const)])
 function onFile(e:Event){const f=(e.target as HTMLInputElement).files?.[0];if(f)emit('import',f)}
 
@@ -148,10 +149,7 @@ function sheetClosed(e:Event){
 <template>
   <div ref="box" class="relative atlas-map-surface">
     <div v-if="paths.length" data-testid="map-county-picker" class="grid gap-1 px-3 pb-2"><AppSelect :model-value="'none'" :label="t('map.findCounty')" :options="countyOptions" @update:model-value="chooseCounty" /><small class="text-xs text-muted-foreground">{{ t('map.readableHint') }}</small></div>
-    <div v-if="!readable" class="pointer-events-none absolute inset-y-3 right-3 flex flex-col items-end justify-between text-[.6rem] tabular-nums text-muted-foreground/70" aria-hidden="true">
-      <span>25°N</span><span>120°E — 122°E</span><span>22°N</span>
-    </div>
-    <svg v-if="paths.length" data-testid="map" :data-map-layout="readable?'readable':'standard'" :viewBox="readable?'0 0 560 730':'0 0 520 690'" role="group" :aria-label="t('map.aria')" class="atlas-map-svg mx-auto block w-full">
+    <svg v-if="paths.length" data-testid="map" :data-map-layout="readable?'readable':'standard'" :viewBox="viewBox" role="group" :aria-label="t('map.aria')" class="atlas-map-svg mx-auto block w-full">
       <g class="map-inset">
         <rect v-for="inset in insets" :key="inset.i" :x="inset.x" :y="inset.y" :width="inset.w" :height="inset.h" rx="12" />
         <text v-if="!readable" x="32" y="449">{{ t('map.insetKinmen') }}</text><text v-if="!readable" x="32" y="564">{{ t('map.insetMatsu') }}</text>

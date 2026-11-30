@@ -43,7 +43,7 @@ test('readable callouts preserve geographic anchors, ordered coast rails and iso
    assert.ok(l.x>150&&l.x<410)
    assert.ok(Math.abs(l.y-l.labelY)<=60,'label remains near county latitude '+l.i)
    assert.equal(l.textAnchor,l.side==='west'?'end':'start')
-   assert.equal(l.labelX,l.side==='west'?138:422)
+   assert.equal(l.labelX,l.side==='west'?144:422)
    assert.ok(l.leader.length===3)
    assert.deepEqual(l.leader[0],[l.x,l.y])
    assert.equal(l.leader[1][1],l.y)

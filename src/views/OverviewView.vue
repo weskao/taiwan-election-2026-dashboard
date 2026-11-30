@@ -70,7 +70,7 @@ async function setLens(l:Lens){
         <template v-else><div class="h-2 rounded-full" :style="{background:'linear-gradient(90deg,#42363a,'+palette+')'}"/><div class="flex justify-between"><span>0{{ metric==='mayorMargin'?t('overview.metricPoints'):'%' }}</span><span>{{ ceiling }}{{ metric==='mayorMargin'?t('overview.metricPoints')+'+':'%' }}</span></div></template>
         <span>{{ t('overview.metricBasis') }}</span>
       </div>
-      <!-- Phone: the map fits above the tab bar at rest; desktop: the sticky card fits the viewport. -->
+      <!-- Map prioritizes geographic detail and readable text over fitting the first viewport. -->
       <div class="min-w-0">
         <TaiwanMap v-model:lens="store.lens" lens-control details-target="[data-county-detail]" :paths="store.paths" :fill="fill" :describe="describe" :selected="picked??-1" :counties="store.counties" @select="select" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
       </div>

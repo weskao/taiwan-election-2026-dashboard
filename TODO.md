@@ -488,3 +488,5 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Implement shared VoteGap across all mayor top-two surfaces and council district top-two; stable unordered pair identity, no fake zero for missing data. Add regression tests. Browser/CI acceptance remains separate and pending.
 
 - [x] Replace arbitrary mobile/English map label slots with geographic anchor-aligned, latitude-ordered coast callouts and explicit island insets; shared compact/full candidate name typography. Geometry and typography regression tests added. Browser acceptance pending.
+
+- [x] Remove latitude/longitude decoration from the shared map, crop unused standard-view whitespace, enlarge the readable mainland uniformly (.78 → .86), and let phone landscape use up to 680px width rather than 440px. Two test-first CI failures reproduced in run 46486721899; exact-HEAD verification pending.
