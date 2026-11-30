@@ -431,7 +431,7 @@
     },
     "status": {
       "done": "Count complete",
-      "leading": "Leading / counting",
+      "leading": "Counting in progress",
       "doneHint": "Counting is complete; official election results are determined by the CEC.",
       "leadingHint": "Counting is in progress; vote totals and ranks may change."
     },
