@@ -369,13 +369,15 @@ html[data-data-motion="off"] .atlas-column-control { transition: none; }
 }
 
 /* Shared party disclosure: natural content height, no fixed-height clipping. */
-.atlas-county-seat-bar { height: 44px; isolation: isolate; }
+.atlas-county-seat-bar { height: 44px; isolation: isolate; overflow: hidden; }
 .atlas-county-seat-bar::before { content: ''; position: absolute; inset: 13px 0; border-radius: 9px; background: var(--track); z-index: -1; }
 .atlas-county-seat-segment { touch-action: manipulation; }
 /* One continuous stack: round only the exposed ends, never the shared boundaries. */
-.atlas-county-seat-fill { height: 18px; border-radius: 0; }
+.atlas-county-seat-fill { height: 18px; border-radius: 0; clip-path: inset(0); }
 .atlas-county-seat-segment:first-of-type .atlas-county-seat-fill { border-start-start-radius: 9px; border-end-start-radius: 9px; }
 .atlas-county-seat-segment:last-of-type .atlas-county-seat-fill { border-start-end-radius: 9px; border-end-end-radius: 9px; }
+.atlas-county-seat-segment:nth-child(1 of :not([aria-hidden="true"])) .atlas-county-seat-fill { border-start-start-radius:9px; border-end-start-radius:9px; }
+.atlas-county-seat-segment:nth-last-child(1 of :not([aria-hidden="true"])) .atlas-county-seat-fill { border-start-end-radius:9px; border-end-end-radius:9px; }
 .atlas-county-seat-segment[data-active="true"] .atlas-county-seat-fill { filter: brightness(1.15); }
 .atlas-county-seat-segment:focus-visible { z-index: 1; outline-offset: -2px; border-radius: 999px; }
 .atlas-county-majority { top: 9px; bottom: 9px; width: 2px; border-radius: 999px; background: var(--foreground); }
@@ -494,4 +496,18 @@ html[data-data-motion="off"] .atlas-count-status { transition:none; }
 }
 @media (max-height:500px) and (pointer:coarse) {
  .atlas-county-sheet { height: min(94dvh, 38rem); max-height:94dvh; }
+}
+
+/* Candidate identity and number columns remain independent even when votes gain digits.
+   On a very narrow container, move the data below the name rather than clipping it. */
+.atlas-live-candidate { container-type:inline-size; }
+.atlas-live-candidate .atlas-live-candidate-line { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.35rem .75rem; align-items:start; }
+.atlas-live-candidate .atlas-live-candidate-values { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+@container (max-width: 190px) {
+ .atlas-live-candidate .atlas-live-candidate-line { grid-template-columns:minmax(0,1fr); }
+ .atlas-live-candidate .atlas-live-candidate-values { text-align:start; }
+}
+@media (pointer:coarse) {
+ .atlas-county-sheet [data-slot="select-trigger"] { min-height:44px; height:auto; padding-block:.5rem; }
+ .atlas-county-sheet [data-slot="select-trigger"] span { min-width:0; overflow-wrap:anywhere; }
 }

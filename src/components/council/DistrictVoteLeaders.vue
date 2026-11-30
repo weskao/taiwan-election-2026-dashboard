@@ -15,6 +15,7 @@ const districts=computed(()=>councilDistricts.filter(d=>d.county===props.index).
 const picked=ref<number|null>(null)
 watch(()=>props.index,()=>{picked.value=null})
 const district=computed(()=>districts.value.some(d=>d.district===picked.value)?picked.value!:districts.value[0]?.district??null)
+watch(district,n=>{if(n!==null&&picked.value!==n)picked.value=n},{immediate:true})
 const options=computed(()=>districts.value.map(d=>[d.district,t('people.officialDistrict',{n:d.district})] as const))
 const leaders=computed(()=>district.value===null?[]:districtVoteLeaders(districts.value,district.value))
 const roster=computed(()=>leaders.value.map(p=>p.number).join(','))

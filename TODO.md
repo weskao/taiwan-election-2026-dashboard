@@ -452,3 +452,6 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [ ] Run browser matrix, comparable live refresh profiling and physical thermal/device acceptance.
 
 - [ ] Verify continuous stacked bar edges (including zero-to-positive shares), no horizontal clipping or overlapping candidate text during large live updates, stable mobile sheet and reachable close/details controls.
+
+- [x] Implement visibility-paused election/traffic timers, deferred hidden result publication, mobile-paced numeric frame queue, sheet-only active motion and linear district top-two selection. Regression tests added; exact-HEAD browser verification pending.
+- [x] Add narrow candidate layout fallback, safe-area sheet padding, stable district selection and clipped stacked-bar geometry; add browser layout sampling and screenshot attachment for large refresh. Exact-HEAD acceptance pending.

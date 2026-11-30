@@ -10,8 +10,8 @@ defineProps<{candidate:CouncilCandidate;district?:number;liveOnly?:boolean;compa
 </script>
 
 <template>
-  <div data-testid="council-candidate-row" class="atlas-scroll-target atlas-council-candidate grid min-w-0 gap-2 border-b last:border-b-0" :class="compact?'py-1.5':'py-3'">
-    <div class="flex min-w-0 items-start justify-between gap-3">
+  <div data-testid="council-candidate-row" class="atlas-live-candidate atlas-scroll-target atlas-council-candidate grid min-w-0 gap-2 border-b last:border-b-0" :class="compact?'py-1.5':'py-3'">
+    <div class="atlas-live-candidate-line flex min-w-0 items-start justify-between gap-3">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
           <CandidateName :name="candidate.name" :result="isElected(candidate)?(candidate.status==='reserved'?'reserved':'elected'):undefined" class="text-base leading-snug font-semibold" :class="isElected(candidate)?'text-foreground':'text-muted-foreground'" />
@@ -19,7 +19,7 @@ defineProps<{candidate:CouncilCandidate;district?:number;liveOnly?:boolean;compa
         </div>
         <small class="mt-1 flex items-center gap-1.5 text-xs leading-relaxed text-muted-foreground"><i class="size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[candidate.party]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ officialPartyLabel(candidate.party,candidate.partyLabel) }}</span></small>
       </div>
-      <div class="shrink-0 text-right">
+      <div class="atlas-live-candidate-values shrink-0 text-right">
         <b class="block text-lg leading-tight tabular-nums"><CountUp :value="candidate.rate" :entrance="false" suffix="%" /></b>
         <small class="text-xs text-muted-foreground"><CountUp :value="candidate.votes" :entrance="false" /> {{ t('unit.vote') }}</small>
       </div>

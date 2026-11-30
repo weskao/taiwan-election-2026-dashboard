@@ -130,3 +130,7 @@
 - Use MayorCountStatus for all visible mayor counting-state labels (hover, pinned, sheet, inspector, detail, race cards). Counting complete uses a restrained outlined gold dot pill; official elected retains the solid gold check badge. Never infer election from count completion. Animate changes only in the same county through the shared motion gate.
 
 - Live column axes retain readable headroom during small deltas and adapt only on overflow or a material drop; keep five integer ticks, and cue a changed scale without restarting the chart.
+
+### Mobile live refresh resilience
+- Do not keep periodic election/traffic timers running in hidden documents; resume one due refresh on visibility return. Defer completed hidden snapshot presentation until visible. Keep the request single-flight. Pace shared numeric text animation on coarse pointers at approximately 30fps; preserve exact final values. A county sheet is the only active data animation surface while open.
+- Use fixed sheet controls, safe-area insets, 44px touch targets, bounded scroll, and no forced scroll/focus changes on data refresh. Keep candidate name and numeric columns independent; narrow cards may stack instead of clip. Preserve the chosen council district while new districts arrive. Keep stacked bars continuous, including zero-to-positive segments. Require browser geometry assertions and real-device thermal verification before claiming full acceptance.
