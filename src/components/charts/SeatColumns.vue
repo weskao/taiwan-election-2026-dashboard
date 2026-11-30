@@ -8,12 +8,13 @@ import {PARTY_COLORS,partyName,partyShort} from '@/domain/parties'
 import {t} from '@/i18n'
 import {fmt,pct} from '@/domain/format'
 import {reveal} from '@/lib/reveal'
+import {nextColumnScale} from '@/lib/liveNumber'
 
 const props=defineProps<{values:number[];total:number;counties:string[];countySeats:number[][]}>()
 const plot=ref<HTMLDivElement|null>(null),detail=ref<HTMLElement|null>(null)
 const entered=ref(false),selected=ref<number|null>(null),hover=ref<number|null>(null)
 const active=computed(()=>hover.value??selected.value)
-const max=computed(()=>Math.max(4,Math.ceil(Math.max(...props.values)/4)*4))
+const max=computed<number>(previous=>nextColumnScale(props.values,previous))
 const ticks=computed(()=>[1,.75,.5,.25,0].map(f=>fmt(max.value*f)))
 const confirmed=computed(()=>props.values.slice(0,4).reduce((a,b)=>a+b,0))
 const activeSeats=computed(()=>active.value===null?confirmed.value:props.values[active.value]??0)
@@ -45,7 +46,7 @@ async function select(i:number|null){
     <div ref="plot" v-data-reveal="markEntered" v-live-geometry data-testid="seat-columns-plot" :data-entered="entered" class="atlas-columns grid items-stretch" role="group" :aria-label="t('columns.title')">
       <div data-testid="column-scale" class="atlas-column-axis" aria-hidden="true">
         <div class="relative row-start-3 min-h-0">
-          <span v-for="(tick,i) in ticks" :key="i" class="absolute right-1 -translate-y-1/2 tabular-nums" :style="{top:i*25+'%'}">{{ tick }}</span>
+          <span v-for="(tick,i) in ticks" :key="i" v-live-cue="{scope:i,value:tick,kind:'trend'}" class="absolute right-1 -translate-y-1/2 tabular-nums" :style="{top:i*25+'%'}">{{ tick }}</span>
         </div>
       </div>
       <button v-for="(n,i) in values" :key="i" type="button" data-testid="seat-column" :aria-label="t('columns.aria',{party:partyName(i),n,pct:pct(n,total)})" :aria-pressed="selected===i" :data-active="active===i" :class="{'atlas-column-active':active===i}" class="atlas-column-control min-w-0 rounded-lg border border-transparent px-0.5 py-2 text-center"

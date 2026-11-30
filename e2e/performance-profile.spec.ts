@@ -141,7 +141,8 @@ test('live refresh performance sample',async({page},info)=>{
  const raw=readFileSync(new URL('../public/data/cec.json',import.meta.url),'utf8')
  const fixture=JSON.parse(raw) as import('../src/services/cecSnapshot').CecSnapshot
  const stamp=Date.parse(fixture.collectedAt??'2026-11-28T00:00:00Z')
- let round=0,requests=0
+ let round=0,requests=0,maps=0
+ page.on('request',req=>{if(new URL(req.url()).pathname.endsWith('/maps/tw-counties.geojson'))maps++})
  await page.emulateMedia({reducedMotion:'no-preference'})
  await page.addInitScript(()=>{localStorage.setItem('election-refresh-seconds','0');localStorage.setItem('election-data-motion','true')})
  await page.route('**/data/cec.json',route=>{
@@ -173,8 +174,6 @@ test('live refresh performance sample',async({page},info)=>{
  const coldDirectoryMs=Date.now()-started
  const samples:{cycle:number;route:string;ms:number;domNodes:number;workers:number;heapBytes:number|null}[]=[]
  const phases:{name:string;start:number;end:number}[]=[]
- let maps=0
- page.on('request',req=>{if(new URL(req.url()).pathname.endsWith('/maps/tw-counties.geojson'))maps++})
  await page.evaluate(()=>{
   const w=window as ProfileWindow
   w.__profileTasks=[];w.__profileFrames=[];w.__layoutShiftScore=0
@@ -224,5 +223,5 @@ test('live refresh performance sample',async({page},info)=>{
  const data={project:info.project.name,fixtureBytes:Buffer.byteLength(raw),coldDirectoryMs,snapshots:requests,maps,samples,diagnostics,longTasksByPhase:attributeLongTasks(tasks,phases)}
  console.log('PERFORMANCE_PROFILE '+JSON.stringify(data))
  await info.attach('live-refresh-profile.json',{body:JSON.stringify({...data,phases,longTasks:tasks},null,2),contentType:'application/json'})
- if(process.env.PROFILE_BASELINE!=='1')expect(requests).toBe(7)
+ if(process.env.PROFILE_BASELINE!=='1'){expect(requests).toBe(7);expect(maps).toBe(1)}
 })

@@ -128,3 +128,5 @@
 - Small leader lists (2–4 rows) may use viewport-gated TransitionGroup move/enter effects. Never preserve an outgoing candidate as stale visible content. Larger directory/table lists use composited rank cues instead of full-list FLIP. Turning data motion back on must not replay a completed reveal.
 
 - Use MayorCountStatus for all visible mayor counting-state labels (hover, pinned, sheet, inspector, detail, race cards). Counting complete uses a restrained outlined gold dot pill; official elected retains the solid gold check badge. Never infer election from count completion. Animate changes only in the same county through the shared motion gate.
+
+- Live column axes retain readable headroom during small deltas and adapt only on overflow or a material drop; keep five integer ticks, and cue a changed scale without restarting the chart.

@@ -9,7 +9,7 @@ const nav=(page:Page,name:string)=>page.getByRole('navigation',{name:'分析分�
 const detail=(page:Page)=>page.locator('[data-county-detail]')
 const county=(page:Page,name:string)=>page.getByTestId('map').getByRole('button',{name:new RegExp('^'+name)})
 test.beforeEach(async({page})=>{
- await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+ await page.addInitScript(()=>{if(localStorage.getItem('election-refresh-seconds')===null)localStorage.setItem('election-refresh-seconds','0')})
  await page.goto('/#/council')
 })
 
