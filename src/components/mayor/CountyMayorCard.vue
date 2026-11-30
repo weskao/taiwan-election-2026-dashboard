@@ -24,7 +24,7 @@ const options=computed(()=>props.counties.map((c,i)=>[i,countyLabel(c)] as const
 </script>
 
 <template>
-  <Card class="gap-4 p-4 md:p-5">
+  <Card v-live-cue="{scope:county,value:JSON.stringify(candidates.map(c=>[c.name,c.party])),kind:'roster'}" class="gap-4 p-4 md:p-5">
     <h2 class="text-sm font-semibold tracking-wide text-muted-foreground">{{ t('county.details') }}</h2>
     <AppSelect v-model="selected" @update:model-value="revealSelection" :label="t('county.select')" :options="options" />
     <div class="flex items-center justify-between gap-2"><h3 ref="heading" class="atlas-scroll-target font-serif text-2xl">{{ countyLabel(county) }}</h3><Badge :variant="race[8]?'default':'outline'">{{ mayorStatus(race[8]) }}</Badge></div>

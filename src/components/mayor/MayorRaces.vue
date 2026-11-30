@@ -27,7 +27,7 @@ const candidates=(m:Mayor)=>[{name:m[0],party:m[1],votes:m[2],rate:m[3],result:m
       <div class="flex flex-wrap gap-2"><AppSelect v-model="filter" :label="t('races.partyFilter')" :options="partyOptions" /><AppSelect v-model="sort" :label="t('sort.label')" :options="sortOptions" /></div>
     </div>
     <div class="grid gap-x-6 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
-      <article v-for="(x,rank) in races" v-live-rank="rank" :key="x.i" data-testid="race" class="atlas-race grid gap-3">
+      <article v-for="(x,rank) in races" v-live-rank="rank" :key="x.i" data-testid="race" v-live-cue="{scope:x.i,value:JSON.stringify([x.m[0],x.m[1],x.m[4],x.m[5]]),kind:'roster'}" class="atlas-race grid gap-3">
         <div class="flex items-center justify-between gap-2"><h3 class="font-serif text-lg">{{ countyLabel(counties[x.i]) }}</h3><small class="text-xs" :class="x.m[8]?'text-primary':'text-muted-foreground'">{{ mayorStatus(x.m[8]) }}</small></div>
         <CandidateVoteRow v-for="(c,j) in candidates(x.m)" :key="c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j" v-live-rank="j" v-bind="c" :secondary="j===1" />
         <small class="pt-1 text-xs text-muted-foreground"><I18nT keypath="races.margin" tag="span"><template #n><CountUp :value="x.m[2]-x.m[6]" /></template></I18nT></small>

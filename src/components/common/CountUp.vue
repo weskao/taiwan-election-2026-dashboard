@@ -8,7 +8,7 @@ import {useDisplayStore} from '@/stores/display'
 const props=withDefaults(defineProps<{value:number;decimals?:number;suffix?:string;replayKey?:string|number|null;identityKey?:string|number|null;ready?:boolean;entrance?:boolean}>(),{suffix:'',ready:true,entrance:true})
 const settings=useDisplayStore()
 const display=ref(props.value)
-const phase=ref<'waiting'|'running'|'settled'>('settled')
+const phase=ref<'waiting'|'running'|'settled'>('settled'),kind=ref<'entry'|'live'>('entry')
 const element=ref<HTMLElement|null>(null)
 let stopVisibility:(()=>void)|undefined,cancelFrame:(()=>void)|undefined
 let visible=false
@@ -20,7 +20,7 @@ const accessibleValue=computed(()=>format(props.value))
 function settle(){cancelFrame?.();cancelFrame=undefined;display.value=props.value;phase.value='settled'}
 function animate(from:number,target:number,duration:number){
  cancelFrame?.()
- phase.value='running';display.value=from
+ kind.value=duration===420?'live':'entry';phase.value='running';display.value=from
  const start=performance.now()
  function step(t:number){
   if(!settings.effectiveMotion||!visible||document.hidden||t-start>=duration){settle();return}
@@ -59,4 +59,4 @@ watch([()=>props.value,()=>props.replayKey,()=>props.ready,()=>props.identityKey
 watch(()=>settings.effectiveMotion,on=>{if(!on)settle()})
 onBeforeUnmount(()=>{cancelFrame?.();stopVisibility?.()})
 </script>
-<template><span ref="element" class="count" :aria-label="accessibleValue" :data-value="value" :data-count-phase="phase">{{ formatted }}</span></template>
+<template><span ref="element" class="count" :aria-label="accessibleValue" :data-value="value" :data-count-phase="phase" :data-count-kind="kind" aria-live="off">{{ formatted }}</span></template>

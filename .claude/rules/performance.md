@@ -32,3 +32,5 @@
 - Keep diagnostic profiling (CPU, layout tracing and controlled garbage collection) separate from timing benchmarks. Record equivalent route checkpoints and inspect maximum DOM growth as well as final counts. Do not use Chromium-only diagnostics as WebKit or physical-device evidence.
 
 - Live counter deltas use one shared persistent IntersectionObserver and frame queue; cancel on unmount, viewport exit or motion disable. Retarget from the current displayed value and keep the accessible target exact. Offscreen/hidden/unchanged data requires no animation. Do not introduce per-row timers, per-frame layout reads, rank calculations or extra network polling.
+
+- Keep live visual transitions viewport-scoped: 420ms for geometry and deltas, 220ms rank cue, 250ms map cue, 350ms result badge. Preserve zero-width stacked segments while they transition so shares remain contiguous. Reuse one persistent observer, one visibility listener, shared frame queue; never add polling, per-frame sorting or full-chart redraw loops. Display new entrants at real values; animate membership changes separately. A new historical point must not reset an inspected observation.

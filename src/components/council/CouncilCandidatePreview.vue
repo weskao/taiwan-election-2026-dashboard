@@ -88,7 +88,7 @@ async function toggleExpanded(){
     <div class="min-w-0 rounded-xl border bg-background/60 p-3 sm:p-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="min-w-0">
-          <h3 :id="id" data-testid="council-preview-heading" class="atlas-scroll-target font-serif text-lg font-semibold leading-snug">{{ title }}</h3>
+          <h3 v-live-cue="{scope:index+'|'+active,value:visible.map(({district,p})=>district+'|'+p.number).join(','),revision:store.dataRevision,kind:'roster'}" :id="id" data-testid="council-preview-heading" class="atlas-scroll-target font-serif text-lg font-semibold leading-snug">{{ title }}</h3>
           <p class="text-xs leading-relaxed text-muted-foreground"><I18nT keypath="inspector.coverage" tag="span"><template #received><CountUp :value="results.length" :identity-key="index" :entrance="false" /></template><template #total>{{ districts.length }}</template></I18nT></p>
         </div>
         <Button variant="ghost" class="h-11 shrink-0" :aria-pressed="selected===null" @click="select(null)">{{ t('inspector.all') }}</Button>

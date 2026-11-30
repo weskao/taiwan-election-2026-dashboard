@@ -65,6 +65,7 @@ test('district preview replaces third-place candidate without crossing districts
   }))
   return r.fulfill({json:{schemaVersion:1,collectedAt,mayors:{},council,failedKeys:[],history:[]}})
  })
+ await page.clock.install()
  await page.goto('/#/council')
  await expect(page.getByTestId('live-status')).toContainText('已更新')
  const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
@@ -73,6 +74,7 @@ test('district preview replaces third-place candidate without crossing districts
  const preview=panel.getByTestId('district-vote-leaders')
  await expect(preview).toContainText('測試乙1')
  round=1
+ await page.clock.fastForward(31_000)
  await expect(preview).toContainText('測試丙1',{timeout:40000})
  await expect(preview).not.toContainText('測試乙1')
  await expect(preview).toContainText('900')

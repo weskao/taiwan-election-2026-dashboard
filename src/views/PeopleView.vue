@@ -81,7 +81,7 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       <AppSelect v-model="display.directoryView" :label="t('people.view')" :options="viewOptions" />
     </div>
     <OfficialCouncilResults :county="county" />
-    <h2 ref="heading" class="atlas-section atlas-scroll-target pt-4 font-semibold">{{ t('people.resultsTitle') }}</h2>
+    <h2 v-live-cue="{scope:JSON.stringify([county,party,status,query,sort,page]),value:visiblePeople.items.map(p=>JSON.stringify([p[0],p[1],p[2],p[3]])).join(','),revision:store.dataRevision,kind:'roster'}" ref="heading" class="atlas-section atlas-scroll-target pt-4 font-semibold">{{ t('people.resultsTitle') }}</h2>
     <p class="text-sm text-muted-foreground" aria-live="polite"><I18nT keypath="people.matched" tag="span"><template #n><CountUp :value="people.length" :identity-key="JSON.stringify([query,county,party,status])" :entrance="false" /></template></I18nT></p>
     <div v-if="!people.length" data-testid="directory-empty" role="status" class="grid min-h-40 justify-items-center content-center gap-2 rounded-lg border border-dashed p-4 text-center sm:p-6">
       <SearchX class="size-8 text-muted-foreground" aria-hidden="true" />

@@ -59,7 +59,7 @@ const elected=(d:typeof results.value[number])=>d.result.people.filter(p=>p.stat
         <span v-if="store.councilErrors[index]" class="text-destructive"><I18nT keypath="people.officialFailed" tag="span"><template #n><CountUp :value="store.councilErrors[index]" :identity-key="index" :entrance="false" /></template></I18nT></span>
       </p>
       <div v-for="d in results" :key="d.key" :data-testid="'official-district-'+d.key.slice(8)" class="atlas-official-district min-w-0 border-t">
-        <button type="button" :id="id+'-trigger-'+d.key" :aria-expanded="expanded.has(d.key)" :aria-controls="id+'-panel-'+d.key" @click="openDistrict(d.key,$event)" :aria-label="t('people.officialDistrict',{n:d.n})" class="flex min-h-14 w-full flex-wrap items-center gap-x-3 gap-y-1 py-2 text-left">
+        <button v-live-cue="{scope:d.key,value:d.result.people.map(p=>p.number).join(','),revision:store.dataRevision,kind:'roster'}" type="button" :id="id+'-trigger-'+d.key" :aria-expanded="expanded.has(d.key)" :aria-controls="id+'-panel-'+d.key" @click="openDistrict(d.key,$event)" :aria-label="t('people.officialDistrict',{n:d.n})" class="flex min-h-14 w-full flex-wrap items-center gap-x-3 gap-y-1 py-2 text-left">
           <ChevronDown class="atlas-disclosure-icon size-4 shrink-0 text-primary" aria-hidden="true" />
           <strong>{{ t('people.officialDistrict',{n:d.n}) }}</strong>
           <small class="text-muted-foreground">{{ t('people.officialSeats',{n:d.result.seats}) }}</small>
