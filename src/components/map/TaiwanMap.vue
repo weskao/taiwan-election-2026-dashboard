@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import {useElectionStore} from '@/stores/election'
 import {countyLabel} from '@/domain/localizedElection'
-import {t,currentLocale} from '@/i18n'
-import {computed,nextTick,ref,shallowRef,watch} from 'vue'
+import {t} from '@/i18n'
+import {computed,inject,nextTick,ref,shallowRef,watch,type Ref} from 'vue'
 import {useFloating,offset,flip,shift} from '@floating-ui/vue'
 import {onClickOutside,onKeyStroke,useMediaQuery,useResizeObserver} from '@vueuse/core'
 import {MapPinned,Upload} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
-import {layoutMapLabels,mapInsets,mapViewBox,fitMapViewport,type MapPath} from '@/domain/geo'
+import {layoutFittedMap,type MapPath} from '@/domain/geo'
 import AppSelect from '@/components/common/AppSelect.vue'
 import type {Lens} from '@/domain/model'
 import {reveal} from '@/lib/reveal'
@@ -24,22 +24,29 @@ const emit=defineEmits<{select:[number];hover:[number|null];retry:[];import:[Fil
 const sheetMode=useMediaQuery('(pointer: coarse), (max-width: 639px), (max-width: 1023px) and (max-height: 500px)')
 const sheetOpen=ref(false),sheetIndex=ref<number|null>(null)
 let toDetails=false
-const wide=useMediaQuery('(min-width: 640px) and (max-height: 720px)')
-const readable=computed(()=>wide.value||sheetMode.value||currentLocale()==='en')
-const labels=computed(()=>layoutMapLabels(props.paths,readable.value,wide.value).map(p=>({...p,name:countyLabel(props.counties[p.i],true)})))
-const insets=computed(()=>mapInsets(readable.value,wide.value))
-const view=computed(()=>mapViewBox(readable.value,wide.value))
-const viewBox=computed(()=>view.value.join(' '))
+const pickerTarget=inject<Ref<HTMLElement|undefined>>('map-picker-target')
+const picker=ref<HTMLElement>()
 const mapSvg=ref<SVGSVGElement>()
 const mapSize=shallowRef({width:0,height:0})
-// One scope-owned observer; no scroll listener or recurring layout reads.
+// One scope-owned observer; no scroll listener, per-frame work or repeated path parsing.
 useResizeObserver(mapSvg,([entry])=>{
  const {width,height}=entry.contentRect
  if(width!==mapSize.value.width||height!==mapSize.value.height)mapSize.value={width,height}
 })
-const fit=computed(()=>fitMapViewport(mapSize.value.width,mapSize.value.height,view.value,readable.value?25:14))
-const labelMode=computed(()=>!fit.value.scale?'pending':fit.value.showLabels?'full':'selected')
-const countyOptions=computed(()=>[['none',labelMode.value==='selected'&&props.selected>=0?countyLabel(props.counties[props.selected]):t('map.findCounty')] as const,...props.counties.map((name,i)=>[String(i),countyLabel(name)] as const)])
+const fontSize=computed(()=>mapSize.value.width>=400&&mapSize.value.height>=380?14:12)
+const names=computed(()=>props.counties.map(name=>countyLabel(name,true)))
+const measure=document.createElement('canvas').getContext('2d')
+const textWidths=computed(()=>{
+ const size=fontSize.value
+ if(measure)measure.font=`700 ${size}px system-ui,sans-serif`
+ return Object.fromEntries(names.value.map((name,i)=>[i,Math.ceil(measure?.measureText(name).width??name.length*size)+4]))
+})
+const layout=computed(()=>layoutFittedMap(props.paths,mapSize.value.width||320,mapSize.value.height||400,textWidths.value,fontSize.value))
+const labels=computed(()=>layout.value.labels.map(p=>({...p,name:names.value[p.i]})))
+const insets=computed(()=>layout.value.insets)
+const viewBox=computed(()=>layout.value.view.join(' '))
+const labelMode=computed(()=>mapSize.value.width&&mapSize.value.height?'full':'pending')
+const countyOptions=computed(()=>[['none',t('map.findCounty')] as const,...props.counties.map((name,i)=>[String(i),countyLabel(name)] as const)])
 function onFile(e:Event){const f=(e.target as HTMLInputElement).files?.[0];if(f)emit('import',f)}
 
 // Floating county card: follows the mouse while hovering; pins at the county centroid on click, tap, Enter or Space.
@@ -129,7 +136,7 @@ async function chooseCounty(value:string){
  const i=Number(value)
  if(!Number.isInteger(i)||!props.counties[i])return
  emit('hover',null);emit('select',i)
- origin=box.value?.querySelector<HTMLElement>('[data-testid="map-county-picker"] [role="combobox"]')??null
+ origin=picker.value?.querySelector<HTMLElement>('[role="combobox"]')??null
  await openSheet(i,false)
 }
 function close(restore:boolean){
@@ -159,20 +166,21 @@ function sheetClosed(e:Event){
 
 <template>
   <div ref="box" class="relative atlas-map-surface">
-    <div v-if="paths.length" data-testid="map-county-picker" class="atlas-map-picker min-w-0"><AppSelect :model-value="'none'" :label="t('map.findCounty')" :options="countyOptions" @update:model-value="chooseCounty" /><small v-if="labelMode==='selected'" class="sr-only">{{ t('map.fitHint') }}</small></div>
-    <svg v-if="paths.length" ref="mapSvg" data-testid="map" :data-map-layout="readable?'readable':'standard'" :data-label-mode="labelMode" :viewBox="viewBox" preserveAspectRatio="xMidYMid meet" role="group" :aria-label="t('map.aria')" class="atlas-map-svg mx-auto block w-full">
+    <Teleport v-if="paths.length&&pickerTarget" :to="pickerTarget">
+      <div ref="picker" data-testid="map-county-picker" class="atlas-map-picker min-w-0"><AppSelect :model-value="'none'" :label="t('map.findCounty')" :options="countyOptions" @update:model-value="chooseCounty" /></div>
+    </Teleport>
+    <svg v-if="paths.length" ref="mapSvg" data-testid="map" data-map-layout="readable" :data-label-mode="labelMode" :style="{'--map-label-size':layout.fontSize+'px'}" :viewBox="viewBox" preserveAspectRatio="xMidYMid meet" role="group" :aria-label="t('map.aria')" class="atlas-map-svg mx-auto block w-full">
       <g class="map-inset">
         <rect v-for="inset in insets" :key="inset.i" :x="inset.x" :y="inset.y" :width="inset.w" :height="inset.h" rx="12" />
-        <text v-if="!readable&&labelMode==='full'" x="32" y="449">{{ t('map.insetKinmen') }}</text><text v-if="!readable&&labelMode==='full'" x="32" y="564">{{ t('map.insetMatsu') }}</text>
       </g>
-      <path v-for="p in labels" :key="p.i" :data-county-path="p.i" :transform="readable?`translate(${p.tx} ${p.ty}) scale(${p.scale})`:undefined" v-live-cue="{scope:p.i,value:fill(p.i)+'|'+(opacity?.(p.i)??1),revision:liveStore.dataRevision,kind:'map'}" :d="p.d" :fill="fill(p.i)" :fill-opacity="opacity?.(p.i)??1" class="county" :class="{chosen:p.i===selected}"
+      <path v-for="p in labels" :key="p.i" :data-county-path="p.i" :transform="`translate(${p.tx} ${p.ty}) scale(${p.scale})`" v-live-cue="{scope:p.i,value:fill(p.i)+'|'+(opacity?.(p.i)??1),revision:liveStore.dataRevision,kind:'map'}" :d="p.d" :fill="fill(p.i)" :fill-opacity="opacity?.(p.i)??1" class="county" :class="{chosen:p.i===selected}"
         tabindex="0" role="button" :aria-label="describe(p.i)" :aria-pressed="p.i===selected"
         @pointerenter="enterCounty($event,p.i)" @pointerleave="leaveCounty" @focus="focusCounty($event,p.i)" @blur="blurCounty"
         @pointermove="$event.pointerType==='mouse'&&preview($event,p.i)"
         @click="pin($event,p.i)" @keydown.enter.prevent="pin($event,p.i)" @keydown.space.prevent="pin($event,p.i)">
       </path>
-      <g v-for="l in labels" v-show="labelMode==='full'" :key="l.i" class="map-label" :data-map-county="l.i" :class="{'map-label-active':l.i===(active??selected)}">
-        <template v-if="l.leader.length"><polyline :points="l.leader.map(p=>p.join(',')).join(' ')" /><circle :cx="l.x" :cy="l.y" :r="readable?3:2"/></template>
+      <g v-for="l in labels" :key="l.i" class="map-label" :data-map-county="l.i" :class="{'map-label-active':l.i===(active??selected)}">
+        <template v-if="l.leader.length"><polyline :points="l.leader.map(p=>p.join(',')).join(' ')" /><circle :cx="l.x" :cy="l.y" r="1.8"/></template>
         <text :data-county-label="l.i" aria-hidden="true" @click="pin($event,l.i)" @pointerenter="enterCounty($event,l.i)" @pointerleave="leaveCounty" @pointermove="$event.pointerType==='mouse'&&preview($event,l.i)" :x="l.labelX" :y="l.labelY" :text-anchor="l.textAnchor" dominant-baseline="central">{{ l.name }}</text>
       </g>
     </svg>

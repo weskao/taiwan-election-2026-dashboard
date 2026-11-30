@@ -267,7 +267,7 @@ test('all map routes use one bounded viewport stage and measured label readabili
  const map=read('src/components/map/TaiwanMap.vue'),stage=read('src/components/map/MapStage.vue'),css=read('src/styles/main.css')
  for(const file of ['src/views/OverviewView.vue','src/components/map/MapPanel.vue'])assert.match(read(file),/<MapStage>/)
  assert.match(stage,/data-testid="map-stage"/)
- assert.match(map,/fitMapViewport\(/)
+ assert.match(map,/layoutFittedMap\(/)
  assert.match(map,/:data-label-mode=/)
  assert.match(css,/\.atlas-map-stage\s*\{[^}]*height:[^;]*100dvh/)
 })

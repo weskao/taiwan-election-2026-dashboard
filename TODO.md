@@ -494,3 +494,5 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Chromium text-width audit identified Hsinchu Co. selected width 146.33 SVG units exceeding its 144-unit west rail. Preserve 25-unit font size and add small English tracking adjustment; browser selected-label boundary check added.
 
 - [x] Implement first-viewport MapStage across overview, mayor and council, wide landscape geometry, complete island bounds, measured label legibility fallback and no browser zoom requirement. RED run 46489855041 reproduced missing stage/fit contract; exact-HEAD browser verification pending.
+
+- [x] Replace scale-triggered missing labels with a fitted 22-label layout in CSS pixel coordinates; worker-computed geographic bounds, measured bilingual name widths, geographic rails and aspect-aware island insets. Reuse the stage heading for county search to reclaim map space. RED run 46491532704 reproduced both missing behavior tests; exact-HEAD verification pending.

@@ -28,7 +28,9 @@ export function makePaths(raw:unknown){return Array.from(mapFeatures(raw),([i,f]
  const d=polys.flatMap(poly=>poly.map(ring=>ring.map((p,j)=>(j?'L':'M')+p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ')+' Z')).join(' ')
  if(!d)throw new Error('error.geo.empty',{cause:{county:R[i][0]}})
  const [lx,ly]=labelAnchor(polys)
- return {i,d,lx,ly}
+ const bounds:[number,number,number,number]=[Infinity,Infinity,-Infinity,-Infinity]
+ for(const poly of polys)for(const ring of poly)for(const [x,y] of ring){bounds[0]=Math.min(bounds[0],x);bounds[1]=Math.min(bounds[1],y);bounds[2]=Math.max(bounds[2],x);bounds[3]=Math.max(bounds[3],y)}
+ return {i,d,lx,ly,bounds}
 })}
 export type MapPath=ReturnType<typeof makePaths>[number]
 // Leader-line offsets (SVG units) for counties too small to hold their own name.
@@ -82,4 +84,59 @@ export function layoutMapLabels(paths:readonly MapPath[],readable:boolean,wide=f
   }
  }
  return labels
+}
+
+// Layout in actual CSS pixels, not a fixed SVG coordinate system. The expensive
+// polygon bounds are computed once in makePaths (normally in the geometry worker).
+const FIT_WEST=new Set([2,3,4,5,8,9,11,12,18,19])
+const INSET_IDS=[20,21,16]
+type FitRect={x:number;y:number;w:number;h:number}
+function fitBounds(bounds:MapPath['bounds'],rect:FitRect){
+ const [minX,minY,maxX,maxY]=bounds
+ const w=maxX-minX,h=maxY-minY
+ const scale=Math.max(.0001,Math.min(rect.w/Math.max(w,.001),rect.h/Math.max(h,.001)))
+ const tx=rect.x+(rect.w-w*scale)/2-minX*scale,ty=rect.y+(rect.h-h*scale)/2-minY*scale
+ return {scale,tx,ty,left:minX*scale+tx,right:maxX*scale+tx}
+}
+export function layoutFittedMap(paths:readonly MapPath[],width:number,height:number,textWidths:Readonly<Record<number,number>>,fontSize=12){
+ const pad=5,gap=6
+ const view:[number,number,number,number]=[0,0,width,height]
+ if(!paths.length)return {view,fontSize,labels:[] as Label[],insets:[] as (FitRect&{i:number})[]}
+ const mainland=paths.filter(p=>!INSET_IDS.includes(p.i))
+ const bounds:[number,number,number,number]=[Math.min(...mainland.map(p=>p.bounds[0])),Math.min(...mainland.map(p=>p.bounds[1])),Math.max(...mainland.map(p=>p.bounds[2])),Math.max(...mainland.map(p=>p.bounds[3]))]
+ const westWidth=Math.max(fontSize,...mainland.filter(p=>FIT_WEST.has(p.i)).map(p=>textWidths[p.i]??fontSize*4))
+ const eastWidth=Math.max(fontSize,...mainland.filter(p=>!FIT_WEST.has(p.i)).map(p=>textWidths[p.i]??fontSize*4))
+ const islandWidth=Math.max(70,...INSET_IDS.map(i=>(textWidths[i]??fontSize*4)+2*pad))
+ const wide=width>=360&&width>=height*1.16
+ const insetHeight=Math.min(86,Math.max(54,height*.18))
+ const rowWidth=(width-2*pad-2*gap)/3
+ const columnHeight=(height-2*pad-2*gap)/3
+ const insets=INSET_IDS.map((i,n)=>wide?{i,x:width-pad-islandWidth,y:pad+n*(columnHeight+gap),w:islandWidth,h:columnHeight}:{i,x:pad+n*(rowWidth+gap),y:height-pad-insetHeight,w:rowWidth,h:insetHeight})
+ const rightLimit=wide?width-pad-islandWidth-gap:width-pad
+ const bottomLimit=wide?height-pad:height-pad-insetHeight-gap
+ const left=pad+westWidth+gap,right=rightLimit-eastWidth-gap
+ const transform=fitBounds(bounds,{x:left,y:pad,w:Math.max(1,right-left),h:Math.max(1,bottomLimit-pad)})
+ const labels:Label[]=paths.map(p=>{
+  const inset=insets.find(i=>i.i===p.i)
+  if(inset){
+   const {scale,tx,ty}=fitBounds(p.bounds,{x:inset.x+pad,y:inset.y+pad,w:Math.max(1,inset.w-2*pad),h:Math.max(1,inset.h-fontSize-2*pad-3)})
+   const x=p.lx*scale+tx,y=p.ly*scale+ty,labelX=inset.x+inset.w/2,labelY=inset.y+inset.h-fontSize/2-3
+   return {...p,x,y,scale,tx,ty,labelX,labelY,side:'inset',textAnchor:'middle',leader:[[x,y],[labelX,labelY-fontSize*.65]]}
+  }
+  const {scale,tx,ty}=transform,x=p.lx*scale+tx,y=p.ly*scale+ty,west=FIT_WEST.has(p.i)
+  return {...p,x,y,scale,tx,ty,labelX:west?transform.left-gap:transform.right+gap,labelY:y,side:west?'west':'east',textAnchor:west?'end':'start',leader:[]}
+ })
+ for(const side of ['west','east'] as const){
+  const rail=labels.filter(l=>l.side===side).sort((a,b)=>a.y-b.y||a.i-b.i)
+  const top=pad+fontSize*.72,bottom=bottomLimit-fontSize*.72
+  const pitch=Math.min(fontSize+4,(bottom-top)/Math.max(1,rail.length-1))
+  let previous=top-pitch
+  for(let i=0;i<rail.length;i++){
+   const l=rail[i]
+   l.labelY=Math.max(previous+pitch,Math.min(l.y,bottom-(rail.length-1-i)*pitch))
+   previous=l.labelY
+   l.leader=[[l.x,l.y],[side==='west'?transform.left-2:transform.right+2,l.y],[l.labelX+(side==='west'?1:-1),l.labelY]]
+  }
+ }
+ return {view,fontSize,labels,insets}
 }
