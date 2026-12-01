@@ -362,3 +362,9 @@ test('shared single-choice labels are geometrically centered independently of th
  assert.match(css,/\.atlas-toggle-group\[data-layout="segmented"\] \.atlas-toggle-item > \.atlas-control-label\s*\{[^}]*grid-column:\s*2/)
  assert.match(css,/@container segmented \(max-width: 18rem\)\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,1fr\)/)
 })
+
+
+test('candidate hover overrides even table row stripes with the shared hover surface',()=>{
+ const css=read('src/styles/main.css')
+ assert.match(css,/\.atlas-directory-row:hover,\s*\[data-slot="table"\] tbody tr\.atlas-directory-row:hover\s*\{[^}]*background:[^}]*var\(--primary\)/)
+})
