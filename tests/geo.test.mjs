@@ -26,16 +26,16 @@ test('every county label anchor lies inside its own projected polygon and no oth
 })
 
 
-test('desktop labels prefer their own geographic anchors, not coast rails or island boxes',async()=>{
+test('desktop mainland labels prefer geographic anchors and islands use independent lower-left insets',async()=>{
  const {layoutFittedMap}=await import('../src/domain/geo.ts')
  const paths=makePaths(geo),{labels}=layoutFittedMap(paths,760,600,Object.fromEntries(paths.map(p=>[p.i,42])),14)
  const direct=labels.filter(l=>!l.leader.length&&l.labelX===l.x&&l.labelY===l.y)
  assert.ok(direct.length>=12,'most names must be printed directly on the map')
  for(const i of [3,4,5,10,13,14,15])assert.ok(direct.some(l=>l.i===i),'large county '+i+' has its own on-map label')
- assert.equal(new Set(labels.map(l=>[l.scale,l.tx,l.ty].join(','))).size,1,'all islands use the same geographic transform')
+ assert.equal(new Set(labels.filter(l=>!l.inset).map(l=>[l.scale,l.tx,l.ty].join(','))).size,1,'mainland has a single uniform transform')
+ assert.equal(labels.filter(l=>l.inset).length,3)
  const p=i=>labels.find(l=>l.i===i)
- assert.ok(p(20).x<p(16).x&&p(16).x<p(3).x,'Kinmen and Penghu are west of Taiwan')
- assert.ok(p(21).y<p(0).y,'Matsu is north of Taipei')
+ for(const i of [16,20,21])assert.ok(p(i).inset.x+p(i).inset.w<=380&&p(i).inset.y>=300,'lower-left inset '+i)
 })
 test('fitted map keeps complete geography and 22 readable nonoverlapping names in real viewport coordinates',async()=>{
  const {layoutFittedMap}=await import('../src/domain/geo.ts')
@@ -46,7 +46,8 @@ test('fitted map keeps complete geography and 22 readable nonoverlapping names i
   assert.equal(result.labels.length,22)
   assert.deepEqual(result.view,[0,0,width,height])
   assert.ok(result.fontSize>=12)
-  assert.equal(new Set(result.labels.map(l=>[l.scale,l.tx,l.ty].join(','))).size,1)
+  assert.equal(new Set(result.labels.filter(l=>!l.inset).map(l=>[l.scale,l.tx,l.ty].join(','))).size,1)
+  assert.equal(result.labels.filter(l=>l.inset).length,3)
   for(const l of result.labels){
    const points=rings(l.d).flat().map(([x,y])=>[x*l.scale+l.tx,y*l.scale+l.ty])
    assert.ok(points.every(([x,y])=>x>=-0.01&&x<=width+0.01&&y>=-0.01&&y<=height+0.01),'shape '+l.i)
@@ -64,6 +65,15 @@ test('fitted map keeps complete geography and 22 readable nonoverlapping names i
   const bounds=mainland.flatMap(l=>rings(l.d).flat().map(([x,y])=>[x*l.scale+l.tx,y*l.scale+l.ty]))
   const mapHeight=Math.max(...bounds.map(p=>p[1]))-Math.min(...bounds.map(p=>p[1]))
   assert.ok(mapHeight>=height*.43,'mainland uses available height '+width+'x'+height+' '+english)
+  const xs=bounds.map(p=>p[0]),ys=bounds.map(p=>p[1])
+  assert.ok(Math.abs(Math.min(...xs)+Math.max(...xs)-width)<.1,'mainland x centred')
+  assert.ok(Math.abs(Math.min(...ys)+Math.max(...ys)-height)<.1,'mainland y centred')
+  for(const l of result.labels.filter(l=>l.inset)){
+   const {x,y,w,h}=l.inset
+   assert.ok(x>=0&&y>=0&&x+w<=width&&y+h<=height)
+   assert.ok(l.labelX>=x&&l.labelX<=x+w&&l.labelY>=y&&l.labelY<=y+h)
+   for(const [px,py] of rings(l.d).flat().map(([px,py])=>[px*l.scale+l.tx,py*l.scale+l.ty]))assert.ok(px>=x-.01&&px<=x+w+.01&&py>=y-.01&&py<=y+h+.01,'island shape inside frame '+l.i)
+  }
  }
 })
 
