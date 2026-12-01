@@ -352,4 +352,5 @@ test('official candidate directory rows share a discernible hover style in table
  assert.match(view,/<li v-for="\(p,i\)[^>]*atlas-directory-row/)
  assert.match(view,/<TableRow v-for="\(p,i\)[^>]*atlas-directory-row/)
  assert.match(css,/\.atlas-directory-row:hover[^}]*background/)
+ assert.match(read('src/components/council/CouncilCandidateRow.vue'),/atlas-directory-row/)
 })

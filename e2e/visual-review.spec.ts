@@ -1174,7 +1174,7 @@ test('first actual tap switches lens, visible national summary and safe scroll t
   await expect(tabs.getByRole('button',{pressed:true})).toHaveCount(1)
   await expect(tabs.getByTestId('toggle-group-indicator')).toHaveCSS('background-color','rgb(230, 174, 131)')
   const check=button.locator('.atlas-toggle-check')
-  if(await check.isVisible())await expect(check).toHaveCSS('visibility','visible')
+  if(await check.evaluate(el=>getComputedStyle(el).display!=='none'))await expect(check).toHaveCSS('visibility','visible')
   for(const inactive of await tabs.getByRole('button',{pressed:false}).all()){
    await expect(inactive).not.toHaveCSS('background-color','rgb(230, 174, 131)')
    await expect(inactive.locator('.atlas-toggle-check')).toHaveCSS('visibility','hidden')
@@ -1653,8 +1653,8 @@ test('English UI and Chinese explicit lens selection replays charts and counters
 test('desktop candidate directory hover highlights only the current row in both views',async({page,hasTouch})=>{
  test.skip(hasTouch,'fine pointer hover')
  for(const view of ['table','list']){
-  await page.addInitScript(v=>localStorage.setItem('election-directory-view',v),view)
   await page.goto('/#/people')
+  await page.evaluate(v=>localStorage.setItem('election-directory-view',v),view)
   await page.reload()
   const rows=page.getByTestId('directory-'+view).locator('.atlas-directory-row')
   await expect(rows.first()).toBeVisible()

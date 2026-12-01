@@ -14,7 +14,7 @@
 
 - Use shared semantic cursor rules in main.css: pointer for actionable buttons, links, options and SVG controls; not-allowed for disabled controls that must not activate; text for inputs, ew-resize for time sliders and crosshair for trend charts. Do not imply static cards or noninteractive charts are clickable.
 
-- Pinned county cards must not flip or shift in response to lens content height. Determine the fixed frame from map and county label bounds, scroll only the content, and use a fixed-height sheet when space is insufficient.
+- Pinned county cards must not flip or shift in response to lens content height. Determine the fixed frame from map and county label bounds, scroll only the content, and use a viewport-bounded floating card on desktop when space is insufficient; use a fixed-height sheet on touch or narrow layouts without moving the background.
 
 - Donuts, columns, trends and all data progress indicators share motion settings and reduced-motion support. On desktop, leaving an overview donut party clears the selection; touch retains a dismissible preview. Quantitative map coloring must match legends, units and real data.
 
@@ -123,3 +123,8 @@
 ## Geographic map label contract
 
 - Follow [.claude/rules/i18n-ui-ux.md#geographic-label-placement](.claude/rules/i18n-ui-ux.md#geographic-label-placement) for every map region label. Prefer a validated geometry-derived visual center, not merely the deepest interior point; keep labels and region transforms aligned across resizing, orientation and locales. Use verified interior alternatives or callouts only when necessary; never fix label placement with hard-coded screen-coordinate offsets. Require real-geometry and rendered-layout regression coverage.
+
+## Shared interactive surfaces and dashboard layout
+
+- Ordinary mutually exclusive tabs and filters reuse ToggleGroup/ToggleGroupItem with one continuous sliding selected background. Commit the selected state immediately, animate only the decorative indicator between measured item bounds, and obey the global Data motion switch and reduced-motion preference. Wrapped filters may move across rows; do not duplicate per-page animations.
+- Explicit lens changes replay the revealed data entrance, using stable semantic lens keys; refresh, hover, resize and preference re-enable never replay it. Scrollable overlay bodies share ScrollRegion with an overflow-dependent, noninteractive bottom gradient (no text). Use one MapStage/dashboard grid across Overview, Mayor and Council; prioritize usable map space and preserve readable controls and 44px targets. Candidate rows share a clearly discernible fine-pointer hover style without changing party semantics or implying clickability.

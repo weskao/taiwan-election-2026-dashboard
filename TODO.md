@@ -510,3 +510,9 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 
 - [x] 尋找縣市與地圖點擊共用桌面資訊卡／手機 Sheet；手機開關 Sheet 不主動改變背景捲動；花蓮縣標籤改至地理中部。
 - [ ] 完整瀏覽器回歸驗收（桌面搜尋、手機背景位置、花蓮文字和旋轉、焦點還原）。
+
+- [x] Shared sliding toggle indicator with global motion preference; explicit lens entry replay.
+- [x] Shared county scroll overflow gradient without additional copy.
+- [x] Common Overview/Mayor/Council dashboard grid and compact map toolbar.
+- [x] Consistent visible candidate row hover (official district rows, directory table/list).
+- [ ] Verify full CI, screenshots, intermediate sliding animation, map dimensions and iOS/Android real-device behavior.

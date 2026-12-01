@@ -20,7 +20,7 @@
 
 - `/` 導向 `/overview`（總覽），同時呈現議員與縣市長。導覽順序：總覽・議員・縣市長・名錄・來源。
 - 資料視角（全部／議員／縣市長）為 shadcn ToggleGroup：44px 分段、方向鍵移動，狀態存於 Pinia 並同步 `?lens=`，同時驅動浮動卡片、底部面板與總覽詳情卡。`/council`、`/mayor` 固定視角並隱藏控制。全部時詳情分「議員」（堆疊席次條：實色確認、淡色含領先，標示應選與過半）與「縣市長」（前兩名得票條、票數、得票率及「開票完成・最高票／開票中」徽章）兩段；單一視角只顯示該段並展開。
-- 桌面（lg+）採約 1.12:1 的彈性兩欄，摘要依實際容器寬度自動重排，短視窗取消 sticky：左欄地圖 sticky，地圖上方為「地圖著色」（縣市長領先政黨／議會最大黨，並列時暖灰）；右欄依序為全國摘要（議員席次圓環、縣市長各黨確定／含領先）、視角切換、縣市詳情卡或空白提示。
+- 桌面（lg+）三個地圖頁共用彈性兩欄，右側統計欄限制為 320–440px，左欄使用剩餘空間，摘要依實際容器寬度自動重排，短視窗取消 sticky：左欄地圖 sticky，地圖上方為「地圖著色」（縣市長領先政黨／議會最大黨，並列時暖灰）；右欄依序為全國摘要（議員席次圓環、縣市長各黨確定／含領先）、視角切換、縣市詳情卡或空白提示。
 - 手機（< md）單欄、無 sticky：地圖（靜止時完整位於底部分頁列之上）→ 視角與地圖著色 → 全國摘要直排 → 縣市詳情。
 - 點擊選取縣市（查看詳情、名次或列表列）或切換頁面視角時，詳情卡未完整可見才平滑捲動（`block: nearest`，比視窗高時 `start`），以 scroll-margin 避開頂部列與底部分頁列，並將焦點移到標題（切換視角時保留在切換鈕）；懸停或資料更新絕不捲動。
 - 手機底部分頁列：固定、lucide 圖示加短標籤、`grid-cols-5` 等寬、44px 以上觸控、safe-area 內距；`main` 預留底部空間，避免遮住最後內容與連江插圖。
@@ -89,7 +89,7 @@ Vue 3.5、TypeScript、Vite、Pinia、Vue Router（hash 路由）、Tailwind CSS
 
 ## 縣市詳情固定框架
 
-- 點選時依地圖可見區域及縣市與標籤的實際邊界選擇不重疊的最大可用矩形。切換 lens 不重新定位或調整高度；僅中間內容捲動，標頭、tabs、關閉與查看詳情固定。地圖容器 resize 才重新定位，空間不足使用底部 sheet。觸控 sheet 高度不隨 lens 改變，短橫向保留可操作空間與 safe area。
+- 點選時依地圖可見區域及縣市與標籤的實際邊界選擇不重疊的最大可用矩形。切換 lens 不重新定位或調整高度；僅中間內容捲動，標頭、tabs、關閉與查看詳情固定。地圖容器 resize 才重新定位，桌面空間不足使用受視窗限制的浮動卡，觸控或窄視窗使用底部 sheet。觸控 sheet 高度不隨 lens 改變，短橫向保留可操作空間與 safe area。
 
 - 圓環 SVG 使用遮罩沿順時針揭露，趨勢線由左至右揭露，全部使用同一數據動效設定與 650ms；總覽圓環滑鼠離開政黨即恢復全國總數，觸控可點選取消，鍵盤可聚焦預覽。
 - 地圖著色提供政黨分類、各黨議席比例、最大黨、確認與待確認比例、縣市長得票率、前兩名差距及開票完成狀態；指標顯示自己的圖例及縣市實際值，不混淆得票率與議席比。
@@ -143,3 +143,5 @@ Vue 3.5、TypeScript、Vite、Pinia、Vue Router（hash 路由）、Tailwind CSS
 - 地圖離島（澎湖、金門、連江）採左下獨立虛線 inset，極矮且窄容器改底部橫排；框內地理形狀維持比例，框表示位置已重新配置。本島等比置中並優先填滿容器，避免與離島框重疊。整框可 hover／點擊／觸控，鍵盤仍使用各縣市路徑。
 
 - 尋找縣市與地圖點選共用裝置適應流程。桌面以縣市旁的非模態固定卡片顯示，空間不足時改為受視窗限制的浮動卡，非底部 Sheet。手機 Sheet 覆蓋原本畫面，不主動推移背景；只有使用者按查看詳情才捲動頁面。花蓮縣文字優先採行政區幾何中心內的錨點。
+
+- Single-choice controls share one 260ms sliding selection indicator; the data motion switch and reduced-motion preference control both the indicator and explicit lens entry effects. County detail scroll regions use a conditional decorative bottom fade with no text. Candidate rows share a warm hover background and edge accent; the effect is fine-pointer only and preserves semantic party colors.
