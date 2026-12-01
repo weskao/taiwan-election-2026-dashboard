@@ -1173,11 +1173,10 @@ test('first actual tap switches lens, visible national summary and safe scroll t
   await expect(button).toHaveAttribute('aria-pressed','true')
   await expect(tabs.getByRole('button',{pressed:true})).toHaveCount(1)
   await expect(tabs.getByTestId('toggle-group-indicator')).toHaveCSS('background-color','rgb(230, 174, 131)')
-  const check=button.locator('.atlas-toggle-check')
-  if(await check.evaluate(el=>getComputedStyle(el).display!=='none'))await expect(check).toHaveCSS('visibility','visible')
+  await expect(tabs.locator('.atlas-toggle-check')).toHaveCount(0)
+  await expect(button).toHaveText(label)
   for(const inactive of await tabs.getByRole('button',{pressed:false}).all()){
    await expect(inactive).not.toHaveCSS('background-color','rgb(230, 174, 131)')
-   await expect(inactive.locator('.atlas-toggle-check')).toHaveCSS('visibility','hidden')
   }
   await expect(page).toHaveURL(new RegExp('lens='+value+'$'))
   if(value==='council')await expect(mayor).toBeHidden();else await expect(mayor).toBeVisible()

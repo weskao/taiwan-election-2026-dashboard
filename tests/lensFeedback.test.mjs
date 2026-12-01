@@ -7,13 +7,14 @@ test('one page-level lens precedes the filtered national summary',()=>{
  assert.equal((overview.match(/<LensToggle\b/g)||[]).length,1)
  assert.match(overview,/<LensToggle[\s\S]*?<NationalSummary :lens="store\.lens" \/>/)
 })
-test('national summary reacts to the lens without discarding mounted charts',()=>{
+test('national summary replays visible chart entrances on explicit lens changes',()=>{
  const summary=read('src/components/overview/NationalSummary.vue')
- assert.match(summary,/<Card v-show="lens!=='council'"/)
- assert.match(summary,/<Card v-show="lens!=='mayor'"/)
+ assert.match(summary,/<div :key="lens" data-testid="overview-national"/)
+ assert.match(summary,/<Card v-if="lens!=='council'"/)
+ assert.match(summary,/<Card v-if="lens!=='mayor'"/)
 })
-test('shared lens has a visible selected check and uses touch-safe hover',()=>{
- assert.match(read('src/components/ui/toggle-group/ToggleGroupItem.vue'),/<Check class="atlas-toggle-check/)
+test('shared lens has a visible selected fill without checks and uses touch-safe hover',()=>{
+ assert.doesNotMatch(read('src/components/ui/toggle-group/ToggleGroupItem.vue'),/<Check\\b|atlas-toggle-check/)
  const css=read('src/styles/main.css')
  assert.match(css,/\.atlas-toggle-item\[data-state="on"\]\s*\{[^}]*background-color:\s*var\(--primary\)/)
  assert.match(css,/@media \(hover: hover\) and \(pointer: fine\)\s*\{\s*\.atlas-toggle-item:not\(\[data-state="on"\]\):not\(:disabled\):hover/)
@@ -32,7 +33,7 @@ test('lens padding responds to container rather than viewport width',()=>{
  assert.doesNotMatch(read('src/components/ui/toggle-group/ToggleGroupItem.vue'),/sm:px-/)
  const css=read('src/styles/main.css')
  assert.match(css,/\.atlas-toggle-group\[data-layout="segmented"\]\s*\{[^}]*container:\s*segmented\s*\/\s*inline-size/)
- assert.match(css,/@container segmented \(max-width: 18rem\)\s*\{[\s\S]*?\.atlas-toggle-item \.atlas-toggle-check\s*\{\s*display:\s*none/)
+ assert.match(css,/@container segmented \(max-width: 18rem\)\s*\{[\s\S]*?\.atlas-toggle-item\s*\{[^}]*padding-inline:/)
 })
 
 test('all ordinary segmented filters use the shared primitives and the wrap layout when labels are long',()=>{

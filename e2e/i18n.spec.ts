@@ -42,13 +42,12 @@ test.describe('English UI',()=>{
     const box=el.getBoundingClientRect(),css=getComputedStyle(el),range=document.createRange()
     range.selectNodeContents(el.querySelector('span')!)
     const label=range.getBoundingClientRect()
-    const compact=getComputedStyle(el.querySelector('.atlas-toggle-check')!).display==='none'
-    return {text:el.textContent,width:box.width,labelWidth:label.width,rects:range.getClientRects().length,fit:label.left>=box.left+parseFloat(css.paddingLeft)-1&&label.right<=box.right-parseFloat(css.paddingRight)+1&&range.getClientRects().length===1,height:box.height,center:Math.abs((label.left+label.right-box.left-box.right)/2),compact}
+    return {text:el.textContent,width:box.width,labelWidth:label.width,rects:range.getClientRects().length,fit:label.left>=box.left+parseFloat(css.paddingLeft)-1&&label.right<=box.right-parseFloat(css.paddingRight)+1&&range.getClientRects().length===1,height:box.height,center:Math.abs((label.left+label.right-box.left-box.right)/2) }
    }))
    for(const m of measurements){
     expect(m.fit,JSON.stringify(m)).toBe(true)
     expect(m.height).toBeGreaterThanOrEqual(44)
-    if(m.compact)expect(m.center).toBeLessThanOrEqual(1)
+    expect(m.center).toBeLessThanOrEqual(1)
    }
   }
   for(const maxWidth of [null,198,240]){
@@ -57,7 +56,8 @@ test.describe('English UI',()=>{
     const button=tabs.getByRole('button',{name:label,exact:true})
     if(hasTouch)await button.tap();else await button.click()
     await expect(button).toHaveAttribute('aria-pressed','true')
-    await expect(button).toHaveCSS('background-color','rgb(230, 174, 131)')
+    await expect(tabs.getByTestId('toggle-group-indicator')).toHaveCSS('background-color','rgb(230, 174, 131)')
+    await expect(tabs.locator('.atlas-toggle-check')).toHaveCount(0)
     await assertFit()
    }
   }

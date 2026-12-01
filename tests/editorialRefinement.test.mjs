@@ -356,11 +356,12 @@ test('official candidate directory rows share a discernible hover style in table
 })
 
 
-test('shared single-choice labels are geometrically centered independently of their check icon',()=>{
- const css=read('src/styles/main.css')
- assert.match(css,/\.atlas-toggle-group\[data-layout="segmented"\] \.atlas-toggle-item\s*\{[^}]*grid-template-columns:\s*\.875rem minmax\(0,1fr\) \.875rem/)
- assert.match(css,/\.atlas-toggle-group\[data-layout="segmented"\] \.atlas-toggle-item > \.atlas-control-label\s*\{[^}]*grid-column:\s*2/)
- assert.match(css,/@container segmented \(max-width: 18rem\)\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,1fr\)/)
+test('shared toggle labels are centered without decorative checks or reserved tracks',()=>{
+ const item=read('src/components/ui/toggle-group/ToggleGroupItem.vue'),css=read('src/styles/main.css')
+ assert.doesNotMatch(item,/<Check\b|atlas-toggle-check/)
+ assert.doesNotMatch(css,/atlas-toggle-check/)
+ assert.match(item,/items-center justify-center[^'"]*text-center/)
+ assert.match(item,/<span class="atlas-control-label"><slot/)
 })
 
 
