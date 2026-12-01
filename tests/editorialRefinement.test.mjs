@@ -278,3 +278,19 @@ test('county map never hides labels based on scale and measures in CSS pixel coo
  assert.doesNotMatch(map,/v-show="labelMode==='full'"/)
  assert.doesNotMatch(map,/fit\.value\.showLabels/)
 })
+
+test('map geometry is measured from its independent HTML surface before drawing county names',()=>{
+ const map=read('src/components/map/TaiwanMap.vue'),css=read('src/styles/main.css')
+ assert.match(map,/useResizeObserver\(box,measureMap\)/)
+ assert.match(map,/watchPostEffect\(measureMap\)/)
+ assert.doesNotMatch(map,/useResizeObserver\(mapSvg/)
+ assert.doesNotMatch(map,/mapSize\.value\.width\|\|320/)
+ assert.match(css,/\.atlas-map-svg\s*\{[^}]*position:absolute/)
+})
+test('map search and display controls share the header before the visual on every map route',()=>{
+ const stage=read('src/components/map/MapStage.vue'),panel=read('src/components/map/MapPanel.vue'),overview=read('src/views/OverviewView.vue')
+ assert.ok(stage.indexOf('name="filters"')<stage.indexOf('class="atlas-map-stage-visual'))
+ assert.match(stage,/class="atlas-map-stage-actions/)
+ assert.match(panel,/<template #filters>/)
+ assert.match(overview,/<template #filters>/)
+})
