@@ -53,7 +53,7 @@ async function setLens(l:Lens){
 </script>
 
 <template>
-  <div class="atlas-overview atlas-map-dashboard grid gap-4 lg:items-stretch">
+  <div class="atlas-overview atlas-map-dashboard grid gap-4 items-start">
     <Card class="atlas-map min-w-0 gap-3 py-0">
       <MapStage>
         <template #title>
@@ -78,25 +78,25 @@ async function setLens(l:Lens){
       </MapStage>
     </Card>
 
-    <div class="atlas-overview-stats grid min-w-0 content-start gap-5 lg:grid-rows-[auto_auto_1fr]">
+    <div class="atlas-overview-stats grid min-w-0 content-start gap-5">
       <LensToggle :model-value="store.lens" @update:model-value="setLens" />
       <NationalSummary :lens="store.lens" />
-      <Card data-county-detail class="atlas-statistics min-w-0 scroll-mt-20 scroll-mb-24 gap-3 p-4 md:scroll-mb-4 md:p-5">
-        <AppSelect :model-value="picked===null?'none':String(picked)" :label="t('county.select')" :caption="t('county.select')" :options="countyOptions" :short-label="picked===null?undefined:countyLabel(store.counties[picked],true)" @update:model-value="selectFromList" />
-        <template v-if="shown!==null">
-          <div class="flex items-baseline justify-between gap-2">
-            <h2 data-inspector-heading tabindex="-1" class="atlas-scroll-target font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ countyLabel(store.counties[shown]) }}</h2>
-            <small class="text-xs text-muted-foreground">{{ hover!==null&&hover!==picked?t('map.preview'):t('map.selected') }}</small>
-          </div>
-          <!-- Explicit county/lens selection replays entry; hover and live data do not remount. -->
-          <CountySections :key="(picked??'none')+'|'+store.lens" :index="shown" :lens="store.lens" :preview="hover!==null" />
-          <CouncilCandidatePreview v-if="store.lens!=='mayor'" :index="shown" :seats="seatCounts(store.data.rows[shown],store.mode)" :preview="hover!==null" load-on-mount />
-        </template>
-        <div v-else class="grid justify-items-center gap-2 py-6 text-center text-sm text-muted-foreground lg:flex-1 lg:content-center">
-          <MousePointerClick class="size-6 text-primary" aria-hidden="true" />
-          <p data-inspector-heading tabindex="-1" class="outline-none">{{ t('overview.empty') }}</p>
-        </div>
-      </Card>
     </div>
+    <Card data-county-detail class="atlas-overview-detail atlas-statistics min-w-0 scroll-mt-20 scroll-mb-24 gap-3 p-4 md:scroll-mb-4 md:p-5">
+      <AppSelect :model-value="picked===null?'none':String(picked)" :label="t('county.select')" :caption="t('county.select')" :options="countyOptions" :short-label="picked===null?undefined:countyLabel(store.counties[picked],true)" @update:model-value="selectFromList" />
+      <template v-if="shown!==null">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 data-inspector-heading tabindex="-1" class="atlas-scroll-target font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ countyLabel(store.counties[shown]) }}</h2>
+          <small class="text-xs text-muted-foreground">{{ hover!==null&&hover!==picked?t('map.preview'):t('map.selected') }}</small>
+        </div>
+        <!-- Explicit county/lens selection replays entry; hover and live data do not remount. -->
+        <CountySections :key="(picked??'none')+'|'+store.lens" :index="shown" :lens="store.lens" :preview="hover!==null" />
+        <CouncilCandidatePreview v-if="store.lens!=='mayor'" :index="shown" :seats="seatCounts(store.data.rows[shown],store.mode)" :preview="hover!==null" load-on-mount />
+      </template>
+      <div v-else class="grid justify-items-center gap-2 py-6 text-center text-sm text-muted-foreground">
+        <MousePointerClick class="size-6 text-primary" aria-hidden="true" />
+        <p data-inspector-heading tabindex="-1" class="outline-none">{{ t('overview.empty') }}</p>
+      </div>
+    </Card>
   </div>
 </template>

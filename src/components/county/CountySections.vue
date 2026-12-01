@@ -51,7 +51,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
     </div>
   </div>
 
-  <div v-else class="grid min-w-0 gap-4">
+  <div v-else class="atlas-county-sections grid min-w-0 gap-4" :data-lens="lens">
     <section v-if="showMayor" v-live-cue="{scope:index,value:JSON.stringify(candidates.map(c=>[c.name,c.party])),kind:'roster'}" :aria-labelledby="id+'-m'" data-testid="section-mayor" class="grid gap-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h4 :id="id+'-m'" class="text-sm font-semibold">{{ t('section.mayor') }}</h4>

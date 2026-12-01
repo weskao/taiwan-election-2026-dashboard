@@ -14,7 +14,7 @@ test('national summary replays visible chart entrances on explicit lens changes'
  assert.match(summary,/<Card v-if="lens!=='mayor'"/)
 })
 test('shared lens has a visible selected fill without checks and uses touch-safe hover',()=>{
- assert.doesNotMatch(read('src/components/ui/toggle-group/ToggleGroupItem.vue'),/<Check\\b|atlas-toggle-check/)
+ assert.doesNotMatch(read('src/components/ui/toggle-group/ToggleGroupItem.vue'),/<Check\b|atlas-toggle-check/)
  const css=read('src/styles/main.css')
  assert.match(css,/\.atlas-toggle-item\[data-state="on"\]\s*\{[^}]*background-color:\s*var\(--primary\)/)
  assert.match(css,/@media \(hover: hover\) and \(pointer: fine\)\s*\{\s*\.atlas-toggle-item:not\(\[data-state="on"\]\):not\(:disabled\):hover/)
