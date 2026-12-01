@@ -322,3 +322,18 @@ test('single-choice toggle groups share a sliding selection indicator governed b
  assert.match(css,/html\[data-data-motion="on"\][^{}]*\.atlas-toggle-indicator[^{}]*\{[^}]*transition:[^}]*transform/)
  assert.match(css,/html\[data-data-motion="off"\][^{}]*\.atlas-toggle-indicator[^{}]*\{[^}]*transition:\s*none/)
 })
+
+
+test('county overlays reuse a scroll region with a decorative conditional bottom edge',()=>{
+ const scroll=read('src/components/common/ScrollRegion.vue')
+ assert.match(scroll,/scrollHeight\s*-\s*el.clientHeight/)
+ assert.match(scroll,/scrollTop/)
+ assert.match(scroll,/aria-hidden="true"/)
+ assert.match(scroll,/@scroll.passive="measure"/)
+ for(const path of ['src/components/map/CountyFloatCard.vue','src/components/map/CountySheet.vue'])assert.match(read(path),/<ScrollRegion\b/)
+})
+test('all three map routes use the same shared dashboard grid',()=>{
+ for(const path of ['src/views/OverviewView.vue','src/views/MayorView.vue','src/views/CouncilView.vue'])assert.match(read(path),/class="[^"]*atlas-map-dashboard/)
+ const css=read('src/styles/main.css')
+ assert.match(css,/\.atlas-map-dashboard\s*\{[^}]*grid-template-columns/)
+})

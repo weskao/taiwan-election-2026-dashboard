@@ -1572,3 +1572,44 @@ test('English UI and Chinese shared selection indicator slides and obeys setting
   await expect(filters.getByTestId('toggle-group-indicator')).toBeVisible()
  }
 })
+
+
+test('English UI and Chinese map dashboard shares the same map column across routes',async({page})=>{
+ await page.setViewportSize({width:1440,height:900})
+ const widths:number[]=[],heights:number[]=[]
+ for(const route of ['overview','mayor','council']){
+  await page.goto('/#/'+route)
+  const map=page.getByTestId('map')
+  await expect(map.locator('path.county')).toHaveCount(22)
+  const rect=(await map.boundingBox())!
+  widths.push(rect.width);heights.push(rect.height)
+  expect(rect.height).toBeGreaterThan(500)
+  expect(rect.width).toBeGreaterThan(650)
+ }
+ expect(Math.max(...widths)-Math.min(...widths)).toBeLessThanOrEqual(2)
+ expect(Math.max(...heights)-Math.min(...heights)).toBeLessThanOrEqual(80)
+})
+
+test('English UI and Chinese county details bottom fade reflects actual remaining content',async({page,hasTouch})=>{
+ await page.setViewportSize(hasTouch?{width:390,height:844}:{width:1440,height:900})
+ await page.goto('/#/overview?lens=all')
+ const map=page.getByTestId('map')
+ await expect(map.locator('path.county')).toHaveCount(22)
+ const picker=page.getByTestId('map-county-picker').getByRole('combobox')
+ if(hasTouch)await picker.tap();else await picker.click()
+ await page.getByPlaceholder('搜尋選項').fill('臺北')
+ const option=page.getByRole('option',{name:'臺北市',exact:true})
+ if(hasTouch)await option.tap();else await option.click()
+ const panel=hasTouch?page.getByTestId('county-sheet'):page.getByTestId('county-card')
+ const scroll=panel.locator('.atlas-county-scroll'),edge=panel.getByTestId('scroll-region-bottom-edge')
+ await expect(scroll).toBeVisible()
+ const hasMore=()=>scroll.evaluate(el=>el.scrollHeight-el.clientHeight-el.scrollTop>1)
+ await expect.poll(hasMore).toBe(true)
+ await expect(edge).toBeVisible()
+ await expect(edge).toHaveCSS('pointer-events','none')
+ await expect(edge).toHaveAttribute('aria-hidden','true')
+ await scroll.evaluate(el=>el.scrollTop=el.scrollHeight)
+ await expect(edge).toBeHidden()
+ await scroll.evaluate(el=>el.scrollTop=0)
+ await expect(edge).toBeVisible()
+})
