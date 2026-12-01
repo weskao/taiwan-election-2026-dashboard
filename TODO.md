@@ -504,3 +504,6 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 
 - [x] CI 46660549541: unit tests, production build and performance comparison passed; E2E 1060 passed, 76 failed, 46 skipped. Logs show SVG hit-target interception, obsolete landscape height requirement, WebKit fit timing and additional live-motion/disclosure failures.
 - [ ] Reverify actual hit-tested native county interactions, first-viewport landscape bounds, WebKit geometry and live-motion/disclosure regressions on the next full CI run.
+
+- [x] 恢復澎湖、金門、連江獨立離島虛線框，依容器尺寸排列；本島保持置中並以不碰撞框為前提放大；框內整區 hover／click／tap。
+- [ ] 離島框、文字、首次觸控、旋轉及各路由完整 CI 和實機驗收。

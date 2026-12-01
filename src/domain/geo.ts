@@ -40,8 +40,10 @@ export function makePaths(raw:unknown){return Array.from(mapFeatures(raw),([i,f]
 })}
 export type MapPath=ReturnType<typeof makePaths>[number]
 
-// A single uniform geographic transform; measured CSS-pixel name placement.
-type Label=MapPath&{x:number;y:number;labelX:number;labelY:number;scale:number;tx:number;ty:number;textAnchor:'middle';leader:Point[];hitWidth:number;hitHeight:number}
+// Mainland uses one uniform geographic transform; relocated islands use explicit insets.
+const ISLAND_IDS=[16,20,21]
+type Inset={x:number;y:number;w:number;h:number}
+type Label=MapPath&{x:number;y:number;labelX:number;labelY:number;scale:number;tx:number;ty:number;textAnchor:'middle';leader:Point[];hitWidth:number;hitHeight:number;inset?:Inset}
 type LabelBox={x:number;y:number;w:number;h:number}
 export function layoutFittedMap(paths:readonly MapPath[],width:number,height:number,textWidths:Readonly<Record<number,number>>,fontSize=12,touchSize=0){
  const view:[number,number,number,number]=[0,0,width,height]
@@ -53,16 +55,49 @@ export function layoutFittedMap(paths:readonly MapPath[],width:number,height:num
  const columns=Math.max(1,Math.floor((width-2*pad+2)/(widest+2)))
  const rows=Math.ceil(paths.length/columns)
  const rowHeight=(height-2*pad+2)/rows-2
- const halfH=Math.max(fontSize*.72+1,Math.min(rowHeight,Math.max(touchSize,fontSize*1.72+2))/2)
- const minX=Math.min(...paths.map(p=>p.bounds[0])),minY=Math.min(...paths.map(p=>p.bounds[1]))
- const maxX=Math.max(...paths.map(p=>p.bounds[2])),maxY=Math.max(...paths.map(p=>p.bounds[3]))
- const scale=Math.max(.0001,Math.min((width-2*pad)/Math.max(maxX-minX,.001),(height-2*pad)/Math.max(maxY-minY,.001)))
- const tx=(width-(maxX-minX)*scale)/2-minX*scale,ty=(height-(maxY-minY)*scale)/2-minY*scale
- const labels:Label[]=paths.map(p=>{
-  const x=p.lx*scale+tx,y=p.ly*scale+ty
-  return {...p,x,y,scale,tx,ty,labelX:x,labelY:y,textAnchor:'middle',leader:[],hitWidth:2*halfWidth(p.i),hitHeight:2*halfH}
+ const compact=width<340&&height<240
+ const halfH=compact&&!touchSize?fontSize*.72:Math.max(fontSize*.72+1,Math.min(rowHeight,Math.max(touchSize,fontSize*1.72+2))/2)
+ const mainland=paths.filter(p=>!ISLAND_IDS.includes(p.i))
+ const islands=ISLAND_IDS.flatMap(i=>paths.filter(p=>p.i===i))
+ const land=mainland.length?mainland:paths
+ const minX=Math.min(...land.map(p=>p.bounds[0])),minY=Math.min(...land.map(p=>p.bounds[1]))
+ const maxX=Math.max(...land.map(p=>p.bounds[2])),maxY=Math.max(...land.map(p=>p.bounds[3]))
+ const insetW=Math.min((width-2*pad-8)/3,Math.max(54,...islands.map(p=>2*halfWidth(p.i)+8)))
+ const insetH=compact?Math.max(32,Math.min(44,2*halfH+12)):Math.min(width<400?56:76,(height-2*pad-8)/3)
+ const insets=new Map(islands.map((p,index)=>[p.i,compact
+  ?{x:pad+index*(insetW+4),y:height-pad-insetH,w:insetW,h:insetH}
+  :{x:pad,y:height-pad-(3-index)*insetH-(2-index)*4,w:insetW,h:insetH}]))
+ const centerX=(minX+maxX)/2,centerY=(minY+maxY)/2
+ // Fit at the exact centre, reducing scale only if county bounds intersect an inset.
+ let scale=Math.max(.0001,Math.min((width-2*pad)/Math.max(maxX-minX,.001),(height-2*pad)/Math.max(maxY-minY,.001)))
+ const conflicts=(k:number)=>land.some(p=>{
+  const [a,b,c,d]=p.bounds
+  const left=width/2+(a-centerX)*k,right=width/2+(c-centerX)*k,top=height/2+(b-centerY)*k,bottom=height/2+(d-centerY)*k
+  return [...insets.values()].some(f=>left<f.x+f.w+3&&right>f.x-3&&top<f.y+f.h+3&&bottom>f.y-3)
  })
- const boxes:LabelBox[]=[],pending:Label[]=[]
+ if(conflicts(scale)){
+  let low=0,high=scale
+  for(let n=0;n<18;n++){const mid=(low+high)/2;if(conflicts(mid))high=mid;else low=mid}
+  scale=Math.max(.0001,low)
+ }
+ const tx=width/2-centerX*scale,ty=height/2-centerY*scale
+ const labels:Label[]=paths.map(p=>{
+  const inset=insets.get(p.i)
+  if(!inset){
+   const x=p.lx*scale+tx,y=p.ly*scale+ty
+   return {...p,x,y,scale,tx,ty,labelX:x,labelY:y,textAnchor:'middle',leader:[],hitWidth:2*halfWidth(p.i),hitHeight:2*halfH}
+  }
+  const [x0,y0,x1,y1]=p.bounds
+  const textHalf=fontSize*.72+1
+  const labelY=inset.y+inset.h-textHalf-2
+  const shapeH=Math.max(4,inset.h-2*textHalf-6),shapeW=Math.max(4,inset.w-10)
+  const k=Math.min(shapeW/Math.max(x1-x0,.001),shapeH/Math.max(y1-y0,.001))
+  const dx=inset.x+inset.w/2-(x0+x1)*k/2,dy=inset.y+3+shapeH/2-(y0+y1)*k/2
+  const x=p.lx*k+dx,y=p.ly*k+dy,labelX=inset.x+inset.w/2
+  return {...p,x,y,scale:k,tx:dx,ty:dy,labelX,labelY,textAnchor:'middle',leader:[[x,y],[labelX,labelY-textHalf]],hitWidth:2*halfWidth(p.i),hitHeight:2*halfH,inset}
+ })
+ const fixedBoxes:LabelBox[]=labels.flatMap(l=>l.inset?[{x:l.inset.x+l.inset.w/2,y:l.inset.y+l.inset.h/2,w:l.inset.w/2,h:l.inset.h/2}]:[])
+ const boxes:LabelBox[]=[...fixedBoxes],pending:Label[]=[]
  const halfW=(l:Label)=>Math.min(width/2-pad,l.hitWidth/2)
  const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n))
  const valid=(x:number,y:number,w:number)=>x-w>=pad&&x+w<=width-pad&&y-halfH>=pad&&y+halfH<=height-pad
@@ -76,7 +111,7 @@ export function layoutFittedMap(paths:readonly MapPath[],width:number,height:num
  // First try the real interior anchor, then nearby verified interior points.
  // Only move the text outside the county if these positions are occupied.
  const area=(l:Label)=>(l.bounds[2]-l.bounds[0])*(l.bounds[3]-l.bounds[1])
- for(const l of [...labels].sort((a,b)=>area(b)-area(a)||a.i-b.i)){
+ for(const l of labels.filter(l=>!l.inset).sort((a,b)=>area(b)-area(a)||a.i-b.i)){
   const w=halfW(l)
   const point=[[l.lx,l.ly],...l.candidates].find(([x,y])=>valid(x*scale+tx,y*scale+ty,w)&&!overlaps(x*scale+tx,y*scale+ty,w))
   if(point){
@@ -102,18 +137,22 @@ export function layoutFittedMap(paths:readonly MapPath[],width:number,height:num
  }
  // Repack only when a very short viewport fragments the available space.
  if(crowded){
-  const w=Math.max(...labels.map(halfW)),cols=Math.max(1,Math.floor((width-2*pad+2)/(2*w+2))),rows=Math.ceil(labels.length/cols)
-  const pitch=rows>1?(height-2*pad-2*halfH)/(rows-1):0
-  if(rows===1||pitch>=2*halfH+1){
-   const slots=Array.from({length:rows*cols},(_,i)=>[
+  const w=Math.max(...labels.map(halfW)),cols=Math.max(1,Math.floor((width-2*pad+2)/(2*w+2))),rows=Math.max(1,Math.floor((height-2*pad+1)/(2*halfH+1)))
+  const available=compact?height-insetH-5:height
+  const count=compact?Math.max(1,Math.floor((available-2*pad+1)/(2*halfH+1))):rows
+  const pitch=count>1?(available-2*pad-2*halfH)/(count-1):0
+  if(count===1||pitch>=2*halfH+1){
+   const slots=Array.from({length:count*cols},(_,i)=>[
     cols===1?width/2:pad+w+(i%cols)*(width-2*pad-2*w)/(cols-1),
-    rows===1?height/2:pad+halfH+Math.floor(i/cols)*pitch
+    count===1?available/2:pad+halfH+Math.floor(i/cols)*pitch
    ])
-   boxes.length=0
-   for(const l of [...labels].sort((a,b)=>a.y-b.y||a.x-b.x)){
+   boxes.length=0;boxes.push(...fixedBoxes)
+   const free=slots.filter(([x,y])=>!overlaps(x,y,w))
+   const movable=labels.filter(l=>!l.inset).sort((a,b)=>a.y-b.y||a.x-b.x)
+   if(free.length>=movable.length)for(const l of movable){
     let best=0
-    for(let i=1;i<slots.length;i++)if((slots[i][0]-l.x)**2+(slots[i][1]-l.y)**2<(slots[best][0]-l.x)**2+(slots[best][1]-l.y)**2)best=i
-    const [[x,y]]=slots.splice(best,1)
+    for(let i=1;i<free.length;i++)if((free[i][0]-l.x)**2+(free[i][1]-l.y)**2<(free[best][0]-l.x)**2+(free[best][1]-l.y)**2)best=i
+    const [[x,y]]=free.splice(best,1)
     place(l,x,y,halfW(l))
    }
   }

@@ -100,7 +100,8 @@
   .map-label { pointer-events: none; font-size: 11px; fill: #fff3e7; paint-order: stroke; stroke: #23191e; stroke-width: 2.7px; stroke-linejoin: round; }
   .map-label polyline { fill:none; stroke: #e0cabc; stroke-width: .65px; stroke-linecap:round; stroke-linejoin:round; }
   .map-label circle { fill: #fff3e7; stroke: #23191e; stroke-width: .8px; }
-  .map-inset rect { fill: #2b2227; stroke: #9e8272; stroke-dasharray: 3 4; }
+  .map-inset rect { fill:var(--secondary); stroke:var(--muted-foreground); stroke-width:1; stroke-dasharray:4 3; pointer-events:none; }
+  .map-inset-active rect { stroke:var(--primary); stroke-width:1.5; fill:color-mix(in srgb,var(--primary) 10%,var(--card)); }
   .map-inset text { fill: #e0c9b8; font-size: 11px; }
   /* SVG focus rectangles can be clipped by the ring mask. Arc emphasis is the focus indicator. */
   .donut-segment { outline: none; -webkit-tap-highlight-color: transparent; transition: opacity .18s, stroke-width .18s; }

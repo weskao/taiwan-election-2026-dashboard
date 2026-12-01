@@ -1321,7 +1321,7 @@ for(const viewport of [{width:320,height:740},{width:390,height:844},{width:740,
     let frame=svg.parentElement!
     while(frame.parentElement && !parseFloat(getComputedStyle(frame).borderLeftWidth))frame=frame.parentElement
     const bounds=frame.getBoundingClientRect()
-    const land=Array.from(svg.querySelectorAll('path.county'),p=>p.getBoundingClientRect())
+    const land=Array.from(svg.querySelectorAll('path.county:not([data-county-path="16"]):not([data-county-path="20"]):not([data-county-path="21"])'),p=>p.getBoundingClientRect())
     const margins=[Math.min(...land.map(r=>r.left))-bounds.left,bounds.right-Math.max(...land.map(r=>r.right)),Math.min(...land.map(r=>r.top))-bounds.top,bounds.bottom-Math.max(...land.map(r=>r.bottom))]
     return {margins,frameBottom:bounds.bottom,top:Math.min(...rects.map(r=>r.top)),bottom:Math.max(...rects.map(r=>r.bottom)),left:Math.min(...rects.map(r=>r.left)),right:Math.max(...rects.map(r=>r.right)),header:header.bottom,limit:bottom,scroll:scrollY,width:innerWidth}
    })
@@ -1334,7 +1334,9 @@ for(const viewport of [{width:320,height:740},{width:390,height:844},{width:740,
    expect(Math.abs(left-right),'horizontal centering').toBeLessThan(2)
    expect(Math.abs(top-bottom),'vertical centering').toBeLessThan(2)
    expect(Math.min(...visible.margins),'contained land').toBeGreaterThanOrEqual(3)
-   expect(Math.min(...visible.margins),'limiting axis fits the frame').toBeLessThanOrEqual(8)
+   // Mainland is centred; the relocated islands reserve space when needed.
+   await expect(map.locator('.map-inset rect')).toHaveCount(3)
+   expect(Math.min(...visible.margins),'mainland still uses available space').toBeLessThanOrEqual(visible.width*.35)
    expect(Math.abs(visible.limit-visible.frameBottom),'frame reaches the end of the usable viewport').toBeLessThanOrEqual(12)
     const fonts=await map.locator('.map-label text:visible').evaluateAll(nodes=>nodes.map(n=>parseFloat(getComputedStyle(n).fontSize)*Math.hypot((n as SVGTextElement).getScreenCTM()!.a,(n as SVGTextElement).getScreenCTM()!.b)))
     expect(fonts).toHaveLength(22)
@@ -1351,7 +1353,7 @@ test('desktop county names are printed on their own map regions by default',asyn
  const map=page.getByTestId('map')
  await expect(map.locator('.map-label text')).toHaveCount(22)
  await expect(map).toHaveAttribute('data-label-mode','full')
- await expect(map.locator('.map-inset rect')).toHaveCount(0)
+ await expect(map.locator('.map-inset rect')).toHaveCount(3)
  await expect.poll(async()=>map.locator('.map-label').evaluateAll(groups=>groups.filter(g=>!g.querySelector('polyline')).length)).toBeGreaterThanOrEqual(12)
  const inside=await map.locator('.map-label').evaluateAll(groups=>groups.filter(g=>!g.querySelector('polyline')).every(g=>{
    const text=g.querySelector('text') as SVGTextElement
@@ -1398,7 +1400,7 @@ test('English UI and Chinese map uses the real frame on cold load, scroll and ro
   await expect(stage.getByTestId('map-county-picker')).toBeVisible()
   const sample=()=>map.evaluate(svg=>{
    const rect=svg.getBoundingClientRect(),view=(svg as unknown as SVGSVGElement).viewBox.baseVal
-   const paths=Array.from(svg.querySelectorAll('path.county'),p=>p.getBoundingClientRect())
+   const paths=Array.from(svg.querySelectorAll('path.county:not([data-county-path="16"]):not([data-county-path="20"]):not([data-county-path="21"])'),p=>p.getBoundingClientRect())
    const labels=Array.from(svg.querySelectorAll('.map-label text'),node=>{
     const el=node as SVGTextElement,r=el.getBoundingClientRect()
     return [r.x-rect.x,r.y-rect.y,r.width,r.height]
@@ -1435,5 +1437,35 @@ test('English UI and Chinese map uses the real frame on cold load, scroll and ro
   await assertFit()
   await page.setViewportSize({width:390,height:844})
   await assertFit()
+ }
+})
+
+
+test('English UI and Chinese island inset blank areas activate their own county',async({page,hasTouch})=>{
+ await page.setViewportSize({width:hasTouch?390:1280,height:hasTouch?844:800})
+ for(const route of ['overview','mayor','council']){
+  await page.goto('/#/'+route)
+  const map=page.getByTestId('map')
+  await expect(map.locator('.map-inset rect')).toHaveCount(3)
+  for(const id of [16,20,21]){
+   const target=map.locator('[data-map-county="'+id+'"] .map-inset-target')
+   const rect=await target.boundingBox()
+   expect(rect).not.toBeNull()
+   // A point in the empty corner, not on the tiny island path or its label.
+   const x=rect!.x+4,y=rect!.y+4
+   const path=map.locator('[data-county-path="'+id+'"]')
+   if(hasTouch)await page.touchscreen.tap(x,y)
+   else{
+    await page.mouse.move(x,y)
+    await expect(page.getByTestId('county-card')).toBeVisible()
+    await expect(map.locator('[data-inset-county="'+id+'"]')).toHaveClass(/map-inset-active/)
+    await page.mouse.click(x,y)
+   }
+   await expect(path).toHaveAttribute('aria-pressed','true')
+   const panel=hasTouch?page.getByTestId('county-sheet'):page.getByRole('dialog').filter({has:page.getByRole('button',{name:'關閉縣市資訊'})})
+   await expect(panel).toBeVisible()
+   await page.keyboard.press('Escape')
+   await expect(panel).toBeHidden()
+  }
  }
 })

@@ -156,7 +156,7 @@ function close(restore:boolean){
  if(restore&&origin){restoring=true;origin.focus({preventScroll:true});restoring=false}
 }
 onKeyStroke('Escape',()=>close(true))
-onClickOutside(card,()=>close(false),{ignore:['path.county','text[data-county-label]']})
+onClickOutside(card,()=>close(false),{ignore:['path.county','text[data-county-label]','.map-label-target']})
 // "Details" action only (never hover or refresh): bring the normal-flow detail card into view and focus its heading.
 const revealDetails=()=>reveal(document.querySelector<HTMLElement>(props.detailsTarget))
 async function details(){
@@ -185,6 +185,9 @@ function sheetClosed(e:Event){
       <div ref="picker" data-testid="map-county-picker" class="atlas-map-picker min-w-0"><AppSelect :model-value="'none'" :label="t('map.findCounty')" :options="countyOptions" @update:model-value="chooseCounty" /></div>
     </Teleport>
     <svg v-if="paths.length" data-testid="map" data-map-layout="readable" :data-label-mode="labelMode" :style="{'--map-label-size':layout.fontSize+'px'}" :viewBox="viewBox" preserveAspectRatio="xMidYMid meet" role="group" :aria-label="t('map.aria')" class="atlas-map-svg mx-auto block w-full">
+      <g v-for="l in labels.filter(l=>l.inset)" :key="'inset-'+l.i" class="map-inset" :data-inset-county="l.i" :class="{'map-inset-active':l.i===(active??selected)}" aria-hidden="true">
+        <rect v-if="l.inset" :x="l.inset.x" :y="l.inset.y" :width="l.inset.w" :height="l.inset.h" rx="5" />
+      </g>
       <path v-for="p in labels" :key="p.i" :data-county-path="p.i" :transform="`translate(${p.tx} ${p.ty}) scale(${p.scale})`" v-live-cue="{scope:p.i,value:fill(p.i)+'|'+(opacity?.(p.i)??1),revision:liveStore.dataRevision,kind:'map'}" :d="p.d" :fill="fill(p.i)" :fill-opacity="opacity?.(p.i)??1" class="county" :class="{chosen:p.i===selected}"
         tabindex="0" role="button" :aria-label="describe(p.i)" :aria-pressed="p.i===selected"
         @pointerenter="enterCounty($event,p.i)" @pointerleave="leaveCounty" @focus="focusCounty($event,p.i)" @blur="blurCounty"
@@ -193,7 +196,8 @@ function sheetClosed(e:Event){
       </path>
       <g v-for="l in labels" :key="l.i" class="map-label" :data-map-county="l.i" :class="{'map-label-active':l.i===(active??selected)}">
         <template v-if="l.leader.length"><polyline :points="l.leader.map(p=>p.join(',')).join(' ')" /><circle :cx="l.x" :cy="l.y" r="1.8"/></template>
-        <rect v-if="coarsePointer" class="map-label-target" aria-hidden="true" :x="l.labelX-l.hitWidth/2" :y="l.labelY-l.hitHeight/2" :width="l.hitWidth" :height="l.hitHeight" @click="pin($event,l.i)" />
+        <rect v-if="l.inset" class="map-label-target map-inset-target" aria-hidden="true" :x="l.inset.x" :y="l.inset.y" :width="l.inset.w" :height="l.inset.h" @click="pin($event,l.i)" @pointerenter="enterCounty($event,l.i)" @pointerleave="leaveCounty" @pointermove="$event.pointerType==='mouse'&&preview($event,l.i)" />
+        <rect v-else-if="coarsePointer" class="map-label-target" aria-hidden="true" :x="l.labelX-l.hitWidth/2" :y="l.labelY-l.hitHeight/2" :width="l.hitWidth" :height="l.hitHeight" @click="pin($event,l.i)" />
         <text :data-county-label="l.i" aria-hidden="true" @click="pin($event,l.i)" @pointerenter="enterCounty($event,l.i)" @pointerleave="leaveCounty" @pointermove="$event.pointerType==='mouse'&&preview($event,l.i)" :x="l.labelX" :y="l.labelY" :text-anchor="l.textAnchor" dominant-baseline="central">{{ l.name }}</text>
       </g>
     </svg>
