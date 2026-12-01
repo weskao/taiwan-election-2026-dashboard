@@ -345,3 +345,11 @@ test('explicit lens changes remount reveal content without keying it to live dat
  assert.match(view,/<CountySections[^>]*:key="[^"]*store.lens/)
  assert.doesNotMatch(summary,/:key="[^"]*(dataRevision|effectiveMotion)/)
 })
+
+
+test('official candidate directory rows share a discernible hover style in table and list',()=>{
+ const view=read('src/views/PeopleView.vue'),css=read('src/styles/main.css')
+ assert.match(view,/<li v-for="\(p,i\)[^>]*atlas-directory-row/)
+ assert.match(view,/<TableRow v-for="\(p,i\)[^>]*atlas-directory-row/)
+ assert.match(css,/\.atlas-directory-row:hover[^}]*background/)
+})

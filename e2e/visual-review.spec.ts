@@ -1648,3 +1648,21 @@ test('English UI and Chinese explicit lens selection replays charts and counters
  await expect(summary).toHaveAttribute('data-previous-lens','true')
  await expect(summary.locator('[data-count-phase="running"],[data-reveal-started]')).toHaveCount(0)
 })
+
+
+test('desktop candidate directory hover highlights only the current row in both views',async({page,hasTouch})=>{
+ test.skip(hasTouch,'fine pointer hover')
+ for(const view of ['table','list']){
+  await page.addInitScript(v=>localStorage.setItem('election-directory-view',v),view)
+  await page.goto('/#/people')
+  await page.reload()
+  const rows=page.getByTestId('directory-'+view).locator('.atlas-directory-row')
+  await expect(rows.first()).toBeVisible()
+  const normal=await rows.first().evaluate(el=>getComputedStyle(el).backgroundColor)
+  await rows.first().hover()
+  await expect(rows.first()).not.toHaveCSS('background-color',normal)
+  await rows.nth(1).hover()
+  await expect(rows.first()).toHaveCSS('background-color',normal)
+  await expect(rows.nth(1)).not.toHaveCSS('background-color',normal)
+ }
+})
