@@ -1750,3 +1750,32 @@ test('English UI and Chinese compact map selectors have matching readable height
   }
  }
 })
+
+
+test('county scrollbars stay hidden on mobile and desktop lens changes do not activate scroll feedback',async({page,hasTouch})=>{
+ await page.setViewportSize(hasTouch?{width:390,height:844}:{width:1440,height:900})
+ await page.goto('/#/overview?lens=all')
+ const map=page.getByTestId('map')
+ await expect(map.locator('path.county')).toHaveCount(22)
+ await map.locator('[data-county-path="0"]').press('Enter')
+ const panel=page.getByRole('dialog'),scroll=panel.locator('.atlas-county-scroll'),tabs=panel.getByTestId('lens')
+ await expect(scroll).toBeVisible()
+ if(hasTouch){
+  await expect(scroll).toHaveCSS('scrollbar-width','none')
+  await expect(page.locator('html')).toHaveCSS('scrollbar-width','none')
+ }
+ await scroll.evaluate(el=>{el.setAttribute('data-scroll-instance','same');el.scrollTop=0})
+ await expect(scroll).not.toHaveAttribute('data-scroll-active','')
+ for(const value of ['mayor','council','all']){
+  const button=tabs.locator('button[value="'+value+'"]')
+  if(hasTouch)await button.tap();else await button.click()
+  await expect(button).toHaveAttribute('aria-pressed','true')
+  await expect(scroll).toHaveAttribute('data-scroll-instance','same')
+  await expect(scroll).not.toHaveAttribute('data-scroll-active','')
+ }
+ await expect.poll(()=>scroll.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeGreaterThan(2)
+ await scroll.evaluate(el=>el.scrollTop=40)
+ await expect.poll(()=>scroll.evaluate(el=>el.scrollTop)).toBeGreaterThan(0)
+ if(hasTouch)await expect(scroll).toHaveCSS('scrollbar-width','none')
+ else {await expect(scroll).toHaveAttribute('data-scroll-active','');await expect(scroll).not.toHaveAttribute('data-scroll-active','',{timeout:2000})}
+})

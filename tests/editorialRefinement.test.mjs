@@ -397,3 +397,14 @@ test('overview uses a single county detail panel below the map on desktop',()=>{
  assert.match(css,/grid-template-areas:\s*"map stats"\s*"detail stats"/)
  assert.match(css,/\.atlas-overview-detail\s*\{[^}]*grid-area:\s*detail/)
 })
+
+
+test('mobile scrollbars are hidden without disabling native scrolling and desktop feedback follows scroll events',()=>{
+ const css=read('src/styles/main.css'),app=read('src/App.vue')
+ assert.match(css,/@media \(pointer:coarse\), \(max-width:767px\)[\s\S]*?scrollbar-width:none/)
+ assert.match(css,/::-webkit-scrollbar\s*\{[^}]*display:none/)
+ assert.match(css,/scrollbar-color:transparent transparent/)
+ assert.match(css,/\[data-scroll-active\][^}]*scrollbar-color:/)
+ assert.match(app,/useEventListener\(document,'scroll',/)
+ assert.match(app,/onScopeDispose\(/)
+})
