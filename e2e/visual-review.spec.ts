@@ -1696,3 +1696,31 @@ test('English UI and Chinese toggle labels remain centered in every selection st
   }
  }
 })
+
+
+test('desktop county hover preview stays below the header and inside the visible map',async({page,hasTouch})=>{
+ test.skip(hasTouch,'fine pointer hover')
+ test.setTimeout(90000)
+ for(const viewport of [{width:1680,height:850},{width:1280,height:480}]){
+  await page.setViewportSize(viewport)
+  for(const route of ['overview?lens=all','mayor','council']){
+   await page.goto('/#/'+route)
+   const map=page.getByTestId('map'),tip=page.getByTestId('county-card')
+   await expect(map.locator('path.county')).toHaveCount(22)
+   for(const county of ['臺北市','苗栗縣','嘉義縣','屏東縣']){
+    const path=map.getByRole('button',{name:new RegExp('^'+county)})
+    await interactWithCounty(path,'hover')
+    await expect(tip).toHaveAttribute('role','tooltip')
+    await expect(tip).toContainText(county)
+    await expect.poll(()=>tip.evaluate(el=>{
+     const r=el.getBoundingClientRect(),m=document.querySelector('[data-testid="map"]')!.getBoundingClientRect(),h=document.querySelector('header')!.getBoundingClientRect()
+     const nav=document.querySelector('[data-testid="tab-bar"]')!
+     const bottom=getComputedStyle(nav).position==='fixed'?nav.getBoundingClientRect().top:innerHeight
+     return r.top>=Math.max(h.bottom,m.top,0)+6&&r.bottom<=Math.min(bottom,m.bottom)+1&&r.left>=Math.max(m.left,0)-1&&r.right<=Math.min(innerWidth,m.right)+1
+    })).toBe(true)
+    await page.mouse.move(0,0)
+    await expect(tip).toBeHidden()
+   }
+  }
+ }
+})

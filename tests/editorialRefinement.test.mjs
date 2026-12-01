@@ -368,3 +368,12 @@ test('candidate hover overrides even table row stripes with the shared hover sur
  const css=read('src/styles/main.css')
  assert.match(css,/\.atlas-directory-row:hover,\s*\[data-slot="table"\] tbody tr\.atlas-directory-row:hover\s*\{[^}]*background:[^}]*var\(--primary\)/)
 })
+
+
+test('county hover preview avoids fixed viewport chrome on both axes and bounds its height',()=>{
+ const map=read('src/components/map/TaiwanMap.vue')
+ assert.match(map,/rootBoundary:\s*visibleViewport\(\)/)
+ assert.match(map,/shift\([^\n]*crossAxis:\s*true/)
+ assert.match(map,/size\(/)
+ assert.match(map,/whileElementsMounted:\s*autoUpdate/)
+})
