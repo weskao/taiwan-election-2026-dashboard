@@ -222,18 +222,28 @@ test('county lens tabs keep the map and card still on a scrolled page',async({pa
   }
 })
 
-test('county sheet keeps the tapped southern county visible above it',async({page})=>{
-  await page.goto('/#/overview?lens=all')
-  const c=page.getByTestId('map').getByRole('button',{name:/^屏東縣/})
-  await expect(c).toBeVisible()
-  await c.press('Enter')
-  const sheet=page.getByTestId('county-sheet')
-  test.skip(!(await sheet.isVisible()),'fine pointer gets the floating card')
-  await sheet.evaluate(e=>Promise.all(e.getAnimations().map(a=>a.finished)))
-  const {top,bottom,r}=await page.evaluate(()=>({top:document.querySelector('header')!.getBoundingClientRect().bottom,bottom:document.querySelector('[data-testid="county-sheet"]')!.getBoundingClientRect().top,r:document.querySelector('path.county[aria-label^="屏東縣"]')!.getBoundingClientRect().toJSON()}))
-  test.skip(r.height>bottom-top,'no strip tall enough above the sheet')
-  expect(r.top).toBeGreaterThanOrEqual(top-1)
-  expect(r.bottom).toBeLessThanOrEqual(bottom+1)
+test('English UI and Chinese mobile county sheet keeps background vertically stationary',async({page,hasTouch})=>{
+ test.skip(!hasTouch,'mobile sheet regression')
+ await page.setViewportSize({width:390,height:844})
+ await page.goto('/#/overview?lens=all')
+ const map=page.getByTestId('map'),sheet=page.getByTestId('county-sheet')
+ await expect(map.locator('path.county')).toHaveCount(22)
+ const sample=()=>map.evaluate(el=>({scroll:scrollY,y:el.getBoundingClientRect().top,header:document.querySelector('header')!.getBoundingClientRect().top}))
+ for(const id of [13,14,15,16,20,21]){
+  const target=map.locator('[data-map-county="'+id+'"] .map-label-target')
+  await expect(target).toBeVisible()
+  const before=await sample()
+  await target.tap()
+  await expect(sheet).toBeVisible()
+  await sheet.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
+  await expect(map.locator('[data-county-path="'+id+'"]')).toHaveAttribute('aria-pressed','true')
+  await expect.poll(async()=>{const a=await sample();return Math.max(Math.abs(a.scroll-before.scroll),Math.abs(a.y-before.y),Math.abs(a.header-before.header))}).toBeLessThanOrEqual(1)
+  await sheet.getByRole('button',{name:'議員',exact:true}).tap()
+  await expect.poll(async()=>{const a=await sample();return Math.max(Math.abs(a.scroll-before.scroll),Math.abs(a.y-before.y))}).toBeLessThanOrEqual(1)
+  await sheet.getByRole('button',{name:'關閉縣市資訊'}).tap()
+  await expect(sheet).toBeHidden()
+  await expect.poll(async()=>{const a=await sample();return Math.max(Math.abs(a.scroll-before.scroll),Math.abs(a.y-before.y))}).toBeLessThanOrEqual(1)
+ }
 })
 
 test('national donut and mayor bars share the data motion switch',async({page})=>{
