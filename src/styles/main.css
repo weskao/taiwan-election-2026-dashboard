@@ -622,7 +622,8 @@ html[data-data-motion="on"] .atlas-refresh-progress i { animation:atlas-refresh-
 /* Read-only candidate rows highlight consistently without implying clickability. */
 .atlas-directory-row { border-radius:.375rem; cursor:default; }
 @media (hover:hover) and (pointer:fine) {
- .atlas-directory-row:hover { background:color-mix(in srgb,var(--primary) 17%,var(--card)); box-shadow:inset 3px 0 var(--primary); }
+ .atlas-directory-row:hover,
+ [data-slot="table"] tbody tr.atlas-directory-row:hover { background:color-mix(in srgb,var(--primary) 17%,var(--card)); box-shadow:inset 3px 0 var(--primary); }
 }
 @media (prefers-reduced-motion:no-preference) {
  html[data-data-motion="on"] .atlas-directory-row { transition:background-color 140ms var(--ease),box-shadow 140ms var(--ease); }

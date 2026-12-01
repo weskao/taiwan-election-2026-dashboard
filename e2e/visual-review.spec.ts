@@ -1652,6 +1652,7 @@ test('English UI and Chinese explicit lens selection replays charts and counters
 
 test('desktop candidate directory hover highlights only the current row in both views',async({page,hasTouch})=>{
  test.skip(hasTouch,'fine pointer hover')
+ await page.emulateMedia({reducedMotion:'reduce'})
  for(const view of ['table','list']){
   await page.goto('/#/people')
   await page.evaluate(v=>localStorage.setItem('election-directory-view',v),view)
