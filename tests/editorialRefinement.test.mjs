@@ -337,3 +337,11 @@ test('all three map routes use the same shared dashboard grid',()=>{
  const css=read('src/styles/main.css')
  assert.match(css,/\.atlas-map-dashboard\s*\{[^}]*grid-template-columns/)
 })
+
+
+test('explicit lens changes remount reveal content without keying it to live data',()=>{
+ const summary=read('src/components/overview/NationalSummary.vue'),view=read('src/views/OverviewView.vue')
+ assert.match(summary,/:key="lens"[^>]*data-testid="overview-national"|data-testid="overview-national"[^>]*:key="lens"/)
+ assert.match(view,/<CountySections[^>]*:key="[^"]*store.lens/)
+ assert.doesNotMatch(summary,/:key="[^"]*(dataRevision|effectiveMotion)/)
+})
