@@ -72,7 +72,7 @@ async function setLens(l:Lens){
       </div>
         </template>
         <template #filters>
-          <AppSelect v-model="colorBy" :label="t('overview.colorBy')" :options="colorOptions" />
+          <AppSelect v-model="colorBy" :label="t('overview.colorBy')" :options="colorOptions" :short-label="t('overview.colorShort.'+colorBy)" />
         </template>
         <TaiwanMap v-model:lens="store.lens" lens-control details-target="[data-county-detail]" :paths="store.paths" :fill="fill" :describe="describe" :selected="picked??-1" :counties="store.counties" @select="select" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
       </MapStage>
@@ -82,7 +82,7 @@ async function setLens(l:Lens){
       <LensToggle :model-value="store.lens" @update:model-value="setLens" />
       <NationalSummary :lens="store.lens" />
       <Card data-county-detail class="atlas-statistics min-w-0 scroll-mt-20 scroll-mb-24 gap-3 p-4 md:scroll-mb-4 md:p-5">
-        <AppSelect :model-value="picked===null?'none':String(picked)" :label="t('county.select')" :caption="t('county.select')" :options="countyOptions" @update:model-value="selectFromList" />
+        <AppSelect :model-value="picked===null?'none':String(picked)" :label="t('county.select')" :caption="t('county.select')" :options="countyOptions" :short-label="picked===null?undefined:countyLabel(store.counties[picked],true)" @update:model-value="selectFromList" />
         <template v-if="shown!==null">
           <div class="flex items-baseline justify-between gap-2">
             <h2 data-inspector-heading tabindex="-1" class="atlas-scroll-target font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ countyLabel(store.counties[shown]) }}</h2>

@@ -18,7 +18,7 @@ import SeatColumns from '@/components/charts/SeatColumns.vue'
 import CountyCouncilCard from '@/components/council/CountyCouncilCard.vue'
 import CountyRanks from '@/components/council/CountyRanks.vue'
 import {majorityParty,seatCounts,sum,totals,type Mode} from '@/domain/model'
-import {PARTY_COLORS,partyName,partyNames} from '@/domain/parties'
+import {PARTY_COLORS,partyName,partyNames,partyShort} from '@/domain/parties'
 import {msg,t} from '@/i18n'
 import {I18nT} from 'vue-i18n'
 import {pct} from '@/domain/format'
@@ -62,8 +62,8 @@ const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'
           <p role="note" class="flex items-start gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-sm"><Info class="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" /><span><I18nT keypath="council.coverage" tag="span"><template #received><CountUp :value="store.councilReceived" :entrance="false" /></template><template #total>{{ store.districtCount }}</template><template #complete><CountUp :value="store.councilComplete" :entrance="false" /></template></I18nT><span v-if="store.councilFailures"> · <I18nT keypath="council.failed" tag="span"><template #n><CountUp :value="store.councilFailures" :entrance="false" /></template></I18nT></span></span></p>
         </template>
         <template #controls>
-          <AppSelect v-if="distinctModes" v-model="mode" :label="t('control.mode')" :options="modeOptions" />
-          <AppSelect v-model="metric" :label="t('control.mapColor')" :options="metricOptions" />
+          <AppSelect v-if="distinctModes" v-model="mode" :label="t('control.mode')" :options="modeOptions" :short-label="t(mode===2?'compactSelect.confirmed':'compactSelect.official')" />
+          <AppSelect v-model="metric" :label="t('control.mapColor')" :options="metricOptions" :short-label="metric==='all'?t('compactSelect.largest'):t('compactSelect.share',{party:partyShort(Number(metric))})" />
         </template>
         <template #legend>
           <ToggleGroup type="single" layout="wrap" data-testid="map-filters" :aria-label="t('map.partyFilter')" :model-value="metric" @update:model-value="setMetric">

@@ -132,3 +132,5 @@
 - Shared ToggleGroup labels must remain geometrically centered in every state; decorative selection checks must never offset label alignment. Follow the responsive UI/UX rules.
 
 - Bound all map hover previews to the visible map/viewport intersection, excluding fixed or sticky navigation. Flip, shift on both axes and cap height if necessary; never resolve clipping by raising overlays above navigation. Explicit selection exposes full scrollable details.
+
+- For all selects, filters and adjacent controls, follow the shared compact-label contract in `.claude/rules/i18n-ui-ux.md`: use concise localized selected labels when full labels would unnecessarily increase control height; preserve full option names, accessible descriptions and readable fallback wrapping. Match heights within each toolbar row while retaining 44px touch targets.

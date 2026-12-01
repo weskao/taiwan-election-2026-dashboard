@@ -292,7 +292,21 @@
     "metricIncomplete": "開票未完成",
     "metricBasis": "議員依官方當選註記；縣市長依現有開票資料。暖灰為缺少資料。",
     "mayorProgress": "縣市長開票完成",
-    "councilProgress": "議員已確認席次"
+    "councilProgress": "議員已確認席次",
+    "colorShort": {
+      "mayor": "縣市長領先黨",
+      "council": "議會最大黨",
+      "mayorRate": "縣市長得票率",
+      "mayorMargin": "縣市長票差",
+      "mayorComplete": "縣市長開票",
+      "dppShare": "民進黨席次比",
+      "kmtShare": "國民黨席次比",
+      "tppShare": "民眾黨席次比",
+      "otherShare": "其他席次比",
+      "councilLargest": "最大黨席次比",
+      "councilConfirmed": "已確認席次比",
+      "councilPending": "待確認席次比"
+    }
   },
   "county": {
     "details": "縣市詳情",
@@ -606,5 +620,15 @@
     "counties": "共 {n} 縣市受影響",
     "history": "歷史走勢已更新",
     "separator": " · "
+  },
+  "compactSelect": {
+    "counted": "僅開票完成",
+    "leaders": "含領先",
+    "confirmed": "已確認當選",
+    "official": "官方註記",
+    "largest": "最大席次分類",
+    "share": "{party}佔比",
+    "allCounties": "全部縣市",
+    "sortRegion": "依縣市"
   }
 }

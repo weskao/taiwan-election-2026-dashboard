@@ -25,7 +25,7 @@ const options=computed(()=>props.counties.map((c,i)=>[i,countyLabel(c)] as const
 <template>
   <Card v-live-cue="{scope:county,value:JSON.stringify(candidates.map(c=>[c.name,c.party])),kind:'roster'}" class="gap-4 p-4 md:p-5">
     <h2 class="text-sm font-semibold tracking-wide text-muted-foreground">{{ t('county.details') }}</h2>
-    <AppSelect v-model="selected" @update:model-value="revealSelection" :label="t('county.select')" :options="options" />
+    <AppSelect v-model="selected" @update:model-value="revealSelection" :label="t('county.select')" :options="options" :short-label="countyLabel(counties[selected],true)" />
     <div class="flex flex-wrap items-center justify-between gap-2"><h3 ref="heading" class="atlas-scroll-target font-serif text-2xl">{{ countyLabel(county) }}</h3><MayorCountStatus :complete="race[8]" :scope="county" /></div>
     <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
       <CandidateVoteRow v-for="(c,j) in candidates" :key="county+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :secondary="j===1" />

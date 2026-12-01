@@ -20,7 +20,7 @@ import AppSelect from '@/components/common/AppSelect.vue'
 import {ToggleGroup,ToggleGroupItem} from '@/components/ui/toggle-group'
 import CandidateName from '@/components/common/CandidateName.vue'
 import OfficialCouncilResults from '@/components/council/OfficialCouncilResults.vue'
-import {PARTY_COLORS,partyFilterOptions} from '@/domain/parties'
+import {PARTY_COLORS,partyFilterOptions,partyShort} from '@/domain/parties'
 import {currentLocale,t} from '@/i18n'
 import {countyLabel,districtLabel,officialPartyLabel,personStatus} from '@/domain/localizedElection'
 import {downloadCsv} from '@/lib/csv'
@@ -81,9 +81,9 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
         <Input v-model="query" :aria-label="t('people.searchLabel')" :placeholder="t('people.searchPlaceholder')" class="h-11 w-full pr-12" />
         <button v-if="query" type="button" :aria-label="t('common.clearSearch')" class="absolute inset-y-0 right-0 grid size-11 place-items-center rounded-md text-muted-foreground hover:text-foreground" @click="clearSearch"><X class="size-4" aria-hidden="true" /></button>
       </div>
-      <AppSelect v-model="county" :label="t('col.county')" :options="countyOptions" />
-      <AppSelect v-model="party" :label="t('col.party')" :options="partyOptions" />
-      <AppSelect v-model="sort" :label="t('sort.label')" :options="sortOptions" />
+      <AppSelect v-model="county" :label="t('col.county')" :options="countyOptions" :short-label="county==='all'?t('compactSelect.allCounties'):countyLabel(county,true)" />
+      <AppSelect v-model="party" :label="t('col.party')" :options="partyOptions" :short-label="party==='all'?undefined:partyShort(Number(party))" />
+      <AppSelect v-model="sort" :label="t('sort.label')" :options="sortOptions" :short-label="sort==='region'?t('compactSelect.sortRegion'):undefined" />
     </div>
     <div class="flex flex-wrap items-center justify-between gap-3">
       <ToggleGroup type="single" layout="wrap" :aria-label="t('people.statusFilter')" :model-value="status" @update:model-value="setStatus">

@@ -292,7 +292,21 @@
     "metricIncomplete": "Counting incomplete",
     "metricBasis": "Council data uses official elected marks; mayors use available vote counts. Warm gray indicates missing data.",
     "mayorProgress": "Mayoral counts complete",
-    "councilProgress": "Confirmed council seats"
+    "councilProgress": "Confirmed council seats",
+    "colorShort": {
+      "mayor": "Mayor party",
+      "council": "Council party",
+      "mayorRate": "Mayor vote %",
+      "mayorMargin": "Mayor gap",
+      "mayorComplete": "Mayor count",
+      "dppShare": "DPP seats %",
+      "kmtShare": "KMT seats %",
+      "tppShare": "TPP seats %",
+      "otherShare": "Other seats %",
+      "councilLargest": "Top party %",
+      "councilConfirmed": "Confirmed %",
+      "councilPending": "Pending %"
+    }
   },
   "county": {
     "details": "County / city details",
@@ -606,5 +620,15 @@
     "counties": "{n} counties / cities affected",
     "history": "History updated",
     "separator": " · "
+  },
+  "compactSelect": {
+    "counted": "Counted only",
+    "leaders": "Incl. leaders",
+    "confirmed": "Confirmed",
+    "official": "Official marks",
+    "largest": "Largest party",
+    "share": "{party} share",
+    "allCounties": "All counties",
+    "sortRegion": "By county"
   }
 }

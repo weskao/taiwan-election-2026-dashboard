@@ -5,7 +5,7 @@ import {countyLabel} from '@/domain/localizedElection'
 import {computed,ref} from 'vue'
 import {Card} from '@/components/ui/card'
 import AppSelect from '@/components/common/AppSelect.vue'
-import {partyFilterOptions} from '@/domain/parties'
+import {partyFilterOptions,partyShort} from '@/domain/parties'
 import CandidateVoteRow from '@/components/charts/CandidateVoteRow.vue'
 import {t,currentLocale} from '@/i18n'
 import MayorCountStatus from '@/components/mayor/MayorCountStatus.vue'
@@ -24,7 +24,7 @@ const candidates=(m:Mayor)=>[{name:m[0],party:m[1],votes:m[2],rate:m[3],result:m
   <Card class="min-w-0 gap-4 p-4 md:p-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h2 class="font-semibold">{{ t('races.title') }}</h2>
-      <div class="flex flex-wrap gap-2"><AppSelect v-model="filter" :label="t('races.partyFilter')" :options="partyOptions" /><AppSelect v-model="sort" :label="t('sort.label')" :options="sortOptions" /></div>
+      <div class="flex flex-wrap gap-2"><AppSelect v-model="filter" :label="t('races.partyFilter')" :options="partyOptions" :short-label="filter==='all'?undefined:partyShort(Number(filter))" /><AppSelect v-model="sort" :label="t('sort.label')" :options="sortOptions" :short-label="sort==='region'?t('compactSelect.sortRegion'):undefined" /></div>
     </div>
     <div class="grid gap-x-6 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
       <article v-for="(x,rank) in races" v-memo="[x.m,rank,counties[x.i],currentLocale()]" v-live-rank="rank" :key="x.i" data-testid="race" v-live-cue="{scope:x.i,value:JSON.stringify([x.m[0],x.m[1],x.m[4],x.m[5]]),kind:'roster'}" class="atlas-race grid gap-3">

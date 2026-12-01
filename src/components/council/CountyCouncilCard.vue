@@ -24,7 +24,7 @@ const majority=computed(()=>Math.floor(props.row[1]/2)+1)
 <template>
   <Card data-county-detail class="scroll-mt-20 scroll-mb-24 gap-4 p-4 md:scroll-mb-4 md:p-5">
     <h2 class="text-sm font-semibold tracking-wide text-muted-foreground">{{ t('county.details') }}</h2>
-    <AppSelect v-model="selected" @update:model-value="revealSelection" :label="t('county.select')" :options="options" />
+    <AppSelect v-model="selected" @update:model-value="revealSelection" :label="t('county.select')" :options="options" :short-label="countyLabel(counties[selected],true)" />
     <div class="flex items-end justify-between gap-2">
       <h3 ref="heading" data-inspector-heading tabindex="-1" class="atlas-scroll-target font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ countyLabel(row[0]) }}</h3>
       <div class="atlas-detail-kpi leading-tight"><CountUp :value="row[1]" :replay-key="row[0]" /><small class="ml-1 text-base text-muted-foreground">{{ t('unit.seat') }}</small></div>
