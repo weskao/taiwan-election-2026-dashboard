@@ -498,3 +498,6 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Replace scale-triggered missing labels with a fitted 22-label layout in CSS pixel coordinates; worker-computed geographic bounds, measured bilingual name widths, geographic rails and aspect-aware island insets. Reuse the stage heading for county search to reclaim map space. RED run 46491532704 reproduced both missing behavior tests; exact-HEAD verification pending.
 
 - [ ] Verify direct interior county labels, collision-only callouts and shared geographic island projection across all map routes. Geometry regression reproduced zero direct names at 760×600 on 37ee2c5; implementation and browser tests added. Full CI, rendered screenshots and physical-device acceptance pending.
+
+- [x] Measure the shared map from its independent HTML frame before rendering paths and county names; group search and map filters above the visual, keep legends in normal flow and use a bounded sidebar only in short landscape. Source regression checks added.
+- [ ] Verify cold-load, scroll and rotation geometry and label paint on Chromium, WebKit and physical devices; inspect screenshots and confirm latest CI.

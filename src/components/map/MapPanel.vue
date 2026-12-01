@@ -22,8 +22,9 @@ const emit=defineEmits<{csv:[]}>()
           <i v-for="(n,i) in ribbon" :key="i" class="atlas-bar-fill" :style="{flexGrow:n,background:PARTY_COLORS[i]}" />
         </div>
       </template>
+      <template #filters><slot name="controls" /></template>
       <template #controls>
-        <slot name="controls" /><Button variant="outline" class="h-11" @click="emit('csv')"><Download aria-hidden="true" />{{ t('common.csv') }}</Button>
+        <Button variant="outline" class="h-11" @click="emit('csv')"><Download aria-hidden="true" />{{ t('common.csv') }}</Button>
       </template>
       <slot />
     </MapStage>

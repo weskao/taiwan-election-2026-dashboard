@@ -1375,3 +1375,56 @@ test('portrait county targets open all 22 sheets consecutively from the same vie
   await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0)
  }
 })
+
+test('English UI and Chinese map uses the real frame on cold load, scroll and rotation',async({page})=>{
+ test.setTimeout(60_000)
+ await page.setViewportSize({width:390,height:844})
+ await page.goto('/#/overview')
+ for(const locale of ['zh-TW','en']){
+  await page.evaluate(value=>localStorage.setItem('election-ui-locale',value),locale)
+  await page.reload()
+  const map=page.getByTestId('map'),stage=page.getByTestId('map-stage')
+  await expect(map.locator('path.county')).toHaveCount(22)
+  await expect(map).toHaveAttribute('data-label-mode','full')
+  await expect(stage.getByTestId('map-county-picker')).toBeVisible()
+  const sample=()=>map.evaluate(svg=>{
+   const rect=svg.getBoundingClientRect(),view=(svg as unknown as SVGSVGElement).viewBox.baseVal
+   const paths=Array.from(svg.querySelectorAll('path.county'),p=>p.getBoundingClientRect())
+   const labels=Array.from(svg.querySelectorAll('.map-label text'),node=>{
+    const el=node as SVGTextElement,r=el.getBoundingClientRect()
+    return [r.x-rect.x,r.y-rect.y,r.width,r.height]
+   })
+   return {width:rect.width,height:rect.height,viewWidth:view.width,viewHeight:view.height,
+    centerX:(Math.min(...paths.map(r=>r.left))+Math.max(...paths.map(r=>r.right)))/2-rect.left,
+    centerY:(Math.min(...paths.map(r=>r.top))+Math.max(...paths.map(r=>r.bottom)))/2-rect.top,labels}
+  })
+  const assertFit=async()=>{
+   await expect.poll(async()=>{
+    const g=await sample()
+    return Math.max(Math.abs(g.width-g.viewWidth),Math.abs(g.height-g.viewHeight),Math.abs(g.centerX-g.width/2),Math.abs(g.centerY-g.height/2))
+   }).toBeLessThan(1)
+   const g=await sample()
+   expect(g.labels).toHaveLength(22)
+   for(const [x,y,w,h] of g.labels){
+    expect(x).toBeGreaterThanOrEqual(-1)
+    expect(y).toBeGreaterThanOrEqual(-1)
+    expect(x+w).toBeLessThanOrEqual(g.width+1)
+    expect(y+h).toBeLessThanOrEqual(g.height+1)
+   }
+  }
+  await assertFit()
+  expect(await page.evaluate(()=>scrollY)).toBe(0)
+  const before=await sample()
+  await page.evaluate(()=>window.scrollTo(0,80))
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(0)
+  await page.evaluate(()=>window.scrollTo(0,0))
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0)
+  await assertFit()
+  const after=await sample()
+  for(let i=0;i<22;i++)for(let j=0;j<4;j++)expect(Math.abs(after.labels[i][j]-before.labels[i][j])).toBeLessThan(1)
+  await page.setViewportSize({width:844,height:390})
+  await assertFit()
+  await page.setViewportSize({width:390,height:844})
+  await assertFit()
+ }
+})

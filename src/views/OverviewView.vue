@@ -71,8 +71,8 @@ async function setLens(l:Lens){
         <span>{{ t('overview.metricBasis') }}</span>
       </div>
         </template>
-        <template #controls>
-          <AppSelect v-model="colorBy" :caption="t('overview.colorBy')" :label="t('overview.colorBy')" :options="colorOptions" />
+        <template #filters>
+          <AppSelect v-model="colorBy" :label="t('overview.colorBy')" :options="colorOptions" />
         </template>
         <TaiwanMap v-model:lens="store.lens" lens-control details-target="[data-county-detail]" :paths="store.paths" :fill="fill" :describe="describe" :selected="picked??-1" :counties="store.counties" @select="select" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
       </MapStage>

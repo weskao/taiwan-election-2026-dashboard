@@ -2,7 +2,7 @@
 import {useElectionStore} from '@/stores/election'
 import {countyLabel} from '@/domain/localizedElection'
 import {t} from '@/i18n'
-import {computed,inject,nextTick,ref,shallowRef,watch,type Ref} from 'vue'
+import {computed,inject,nextTick,ref,shallowRef,watch,watchPostEffect,type Ref} from 'vue'
 import {useFloating,offset,flip,shift} from '@floating-ui/vue'
 import {onClickOutside,onKeyStroke,useMediaQuery,useResizeObserver} from '@vueuse/core'
 import {MapPinned,Upload} from '@lucide/vue'
@@ -27,13 +27,17 @@ let toDetails=false
 let scrollBeforeSheet:number|null=null
 const pickerTarget=inject<Ref<HTMLElement|undefined>>('map-picker-target')
 const picker=ref<HTMLElement>()
-const mapSvg=ref<SVGSVGElement>()
+const box=ref<HTMLElement>()
 const mapSize=shallowRef({width:0,height:0})
-// One scope-owned observer; no scroll listener, per-frame work or repeated path parsing.
-useResizeObserver(mapSvg,([entry])=>{
- const {width,height}=entry.contentRect
+// Measure the independent HTML frame, never SVG content bounds. The SVG cannot
+// affect its own viewport size, including the first layout on mobile WebKit.
+function measureMap(){
+ if(!box.value)return
+ const {width,height}=box.value.getBoundingClientRect()
  if(width!==mapSize.value.width||height!==mapSize.value.height)mapSize.value={width,height}
-})
+}
+watchPostEffect(measureMap)
+useResizeObserver(box,measureMap)
 const coarsePointer=useMediaQuery('(pointer: coarse)')
 const fontSize=computed(()=>mapSize.value.height>=300?14:12)
 const names=computed(()=>props.counties.map(name=>countyLabel(name,true)))
@@ -43,15 +47,16 @@ const textWidths=computed(()=>{
  if(measure)measure.font=`700 ${size}px system-ui,sans-serif`
  return Object.fromEntries(names.value.map((name,i)=>[i,Math.ceil(measure?.measureText(name).width??name.length*size)+8]))
 })
-const layout=computed(()=>layoutFittedMap(props.paths,mapSize.value.width||320,mapSize.value.height||400,textWidths.value,fontSize.value,coarsePointer.value?44:0))
+const measured=computed(()=>mapSize.value.width>0&&mapSize.value.height>0)
+const layout=computed(()=>layoutFittedMap(measured.value?props.paths:[],mapSize.value.width||1,mapSize.value.height||1,textWidths.value,fontSize.value,coarsePointer.value?44:0))
 const labels=computed(()=>layout.value.labels.map(p=>({...p,name:names.value[p.i]})))
 const viewBox=computed(()=>layout.value.view.join(' '))
-const labelMode=computed(()=>mapSize.value.width&&mapSize.value.height?'full':'pending')
+const labelMode=computed(()=>measured.value?'full':'pending')
 const countyOptions=computed(()=>[['none',t('map.findCounty')] as const,...props.counties.map((name,i)=>[String(i),countyLabel(name)] as const)])
 function onFile(e:Event){const f=(e.target as HTMLInputElement).files?.[0];if(f)emit('import',f)}
 
 // Floating county card: follows the mouse while hovering; pins at the county centroid on click, tap, Enter or Space.
-const box=ref<HTMLElement>(),card=ref<HTMLElement>()
+const card=ref<HTMLElement>()
 const active=ref<number|null>(null),pinned=ref(false)
 let origin:SVGPathElement|HTMLElement|null=null,restoring=false
 const anchor=shallowRef<{getBoundingClientRect:()=>DOMRect}|null>(null)
@@ -177,7 +182,7 @@ function sheetClosed(e:Event){
     <Teleport v-if="paths.length&&pickerTarget" :to="pickerTarget">
       <div ref="picker" data-testid="map-county-picker" class="atlas-map-picker min-w-0"><AppSelect :model-value="'none'" :label="t('map.findCounty')" :options="countyOptions" @update:model-value="chooseCounty" /></div>
     </Teleport>
-    <svg v-if="paths.length" ref="mapSvg" data-testid="map" data-map-layout="readable" :data-label-mode="labelMode" :style="{'--map-label-size':layout.fontSize+'px'}" :viewBox="viewBox" preserveAspectRatio="xMidYMid meet" role="group" :aria-label="t('map.aria')" class="atlas-map-svg mx-auto block w-full">
+    <svg v-if="paths.length" data-testid="map" data-map-layout="readable" :data-label-mode="labelMode" :style="{'--map-label-size':layout.fontSize+'px'}" :viewBox="viewBox" preserveAspectRatio="xMidYMid meet" role="group" :aria-label="t('map.aria')" class="atlas-map-svg mx-auto block w-full">
       <path v-for="p in labels" :key="p.i" :data-county-path="p.i" :transform="`translate(${p.tx} ${p.ty}) scale(${p.scale})`" v-live-cue="{scope:p.i,value:fill(p.i)+'|'+(opacity?.(p.i)??1),revision:liveStore.dataRevision,kind:'map'}" :d="p.d" :fill="fill(p.i)" :fill-opacity="opacity?.(p.i)??1" class="county" :class="{chosen:p.i===selected}"
         tabindex="0" role="button" :aria-label="describe(p.i)" :aria-pressed="p.i===selected"
         @pointerenter="enterCounty($event,p.i)" @pointerleave="leaveCounty" @focus="focusCounty($event,p.i)" @blur="blurCounty"
