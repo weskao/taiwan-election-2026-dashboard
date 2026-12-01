@@ -1469,3 +1469,38 @@ test('English UI and Chinese island inset blank areas activate their own county'
   }
  }
 })
+
+
+test('English UI and Chinese county search opens responsive details and restores search focus',async({page,hasTouch})=>{
+ test.setTimeout(90000)
+ await page.setViewportSize(hasTouch?{width:390,height:844}:{width:1440,height:900})
+ for(const locale of ['zh-TW','en']){
+  await page.addInitScript(value=>localStorage.setItem('election-ui-locale',value),locale)
+  for(const route of ['overview','mayor','council']){
+   await page.goto('/?picker='+locale+'-'+route+'#/'+route)
+   const map=page.getByTestId('map'),picker=page.getByTestId('map-county-picker').getByRole('combobox')
+   await expect(map.locator('path.county')).toHaveCount(22)
+   for(const [id,zh,en] of [[15,'花蓮縣','Hualien County'],[20,'金門縣','Kinmen County']] as const){
+    const name=locale==='en'?en:zh
+    const before=await page.evaluate(()=>scrollY)
+    if(hasTouch)await picker.tap();else await picker.click()
+    await page.getByPlaceholder(locale==='en'?'Search options':'搜尋選項').fill(name)
+    const option=page.getByRole('option',{name,exact:true})
+    if(hasTouch)await option.tap();else await option.click()
+    const panel=hasTouch?page.getByTestId('county-sheet'):page.getByTestId('county-card')
+    await expect(panel).toHaveAttribute('role','dialog')
+    await expect(panel).toContainText(name)
+    await expect(map.locator('[data-county-path="'+id+'"]')).toHaveAttribute('aria-pressed','true')
+    if(!hasTouch){
+     await expect(page.getByTestId('county-sheet')).toHaveCount(0)
+     await expect(panel).toBeInViewport()
+     await expect(panel).toBeFocused()
+     expect(await page.evaluate(()=>scrollY)).toBe(before)
+    }
+    await page.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+    await expect(picker).toBeFocused()
+   }
+  }
+ }
+})

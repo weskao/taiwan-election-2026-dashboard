@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {placeCountyCard} from '../src/domain/countyCardPosition.ts'
+import {placeCountyCard,placeDesktopCountyCard} from '../src/domain/countyCardPosition.ts'
 const intersects=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y
 test('pinned card fits the map without overlapping county or label when space exists',()=>{
  const bounds={x:0,y:0,width:800,height:640}
@@ -19,4 +19,13 @@ test('narrow side gutters favor a free vertical region rather than covering the 
 })
 test('unusable map space falls back to a sheet rather than covering the selected county',()=>{
  assert.equal(placeCountyCard({x:0,y:0,width:320,height:280},{x:40,y:30,width:240,height:220}),null)
+})
+
+
+test('desktop uses a bounded non-sheet fallback when the county occupies the map',()=>{
+ const bounds={x:0,y:55,width:640,height:300},county={x:20,y:60,width:600,height:280}
+ const card=placeDesktopCountyCard(bounds,county)
+ assert.ok(card)
+ assert.ok(card.x>=8&&card.y>=63&&card.x+card.width<=632&&card.y+card.height<=347)
+ assert.ok(card.width>=224&&card.height>=216)
 })

@@ -92,3 +92,20 @@ test('portrait touch labels reserve separate finger-sized targets in both langua
   }
  }
 })
+
+
+test('Hualien label starts at the geographic middle of the elongated county',async()=>{
+ const {layoutFittedMap}=await import('../src/domain/geo.ts')
+ const paths=makePaths(geo),p=paths.find(p=>p.i===15)
+ const [x0,y0,x1,y1]=p.bounds,cx=(x0+x1)/2,cy=(y0+y1)/2
+ assert.ok(Math.abs(p.lx-cx)<(x1-x0)*.08)
+ assert.ok(Math.abs(p.ly-cy)<(y1-y0)*.08)
+ assert.ok(insidePath([p.lx,p.ly],p.d))
+ for(const [w,h,touch] of [[760,600,0],[650,520,0],[358,520,44]]){
+  const {labels}=layoutFittedMap(paths,w,h,Object.fromEntries(paths.map(p=>[p.i,42])),14,touch)
+  const l=labels.find(l=>l.i===15)
+  assert.equal(l.leader.length,0)
+  assert.ok(Math.abs((l.labelX-l.tx)/l.scale-cx)<(x1-x0)*.08)
+  assert.ok(Math.abs((l.labelY-l.ty)/l.scale-cy)<(y1-y0)*.08)
+ }
+})

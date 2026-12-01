@@ -294,3 +294,13 @@ test('map search and display controls share the header before the visual on ever
  assert.match(panel,/<template #filters>/)
  assert.match(overview,/<template #filters>/)
 })
+
+
+test('county search and map activation use the same device-aware details flow',()=>{
+ const map=read('src/components/map/TaiwanMap.vue')
+ assert.match(map,/async function activateCounty\(/)
+ assert.match(map,/function chooseCounty[\s\S]*?activateCounty\(/)
+ assert.match(map,/function pin[\s\S]*?activateCounty\(/)
+ assert.match(map,/placeDesktopCountyCard\(/)
+ assert.doesNotMatch(map,/async function chooseCounty[\s\S]*?await openSheet\(i,false\)/)
+})
