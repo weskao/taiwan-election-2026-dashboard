@@ -23,8 +23,9 @@ test('map first, 22 county paths, keyboard selection, charts and no horizontal o
  await expect(map.locator('path.county')).toHaveCount(22)
  await expect(map.locator('.map-label text')).toHaveCount(22)
  await expect(map).toHaveAttribute('data-label-mode','full')
- await expect(map.locator('.map-inset rect')).toHaveCount(0)
- expect(await map.locator('path.county').evaluateAll(nodes=>new Set(nodes.map(n=>n.getAttribute('transform'))).size)).toBe(1)
+ // Mainland shares a geographic transform; the three explicitly marked islands have independent insets.
+ await expect(map.locator('.map-inset rect')).toHaveCount(3)
+ expect(await map.locator('path.county:not([data-county-path="16"]):not([data-county-path="20"]):not([data-county-path="21"])').evaluateAll(nodes=>new Set(nodes.map(n=>n.getAttribute('transform'))).size)).toBe(1)
  await expect(page.getByTestId('chart-selection')).toBeVisible()
  const county=map.locator('path.county').first()
  await county.focus()

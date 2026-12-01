@@ -98,7 +98,12 @@ for(const locale of ['zh-TW','en-US'] as const)test.describe('shared filters '+l
    for(const label of options){
     const active=await activate(label)
     await expect(active).toHaveAttribute('aria-pressed','true')
-    await expect(active).toHaveCSS('background-color','rgb(230, 174, 131)')
+    const indicator=tabs.getByTestId('toggle-group-indicator')
+    await expect(indicator).toHaveCSS('background-color','rgb(230, 174, 131)')
+    await expect.poll(async()=>{
+     const [a,b]=await Promise.all([active.boundingBox(),indicator.boundingBox()])
+     return a&&b?Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y),Math.abs(a.width-b.width),Math.abs(a.height-b.height)):Infinity
+    }).toBeLessThanOrEqual(2)
     await expect(tabs.getByRole('button',{pressed:true})).toHaveCount(1)
     const bounds=await tabs.getByRole('button').evaluateAll(items=>items.map(el=>{
      const b=el.getBoundingClientRect(),s=getComputedStyle(el),range=document.createRange()

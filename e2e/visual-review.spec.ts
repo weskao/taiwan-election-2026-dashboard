@@ -212,14 +212,16 @@ test('county lens tabs keep the map and card still on a scrolled page',async({pa
   await expect(dialog).toBeVisible()
   await dialog.evaluate(e=>Promise.all(e.getAnimations().map(a=>a.finished)))
   const frame=async()=>({card:(await dialog.boundingBox())!.y,map:(await map.boundingBox())!.y,scroll:await page.evaluate(()=>scrollY)})
-  const before=await frame()
   for(const label of ['議員','縣市長','全部']){
+    const before=await frame()
     await tabs.getByRole('button',{name:label,exact:true}).click()
     await expect(tabs.getByRole('button',{name:label,exact:true})).toHaveAttribute('aria-pressed','true')
     const after=await frame()
+    const limit=await page.evaluate(()=>Math.max(0,document.documentElement.scrollHeight-innerHeight))
     expect(Math.abs(after.card-before.card),label+' card y').toBeLessThanOrEqual(2)
-    expect(Math.abs(after.map-before.map),label+' map y').toBeLessThanOrEqual(2)
-    expect(after.scroll,label+' page scroll').toBe(before.scroll)
+    // Natural clamping of a shortened document is allowed, but neither document geometry nor an otherwise valid scroll offset may jump.
+    expect(Math.abs(after.map+after.scroll-before.map-before.scroll),label+' map document y').toBeLessThanOrEqual(2)
+    expect(Math.abs(after.scroll-Math.min(before.scroll,limit)),label+' page scroll').toBeLessThanOrEqual(2)
   }
 })
 
@@ -576,9 +578,12 @@ test('map inspector loads official candidates and previews every party tile',asy
  await page.goto('/#/council')
  const map=page.getByTestId('map'),county=map.getByRole('button',{name:/^臺中市/})
  const inspector=page.getByTestId('map-inspector'),panel=inspector.getByTestId('council-candidate-preview')
- if(!hasTouch){await interactWithCounty(county,'hover')}else{await county.press('Enter');await page.keyboard.press('Escape')}
+ // Pin the requested county before moving the pointer into the inspector.
+ await county.press('Enter');await page.keyboard.press('Escape')
  await expect(panel.getByTestId('council-candidate-row').first()).toBeVisible()
  await panel.getByTestId('council-candidate-row').first().scrollIntoViewIfNeeded()
+ if(!hasTouch)await page.mouse.move(0,0)
+ await expect(panel.getByTestId('council-candidate-row').first()).toContainText('甲候選人')
  await expect(panel).toContainText('1,200')
  await expect(panel).toContainText('30%')
  await expect(panel).toContainText('第2選舉區')
@@ -1579,6 +1584,8 @@ test('English UI and Chinese map dashboard shares the same map column across rou
   await page.goto('/#/'+route)
   const map=page.getByTestId('map')
   await expect(map.locator('path.county')).toHaveCount(22)
+  await expect(map).toBeVisible()
+  await expect.poll(async()=>{const b=await map.boundingBox();return b!==null&&b.width>650&&b.height>500}).toBe(true)
   const rect=(await map.boundingBox())!
   widths.push(rect.width);heights.push(rect.height)
   expect(rect.height).toBeGreaterThan(500)
@@ -1651,11 +1658,14 @@ test('English UI and Chinese explicit lens selection replays charts and counters
 test('desktop candidate directory hover highlights only the current row in both views',async({page,hasTouch})=>{
  test.skip(hasTouch,'fine pointer hover')
  await page.emulateMedia({reducedMotion:'reduce'})
+ // Directory data is not bundled. Use a validated official-format district with two rows.
+ await page.route('**/data/cec.json',r=>r.fulfill({json:fixtureSnapshot('<b>臺中市 直轄市議員選舉 第2選舉區 候選人得票數</b>應選人數: 5 已送投票所數/總投票所數: 20/20 <table><tbody><tr><td class="electmark">◎</td><td>1</td><td>測試甲</td><td>女</td><td>1200</td><td>60.00</td><td>中國國民黨</td></tr><tr><td class="electmark">◎</td><td>2</td><td>測試乙</td><td>男</td><td>800</td><td>40.00</td><td>民主進步黨</td></tr></tbody></table>')}))
  for(const view of ['table','list']){
   await page.goto('/#/people')
   await page.evaluate(v=>localStorage.setItem('election-directory-view',v),view)
   await page.reload()
   const rows=page.getByTestId('directory-'+view).locator('.atlas-directory-row')
+  await refreshNow(page)
   await expect(rows.first()).toBeVisible()
   const first=rows.nth(0),second=rows.nth(1)
   await expect(second).toBeVisible()
@@ -1774,8 +1784,14 @@ test('county scrollbars stay hidden on mobile and desktop lens changes do not ac
   await expect(scroll).not.toHaveAttribute('data-scroll-active','')
  }
  await expect.poll(()=>scroll.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeGreaterThan(2)
- await scroll.evaluate(el=>el.scrollTop=40)
+ // Observe the short-lived feedback before triggering the native scroll so a slow CI worker cannot miss it.
+ await scroll.evaluate(el=>{
+  const observer=new MutationObserver(()=>{if(el.hasAttribute('data-scroll-active')){el.setAttribute('data-test-scroll-feedback','seen');observer.disconnect()}})
+  observer.observe(el,{attributes:true,attributeFilter:['data-scroll-active']})
+  setTimeout(()=>observer.disconnect(),3000)
+  el.scrollTop=40
+ })
  await expect.poll(()=>scroll.evaluate(el=>el.scrollTop)).toBeGreaterThan(0)
  if(hasTouch)await expect(scroll).toHaveCSS('scrollbar-width','none')
- else {await expect(scroll).toHaveAttribute('data-scroll-active','');await expect(scroll).not.toHaveAttribute('data-scroll-active','',{timeout:2000})}
+ else {await expect(scroll).toHaveAttribute('data-test-scroll-feedback','seen');await expect(scroll).not.toHaveAttribute('data-scroll-active','',{timeout:2000})}
 })

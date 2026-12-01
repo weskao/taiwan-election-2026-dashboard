@@ -92,7 +92,14 @@ for(const motion of [true,false])test('live motion: visible vote delta respects 
  updated=true
  await refreshNow(page)
  await expect(counter).toHaveAttribute('data-value','140000')
- await page.clock.runFor(750)
+ // Sample the live interpolation before advancing beyond its 420ms duration.
+ await page.clock.runFor(200)
+ if(motion){
+  const intermediate=Number((await counter.textContent())!.replaceAll(',',''))
+  expect(intermediate).toBeGreaterThan(120000)
+  expect(intermediate).toBeLessThan(140000)
+ }
+ await page.clock.runFor(550)
  await expect(counter).toHaveText('140,000')
  await expect(counter).toHaveAttribute('data-count-phase','settled')
  const observed=await page.evaluate(()=>({values:(window as any).__liveValues as string[],phases:(window as any).__livePhases as string[]}))
