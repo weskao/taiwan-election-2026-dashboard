@@ -354,3 +354,11 @@ test('official candidate directory rows share a discernible hover style in table
  assert.match(css,/\.atlas-directory-row:hover[^}]*background/)
  assert.match(read('src/components/council/CouncilCandidateRow.vue'),/atlas-directory-row/)
 })
+
+
+test('shared single-choice labels are geometrically centered independently of their check icon',()=>{
+ const css=read('src/styles/main.css')
+ assert.match(css,/\.atlas-toggle-group\[data-layout="segmented"\] \.atlas-toggle-item\s*\{[^}]*grid-template-columns:\s*\.875rem minmax\(0,1fr\) \.875rem/)
+ assert.match(css,/\.atlas-toggle-group\[data-layout="segmented"\] \.atlas-toggle-item > \.atlas-control-label\s*\{[^}]*grid-column:\s*2/)
+ assert.match(css,/@container segmented \(max-width: 18rem\)\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,1fr\)/)
+})

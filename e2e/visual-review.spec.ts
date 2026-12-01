@@ -1666,3 +1666,21 @@ test('desktop candidate directory hover highlights only the current row in both 
   await expect(rows.nth(1)).not.toHaveCSS('background-color',normal)
  }
 })
+
+
+test('English UI and Chinese toggle labels remain centered in every selection state',async({page,hasTouch})=>{
+ for(const width of [390,1440]){
+  await page.setViewportSize({width,height:900})
+  await page.goto('/#/overview?lens=all')
+  const group=page.getByTestId('lens').filter({visible:true})
+  for(const value of ['mayor','council','all']){
+   const button=group.locator('button[value="'+value+'"]')
+   if(hasTouch)await button.tap();else await button.click()
+   await expect(button).toHaveAttribute('aria-pressed','true')
+   await expect.poll(()=>group.evaluate(root=>Math.max(...Array.from(root.querySelectorAll('[data-slot="toggle-group-item"]')).map(item=>{
+    const box=item.getBoundingClientRect(),label=item.querySelector('.atlas-control-label')!.getBoundingClientRect()
+    return Math.max(Math.abs(box.left+box.width/2-label.left-label.width/2),Math.abs(box.top+box.height/2-label.top-label.height/2))
+   })))).toBeLessThanOrEqual(1)
+  }
+ }
+})
