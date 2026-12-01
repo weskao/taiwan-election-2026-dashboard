@@ -128,3 +128,5 @@
 
 - Ordinary mutually exclusive tabs and filters reuse ToggleGroup/ToggleGroupItem with one continuous sliding selected background. Commit the selected state immediately, animate only the decorative indicator between measured item bounds, and obey the global Data motion switch and reduced-motion preference. Wrapped filters may move across rows; do not duplicate per-page animations.
 - Explicit lens changes replay the revealed data entrance, using stable semantic lens keys; refresh, hover, resize and preference re-enable never replay it. Scrollable overlay bodies share ScrollRegion with an overflow-dependent, noninteractive bottom gradient (no text). Use one MapStage/dashboard grid across Overview, Mayor and Council; prioritize usable map space and preserve readable controls and 44px targets. Candidate rows share a clearly discernible fine-pointer hover style without changing party semantics or implying clickability.
+
+- Shared ToggleGroup labels must remain geometrically centered in every state; decorative selection checks must never offset label alignment. Follow the responsive UI/UX rules.

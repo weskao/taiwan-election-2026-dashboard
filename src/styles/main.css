@@ -132,11 +132,16 @@ html[data-data-motion="off"] .atlas-toggle-indicator { transition:none; }
 .atlas-control-label { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .atlas-toggle-item { padding: .5rem; background-color: transparent; color: var(--muted-foreground); touch-action: manipulation; }
 .atlas-toggle-item .atlas-toggle-check { visibility: hidden; }
+/* Equal side tracks keep the text center independent of the selection check. */
+.atlas-toggle-group[data-layout="segmented"] .atlas-toggle-item { display:grid; grid-template-columns: .875rem minmax(0,1fr) .875rem; column-gap:.25rem; align-items:center; }
+.atlas-toggle-group[data-layout="segmented"] .atlas-toggle-item > .atlas-toggle-check { grid-column:1; grid-row:1; justify-self:center; }
+.atlas-toggle-group[data-layout="segmented"] .atlas-toggle-item > .atlas-control-label { grid-column:2; grid-row:1; justify-self:stretch; text-align:center; }
 .atlas-toggle-item[data-state="on"] { background-color: var(--primary); color: var(--primary-foreground); }
 .atlas-toggle-item[data-state="on"] .atlas-toggle-check { visibility: visible; }
 /* Card width, not viewport width, determines whether a check fits beside the label. */
 @container segmented (max-width: 18rem) {
- .atlas-toggle-item { padding-inline: .125rem; gap: 0; font-size: .75rem; }
+ .atlas-toggle-group[data-layout="segmented"] .atlas-toggle-item { grid-template-columns: minmax(0,1fr); padding-inline:.125rem; gap:0; font-size:.75rem; }
+ .atlas-toggle-group[data-layout="segmented"] .atlas-toggle-item > .atlas-control-label { grid-column:1; }
  .atlas-toggle-item .atlas-toggle-check { display: none; }
 }
 /* Long translated filter labels wrap as whole chips instead of squeezing fixed segments. */
