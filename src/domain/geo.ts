@@ -25,9 +25,12 @@ export function makePaths(raw:unknown){return Array.from(mapFeatures(raw),([i,f]
  const polys=(f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates).filter(p=>visible(i,p[0])).map(poly=>poly.map(ring=>ring.map(xy)))
  const d=polys.flatMap(poly=>poly.map(ring=>ring.map((p,j)=>(j?'L':'M')+p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ')+' Z')).join(' ')
  if(!d)throw new Error('error.geo.empty',{cause:{county:R[i][0]}})
- const [lx,ly]=labelAnchor(polys)
+ let [lx,ly]=labelAnchor(polys)
  const bounds:[number,number,number,number]=[Infinity,Infinity,-Infinity,-Infinity]
  for(const poly of polys)for(const ring of poly)for(const [x,y] of ring){bounds[0]=Math.min(bounds[0],x);bounds[1]=Math.min(bounds[1],y);bounds[2]=Math.max(bounds[2],x);bounds[3]=Math.max(bounds[3],y)}
+ // Hualien is long and narrow: the deepest interior point is near its southern end.
+ // Prefer the geographic midpoint when it belongs to the county, with the safe pole as fallback.
+ if(i===15){const center=[(bounds[0]+bounds[2])/2,(bounds[1]+bounds[3])/2];if(polys.some(rings=>inside(center,rings)))[lx,ly]=center}
  // Precompute nearby interior alternatives once, in the geometry worker.
  const candidates:Point[]=[]
  for(let dx=-36;dx<=36;dx+=6)for(let dy=-36;dy<=36;dy+=6){
@@ -111,7 +114,7 @@ export function layoutFittedMap(paths:readonly MapPath[],width:number,height:num
  // First try the real interior anchor, then nearby verified interior points.
  // Only move the text outside the county if these positions are occupied.
  const area=(l:Label)=>(l.bounds[2]-l.bounds[0])*(l.bounds[3]-l.bounds[1])
- for(const l of labels.filter(l=>!l.inset).sort((a,b)=>area(b)-area(a)||a.i-b.i)){
+ for(const l of labels.filter(l=>!l.inset).sort((a,b)=>Number(b.i===15)-Number(a.i===15)||area(b)-area(a)||a.i-b.i)){
   const w=halfW(l)
   const point=[[l.lx,l.ly],...l.candidates].find(([x,y])=>valid(x*scale+tx,y*scale+ty,w)&&!overlaps(x*scale+tx,y*scale+ty,w))
   if(point){

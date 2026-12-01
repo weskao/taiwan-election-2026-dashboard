@@ -11,7 +11,7 @@ import {layoutFittedMap,type MapPath} from '@/domain/geo'
 import AppSelect from '@/components/common/AppSelect.vue'
 import type {Lens} from '@/domain/model'
 import {reveal} from '@/lib/reveal'
-import {placeCountyCard,type Rect} from '@/domain/countyCardPosition'
+import {placeDesktopCountyCard,type Rect} from '@/domain/countyCardPosition'
 import CountyFloatCard from './CountyFloatCard.vue'
 import CountySheet from './CountySheet.vue'
 // lensControl shows the lens inside the pinned card / sheet (overview); /council and /mayor pass a fixed lens.
@@ -24,7 +24,6 @@ const emit=defineEmits<{select:[number];hover:[number|null];retry:[];import:[Fil
 const sheetMode=useMediaQuery('(pointer: coarse), (max-width: 639px), (max-width: 1023px) and (max-height: 500px)')
 const sheetOpen=ref(false),sheetIndex=ref<number|null>(null)
 let toDetails=false
-let scrollBeforeSheet:number|null=null
 const pickerTarget=inject<Ref<HTMLElement|undefined>>('map-picker-target')
 const picker=ref<HTMLElement>()
 const box=ref<HTMLElement>()
@@ -61,6 +60,7 @@ function onFile(e:Event){const f=(e.target as HTMLInputElement).files?.[0];if(f)
 const card=ref<HTMLElement>()
 const active=ref<number|null>(null),pinned=ref(false)
 let origin:SVGPathElement|HTMLElement|null=null,restoring=false
+const viewportCard=ref(false)
 const anchor=shallowRef<{getBoundingClientRect:()=>DOMRect}|null>(null)
 const at=(x:number,y:number)=>{anchor.value={getBoundingClientRect:()=>new DOMRect(x,y,0,0)}}
 const centroid=(el:Element)=>{const r=el.getBoundingClientRect();at(r.x+r.width/2,r.y+r.height/2)}
@@ -68,43 +68,39 @@ const centroid=(el:Element)=>{const r=el.getBoundingClientRect();at(r.x+r.width/
 const middleware=computed(()=>{const o={boundary:box.value,padding:8};return [offset(12),flip(o),shift(o)]})
 const {floatingStyles}=useFloating(anchor,card,{placement:'top',strategy:'absolute',middleware})
 const fixed=ref<Rect|null>(null)
-const pinnedStyles=computed(()=>fixed.value?{position:'absolute' as const,left:fixed.value.x+'px',top:fixed.value.y+'px',width:fixed.value.width+'px',height:fixed.value.height+'px'}:{})
+const pinnedStyles=computed(()=>fixed.value?{position:viewportCard.value?'fixed' as const:'absolute' as const,left:fixed.value.x+'px',top:fixed.value.y+'px',width:fixed.value.width+'px',height:fixed.value.height+'px'}:{})
 const headerBottom=()=>document.querySelector('header')?.getBoundingClientRect().bottom??0
 function locate(i:number){
- if(!box.value||!origin)return null
- const b=box.value.getBoundingClientRect(),r=origin.getBoundingClientRect()
+ if(!box.value)return null
+ const county=box.value.querySelector<SVGPathElement>('[data-county-path="'+i+'"]')
+ if(!county)return null
+ const b=box.value.getBoundingClientRect(),r=county.getBoundingClientRect()
  const label=box.value.querySelector('[data-county-label="'+i+'"]')?.getBoundingClientRect()
  const left=Math.min(r.left,label?.left??r.left),right=Math.max(r.right,label?.right??r.right)
  const top=Math.min(r.top,label?.top??r.top),bottom=Math.max(r.bottom,label?.bottom??r.bottom)
  // Reserve visible header and viewport limits; the outer card never depends on tab content.
  const visibleTop=Math.max(b.top,headerBottom(),0)
  const visibleBottom=Math.min(b.bottom,innerHeight)
- return placeCountyCard({x:0,y:visibleTop-b.top,width:b.width,height:visibleBottom-visibleTop},{x:left-b.left,y:top-b.top,width:right-left,height:bottom-top})
+ viewportCard.value=b.width<240||visibleBottom-visibleTop<232
+ if(viewportCard.value)return placeDesktopCountyCard({x:0,y:Math.max(headerBottom(),0),width:innerWidth,height:Math.max(0,innerHeight-headerBottom())},{x:left,y:top,width:right-left,height:bottom-top})
+ return placeDesktopCountyCard({x:0,y:visibleTop-b.top,width:b.width,height:visibleBottom-visibleTop},{x:left-b.left,y:top-b.top,width:right-left,height:bottom-top})
 }
-async function openSheet(i:number,keepCountyVisible=true){
- pinned.value=false;active.value=null;fixed.value=null;sheetIndex.value=i;sheetOpen.value=true
- await nextTick()
- const sheet=document.querySelector<HTMLElement>('[data-testid="county-sheet"]')
- if(!sheet||!origin||!keepCountyVisible)return
- // Keep the tapped county in the strip above the fixed-height sheet (offsetHeight ignores the slide-in transform).
- const r=origin.getBoundingClientRect(),top=headerBottom(),bottom=innerHeight-sheet.offsetHeight
- if(r.height<=bottom-top&&(r.top<top||r.bottom>bottom)){
-  scrollBeforeSheet=window.scrollY
-  scrollBy({top:r.top+r.height/2-(top+bottom)/2,behavior:'instant'})
- }
+function openSheet(i:number){
+ pinned.value=false;active.value=null;fixed.value=null;viewportCard.value=false;sheetIndex.value=i;sheetOpen.value=true
 }
 // A lens switch resizes the page beside the sticky map; scroll back by the shift so the map and open card stay still.
 watch(lens,()=>{
- if(!box.value||(!pinned.value&&!sheetOpen.value))return
+ if(!box.value||!pinned.value||sheetOpen.value)return
  const before=box.value.getBoundingClientRect().top
  // Sticky offset is piecewise in scroll (top inset vs grid bottom), so one correction can undershoot; settle in ≤3 steps.
  nextTick(()=>{for(let k=0;k<3;k++){const dy=(box.value?.getBoundingClientRect().top??before)-before;if(Math.abs(dy)<1)break;scrollBy({top:dy,behavior:'instant'})}})
 })
 useResizeObserver(box,()=>{
  if(!pinned.value||active.value===null)return
+ if(sheetMode.value){openSheet(active.value);return}
  const next=locate(active.value)
  if(next)fixed.value=next
- else openSheet(active.value)
+ else if(sheetMode.value)openSheet(active.value)
 })
 function preview(e:Event,i:number){
  if(pinned.value||sheetMode.value||sheetOpen.value)return
@@ -131,32 +127,38 @@ function blurCounty(){
  if(sheetMode.value||sheetOpen.value)return
  emit('hover',null);leave()
 }
-async function pin(e:Event,i:number){
+async function activateCounty(i:number,trigger:SVGPathElement|HTMLElement|null,toggle=false){
  emit('hover',null)
  emit('select',i)
- origin=box.value?.querySelector<SVGPathElement>(`[data-county-path="${i}"]`)??e.currentTarget as SVGPathElement
- if(pinned.value&&active.value===i)return close(true)
+ origin=trigger
+ if(toggle&&pinned.value&&active.value===i)return close(true)
  if(sheetMode.value){openSheet(i);return}
+ // Wait for selection and the combobox portal to settle; geometry always follows the county, not the trigger.
+ await nextTick()
  fixed.value=locate(i)
- if(!fixed.value){openSheet(i);return}
+ if(!fixed.value)return
  active.value=i;pinned.value=true
- await nextTick();card.value?.focus({preventScroll:true})
+ await nextTick()
+ card.value?.focus({preventScroll:true})
+}
+function pin(e:Event,i:number){
+ const trigger=box.value?.querySelector<SVGPathElement>('[data-county-path="'+i+'"]')??e.currentTarget as SVGPathElement
+ return activateCounty(i,trigger,true)
 }
 async function chooseCounty(value:string){
  if(value==='none')return
  const i=Number(value)
  if(!Number.isInteger(i)||!props.counties[i])return
- emit('hover',null);emit('select',i)
- origin=picker.value?.querySelector<HTMLElement>('[role="combobox"]')??null
- await openSheet(i,false)
+ const trigger=picker.value?.querySelector<HTMLElement>('[role="combobox"]')??null
+ await activateCounty(i,trigger)
 }
 function close(restore:boolean){
  if(!pinned.value)return
- pinned.value=false;active.value=null;fixed.value=null
+ pinned.value=false;active.value=null;fixed.value=null;viewportCard.value=false
  if(restore&&origin){restoring=true;origin.focus({preventScroll:true});restoring=false}
 }
 onKeyStroke('Escape',()=>close(true))
-onClickOutside(card,()=>close(false),{ignore:['path.county','text[data-county-label]','.map-label-target']})
+onClickOutside(card,()=>close(false),{ignore:['path.county','text[data-county-label]','.map-label-target','[data-testid="map-county-picker"]','[data-slot="select-item"]']})
 // "Details" action only (never hover or refresh): bring the normal-flow detail card into view and focus its heading.
 const revealDetails=()=>reveal(document.querySelector<HTMLElement>(props.detailsTarget))
 async function details(){
@@ -171,11 +173,7 @@ async function details(){
 function sheetClosed(e:Event){
  e.preventDefault()
  if(toDetails){toDetails=false;requestAnimationFrame(revealDetails)}
- else {
-  origin?.focus({preventScroll:true})
-  if(scrollBeforeSheet!==null)window.scrollTo({top:scrollBeforeSheet,behavior:'instant'})
- }
- scrollBeforeSheet=null
+ else origin?.focus({preventScroll:true})
 }
 </script>
 

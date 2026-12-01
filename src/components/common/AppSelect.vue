@@ -15,7 +15,7 @@ const filtered=computed(()=>props.options.filter(([,name])=>normalize(name).incl
 watch(open,()=>{query.value=''})
 function choose(value:unknown){
   const match=props.options.find(([v])=>v===value)
-  if(match){model.value=match[0];open.value=false}
+  if(match){open.value=false;model.value=match[0]}
 }
 </script>
 

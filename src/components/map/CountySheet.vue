@@ -17,6 +17,10 @@ const lens=defineModel<Lens>('lens',{required:true})
 const emit=defineEmits<{details:[];closeFocus:[Event]}>()
 const store=useElectionStore()
 const scrollBody=ref<HTMLElement|null>(null)
+function focusSheet(e:Event){
+ e.preventDefault()
+ scrollBody.value?.closest<HTMLElement>('[data-slot="sheet-content"]')?.focus({preventScroll:true})
+}
 watch([open,scrollBody],([shown,body],_,cleanup)=>{
  const surface=body?.closest('[data-slot="sheet-content"]')
  if(shown&&surface)cleanup(restrictMotionTo(surface))
@@ -25,7 +29,7 @@ watch([open,scrollBody],([shown,body],_,cleanup)=>{
 
 <template>
   <Sheet v-model:open="open">
-    <SheetContent v-if="index!==null" data-testid="county-sheet" class="atlas-county-sheet" :close-label="t('sheet.close')" @close-auto-focus="emit('closeFocus',$event)">
+    <SheetContent v-if="index!==null" data-testid="county-sheet" class="atlas-county-sheet" :close-label="t('sheet.close')" @open-auto-focus="focusSheet" @close-auto-focus="emit('closeFocus',$event)">
       <div class="grid shrink-0 gap-1 px-4 pb-2 pt-2 pr-14">
         <SheetTitle>{{ countyLabel(store.counties[index]) }}</SheetTitle>
         <SheetDescription>{{ t('sheet.description') }}</SheetDescription>

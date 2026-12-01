@@ -18,3 +18,14 @@ export function placeCountyCard(bounds:Rect,county:Rect):Rect|null{
  ]
  return options.filter(r=>r.width>=224&&r.height>=216).sort((a,b)=>b.width*b.height-a.width*a.height)[0]??null
 }
+
+// Desktop never switches to a bottom sheet merely because the map has narrow gutters.
+// Prefer non-overlapping placement; otherwise keep the compact card inside the visible map.
+export function placeDesktopCountyCard(bounds:Rect,county:Rect):Rect{
+ const preferred=placeCountyCard(bounds,county)
+ if(preferred)return preferred
+ const width=Math.max(0,Math.min(320,bounds.width-16)),height=Math.max(0,Math.min(420,bounds.height-16))
+ const left=bounds.x+8,right=bounds.x+bounds.width-8-width,top=bounds.y+8,bottom=bounds.y+bounds.height-8-height
+ const x=county.x+county.width/2<bounds.x+bounds.width/2?right:left
+ return {x,y:clamp(county.y+county.height/2-height/2,top,bottom),width,height}
+}

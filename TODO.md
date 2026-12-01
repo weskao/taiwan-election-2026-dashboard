@@ -507,3 +507,6 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 
 - [x] 恢復澎湖、金門、連江獨立離島虛線框，依容器尺寸排列；本島保持置中並以不碰撞框為前提放大；框內整區 hover／click／tap。
 - [ ] 離島框、文字、首次觸控、旋轉及各路由完整 CI 和實機驗收。
+
+- [x] 尋找縣市與地圖點擊共用桌面資訊卡／手機 Sheet；手機開關 Sheet 不主動改變背景捲動；花蓮縣標籤改至地理中部。
+- [ ] 完整瀏覽器回歸驗收（桌面搜尋、手機背景位置、花蓮文字和旋轉、焦點還原）。
