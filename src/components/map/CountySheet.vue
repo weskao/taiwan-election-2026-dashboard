@@ -5,6 +5,7 @@ import {countyLabel} from '@/domain/localizedElection'
 import {ArrowRight} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
 import {Sheet,SheetContent,SheetDescription,SheetTitle} from '@/components/ui/sheet'
+import ScrollRegion from '@/components/common/ScrollRegion.vue'
 import LensToggle from '@/components/common/LensToggle.vue'
 import CountySections from '@/components/county/CountySections.vue'
 import type {Lens} from '@/domain/model'
@@ -16,13 +17,13 @@ const open=defineModel<boolean>('open',{required:true})
 const lens=defineModel<Lens>('lens',{required:true})
 const emit=defineEmits<{details:[];closeFocus:[Event]}>()
 const store=useElectionStore()
-const scrollBody=ref<HTMLElement|null>(null)
+const scrollBody=ref<InstanceType<typeof ScrollRegion>|null>(null)
 function focusSheet(e:Event){
  e.preventDefault()
- scrollBody.value?.closest<HTMLElement>('[data-slot="sheet-content"]')?.focus({preventScroll:true})
+ scrollBody.value?.viewport?.closest<HTMLElement>('[data-slot="sheet-content"]')?.focus({preventScroll:true})
 }
 watch([open,scrollBody],([shown,body],_,cleanup)=>{
- const surface=body?.closest('[data-slot="sheet-content"]')
+ const surface=body?.viewport?.closest('[data-slot="sheet-content"]')
  if(shown&&surface)cleanup(restrictMotionTo(surface))
 },{flush:'post'})
 </script>
@@ -35,9 +36,9 @@ watch([open,scrollBody],([shown,body],_,cleanup)=>{
         <SheetDescription>{{ t('sheet.description') }}</SheetDescription>
       </div>
       <div v-if="lensControl" class="shrink-0 px-4 pb-2"><LensToggle v-model="lens" /></div>
-      <div ref="scrollBody" :key="lens" class="atlas-county-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain border-t px-4 py-3">
+      <ScrollRegion ref="scrollBody" :key="lens" class="atlas-county-scroll border-t px-4 py-3">
         <CountySections :index="index" :lens="lens" />
-      </div>
+      </ScrollRegion>
       <div class="shrink-0 border-t px-4 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))]">
         <Button variant="outline" class="h-11 w-full" @click="emit('details')">{{ t('float.details') }}<ArrowRight aria-hidden="true" /></Button>
       </div>

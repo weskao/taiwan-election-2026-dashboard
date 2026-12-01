@@ -617,3 +617,6 @@ html[data-data-motion="on"] .atlas-refresh-progress i { animation:atlas-refresh-
 @media (prefers-reduced-motion:no-preference) {
  html[data-data-motion="on"] .atlas-directory-row { transition:background-color 140ms var(--ease),box-shadow 140ms var(--ease); }
 }
+
+/* Decorative edge fades into the fixed footer; it never captures pointer events. */
+.atlas-scroll-region-edge { position:absolute; inset-inline:0; bottom:0; height:min(2rem, 24%); background:linear-gradient(to bottom, transparent, var(--card)); pointer-events:none; z-index:2; }

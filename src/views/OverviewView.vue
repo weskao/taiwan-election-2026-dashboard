@@ -88,8 +88,8 @@ async function setLens(l:Lens){
             <h2 data-inspector-heading tabindex="-1" class="atlas-scroll-target font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring">{{ countyLabel(store.counties[shown]) }}</h2>
             <small class="text-xs text-muted-foreground">{{ hover!==null&&hover!==picked?t('map.preview'):t('map.selected') }}</small>
           </div>
-          <!-- Remount only on explicit selection, not hover or background refresh. -->
-          <CountySections :key="picked ?? 'none'" :index="shown" :lens="store.lens" :preview="hover!==null" />
+          <!-- Explicit county/lens selection replays entry; hover and live data do not remount. -->
+          <CountySections :key="(picked??'none')+'|'+store.lens" :index="shown" :lens="store.lens" :preview="hover!==null" />
           <CouncilCandidatePreview v-if="store.lens!=='mayor'" :index="shown" :seats="seatCounts(store.data.rows[shown],store.mode)" :preview="hover!==null" load-on-mount />
         </template>
         <div v-else class="grid justify-items-center gap-2 py-6 text-center text-sm text-muted-foreground lg:flex-1 lg:content-center">

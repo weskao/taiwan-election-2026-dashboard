@@ -3,6 +3,7 @@ import {countyLabel} from '@/domain/localizedElection'
 import {ArrowRight,X} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
 import {t} from '@/i18n'
+import ScrollRegion from '@/components/common/ScrollRegion.vue'
 import LensToggle from '@/components/common/LensToggle.vue'
 import CountySections from '@/components/county/CountySections.vue'
 import type {Lens} from '@/domain/model'
@@ -24,9 +25,10 @@ const store=useElectionStore()
       </div>
       <LensToggle v-if="pinned&&lensControl" v-model="lens" />
     </div>
-    <div :key="pinned?lens:'preview'" :class="pinned?'atlas-county-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3':''">
-      <CountySections :index="index" :lens="lens" :mini="!pinned" :preview="!pinned" />
-    </div>
+    <ScrollRegion v-if="pinned" :key="lens" class="atlas-county-scroll px-3 py-3">
+      <CountySections :index="index" :lens="lens" />
+    </ScrollRegion>
+    <CountySections v-else :index="index" :lens="lens" mini preview />
     <div v-if="pinned" class="shrink-0 border-t bg-card p-3">
       <Button variant="outline" class="h-11 w-full" @click="emit('details')">{{ t('float.details') }}<ArrowRight aria-hidden="true" /></Button>
     </div>

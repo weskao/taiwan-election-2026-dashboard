@@ -30,8 +30,8 @@ const confirmedSeats=computed(()=>totals(store.data.rows,2).slice(0,4).reduce((a
 </script>
 
 <template>
-  <div data-testid="overview-national" class="atlas-national-grid">
-    <Card v-show="lens!=='council'" class="atlas-statistics min-w-0 gap-3 p-4">
+  <div :key="lens" data-testid="overview-national" class="atlas-national-grid">
+    <Card v-if="lens!=='council'" class="atlas-statistics min-w-0 gap-3 p-4">
       <h2 data-summary-heading="mayor" class="atlas-section-title atlas-scroll-target">{{ t('mayor.national') }}</h2>
       <div data-testid="overview-mayor-progress" class="grid gap-1 border-b pb-3">
         <span class="text-xs text-muted-foreground">{{ t('overview.mayorProgress') }}</span>
@@ -51,7 +51,7 @@ const confirmedSeats=computed(()=>totals(store.data.rows,2).slice(0,4).reduce((a
       </ul>
       <small v-if="confirmed.some((n,i)=>n!==leading[i])" class="mt-auto text-xs text-muted-foreground">{{ t('overview.mayorNote') }}</small>
     </Card>
-    <Card v-show="lens!=='mayor'" class="atlas-statistics min-w-0 gap-2 p-4">
+    <Card v-if="lens!=='mayor'" class="atlas-statistics min-w-0 gap-2 p-4">
       <h2 data-summary-heading="council" class="atlas-section-title atlas-scroll-target">{{ t('council.national') }}</h2>
       <div data-testid="overview-council-progress" class="grid gap-1 border-b pb-3">
         <span class="text-xs text-muted-foreground">{{ t('overview.councilProgress') }}</span>
