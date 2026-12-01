@@ -1255,7 +1255,7 @@ for(const viewport of [{width:320,height:740},{width:740,height:360}])for(const 
     const long=map.locator('[data-county-label="7"]')
     const group=long.locator('..')
     await group.evaluate(el=>el.classList.add('map-label-active'))
-    const b=(await long.boundingBox())!,m=(await map.boundingBox())!
+    const b=await long.evaluate(el=>el.getBoundingClientRect().toJSON()),m=(await map.boundingBox())!
     expect(b.x).toBeGreaterThanOrEqual(m.x+1)
     expect(b.x+b.width).toBeLessThanOrEqual(m.x+m.width-1)
     await group.evaluate(el=>el.classList.remove('map-label-active'))
@@ -1274,11 +1274,21 @@ for(const viewport of [{width:320,height:740},{width:740,height:360}])for(const 
    if(hasTouch)await close.tap();else await close.click()
    await expect(sheet).toBeHidden()
    const label=map.locator('[data-county-label="3"]')
-   if(hasTouch)await label.tap();else await label.click()
+   const mapScroll=await page.evaluate(()=>scrollY)
+   if(hasTouch){
+    // WebKit's automation box for SVG text can start at the SVG origin.
+    const target=label.locator('..').locator('.map-label-target')
+    const point=await target.evaluate(el=>{
+     const r=el.getBoundingClientRect()
+     return {x:r.left+r.width/2,y:r.top+3}
+    })
+    await page.touchscreen.tap(point.x,point.y)
+   }else await label.click()
    await expect(sheet).toBeVisible()
    await expect(sheet).toContainText(locale==='en'?'Taichung City':'臺中市')
    if(hasTouch)await close.tap();else await close.click()
    await expect(sheet).toBeHidden()
+   await expect.poll(()=>page.evaluate(()=>scrollY)).toBeCloseTo(mapScroll,0)
    await info.attach('map-'+viewport.width+'-'+locale+'-'+route+'.png',{body:await map.screenshot(),contentType:'image/png'})
   }
 })
@@ -1299,13 +1309,24 @@ for(const viewport of [{width:320,height:740},{width:390,height:844},{width:740,
     const nav=document.querySelector('[data-testid="tab-bar"]')!
     const bottom=getComputedStyle(nav).position==='fixed'?nav.getBoundingClientRect().top:innerHeight
     const rects=Array.from(svg.querySelectorAll('path.county,.map-inset rect,.map-label text')).filter(e=>getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0).map(e=>e.getBoundingClientRect())
-    return {top:Math.min(...rects.map(r=>r.top)),bottom:Math.max(...rects.map(r=>r.bottom)),left:Math.min(...rects.map(r=>r.left)),right:Math.max(...rects.map(r=>r.right)),header:header.bottom,limit:bottom,scroll:scrollY,width:innerWidth}
+    let frame=svg.parentElement!
+    while(frame.parentElement && !parseFloat(getComputedStyle(frame).borderLeftWidth))frame=frame.parentElement
+    const bounds=frame.getBoundingClientRect()
+    const land=Array.from(svg.querySelectorAll('path.county'),p=>p.getBoundingClientRect())
+    const margins=[Math.min(...land.map(r=>r.left))-bounds.left,bounds.right-Math.max(...land.map(r=>r.right)),Math.min(...land.map(r=>r.top))-bounds.top,bounds.bottom-Math.max(...land.map(r=>r.bottom))]
+    return {margins,frameBottom:bounds.bottom,top:Math.min(...rects.map(r=>r.top)),bottom:Math.max(...rects.map(r=>r.bottom)),left:Math.min(...rects.map(r=>r.left)),right:Math.max(...rects.map(r=>r.right)),header:header.bottom,limit:bottom,scroll:scrollY,width:innerWidth}
    })
    expect(visible.scroll).toBeLessThanOrEqual(1)
    expect(visible.top).toBeGreaterThanOrEqual(visible.header-1)
    expect(visible.bottom).toBeLessThanOrEqual(visible.limit+1)
    expect(visible.left).toBeGreaterThanOrEqual(-1)
    expect(visible.right).toBeLessThanOrEqual(visible.width+1)
+   const [left,right,top,bottom]=visible.margins
+   expect(Math.abs(left-right),'horizontal centering').toBeLessThan(2)
+   expect(Math.abs(top-bottom),'vertical centering').toBeLessThan(2)
+   expect(Math.min(...visible.margins),'contained land').toBeGreaterThanOrEqual(3)
+   expect(Math.min(...visible.margins),'limiting axis fits the frame').toBeLessThanOrEqual(8)
+   expect(Math.abs(visible.limit-visible.frameBottom),'frame reaches the end of the usable viewport').toBeLessThanOrEqual(12)
     const fonts=await map.locator('.map-label text:visible').evaluateAll(nodes=>nodes.map(n=>parseFloat(getComputedStyle(n).fontSize)*Math.hypot((n as SVGTextElement).getScreenCTM()!.a,(n as SVGTextElement).getScreenCTM()!.b)))
     expect(fonts).toHaveLength(22)
     expect(Math.min(...fonts)).toBeGreaterThanOrEqual(11.5)
@@ -1330,4 +1351,27 @@ test('desktop county names are printed on their own map regions by default',asyn
    return path.isPointInFill(new DOMPoint(text.x.baseVal.getItem(0).value,text.y.baseVal.getItem(0).value).matrixTransform(text.getScreenCTM()!).matrixTransform(path.getScreenCTM()!.inverse()))
  }))
  expect(inside).toBe(true)
+})
+
+test('portrait county targets open all 22 sheets consecutively from the same viewport',async({page,hasTouch})=>{
+ test.skip(!hasTouch,'Touch interaction')
+ test.setTimeout(90_000)
+ await page.setViewportSize({width:390,height:844})
+ await page.goto('/#/overview')
+ const map=page.getByTestId('map'),sheet=page.getByTestId('county-sheet')
+ const targets=map.locator('.map-label-target')
+ await expect(targets).toHaveCount(22)
+ for(const target of await targets.all()){
+  const point=await target.evaluate(el=>{
+   const r=el.getBoundingClientRect()
+   return {x:r.x+r.width/2,y:r.top+3,width:r.width,height:r.height,county:el.parentElement!.getAttribute('data-map-county')}
+  })
+  expect(Math.min(point.width,point.height)).toBeGreaterThanOrEqual(43.99)
+  await page.touchscreen.tap(point.x,point.y)
+  await expect(sheet).toBeVisible()
+  await expect(map.locator('[data-county-path="'+point.county+'"]')).toHaveAttribute('aria-pressed','true')
+  await sheet.getByRole('button',{name:'關閉縣市資訊'}).tap()
+  await expect(sheet).toBeHidden()
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0)
+ }
 })

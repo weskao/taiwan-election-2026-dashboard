@@ -41,22 +41,29 @@ export function makePaths(raw:unknown){return Array.from(mapFeatures(raw),([i,f]
 export type MapPath=ReturnType<typeof makePaths>[number]
 
 // A single uniform geographic transform; measured CSS-pixel name placement.
-type Label=MapPath&{x:number;y:number;labelX:number;labelY:number;scale:number;tx:number;ty:number;textAnchor:'middle';leader:Point[]}
+type Label=MapPath&{x:number;y:number;labelX:number;labelY:number;scale:number;tx:number;ty:number;textAnchor:'middle';leader:Point[];hitWidth:number;hitHeight:number}
 type LabelBox={x:number;y:number;w:number;h:number}
-export function layoutFittedMap(paths:readonly MapPath[],width:number,height:number,textWidths:Readonly<Record<number,number>>,fontSize=12){
+export function layoutFittedMap(paths:readonly MapPath[],width:number,height:number,textWidths:Readonly<Record<number,number>>,fontSize=12,touchSize=0){
  const view:[number,number,number,number]=[0,0,width,height]
  if(!paths.length)return {view,fontSize,labels:[] as Label[]}
- const pad=5,halfH=fontSize*.72+1
+ const pad=5
+ const halfWidth=(i:number)=>Math.max(touchSize/2,(textWidths[i]??fontSize*4)/2+1)
+ // Short landscapes share the available rows while keeping each name readable.
+ const widest=2*Math.max(...paths.map(p=>halfWidth(p.i)))
+ const columns=Math.max(1,Math.floor((width-2*pad+2)/(widest+2)))
+ const rows=Math.ceil(paths.length/columns)
+ const rowHeight=(height-2*pad+2)/rows-2
+ const halfH=Math.max(fontSize*.72+1,Math.min(rowHeight,Math.max(touchSize,fontSize*1.72+2))/2)
  const minX=Math.min(...paths.map(p=>p.bounds[0])),minY=Math.min(...paths.map(p=>p.bounds[1]))
  const maxX=Math.max(...paths.map(p=>p.bounds[2])),maxY=Math.max(...paths.map(p=>p.bounds[3]))
  const scale=Math.max(.0001,Math.min((width-2*pad)/Math.max(maxX-minX,.001),(height-2*pad)/Math.max(maxY-minY,.001)))
  const tx=(width-(maxX-minX)*scale)/2-minX*scale,ty=(height-(maxY-minY)*scale)/2-minY*scale
  const labels:Label[]=paths.map(p=>{
   const x=p.lx*scale+tx,y=p.ly*scale+ty
-  return {...p,x,y,scale,tx,ty,labelX:x,labelY:y,textAnchor:'middle',leader:[]}
+  return {...p,x,y,scale,tx,ty,labelX:x,labelY:y,textAnchor:'middle',leader:[],hitWidth:2*halfWidth(p.i),hitHeight:2*halfH}
  })
  const boxes:LabelBox[]=[],pending:Label[]=[]
- const halfW=(l:Label)=>Math.min(width/2-pad,(textWidths[l.i]??fontSize*4)/2+1)
+ const halfW=(l:Label)=>Math.min(width/2-pad,l.hitWidth/2)
  const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n))
  const valid=(x:number,y:number,w:number)=>x-w>=pad&&x+w<=width-pad&&y-halfH>=pad&&y+halfH<=height-pad
  const overlaps=(x:number,y:number,w:number)=>boxes.some(b=>Math.abs(x-b.x)<w+b.w+1&&Math.abs(y-b.y)<halfH+b.h+1)

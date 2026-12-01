@@ -12,4 +12,5 @@ provide('map-picker-target',pickerTarget)
     <div class="atlas-map-stage-toolbar min-w-0"><slot name="toolbar" /></div>
     <div class="atlas-map-stage-visual min-w-0"><slot /></div>
   </div>
+  <div class="flex min-w-0 flex-wrap items-end gap-2 border-t pt-3"><slot name="controls" /></div>
 </template>

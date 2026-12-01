@@ -54,7 +54,7 @@ async function setLens(l:Lens){
 
 <template>
   <div class="atlas-overview grid gap-5 lg:items-stretch">
-    <Card class="atlas-map min-w-0 gap-3 p-4 md:p-5">
+    <Card class="atlas-map min-w-0 gap-3 py-0">
       <MapStage>
         <template #title>
           <h1 class="font-serif text-2xl leading-tight tracking-tight md:text-3xl">{{ t('map.title.prefix') }}<span class="text-primary">{{ t('map.title.accent') }}</span><sup class="ml-1 text-sm text-muted-foreground tabular-nums">{{ t('app.year') }}</sup></h1>
@@ -70,6 +70,8 @@ async function setLens(l:Lens){
         <template v-else><div class="h-2 rounded-full" :style="{background:'linear-gradient(90deg,#42363a,'+palette+')'}"/><div class="flex justify-between"><span>0{{ metric==='mayorMargin'?t('overview.metricPoints'):'%' }}</span><span>{{ ceiling }}{{ metric==='mayorMargin'?t('overview.metricPoints')+'+':'%' }}</span></div></template>
         <span>{{ t('overview.metricBasis') }}</span>
       </div>
+        </template>
+        <template #controls>
           <AppSelect v-model="colorBy" :caption="t('overview.colorBy')" :label="t('overview.colorBy')" :options="colorOptions" />
         </template>
         <TaiwanMap v-model:lens="store.lens" lens-control details-target="[data-county-detail]" :paths="store.paths" :fill="fill" :describe="describe" :selected="picked??-1" :counties="store.counties" @select="select" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />

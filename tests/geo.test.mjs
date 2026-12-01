@@ -66,3 +66,19 @@ test('fitted map keeps complete geography and 22 readable nonoverlapping names i
   assert.ok(mapHeight>=height*.43,'mainland uses available height '+width+'x'+height+' '+english)
  }
 })
+
+test('portrait touch labels reserve separate finger-sized targets in both languages',async()=>{
+ const {layoutFittedMap}=await import('../src/domain/geo.ts')
+ const paths=makePaths(geo)
+ for(const width of [288,358])for(const nameWidth of [32,80]){
+  const widths=Object.fromEntries(paths.map(p=>[p.i,nameWidth]))
+  const {labels}=layoutFittedMap(paths,width,520,widths,14,44)
+  for(const label of labels){
+   assert.ok(label.hitWidth>=44&&label.hitHeight>=44,'county '+label.i)
+   for(const other of labels)if(other.i<label.i){
+    assert.ok(Math.abs(label.labelX-other.labelX)>=(label.hitWidth+other.hitWidth)/2||
+      Math.abs(label.labelY-other.labelY)>=(label.hitHeight+other.hitHeight)/2)
+   }
+  }
+ }
+})

@@ -10,7 +10,7 @@ const emit=defineEmits<{csv:[]}>()
 </script>
 
 <template>
-  <Card class="atlas-map min-w-0 gap-4 p-4 md:p-6">
+  <Card class="atlas-map min-w-0 gap-4 py-0">
     <MapStage>
       <template #title>
         <h1 class="font-serif text-3xl leading-tight tracking-tight md:text-4xl">{{ t('map.title.prefix') }}<span class="text-primary">{{ t('map.title.accent') }}</span><sup class="ml-1 text-sm text-muted-foreground tabular-nums">{{ t('app.year') }}</sup></h1>
@@ -21,7 +21,9 @@ const emit=defineEmits<{csv:[]}>()
         <div v-live-geometry class="atlas-mini-stack flex h-2 overflow-hidden rounded-full bg-track" aria-hidden="true">
           <i v-for="(n,i) in ribbon" :key="i" class="atlas-bar-fill" :style="{flexGrow:n,background:PARTY_COLORS[i]}" />
         </div>
-        <div class="flex flex-wrap items-end gap-2"><slot name="controls" /><Button variant="outline" class="h-11" @click="emit('csv')"><Download aria-hidden="true" />{{ t('common.csv') }}</Button></div>
+      </template>
+      <template #controls>
+        <slot name="controls" /><Button variant="outline" class="h-11" @click="emit('csv')"><Download aria-hidden="true" />{{ t('common.csv') }}</Button>
       </template>
       <slot />
     </MapStage>

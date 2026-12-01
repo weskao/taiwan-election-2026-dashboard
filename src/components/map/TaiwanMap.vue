@@ -24,6 +24,7 @@ const emit=defineEmits<{select:[number];hover:[number|null];retry:[];import:[Fil
 const sheetMode=useMediaQuery('(pointer: coarse), (max-width: 639px), (max-width: 1023px) and (max-height: 500px)')
 const sheetOpen=ref(false),sheetIndex=ref<number|null>(null)
 let toDetails=false
+let scrollBeforeSheet:number|null=null
 const pickerTarget=inject<Ref<HTMLElement|undefined>>('map-picker-target')
 const picker=ref<HTMLElement>()
 const mapSvg=ref<SVGSVGElement>()
@@ -33,15 +34,16 @@ useResizeObserver(mapSvg,([entry])=>{
  const {width,height}=entry.contentRect
  if(width!==mapSize.value.width||height!==mapSize.value.height)mapSize.value={width,height}
 })
-const fontSize=computed(()=>mapSize.value.width>=400&&mapSize.value.height>=380?14:12)
+const coarsePointer=useMediaQuery('(pointer: coarse)')
+const fontSize=computed(()=>mapSize.value.height>=300?14:12)
 const names=computed(()=>props.counties.map(name=>countyLabel(name,true)))
 const measure=document.createElement('canvas').getContext('2d')
 const textWidths=computed(()=>{
  const size=fontSize.value
  if(measure)measure.font=`700 ${size}px system-ui,sans-serif`
- return Object.fromEntries(names.value.map((name,i)=>[i,Math.ceil(measure?.measureText(name).width??name.length*size)+4]))
+ return Object.fromEntries(names.value.map((name,i)=>[i,Math.ceil(measure?.measureText(name).width??name.length*size)+8]))
 })
-const layout=computed(()=>layoutFittedMap(props.paths,mapSize.value.width||320,mapSize.value.height||400,textWidths.value,fontSize.value))
+const layout=computed(()=>layoutFittedMap(props.paths,mapSize.value.width||320,mapSize.value.height||400,textWidths.value,fontSize.value,coarsePointer.value?44:0))
 const labels=computed(()=>layout.value.labels.map(p=>({...p,name:names.value[p.i]})))
 const viewBox=computed(()=>layout.value.view.join(' '))
 const labelMode=computed(()=>mapSize.value.width&&mapSize.value.height?'full':'pending')
@@ -79,7 +81,10 @@ async function openSheet(i:number,keepCountyVisible=true){
  if(!sheet||!origin||!keepCountyVisible)return
  // Keep the tapped county in the strip above the fixed-height sheet (offsetHeight ignores the slide-in transform).
  const r=origin.getBoundingClientRect(),top=headerBottom(),bottom=innerHeight-sheet.offsetHeight
- if(r.height<=bottom-top&&(r.top<top||r.bottom>bottom))scrollBy({top:r.top+r.height/2-(top+bottom)/2,behavior:'instant'})
+ if(r.height<=bottom-top&&(r.top<top||r.bottom>bottom)){
+  scrollBeforeSheet=window.scrollY
+  scrollBy({top:r.top+r.height/2-(top+bottom)/2,behavior:'instant'})
+ }
 }
 // A lens switch resizes the page beside the sticky map; scroll back by the shift so the map and open card stay still.
 watch(lens,()=>{
@@ -159,7 +164,11 @@ async function details(){
 function sheetClosed(e:Event){
  e.preventDefault()
  if(toDetails){toDetails=false;requestAnimationFrame(revealDetails)}
- else origin?.focus({preventScroll:true})
+ else {
+  origin?.focus({preventScroll:true})
+  if(scrollBeforeSheet!==null)window.scrollTo({top:scrollBeforeSheet,behavior:'instant'})
+ }
+ scrollBeforeSheet=null
 }
 </script>
 
@@ -177,6 +186,7 @@ function sheetClosed(e:Event){
       </path>
       <g v-for="l in labels" :key="l.i" class="map-label" :data-map-county="l.i" :class="{'map-label-active':l.i===(active??selected)}">
         <template v-if="l.leader.length"><polyline :points="l.leader.map(p=>p.join(',')).join(' ')" /><circle :cx="l.x" :cy="l.y" r="1.8"/></template>
+        <rect v-if="coarsePointer" class="map-label-target" aria-hidden="true" :x="l.labelX-l.hitWidth/2" :y="l.labelY-l.hitHeight/2" :width="l.hitWidth" :height="l.hitHeight" @click="pin($event,l.i)" />
         <text :data-county-label="l.i" aria-hidden="true" @click="pin($event,l.i)" @pointerenter="enterCounty($event,l.i)" @pointerleave="leaveCounty" @pointermove="$event.pointerType==='mouse'&&preview($event,l.i)" :x="l.labelX" :y="l.labelY" :text-anchor="l.textAnchor" dominant-baseline="central">{{ l.name }}</text>
       </g>
     </svg>
