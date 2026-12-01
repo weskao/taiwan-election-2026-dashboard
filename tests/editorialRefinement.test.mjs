@@ -388,3 +388,12 @@ test('map and directory controls support compact selected labels without losing 
  assert.match(select,/v-for="\[value,name\] in filtered"/)
  for(const file of ['OverviewView','MayorView','CouncilView','PeopleView'])assert.match(read('src/views/'+file+'.vue'),/:short-label=/)
 })
+
+
+test('overview uses a single county detail panel below the map on desktop',()=>{
+ const view=read('src/views/OverviewView.vue'),css=read('src/styles/main.css')
+ assert.match(view,/<\/div>\s*<Card data-county-detail class="atlas-overview-detail/)
+ assert.equal((view.match(/<Card data-county-detail/g)||[]).length,1)
+ assert.match(css,/grid-template-areas:\s*"map stats"\s*"detail stats"/)
+ assert.match(css,/\.atlas-overview-detail\s*\{[^}]*grid-area:\s*detail/)
+})
