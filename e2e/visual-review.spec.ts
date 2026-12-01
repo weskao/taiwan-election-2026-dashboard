@@ -1724,3 +1724,31 @@ test('desktop county hover preview stays below the header and inside the visible
   }
  }
 })
+
+
+test('English UI and Chinese compact map selectors have matching readable heights on phones',async({page,hasTouch})=>{
+ test.setTimeout(90000)
+ for(const width of [320,390]){
+  await page.setViewportSize({width,height:844})
+  await page.goto('/#/overview')
+  await page.evaluate(()=>localStorage.setItem('election-ui-locale','en'))
+  await page.reload()
+  for(const route of ['overview','mayor','council']){
+   await page.goto('/#/'+route)
+   const controls=page.getByTestId('map-stage').locator('.atlas-map-stage-actions [data-slot="select-trigger"]')
+   await expect(controls.first()).toBeVisible()
+   await expect(controls).not.toHaveCount(1)
+   await expect.poll(()=>controls.evaluateAll(items=>items.map(e=>Math.round(e.getBoundingClientRect().height)))).toEqual(Array(await controls.count()).fill(44))
+   for(const control of await controls.all())expect(await control.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true)
+   if(route==='overview'){
+    const mode=controls.filter({hasText:'Mayor party'})
+    await expect(mode).toHaveAttribute('aria-description','Leading mayoral party')
+    if(hasTouch)await mode.tap();else await mode.click()
+    await expect(page.getByRole('option',{name:'Leading mayoral party',exact:true})).toBeVisible()
+    const option=page.getByRole('option',{name:'Largest council party',exact:true})
+    if(hasTouch)await option.tap();else await option.click()
+    await expect(controls.filter({hasText:'Council party'})).toBeVisible()
+   }
+  }
+ }
+})

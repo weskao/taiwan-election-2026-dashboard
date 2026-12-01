@@ -35,3 +35,12 @@ test('English search aliases find the same official candidate record',async()=>{
  assert.deepEqual(filterPeople(entries,'taichung','all','all'),[person])
  assert.deepEqual(filterPeople(entries,'台中','all','all'),[person])
 })
+
+
+test('compact overview map labels cover every display mode in both locales',()=>{
+ for(const locale of ['zh-TW','en']){
+  const {overview}=read(locale)
+  assert.deepEqual(Object.keys(overview.colorShort).sort(),Object.keys(overview.color).sort())
+  for(const value of Object.values(overview.colorShort))assert.ok(value.trim(),value)
+ }
+})

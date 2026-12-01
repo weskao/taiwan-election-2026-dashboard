@@ -377,3 +377,13 @@ test('county hover preview avoids fixed viewport chrome on both axes and bounds 
  assert.match(map,/size\(/)
  assert.match(map,/whileElementsMounted:\s*autoUpdate/)
 })
+
+
+test('map and directory controls support compact selected labels without losing full options',()=>{
+ const select=read('src/components/common/AppSelect.vue')
+ assert.match(select,/shortLabel\?:string/)
+ assert.match(select,/shortLabel\s*\?\?\s*current/)
+ assert.match(select,/:aria-description="current"/)
+ assert.match(select,/v-for="\[value,name\] in filtered"/)
+ for(const file of ['OverviewView','MayorView','CouncilView','PeopleView'])assert.match(read('src/views/'+file+'.vue'),/:short-label=/)
+})
