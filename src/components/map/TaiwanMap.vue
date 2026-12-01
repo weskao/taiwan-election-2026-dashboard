@@ -3,7 +3,7 @@ import {useElectionStore} from '@/stores/election'
 import {countyLabel} from '@/domain/localizedElection'
 import {t} from '@/i18n'
 import {computed,inject,nextTick,ref,shallowRef,watch,watchPostEffect,type Ref} from 'vue'
-import {useFloating,offset,flip,shift} from '@floating-ui/vue'
+import {useFloating,autoUpdate,offset,flip,shift,size} from '@floating-ui/vue'
 import {onClickOutside,onKeyStroke,useMediaQuery,useResizeObserver} from '@vueuse/core'
 import {MapPinned,Upload} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
@@ -61,15 +61,30 @@ const card=ref<HTMLElement>()
 const active=ref<number|null>(null),pinned=ref(false)
 let origin:SVGPathElement|HTMLElement|null=null,restoring=false
 const viewportCard=ref(false)
-const anchor=shallowRef<{getBoundingClientRect:()=>DOMRect}|null>(null)
-const at=(x:number,y:number)=>{anchor.value={getBoundingClientRect:()=>new DOMRect(x,y,0,0)}}
+const anchor=shallowRef<{getBoundingClientRect:()=>DOMRect;contextElement?:Element}|null>(null)
+const at=(x:number,y:number)=>{anchor.value={getBoundingClientRect:()=>new DOMRect(x,y,0,0),contextElement:box.value}}
 const centroid=(el:Element)=>{const r=el.getBoundingClientRect();at(r.x+r.width/2,r.y+r.height/2)}
 // Hover follows the pointer; a pinned card is placed once using the map and county bounds.
-const middleware=computed(()=>{const o={boundary:box.value,padding:8};return [offset(12),flip(o),shift(o)]})
-const {floatingStyles}=useFloating(anchor,card,{placement:'top',strategy:'absolute',middleware})
+const headerBottom=()=>document.querySelector('header')?.getBoundingClientRect().bottom??0
+function visibleViewport(){
+ const top=Math.max(0,headerBottom())
+ const nav=document.querySelector('[data-testid="tab-bar"]')
+ const bottom=nav&&getComputedStyle(nav).position==='fixed'?Math.min(innerHeight,nav.getBoundingClientRect().top):innerHeight
+ return {x:0,y:top,width:document.documentElement.clientWidth,height:Math.max(0,bottom-top)}
+}
+// Evaluate on every positioning pass: scrolling can move the map behind sticky chrome.
+const overflowOptions=()=>({boundary:box.value,rootBoundary:visibleViewport(),padding:8})
+const middleware=[
+ offset(12),
+ flip(()=>({...overflowOptions(),fallbackPlacements:['bottom','right','left']})),
+ shift(()=>({...overflowOptions(),crossAxis:true})),
+ size(()=>({...overflowOptions(),apply({availableHeight,elements}){
+  if(!pinned.value)elements.floating.style.setProperty('--county-hover-max-height',Math.max(0,availableHeight)+'px')
+ }}))
+]
+const {floatingStyles}=useFloating(anchor,card,{placement:'top',strategy:'absolute',middleware,whileElementsMounted:autoUpdate})
 const fixed=ref<Rect|null>(null)
 const pinnedStyles=computed(()=>fixed.value?{position:viewportCard.value?'fixed' as const:'absolute' as const,left:fixed.value.x+'px',top:fixed.value.y+'px',width:fixed.value.width+'px',height:fixed.value.height+'px'}:{})
-const headerBottom=()=>document.querySelector('header')?.getBoundingClientRect().bottom??0
 function locate(i:number){
  if(!box.value)return null
  const county=box.value.querySelector<SVGPathElement>('[data-county-path="'+i+'"]')
@@ -80,9 +95,10 @@ function locate(i:number){
  const top=Math.min(r.top,label?.top??r.top),bottom=Math.max(r.bottom,label?.bottom??r.bottom)
  // Reserve visible header and viewport limits; the outer card never depends on tab content.
  const visibleTop=Math.max(b.top,headerBottom(),0)
- const visibleBottom=Math.min(b.bottom,innerHeight)
+ const viewport=visibleViewport()
+ const visibleBottom=Math.min(b.bottom,viewport.y+viewport.height)
  viewportCard.value=b.width<240||visibleBottom-visibleTop<232
- if(viewportCard.value)return placeDesktopCountyCard({x:0,y:Math.max(headerBottom(),0),width:innerWidth,height:Math.max(0,innerHeight-headerBottom())},{x:left,y:top,width:right-left,height:bottom-top})
+ if(viewportCard.value)return placeDesktopCountyCard(viewport,{x:left,y:top,width:right-left,height:bottom-top})
  return placeDesktopCountyCard({x:0,y:visibleTop-b.top,width:b.width,height:visibleBottom-visibleTop},{x:left-b.left,y:top-b.top,width:right-left,height:bottom-top})
 }
 function openSheet(i:number){
@@ -214,7 +230,7 @@ function sheetClosed(e:Event){
     <Transition enter-from-class="opacity-0" leave-to-class="opacity-0">
       <div v-if="paths.length&&active!==null" ref="card" data-testid="county-card" :role="pinned?'dialog':'tooltip'" :aria-label="t('map.cardLabel',{county:countyLabel(counties[active])})" :tabindex="pinned?-1:undefined"
         class="atlas-map-float z-20 max-w-[calc(100%-16px)] rounded-xl border border-border/70 text-card-foreground shadow-xl shadow-black/40 tabular-nums transition-opacity duration-150 motion-reduce:transition-none"
-        :class="pinned?'pointer-events-auto overflow-hidden bg-card':'pointer-events-none w-64 bg-card/95 p-3'" :style="pinned?pinnedStyles:floatingStyles">
+        :class="pinned?'pointer-events-auto overflow-hidden bg-card':'atlas-map-hover pointer-events-none w-64 bg-card/95 p-3'" :style="pinned?pinnedStyles:floatingStyles">
         <CountyFloatCard v-model:lens="lens" :index="active" :pinned="pinned" :lens-control="lensControl" @details="details" @close="close(true)" />
       </div>
     </Transition>

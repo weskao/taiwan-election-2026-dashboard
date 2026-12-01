@@ -130,3 +130,5 @@
 - Explicit lens changes replay the revealed data entrance, using stable semantic lens keys; refresh, hover, resize and preference re-enable never replay it. Scrollable overlay bodies share ScrollRegion with an overflow-dependent, noninteractive bottom gradient (no text). Use one MapStage/dashboard grid across Overview, Mayor and Council; prioritize usable map space and preserve readable controls and 44px targets. Candidate rows share a clearly discernible fine-pointer hover style without changing party semantics or implying clickability.
 
 - Shared ToggleGroup labels must remain geometrically centered in every state; decorative selection checks must never offset label alignment. Follow the responsive UI/UX rules.
+
+- Bound all map hover previews to the visible map/viewport intersection, excluding fixed or sticky navigation. Flip, shift on both axes and cap height if necessary; never resolve clipping by raising overlays above navigation. Explicit selection exposes full scrollable details.

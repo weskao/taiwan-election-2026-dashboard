@@ -635,3 +635,6 @@ html[data-data-motion="on"] .atlas-refresh-progress i { animation:atlas-refresh-
 @media (hover:none), (pointer:coarse) {
  .atlas-directory-row:hover { background-color:transparent; box-shadow:none; }
 }
+
+/* The preview is noninteractive; a short viewport must never hide it under app chrome. */
+.atlas-map-hover { max-height:var(--county-hover-max-height,none); overflow:hidden; }
