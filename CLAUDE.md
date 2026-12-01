@@ -119,3 +119,7 @@
 - Use the live-data-motion rules for numeric changes, rank identity, finite effects and lifecycle cleanup; use the performance rules for bounded processing and evidence.
 
 - Listener ownership is mandatory: every subscription/observer/timer/frame registration returns an idempotent disposer tied to its own registration; stale cleanup or queued callbacks must never affect a newer registration. Prefer Vue scope cleanup and shared lifecycle primitives; follow the listener rules in `.claude/rules/live-data-motion.md`.
+
+## Geographic map label contract
+
+- Follow [.claude/rules/i18n-ui-ux.md#geographic-label-placement](.claude/rules/i18n-ui-ux.md#geographic-label-placement) for every map region label. Prefer a validated geometry-derived visual center, not merely the deepest interior point; keep labels and region transforms aligned across resizing, orientation and locales. Use verified interior alternatives or callouts only when necessary; never fix label placement with hard-coded screen-coordinate offsets. Require real-geometry and rendered-layout regression coverage.
