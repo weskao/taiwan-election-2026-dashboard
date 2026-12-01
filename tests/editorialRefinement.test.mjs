@@ -312,3 +312,13 @@ test('mobile county sheet never programmatically scrolls the background on open 
  const body=map.slice(map.indexOf('function openSheet'),map.indexOf('watch(lens'))
  assert.doesNotMatch(body,/scrollBy\(|scrollTo\(/)
 })
+
+
+test('single-choice toggle groups share a sliding selection indicator governed by data motion',()=>{
+ const group=read('src/components/ui/toggle-group/ToggleGroup.vue'),css=read('src/styles/main.css')
+ assert.match(group,/data-slot="toggle-group-indicator"/)
+ assert.match(group,/useResizeObserver\(/)
+ assert.match(css,/\.atlas-toggle-indicator[^}]*pointer-events:\s*none/)
+ assert.match(css,/html\[data-data-motion="on"\][^{}]*\.atlas-toggle-indicator[^{}]*\{[^}]*transition:[^}]*transform/)
+ assert.match(css,/html\[data-data-motion="off"\][^{}]*\.atlas-toggle-indicator[^{}]*\{[^}]*transition:\s*none/)
+})

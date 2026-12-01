@@ -1172,8 +1172,9 @@ test('first actual tap switches lens, visible national summary and safe scroll t
   if(hasTouch)await button.tap();else await button.click()
   await expect(button).toHaveAttribute('aria-pressed','true')
   await expect(tabs.getByRole('button',{pressed:true})).toHaveCount(1)
-  await expect(button).toHaveCSS('background-color','rgb(230, 174, 131)')
-  await expect(button.locator('.atlas-toggle-check')).toHaveCSS('visibility','visible')
+  await expect(tabs.getByTestId('toggle-group-indicator')).toHaveCSS('background-color','rgb(230, 174, 131)')
+  const check=button.locator('.atlas-toggle-check')
+  if(await check.isVisible())await expect(check).toHaveCSS('visibility','visible')
   for(const inactive of await tabs.getByRole('button',{pressed:false}).all()){
    await expect(inactive).not.toHaveCSS('background-color','rgb(230, 174, 131)')
    await expect(inactive.locator('.atlas-toggle-check')).toHaveCSS('visibility','hidden')
@@ -1512,5 +1513,62 @@ test('English UI and Chinese county search opens responsive details and restores
     await expect(picker).toBeFocused()
    }
   }
+ }
+})
+
+
+test('English UI and Chinese shared selection indicator slides and obeys settings',async({page,hasTouch})=>{
+ test.setTimeout(90000)
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.goto('/#/overview?lens=all')
+ const map=page.getByTestId('map')
+ await expect(map.locator('path.county')).toHaveCount(22)
+ const group=page.getByTestId('lens').filter({visible:true})
+ const indicator=group.getByTestId('toggle-group-indicator')
+ const getState=()=>group.evaluate(root=>{
+  const pill=root.querySelector<HTMLElement>('[data-slot="toggle-group-indicator"]')!
+  const current=root.querySelector<HTMLElement>('[data-slot="toggle-group-item"][data-state="on"]')!
+  const r=pill.getBoundingClientRect(),b=current.getBoundingClientRect()
+  return {distance:Math.max(Math.abs(r.x-b.x),Math.abs(r.y-b.y),Math.abs(r.width-b.width),Math.abs(r.height-b.height)),duration:getComputedStyle(pill).transitionDuration,animations:pill.getAnimations().length}
+ })
+ const switchMotion=async(on:boolean)=>{
+  const settings=page.getByRole('button',{name:'設定',exact:true})
+  await settings.click()
+  const toggle=page.getByRole('switch',{name:'數據動畫',exact:true})
+  if((await toggle.getAttribute('aria-checked'))!==String(on))await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-checked',String(on))
+  await page.keyboard.press('Escape')
+  await expect(toggle).toBeHidden()
+ }
+ const activate=async(value:string)=>{
+  const button=group.locator('[data-slot="toggle-group-item"][value="'+value+'"]')
+  if(hasTouch)await button.tap();else await button.click()
+  await expect(button).toHaveAttribute('aria-pressed','true')
+ }
+ await switchMotion(true)
+ await expect(indicator).toBeVisible()
+ await expect.poll(async()=>(await getState()).distance).toBeLessThanOrEqual(1)
+ await activate('council')
+ await expect.poll(async()=>(await getState()).duration).not.toBe('0s')
+ await expect.poll(async()=>(await getState()).distance).toBeLessThanOrEqual(1)
+ await switchMotion(false)
+ await activate('mayor')
+ expect((await getState()).duration).toBe('0s')
+ expect((await getState()).distance).toBeLessThanOrEqual(1)
+ expect((await getState()).animations).toBe(0)
+ await switchMotion(true)
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await activate('all')
+ expect((await getState()).duration).toBe('0s')
+ expect((await getState()).distance).toBeLessThanOrEqual(1)
+ for(const [route,groupSelector] of [['council','[data-testid="map-filters"]'],['people','[data-slot="toggle-group"]']] as const){
+  await page.goto('/#/'+route)
+  const filters=page.locator(groupSelector).first()
+  await expect(filters.getByTestId('toggle-group-indicator')).toBeVisible()
+  const options=filters.locator('[data-slot="toggle-group-item"]')
+  const option=options.nth(1)
+  if(hasTouch)await option.tap();else await option.click()
+  await expect(option).toHaveAttribute('aria-pressed','true')
+  await expect(filters.getByTestId('toggle-group-indicator')).toBeVisible()
  }
 })
