@@ -119,7 +119,15 @@
 .atlas-statistics { border-top-color: var(--primary); }
 .atlas-section-title { font-size: .875rem; font-weight: 650; color: var(--foreground); line-height: 1.4; }
 .atlas-map { border-top:0; }
-/* Shared segmented control: persistent selected fill, stable check space, no touch hover. */
+/* Shared single-choice controls: a single selection surface moves behind native buttons. */
+.atlas-toggle-group { position:relative; isolation:isolate; }
+.atlas-toggle-indicator { position:absolute; left:0; top:0; z-index:0; border-radius:999px; background:var(--primary); pointer-events:none; }
+.atlas-toggle-item { position:relative; z-index:1; }
+.atlas-toggle-group[data-sliding="true"] .atlas-toggle-item[data-state="on"] { background-color:transparent; }
+@media (prefers-reduced-motion: no-preference) {
+ html[data-data-motion="on"] .atlas-toggle-indicator { transition:transform 260ms cubic-bezier(.22,.8,.25,1), width 260ms cubic-bezier(.22,.8,.25,1), height 260ms cubic-bezier(.22,.8,.25,1); }
+}
+html[data-data-motion="off"] .atlas-toggle-indicator { transition:none; }
 .atlas-toggle-group[data-layout="segmented"] { container: segmented / inline-size; }
 .atlas-control-label { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .atlas-toggle-item { padding: .5rem; background-color: transparent; color: var(--muted-foreground); touch-action: manipulation; }
@@ -133,14 +141,14 @@
 }
 /* Long translated filter labels wrap as whole chips instead of squeezing fixed segments. */
 .atlas-toggle-group[data-layout="wrap"] .atlas-toggle-item { flex: 0 1 auto; max-width: 100%; border: 1px solid var(--border); padding-inline: .75rem; }
-.atlas-toggle-group[data-layout="wrap"] .atlas-toggle-item[data-state="on"] { border-color: var(--primary); }
+.atlas-toggle-group[data-layout="wrap"] .atlas-toggle-item[data-state="on"] { border-color: transparent; }
 .atlas-toggle-group[data-layout="wrap"] .atlas-toggle-check { display: none; }
 @media (hover: hover) and (pointer: fine) {
  .atlas-toggle-item:not([data-state="on"]):not(:disabled):hover { background-color: var(--select-hover); color: var(--select-hover-foreground); }
 }
 .atlas-toggle-item:not([data-state="on"]):not(:disabled):active { background-color: var(--select-hover); color: var(--select-hover-foreground); }
 @media (prefers-reduced-motion: no-preference) {
- .atlas-toggle-item, .atlas-nav-link { transition: background-color 120ms var(--ease), color 120ms var(--ease); }
+ .atlas-nav-link { transition: background-color 120ms var(--ease), color 120ms var(--ease); }
 }
 html[data-data-motion="off"] :is(.atlas-toggle-item,.atlas-nav-link) { transition: none; }
 .atlas-national-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; min-width: 0; }
@@ -600,3 +608,12 @@ html[data-data-motion="on"] .atlas-refresh-progress i { animation:atlas-refresh-
    change size between mayor/council. Status color and badges carry semantics. */
 .atlas-live-candidate .atlas-comparison-name { font-size:1rem; font-weight:600; line-height:1.35; }
 .atlas-live-candidate[data-compact="true"] .atlas-comparison-name { font-size:.875rem; font-weight:600; line-height:1.35; }
+
+/* Read-only candidate rows highlight consistently without implying clickability. */
+.atlas-directory-row { border-radius:.375rem; cursor:default; }
+@media (hover:hover) and (pointer:fine) {
+ .atlas-directory-row:hover { background:color-mix(in srgb,var(--primary) 17%,var(--card)); box-shadow:inset 3px 0 var(--primary); }
+}
+@media (prefers-reduced-motion:no-preference) {
+ html[data-data-motion="on"] .atlas-directory-row { transition:background-color 140ms var(--ease),box-shadow 140ms var(--ease); }
+}

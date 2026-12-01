@@ -102,7 +102,7 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       <RefreshButton v-else variant="outline" :label="t('map.missing.retry')" />
     </div>
     <ul v-else-if="listView" data-testid="directory-list" class="grid min-w-0 divide-y">
-      <li v-for="(p,i) in visiblePeople.items" v-memo="[p,i,sort,districtStart(p,i),currentLocale()]" v-live-rank="i" :key="JSON.stringify([p[0],p[1],p[2],p[3]])" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-3">
+      <li v-for="(p,i) in visiblePeople.items" v-memo="[p,i,sort,districtStart(p,i),currentLocale()]" v-live-rank="i" :key="JSON.stringify([p[0],p[1],p[2],p[3]])" class="atlas-directory-row grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 px-2 py-3">
         <div v-if="districtStart(p,i)" data-testid="directory-district-heading" class="col-span-2 mb-1 border-b pb-1 text-xs font-medium text-muted-foreground">{{ t('people.districtGroup',{county:countyLabel(p[0]),district:districtLabel(p[1])}) }}</div>
         <div class="grid min-w-0 gap-1">
           <CandidateName :name="p[2]" :result="p[8]==='elected'||p[8]==='reserved'?p[8]:undefined" class="font-semibold" />
@@ -117,7 +117,7 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       <Table role="region" tabindex="0" :aria-label="t('people.tableLabel')" class="min-w-[640px]">
         <TableHeader><TableRow><TableHead>{{ t('col.county') }}</TableHead><TableHead>{{ t('col.district') }}</TableHead><TableHead>{{ t('col.name') }}</TableHead><TableHead>{{ t('col.party') }}</TableHead><TableHead class="text-right">{{ t('col.votes') }}</TableHead><TableHead class="text-right">{{ t('col.rate') }}</TableHead><TableHead>{{ t('col.status') }}</TableHead></TableRow></TableHeader>
         <TableBody>
-          <TableRow v-for="(p,i) in visiblePeople.items" v-memo="[p,i,currentLocale()]" v-live-rank="i" :key="JSON.stringify([p[0],p[1],p[2],p[3]])">
+          <TableRow v-for="(p,i) in visiblePeople.items" class="atlas-directory-row" v-memo="[p,i,currentLocale()]" v-live-rank="i" :key="JSON.stringify([p[0],p[1],p[2],p[3]])">
             <TableCell>{{ countyLabel(p[0]) }}</TableCell><TableCell>{{ districtLabel(p[1]) }}</TableCell><TableCell class="font-semibold"><CandidateName :name="p[2]" :result="p[8]==='elected'||p[8]==='reserved'?p[8]:undefined" /></TableCell>
             <TableCell :style="{color:PARTY_COLORS[p[3]]}">{{ officialPartyLabel(p[3],p[7]) }}</TableCell>
             <TableCell class="text-right tabular-nums"><CountUp v-if="p[4]!==null" :value="p[4]" :entrance="false" /><span v-else>—</span></TableCell><TableCell class="text-right tabular-nums"><CountUp v-if="p[5]!==null" :value="p[5]" :entrance="false" suffix="%" /><span v-else>—</span></TableCell><TableCell><span v-if="p[8]!=='elected'">{{ personStatus(p) }}</span></TableCell>

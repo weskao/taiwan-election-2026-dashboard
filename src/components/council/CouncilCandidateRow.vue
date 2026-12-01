@@ -10,7 +10,7 @@ defineProps<{candidate:CouncilCandidate;district?:number;liveOnly?:boolean;compa
 </script>
 
 <template>
-  <div data-testid="council-candidate-row" class="atlas-live-candidate atlas-scroll-target atlas-council-candidate grid min-w-0 gap-2 border-b last:border-b-0" :data-compact="compact?'true':'false'" :class="compact?'py-1.5':'py-3'">
+  <div data-testid="council-candidate-row" class="atlas-live-candidate atlas-scroll-target atlas-council-candidate atlas-directory-row grid min-w-0 gap-2 border-b last:border-b-0" :data-compact="compact?'true':'false'" :class="compact?'px-2 py-1.5':'px-2 py-3'">
     <div class="atlas-live-candidate-line flex min-w-0 items-start justify-between gap-3">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
