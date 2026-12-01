@@ -41,10 +41,10 @@ const csv=()=>downloadCsv('election-mayor.csv',[[t('col.county'),t('col.highestV
 
 <template>
   <div class="grid gap-4">
-    <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
+    <div class="atlas-map-dashboard grid gap-4 lg:items-stretch">
       <MapPanel :subtitle="t('nav.mayor')" :freshness="t('mayor.freshness',{time:mayorLast??t('status.neverUpdated')})" :ribbon="counts" :status="msg(mapStatus)" @csv="csv">
         <template #controls>
-          <AppSelect v-model="mode" :caption="t('control.basis')" :label="t('control.mode')" :options="modeOptions" />
+          <AppSelect v-model="mode" :label="t('control.mode')" :options="modeOptions" />
         </template>
         <template #legend>
           <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm" :aria-label="t('map.legend')">

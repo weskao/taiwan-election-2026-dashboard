@@ -56,14 +56,14 @@ const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'
 
 <template>
   <div class="grid gap-4">
-    <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
+    <div class="atlas-map-dashboard grid gap-4 lg:items-stretch">
       <MapPanel :subtitle="t('nav.council')" :freshness="t('council.freshness',{time:store.councilLast??t('status.neverUpdated')})" :ribbon="all" :status="msg(mapStatus)" @csv="csv">
         <template #notice>
           <p role="note" class="flex items-start gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-sm"><Info class="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" /><span><I18nT keypath="council.coverage" tag="span"><template #received><CountUp :value="store.councilReceived" :entrance="false" /></template><template #total>{{ store.districtCount }}</template><template #complete><CountUp :value="store.councilComplete" :entrance="false" /></template></I18nT><span v-if="store.councilFailures"> · <I18nT keypath="council.failed" tag="span"><template #n><CountUp :value="store.councilFailures" :entrance="false" /></template></I18nT></span></span></p>
         </template>
         <template #controls>
-          <AppSelect v-if="distinctModes" v-model="mode" :caption="t('control.basis')" :label="t('control.mode')" :options="modeOptions" />
-          <AppSelect v-model="metric" :caption="t('control.mapView')" :label="t('control.mapColor')" :options="metricOptions" />
+          <AppSelect v-if="distinctModes" v-model="mode" :label="t('control.mode')" :options="modeOptions" />
+          <AppSelect v-model="metric" :label="t('control.mapColor')" :options="metricOptions" />
         </template>
         <template #legend>
           <ToggleGroup type="single" layout="wrap" data-testid="map-filters" :aria-label="t('map.partyFilter')" :model-value="metric" @update:model-value="setMetric">

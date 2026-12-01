@@ -53,11 +53,11 @@ async function setLens(l:Lens){
 </script>
 
 <template>
-  <div class="atlas-overview grid gap-5 lg:items-stretch">
+  <div class="atlas-overview atlas-map-dashboard grid gap-4 lg:items-stretch">
     <Card class="atlas-map min-w-0 gap-3 py-0">
       <MapStage>
         <template #title>
-          <h1 class="font-serif text-2xl leading-tight tracking-tight md:text-3xl">{{ t('map.title.prefix') }}<span class="text-primary">{{ t('map.title.accent') }}</span><sup class="ml-1 text-sm text-muted-foreground tabular-nums">{{ t('app.year') }}</sup></h1>
+          <h1 class="font-serif leading-tight tracking-tight">{{ t('map.title.prefix') }}<span class="text-primary">{{ t('map.title.accent') }}</span><sup class="ml-1 text-sm text-muted-foreground tabular-nums">{{ t('app.year') }}</sup></h1>
           <p class="text-xs text-muted-foreground">{{ t('overview.subtitle') }}</p>
         </template>
         <template #toolbar>
