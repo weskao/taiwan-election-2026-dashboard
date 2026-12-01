@@ -211,7 +211,7 @@ test('county lens tabs keep the map and card still on a scrolled page',async({pa
   const dialog=page.getByRole('dialog',{name:/^南投縣/}),tabs=dialog.getByTestId('lens'),map=page.getByTestId('map')
   await expect(dialog).toBeVisible()
   await dialog.evaluate(e=>Promise.all(e.getAnimations().map(a=>a.finished)))
-  const frame=async()=>({card:(await dialog.boundingBox())!.y,map:(await map.boundingBox())!.y})
+  const frame=async()=>({card:(await dialog.boundingBox())!.y,map:(await map.boundingBox())!.y,scroll:await page.evaluate(()=>scrollY)})
   const before=await frame()
   for(const label of ['議員','縣市長','全部']){
     await tabs.getByRole('button',{name:label,exact:true}).click()
@@ -219,6 +219,7 @@ test('county lens tabs keep the map and card still on a scrolled page',async({pa
     const after=await frame()
     expect(Math.abs(after.card-before.card),label+' card y').toBeLessThanOrEqual(2)
     expect(Math.abs(after.map-before.map),label+' map y').toBeLessThanOrEqual(2)
+    expect(after.scroll,label+' page scroll').toBe(before.scroll)
   }
 })
 
@@ -1160,7 +1161,7 @@ test('donut arc hover, native tap and keyboard focus never draw a rectangular ou
  }
 })
 
-test('first actual tap switches lens, visible national summary and safe scroll target',async({page,hasTouch})=>{
+test('first actual tap switches lens without scrolling the page',async({page,hasTouch})=>{
  await page.goto('/#/overview?lens=all')
  const tabs=page.getByTestId('lens').filter({visible:true})
  await expect(tabs).toHaveCount(1)
@@ -1171,6 +1172,7 @@ test('first actual tap switches lens, visible national summary and safe scroll t
  for(const [value,label] of [['council','議員'],['mayor','縣市長'],['all','全部']] as const){
   const button=tabs.getByRole('button',{name:label,exact:true})
   await button.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
+  const beforeScroll=await page.evaluate(()=>scrollY)
   if(hasTouch)await button.tap();else await button.click()
   await expect(button).toHaveAttribute('aria-pressed','true')
   await expect(tabs.getByRole('button',{pressed:true})).toHaveCount(1)
@@ -1183,13 +1185,9 @@ test('first actual tap switches lens, visible national summary and safe scroll t
   await expect(page).toHaveURL(new RegExp('lens='+value+'$'))
   if(value==='council')await expect(mayor).toBeHidden();else await expect(mayor).toBeVisible()
   if(value==='mayor')await expect(council).toBeHidden();else await expect(council).toBeVisible()
-  const heading=page.getByTestId('overview-national').locator('[data-summary-heading]:visible').first()
-  await expect.poll(()=>heading.evaluate(el=>{
-   const r=el.getBoundingClientRect(),header=document.querySelector('header')!.getBoundingClientRect()
-   const nav=document.querySelector('[data-testid="tab-bar"]')!
-   const bottom=getComputedStyle(nav).position==='fixed'?nav.getBoundingClientRect().top:innerHeight
-   return r.top>=header.bottom-1&&r.bottom<=bottom+1
-  })).toBe(true)
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(beforeScroll)
+  await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+  expect(await page.evaluate(()=>scrollY)).toBe(beforeScroll)
   const box=(await tabs.boundingBox())!
   expect(Math.abs(box.width-original.width)).toBeLessThanOrEqual(1)
   expect(Math.abs(box.height-original.height)).toBeLessThanOrEqual(1)
@@ -1201,7 +1199,7 @@ test('first actual tap switches lens, visible national summary and safe scroll t
  }
 })
 
-test('first actual tap after choosing a county reveals its heading without fixed navigation overlap',async({page,hasTouch})=>{
+test('first actual tap after choosing a county changes data without scrolling to its heading',async({page,hasTouch})=>{
  await page.goto('/#/overview?lens=all')
  const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
  await county.focus()
@@ -1213,17 +1211,16 @@ test('first actual tap after choosing a county reveals its heading without fixed
  const tabs=page.getByTestId('lens').filter({visible:true})
  const button=tabs.getByRole('button',{name:'議員',exact:true})
  await button.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
+  const beforeScroll=await page.evaluate(()=>scrollY)
  if(hasTouch)await button.tap();else await button.click()
  await expect(button).toHaveAttribute('aria-pressed','true')
  const detail=page.locator('[data-county-detail]'),heading=detail.locator('[data-inspector-heading]')
  await expect(heading).toHaveText('臺中市')
  await expect(detail.getByTestId('section-council')).toBeVisible()
  await expect(detail.getByTestId('section-mayor')).toHaveCount(0)
- await expect.poll(()=>heading.evaluate(el=>{
-  const r=el.getBoundingClientRect(),header=document.querySelector('header')!.getBoundingClientRect(),nav=document.querySelector('[data-testid="tab-bar"]')!
-  const bottom=getComputedStyle(nav).position==='fixed'?nav.getBoundingClientRect().top:innerHeight
-  return r.top>=header.bottom-1&&r.bottom<=bottom+1
- })).toBe(true)
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(beforeScroll)
+  await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+  expect(await page.evaluate(()=>scrollY)).toBe(beforeScroll)
  if(!hasTouch)await expect(button).toBeFocused()
 })
 

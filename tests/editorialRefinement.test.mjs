@@ -309,7 +309,7 @@ test('county search and map activation use the same device-aware details flow',(
 test('mobile county sheet never programmatically scrolls the background on open or close',()=>{
  const map=read('src/components/map/TaiwanMap.vue')
  assert.doesNotMatch(map,/scrollBeforeSheet|keepCountyVisible/)
- const body=map.slice(map.indexOf('function openSheet'),map.indexOf('watch(lens'))
+ const body=map.slice(map.indexOf('function openSheet'),map.indexOf('useResizeObserver(box,()=>{',map.indexOf('function openSheet')))
  assert.doesNotMatch(body,/scrollBy\(|scrollTo\(/)
 })
 

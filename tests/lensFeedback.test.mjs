@@ -19,13 +19,17 @@ test('shared lens has a visible selected fill without checks and uses touch-safe
  assert.match(css,/\.atlas-toggle-item\[data-state="on"\]\s*\{[^}]*background-color:\s*var\(--primary\)/)
  assert.match(css,/@media \(hover: hover\) and \(pointer: fine\)\s*\{\s*\.atlas-toggle-item:not\(\[data-state="on"\]\):not\(:disabled\):hover/)
 })
-test('explicit lens selection reveals a relevant heading without stealing focus',()=>{
- const overview=read('src/views/OverviewView.vue')
- assert.match(overview,/await nextTick\(\)[\s\S]*?reveal\(target,false\)/)
- assert.match(overview,/overview-national.*data-summary-heading/)
- const summary=read('src/components/overview/NationalSummary.vue')
- assert.match(summary,/data-summary-heading="mayor"/)
- assert.match(summary,/data-summary-heading="council"/)
+test('lens selection changes data without programmatic scroll or focus movement',()=>{
+ const overview=read('src/views/OverviewView.vue'),map=read('src/components/map/TaiwanMap.vue')
+ const selection=overview.slice(overview.indexOf('function setLens'),overview.indexOf('</script>'))
+ assert.match(selection,/store\.lens=l/)
+ assert.doesNotMatch(selection,/reveal\(|scroll(?:To|By|IntoView)\(|\.focus\(/)
+ assert.doesNotMatch(map,/watch\(lens,[\s\S]*?scrollBy\(/)
+ for(const path of ['src/components/map/CountyFloatCard.vue','src/components/map/CountySheet.vue']){
+  const panel=read(path)
+  assert.doesNotMatch(panel,/<ScrollRegion[^>]*:key="lens"/)
+  assert.match(panel,/<CountySections :key="lens"/)
+ }
 })
 
 test('lens padding responds to container rather than viewport width',()=>{
