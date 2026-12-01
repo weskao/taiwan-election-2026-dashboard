@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import {onMounted,watch,watchEffect} from 'vue'
+import {onMounted,onScopeDispose,watch,watchEffect} from 'vue'
+import {useEventListener,useMediaQuery} from '@vueuse/core'
 import {useRoute} from 'vue-router'
 // Named import: only the version string is bundled, not the rest of package.json.
 import {version} from '../package.json'
@@ -12,6 +13,24 @@ import {t} from '@/i18n'
 import {useDisplayStore} from '@/stores/display'
 const store=useElectionStore(),display=useDisplayStore()
 watchEffect(()=>{document.documentElement.dataset.dataMotion=display.effectiveMotion?'on':'off'},{flush:'sync'})
+// Native scroll events only; a single passive listener covers the page and county overlays.
+const desktopScrollbars=useMediaQuery('(hover:hover) and (pointer:fine) and (min-width:768px)')
+const scrollFeedback=new Map<HTMLElement,ReturnType<typeof setTimeout>>()
+useEventListener(document,'scroll',(event)=>{
+ if(!desktopScrollbars.value)return
+ const el=event.target===document?document.documentElement:event.target
+ if(!(el instanceof HTMLElement)||!(el===document.documentElement||el.matches('.atlas-county-scroll')))return
+ const pending=scrollFeedback.get(el)
+ if(pending!==undefined)clearTimeout(pending)
+ el.setAttribute('data-scroll-active','')
+ scrollFeedback.set(el,setTimeout(()=>{el.removeAttribute('data-scroll-active');scrollFeedback.delete(el)},600))
+},{capture:true,passive:true})
+function clearScrollFeedback(){
+ for(const [el,timer] of scrollFeedback){clearTimeout(timer);el.removeAttribute('data-scroll-active')}
+ scrollFeedback.clear()
+}
+watch(desktopScrollbars,on=>{if(!on)clearScrollFeedback()})
+onScopeDispose(clearScrollFeedback)
 const route=useRoute()
 watchEffect(()=>{
  const name=t('app.name'),key=route.meta.titleKey

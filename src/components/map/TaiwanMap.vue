@@ -104,13 +104,6 @@ function locate(i:number){
 function openSheet(i:number){
  pinned.value=false;active.value=null;fixed.value=null;viewportCard.value=false;sheetIndex.value=i;sheetOpen.value=true
 }
-// A lens switch resizes the page beside the sticky map; scroll back by the shift so the map and open card stay still.
-watch(lens,()=>{
- if(!box.value||!pinned.value||sheetOpen.value)return
- const before=box.value.getBoundingClientRect().top
- // Sticky offset is piecewise in scroll (top inset vs grid bottom), so one correction can undershoot; settle in ≤3 steps.
- nextTick(()=>{for(let k=0;k<3;k++){const dy=(box.value?.getBoundingClientRect().top??before)-before;if(Math.abs(dy)<1)break;scrollBy({top:dy,behavior:'instant'})}})
-})
 useResizeObserver(box,()=>{
  if(!pinned.value||active.value===null)return
  if(sheetMode.value){openSheet(active.value);return}

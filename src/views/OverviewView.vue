@@ -41,15 +41,8 @@ watch(()=>route.query.lens,q=>{if(isLens(q))store.lens=q;else router.replace({qu
 watch(()=>store.lens,l=>{if(route.query.lens!==l)router.replace({query:{...route.query,lens:l}})})
 function select(i:number){picked.value=i;store.selected=i}
 async function selectFromList(value:string){hover.value=null;if(value==='none'){picked.value=null;return}select(Number(value));await nextTick();reveal(detail()?.querySelector<HTMLElement>('[data-inspector-heading]')??null,false)}
-// Reveal the relevant heading only when needed; keep focus on the segmented control.
-async function setLens(l:Lens){
-  store.lens=l
-  await nextTick()
-  const target=picked.value!==null
-    ? detail()?.querySelector<HTMLElement>('[data-inspector-heading]')
-    : document.querySelector<HTMLElement>(`[data-testid="overview-national"] [data-summary-heading="${l==='council'?'council':'mayor'}"]`)
-  if(target)reveal(target,false)
-}
+// A data lens is a filter, not navigation: preserve the viewport and focus.
+function setLens(l:Lens){store.lens=l}
 </script>
 
 <template>

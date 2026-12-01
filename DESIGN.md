@@ -22,7 +22,7 @@
 - 資料視角（全部／議員／縣市長）為 shadcn ToggleGroup：44px 分段、方向鍵移動，狀態存於 Pinia 並同步 `?lens=`，同時驅動浮動卡片、底部面板與總覽詳情卡。`/council`、`/mayor` 固定視角並隱藏控制。全部時詳情分「議員」（堆疊席次條：實色確認、淡色含領先，標示應選與過半）與「縣市長」（前兩名得票條、票數、得票率及「開票完成・最高票／開票中」徽章）兩段；單一視角只顯示該段並展開。
 - 桌面（lg+）三個地圖頁共用彈性兩欄，右側統計欄限制為 320–440px，左欄使用剩餘空間，摘要依實際容器寬度自動重排，短視窗取消 sticky：左欄地圖 sticky，地圖上方為「地圖著色」（縣市長領先政黨／議會最大黨，並列時暖灰）；右欄為資料視角切換與全國摘要，縣市詳情置於左欄地圖下方。
 - 手機（< md）單欄、無 sticky：地圖（靜止時完整位於底部分頁列之上）→ 視角與地圖著色 → 全國摘要直排 → 縣市詳情。
-- 點擊選取縣市（查看詳情、名次或列表列）或切換頁面視角時，詳情卡未完整可見才平滑捲動（`block: nearest`，比視窗高時 `start`），以 scroll-margin 避開頂部列與底部分頁列，並將焦點移到標題（切換視角時保留在切換鈕）；懸停或資料更新絕不捲動。
+- 點擊明確的詳情導覽（查看詳情、名次或列表列）時，詳情卡未完整可見才平滑捲動（`block: nearest`，比視窗高時 `start`），以 scroll-margin 避開頂部列與底部分頁列，並將焦點移到標題；切換視角時保留在切換鈕並不捲動，懸停或資料更新亦不捲動。
 - 手機底部分頁列：固定、lucide 圖示加短標籤、`grid-cols-5` 等寬、44px 以上觸控、safe-area 內距；`main` 預留底部空間，避免遮住最後內容與連江插圖。
 
 ## 靜默更新
@@ -132,7 +132,7 @@ Vue 3.5、TypeScript、Vite、Pinia、Vue Router（hash 路由）、Tailwind CSS
 
 - 新介面須同時考量中英文長度、320px 手機、橫向、平板與桌面，遵循 [.claude/rules/i18n-ui-ux.md](.claude/rules/i18n-ui-ux.md)。
 
-- 資料視角使用單一共用分段控制，總覽在全國摘要之前呈現。選中項目有銅金滑動選取背景及深色置中文字（無裝飾勾選）；未選項目保留等寬、44px 以上點擊高度，僅精確指標可 hover，觸控首次點擊立即更新。全部顯示雙摘要；縣市長／議員只顯示對應摘要及縣市詳情，不變更地圖著色設定。主動切換且標題未在可用視窗時，透過共用 reveal 捲至已選縣市或目前全國摘要標題，保留控制焦點；浮動卡及手機面板維持固定框架。
+- 資料視角使用單一共用分段控制，總覽在全國摘要之前呈現。選中項目有銅金滑動選取背景及深色置中文字（無裝飾勾選）；未選項目保留等寬、44px 以上點擊高度，僅精確指標可 hover，觸控首次點擊立即更新。全部顯示雙摘要；縣市長／議員只顯示對應摘要及縣市詳情，不變更地圖著色設定。主動切換僅更新資料及動畫，保留控制焦點與原本捲動位置，不觸發 reveal；浮動卡及手機面板維持固定框架。
 
 - 資料視角的 padding 依控制項實際容器寬度調整，不使用 viewport breakpoint；所有容器皆以實色選取及文字置中呈現，不渲染裝飾勾選或預留其空間，保留 ARIA 狀態及 44px 觸控高度，中英文皆不得截斷或超出膠囊。
 
@@ -145,3 +145,5 @@ Vue 3.5、TypeScript、Vite、Pinia、Vue Router（hash 路由）、Tailwind CSS
 - 尋找縣市與地圖點選共用裝置適應流程。桌面以縣市旁的非模態固定卡片顯示，空間不足時改為受視窗限制的浮動卡，非底部 Sheet。手機 Sheet 覆蓋原本畫面，不主動推移背景；只有使用者按查看詳情才捲動頁面。花蓮縣文字優先採行政區幾何中心內的錨點。
 
 - Single-choice controls share one 260ms sliding selection indicator; the data motion switch and reduced-motion preference control both the indicator and explicit lens entry effects. County detail scroll regions use a conditional decorative bottom fade with no text. Candidate rows share a warm hover background and edge accent; the effect is fine-pointer only and preserves semantic party colors.
+
+- 手機及粗指標裝置全站隱藏原生橫向與垂直捲軸，維持自然捲動及既有溢出提示。桌面頁面與縣市詳情捲軸維持穩定空間，只有實際捲動才短暫顯示，切換資料視角不閃現捲軸、不重建捲動容器。

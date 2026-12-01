@@ -36,8 +36,8 @@ watch([open,scrollBody],([shown,body],_,cleanup)=>{
         <SheetDescription>{{ t('sheet.description') }}</SheetDescription>
       </div>
       <div v-if="lensControl" class="shrink-0 px-4 pb-2"><LensToggle v-model="lens" /></div>
-      <ScrollRegion ref="scrollBody" :key="lens" class="atlas-county-scroll border-t px-4 py-3">
-        <CountySections :index="index" :lens="lens" />
+      <ScrollRegion ref="scrollBody" class="atlas-county-scroll border-t px-4 py-3">
+        <CountySections :key="lens" :index="index" :lens="lens" />
       </ScrollRegion>
       <div class="shrink-0 border-t px-4 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))]">
         <Button variant="outline" class="h-11 w-full" @click="emit('details')">{{ t('float.details') }}<ArrowRight aria-hidden="true" /></Button>

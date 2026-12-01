@@ -44,7 +44,7 @@
 
 - Use shared CandidateName with gold text and a solid check badge for elected candidates, independently of party colors. A mayor is marked elected only when counting is complete and the unique highest-vote candidate has the CEC elected mark. Highest votes and leading are not elected. Retain original council candidate status codes rather than interpreting translated labels.
 
-- Only explicit selection or expansion may use shared reveal to inspect visibility and scroll to new candidates or detail headings. Hover, background updates and already-visible content must not move the viewport. Preserve fixed navigation, safe areas, keyboard focus and reduced motion.
+- Only explicit detail navigation or intentional expansion may use shared reveal to inspect visibility and scroll to new candidates or detail headings. Hover, background updates and already-visible content must not move the viewport. Preserve fixed navigation, safe areas, keyboard focus and reduced motion.
 
 - Validate all published snapshot records before applying any state changes; never infer a mayor's elected marker from completion alone.
 
@@ -105,7 +105,7 @@
 
 - Follow [.claude/rules/i18n-ui-ux.md](.claude/rules/i18n-ui-ux.md) for mandatory localization, responsive UI/UX and TDD acceptance on all future UI changes.
 
-- Shared segmented filters must show a persistent non-hover selected state (sliding fill and contrasting text, no decorative check), keep 44px targets and stable geometry, and update visible dependent content even before a county is selected. Keep map coloring independent of the overview lens. For an explicit page-level lens switch, reveal only the relevant selected-county or national-summary heading when obscured by fixed chrome; retain toggle focus, honor reduced motion and match scroll margins to actual navigation breakpoints. Never scroll on hover or background updates.
+- Shared segmented filters must show a persistent non-hover selected state (sliding fill and contrasting text, no decorative check), keep 44px targets and stable geometry, and update visible dependent content even before a county is selected. Keep map coloring independent of the overview lens. A lens/filter switch is not navigation: never auto-scroll, reveal a heading, or move focus on selection. Preserve page and overlay scroll offsets where content bounds permit. Only explicit detail-navigation actions may reveal a heading. Honor reduced motion; never scroll on hover or background updates.
 
 - Size segmented-control padding by the actual container, not viewport width (a desktop floating card can be narrower than a phone). At every width, omit decorative selection checks while preserving selected fill, accessible pressed state, centered full labels and 44px targets. Test real English and Traditional Chinese controls inside narrow cards and sheets, not only page-level controls.
 
@@ -134,3 +134,5 @@
 - Bound all map hover previews to the visible map/viewport intersection, excluding fixed or sticky navigation. Flip, shift on both axes and cap height if necessary; never resolve clipping by raising overlays above navigation. Explicit selection exposes full scrollable details.
 
 - For all selects, filters and adjacent controls, follow the shared compact-label contract in `.claude/rules/i18n-ui-ux.md`: use concise localized selected labels when full labels would unnecessarily increase control height; preserve full option names, accessible descriptions and readable fallback wrapping. Match heights within each toolbar row while retaining 44px touch targets.
+
+- Mobile and coarse-pointer layouts hide native horizontal and vertical scrollbars throughout the app while retaining native scrolling and visual overflow cues. Desktop page/county scroll feedback must follow actual scroll events, not tab selection or content re-rendering. Keep stable scroll containers and release any feedback timers/listeners on disposal.

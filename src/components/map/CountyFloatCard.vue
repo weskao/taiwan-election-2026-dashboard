@@ -25,8 +25,8 @@ const store=useElectionStore()
       </div>
       <LensToggle v-if="pinned&&lensControl" v-model="lens" />
     </div>
-    <ScrollRegion v-if="pinned" :key="lens" class="atlas-county-scroll px-3 py-3">
-      <CountySections :index="index" :lens="lens" />
+    <ScrollRegion v-if="pinned" class="atlas-county-scroll px-3 py-3">
+      <CountySections :key="lens" :index="index" :lens="lens" />
     </ScrollRegion>
     <CountySections v-else :index="index" :lens="lens" mini preview />
     <div v-if="pinned" class="shrink-0 border-t bg-card p-3">
