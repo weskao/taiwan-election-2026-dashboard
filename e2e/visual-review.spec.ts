@@ -1,3 +1,4 @@
+import {interactWithCounty} from './fixtures/mapInteraction'
 import {cecCodes} from './fixtures/sources'
 import {parseCecCouncil,parseCecMayor} from '../src/services/cecMayor'
 import {readFileSync} from 'node:fs'
@@ -17,7 +18,10 @@ test('short landscape keeps navigation in the header and map legible',async({pag
   await expect(map.locator('path.county')).toHaveCount(22)
   const [n,h,m]=await Promise.all([nav.boundingBox(),header.boundingBox(),map.boundingBox()])
   expect(n&&h&&n.y>=h.y&&n.y+n.height<=h.y+h.height+1).toBeTruthy()
-  expect(m!.height).toBeGreaterThanOrEqual(350)
+  // The full map must fit below the header rather than demand 350px in a 390px viewport.
+  expect(m!.y).toBeGreaterThanOrEqual(h!.y+h!.height-1)
+  expect(m!.y+m!.height).toBeLessThanOrEqual(390+1)
+  expect(m!.height).toBeGreaterThanOrEqual(390-h!.height-32)
   await expect(page.getByTestId('live-status')).toBeVisible()
   await page.getByTestId('live-status').click()
   await expect(page.getByRole('dialog',{name:'更新資訊'})).toBeVisible()
@@ -280,7 +284,7 @@ test('mayor preview and details show the runner-up with secondary visual weight'
   await page.goto('/#/overview?lens=mayor')
   const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
   if(!hasTouch&&await page.evaluate(()=>matchMedia('(hover: hover) and (pointer: fine)').matches)){
-    await county.hover()
+    await interactWithCounty(county,'hover')
     const tip=page.getByRole('tooltip')
     await expect(tip.getByTestId('mayor-runner-up')).toContainText('江啟臣')
     await expect(tip.getByTestId('mayor-runner-up')).toContainText('48.4%')
@@ -362,6 +366,7 @@ test('county dropdown replays shared data motion for every selection and respect
  await page.getByRole('button',{name:'顯示設定',exact:true}).click()
  await page.getByRole('switch',{name:'數據動畫',exact:true}).click()
  await page.keyboard.press('Escape')
+ await expect(page.getByRole('dialog',{name:'顯示設定'})).toBeHidden()
  for(const name of ['金門縣','臺中市'])await select(name,false)
 })
 
@@ -417,7 +422,7 @@ test('mayor precedes council in navigation, national summary, county detail and 
  const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
  await expect(county).toBeVisible()
  if(!hasTouch&&await page.evaluate(()=>matchMedia('(hover: hover) and (pointer: fine)').matches)){
-   await county.hover()
+   await interactWithCounty(county,'hover')
    const tip=page.getByRole('tooltip')
    await expect(tip.getByTestId('mayor-leader')).toBeVisible()
    expect(await tip.evaluate(el=>!!(el.querySelector('[data-testid="mayor-leader"]')!.compareDocumentPosition(el.querySelector('[data-testid="mini-shares"]')!)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true)
@@ -558,7 +563,7 @@ test('map inspector loads official candidates and previews every party tile',asy
  await page.goto('/#/council')
  const map=page.getByTestId('map'),county=map.getByRole('button',{name:/^臺中市/})
  const inspector=page.getByTestId('map-inspector'),panel=inspector.getByTestId('council-candidate-preview')
- if(!hasTouch){await county.hover()}else{await county.press('Enter');await page.keyboard.press('Escape')}
+ if(!hasTouch){await interactWithCounty(county,'hover')}else{await county.press('Enter');await page.keyboard.press('Escape')}
  await expect(panel.getByTestId('council-candidate-row').first()).toBeVisible()
  await panel.getByTestId('council-candidate-row').first().scrollIntoViewIfNeeded()
  await expect(panel).toContainText('1,200')
@@ -661,13 +666,13 @@ test('cold touch map opens the correct sheet on the first actual tap without hov
     await expect(page.getByTestId('map-inspector')).not.toContainText('預覽')
    }
    await expect(sheet).toHaveCount(0)
-   await county.tap()
+   await interactWithCounty(county,'tap')
    await expect(sheet).toBeVisible({timeout:2000})
    await expect(sheet.getByRole('heading',{name:'臺中市',exact:true})).toBeVisible()
    await sheet.getByRole('button',{name:'關閉縣市資訊',exact:true}).click()
    await expect(sheet).toHaveCount(0)
    await expect(page.getByRole('tooltip')).toHaveCount(0)
-   await county.tap()
+   await interactWithCounty(county,'tap')
    await expect(sheet).toBeVisible({timeout:2000})
    await expect(sheet.getByRole('heading',{name:'臺中市',exact:true})).toBeVisible()
    await sheet.getByRole('button',{name:'關閉縣市資訊',exact:true}).click()
@@ -888,7 +893,7 @@ test('county party seat lists expand only counted official winners and animate d
  const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
  // Centre the SVG target between the sticky header and fixed phone navigation.
  await county.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
- if(hasTouch)await county.tap();else await county.press('Enter')
+ if(hasTouch)await interactWithCounty(county,'tap');else await county.press('Enter')
  const dialog=page.getByRole('dialog',{name:/^臺中市/})
  const dialogToggle=dialog.getByTestId('county-party-toggle-0')
  if(hasTouch)await dialogToggle.tap();else await dialogToggle.click()
@@ -1304,6 +1309,10 @@ for(const viewport of [{width:320,height:740},{width:390,height:844},{width:740,
    const map=page.getByTestId('map')
    await expect(map.locator('path.county')).toHaveCount(22)
    await expect(map).toHaveAttribute('data-label-mode','full')
+   await expect.poll(()=>map.evaluate(svg=>{
+    const r=svg.getBoundingClientRect(),v=(svg as unknown as SVGSVGElement).viewBox.baseVal
+    return Math.max(Math.abs(r.width-v.width),Math.abs(r.height-v.height))
+   })).toBeLessThan(0.5)
    const visible=await map.evaluate(svg=>{
     const header=document.querySelector('header')!.getBoundingClientRect()
     const nav=document.querySelector('[data-testid="tab-bar"]')!

@@ -1,3 +1,4 @@
+import {interactWithCounty} from './fixtures/mapInteraction'
 import {test,expect,type Page} from '@playwright/test'
 
 const noOverflow=(page:Page)=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)
@@ -61,12 +62,12 @@ test('desktop hover previews both categories; click pins the full card',async({p
  test.skip(hasTouch,'touch devices get the bottom sheet')
  await page.goto('/#/overview')
  const c=county(page,'臺中市')
- await c.hover()
+ await interactWithCounty(c,'hover')
  const tip=page.getByRole('tooltip')
  await expect(tip).toContainText('臺中市')
  await expect(tip).toContainText('議員')
  await expect(tip).toContainText('縣市長')
- await c.click()
+ await interactWithCounty(c,'click')
  const card=page.getByRole('dialog',{name:'臺中市 縣市資訊'})
  await expect(card.getByTestId('section-council')).toBeVisible()
  await expect(card.getByTestId('section-mayor')).toBeVisible()
@@ -79,7 +80,7 @@ test('touch tap opens the bottom sheet; Esc closes it and returns focus',async({
  test.skip(!hasTouch,'fine pointers get the floating card')
  await page.goto('/#/overview')
  const c=county(page,'臺中市')
- await c.tap()
+ await interactWithCounty(c,'tap')
  const sheet=page.getByRole('dialog',{name:'臺中市'})
  await expect(sheet).toBeVisible()
  await expect(sheet.getByTestId('section-council')).toBeVisible()
@@ -95,7 +96,7 @@ test('touch tap opens the bottom sheet; Esc closes it and returns focus',async({
 test('sheet 查看詳情 closes the sheet and brings the detail card into view',async({page,hasTouch})=>{
  test.skip(!hasTouch,'fine pointers get the floating card')
  await page.goto('/#/overview')
- await county(page,'屏東縣').tap()
+ await interactWithCounty(county(page,'屏東縣'),'tap')
  const sheet=page.getByRole('dialog',{name:'屏東縣'})
  await sheet.getByRole('button',{name:'查看詳情'}).click()
  await expect(sheet).toBeHidden()

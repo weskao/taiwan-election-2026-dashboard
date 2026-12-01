@@ -501,3 +501,6 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 
 - [x] Measure the shared map from its independent HTML frame before rendering paths and county names; group search and map filters above the visual, keep legends in normal flow and use a bounded sidebar only in short landscape. Source regression checks added.
 - [ ] Verify cold-load, scroll and rotation geometry and label paint on Chromium, WebKit and physical devices; inspect screenshots and confirm latest CI.
+
+- [x] CI 46660549541: unit tests, production build and performance comparison passed; E2E 1060 passed, 76 failed, 46 skipped. Logs show SVG hit-target interception, obsolete landscape height requirement, WebKit fit timing and additional live-motion/disclosure failures.
+- [ ] Reverify actual hit-tested native county interactions, first-viewport landscape bounds, WebKit geometry and live-motion/disclosure regressions on the next full CI run.

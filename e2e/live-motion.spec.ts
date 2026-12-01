@@ -1,3 +1,4 @@
+import {interactWithCounty} from './fixtures/mapInteraction'
 import {test,expect,type Page} from '@playwright/test'
 import {readFileSync} from 'node:fs'
 import type {CecSnapshot} from '../src/services/cecSnapshot'
@@ -32,7 +33,7 @@ async function refreshNow(page:Page){
 async function refreshOpenPanel(page:Page,seconds=60){
  await waitForRefreshIdle(page)
  const response=page.waitForResponse(r=>r.url().includes('/data/cec.json'))
- await page.clock.fastForward((seconds+1)*1000)
+ await page.clock.runFor((seconds+2)*1000)
  await response
  await waitForRefreshIdle(page)
 }
@@ -76,6 +77,8 @@ for(const motion of [true,false])test('live motion: visible vote delta respects 
  const counter=page.getByTestId('race').first().getByTestId('mayor-leader').locator('.count').nth(1)
  await counter.scrollIntoViewIfNeeded()
  await expect(counter).toHaveText('120,000')
+ await expect(counter).toHaveAttribute('data-count-phase','settled')
+ await expect(counter).toBeInViewport()
  await counter.evaluate(el=>{
   const w=window as any
   w.__liveValues=[];w.__livePhases=[]
@@ -111,7 +114,7 @@ test('live motion: third mayor candidate replaces runner-up in open hover or she
  await nav(page,'縣市長')
  const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
  const card=page.getByTestId('county-card')
- if(hasTouch){await county.tap()}else{await county.hover()}
+ if(hasTouch){await interactWithCounty(county,'tap')}else{await interactWithCounty(county,'hover')}
  const panel=hasTouch?page.getByTestId('county-sheet'):card
  await expect(panel.locator('[data-testid="mayor-runner-up"]:visible')).toContainText('測試乙')
  round=1
@@ -122,7 +125,7 @@ test('live motion: third mayor candidate replaces runner-up in open hover or she
  await expect(panel.locator('[data-testid="mayor-runner-up"]:visible')).not.toContainText('測試乙')
  await expect(page.getByTestId('race').nth(3).locator('[data-testid="mayor-runner-up"]:visible')).toContainText('測試丙')
  await expect(panel).toBeVisible()
- if(!hasTouch){await county.click();await expect(card).toHaveAttribute('role','dialog')}
+ if(!hasTouch){await interactWithCounty(county,'click');await expect(card).toHaveAttribute('role','dialog')}
  round=2
  await refreshOpenPanel(page)
  await expect(panel.locator('[data-testid="mayor-leader"]:visible')).toContainText('測試丙')
@@ -138,7 +141,7 @@ test('live motion: mayor count badge updates in an open map panel without implyi
  await liveRefreshSetup(page,i=>({status:200,body:cecFragment({county:countyNames[i],sent:complete?100:50,total:100,candidates:[['測試甲',120000,'60.00','民主進步黨'],['測試乙',80000,'40.00','中國國民黨']]})}))
  await nav(page,'縣市長')
  const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
- if(hasTouch)await county.tap();else await county.hover()
+ if(hasTouch)await interactWithCounty(county,'tap');else await interactWithCounty(county,'hover')
  const panel=hasTouch?page.getByTestId('county-sheet'):page.getByTestId('county-card')
  const badge=panel.getByTestId('mayor-count-status')
  await expect(badge).toHaveAttribute('data-count-status','counting')
@@ -150,7 +153,7 @@ test('live motion: mayor count badge updates in an open map panel without implyi
  await expect(panel).toBeVisible()
  await expect(page.getByTestId('map-inspector').getByTestId('mayor-count-status')).toHaveAttribute('data-count-status','complete')
  await expect(page.getByTestId('race').nth(3).getByTestId('mayor-count-status')).toHaveAttribute('data-count-status','complete')
- if(!hasTouch){const style=await badge.getAttribute('class');await county.click();await expect(panel.getByTestId('mayor-count-status')).toHaveClass(style??'')}
+ if(!hasTouch){const style=await badge.getAttribute('class');await interactWithCounty(county,'click');await expect(panel.getByTestId('mayor-count-status')).toHaveClass(style??'')}
 })
 
 test('live motion: district preview replaces third-place candidate without crossing districts',async({page,hasTouch})=>{
@@ -171,7 +174,7 @@ test('live motion: district preview replaces third-place candidate without cross
  await page.reload()
  await expect(page.getByTestId('live-status')).toContainText('已更新')
  const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
- if(hasTouch)await county.tap();else await county.hover()
+ if(hasTouch)await interactWithCounty(county,'tap');else await interactWithCounty(county,'hover')
  const panel=hasTouch?page.getByTestId('county-sheet'):page.getByTestId('county-card')
  const preview=panel.getByTestId('district-vote-leaders')
  await expect(preview).toContainText('測試乙1')
@@ -192,12 +195,12 @@ test('live motion: hover, pinned and touch county panels share the same count st
  const c=county(page,'苗栗縣')
  let style:string|null=null
  if(!hasTouch){
-  await c.hover()
+  await interactWithCounty(c,'hover')
   const badge=page.getByRole('tooltip').getByTestId('mayor-count-status')
   await expect(badge).toBeVisible()
   style=await badge.getAttribute('class')
-  await c.click()
- }else await c.tap()
+  await interactWithCounty(c,'click')
+ }else await interactWithCounty(c,'tap')
  const badge=(hasTouch?page.getByTestId('county-sheet'):page.getByTestId('county-card')).getByTestId('mayor-count-status')
  await expect(badge).toBeVisible()
  if(style!==null)await expect(badge).toHaveClass(style)
@@ -287,7 +290,7 @@ test('live motion: touch sheet keeps bounds and controls stable through a large 
   [longName,updated?2700000:40000,'25.00','臺灣民眾黨']
  ]})}))
  await nav(page,'縣市長')
- await county(page,'臺中市').tap()
+ await interactWithCounty(county(page,'臺中市'),'tap')
  const sheet=page.getByTestId('county-sheet')
  const scroll=sheet.locator('.atlas-county-scroll')
  const close=sheet.getByRole('button',{name:'關閉縣市資訊'})
@@ -491,7 +494,7 @@ test('live motion: vote margin stays visible and updates in county panels includ
  await liveRefreshSetup(page,i=>({status:200,body:cecFragment({county:countyNames[i],candidates:round===0?[['測試甲',120000,'60','民主進步黨'],['測試乙',80000,'40','中國國民黨']]:[['測試甲',125000,'48','民主進步黨'],['測試乙',135000,'52','中國國民黨']]})}))
  await nav(page,'縣市長')
  const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
- if(hasTouch)await county.tap();else await county.hover()
+ if(hasTouch)await interactWithCounty(county,'tap');else await interactWithCounty(county,'hover')
  const panel=hasTouch?page.getByTestId('county-sheet'):page.getByTestId('county-card')
  const gap=panel.getByTestId('vote-gap').first()
  await expect(gap).toContainText('票差')
@@ -527,7 +530,7 @@ test('live motion: map mayor and council names share typography in both locales'
   if(hasTouch)await monitor.tap();else await monitor.click()
   await expect(monitor).toBeEnabled()
   const path=page.getByTestId('map').locator('[data-county-path="3"]')
-  if(hasTouch)await path.tap();else await path.hover()
+  if(hasTouch)await interactWithCounty(path,'tap');else await interactWithCounty(path,'hover')
   const panel=hasTouch?page.getByTestId('county-sheet'):page.getByTestId('county-card')
   await expect(panel).toBeVisible()
   await expect(panel.getByTestId('mayor-leader')).toContainText('測試市長甲')

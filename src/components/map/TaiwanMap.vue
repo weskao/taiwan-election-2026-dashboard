@@ -37,6 +37,8 @@ function measureMap(){
  if(width!==mapSize.value.width||height!==mapSize.value.height)mapSize.value={width,height}
 }
 watchPostEffect(measureMap)
+// Teleporting the county picker can reflow the stage after the first geometry load.
+watch([picker,()=>props.paths.length],measureMap,{flush:'post'})
 useResizeObserver(box,measureMap)
 const coarsePointer=useMediaQuery('(pointer: coarse)')
 const fontSize=computed(()=>mapSize.value.height>=300?14:12)
