@@ -348,20 +348,20 @@ html[data-data-motion="off"] .donut-segment { transition:none; }
 .atlas-loading-shape :is(*), [data-loading-row] [data-loading-part] :is(*) { visibility:hidden; }
 .atlas-loading-shape { display:inline-block; max-width:100%; vertical-align:baseline; }
 div.atlas-shared-skeleton { display:block; }
-html[data-loading-mode="none"] :is(.atlas-loading-shape,[data-loading-row] [data-loading-part],.atlas-map-skeleton) { visibility:hidden; }
+html[data-loading-shapes="off"] :is(.atlas-loading-shape,[data-loading-row] [data-loading-part],.atlas-map-skeleton) { visibility:hidden; }
 .atlas-loading-no-shapes { display:none; }
-html[data-loading-mode="none"] .atlas-loading-no-shapes { display:block; }
-html[data-loading-mode="shimmer"] :is(.atlas-loading-shape,[data-loading-row] [data-loading-part]) {
+html[data-loading-shapes="off"] .atlas-loading-no-shapes { display:block; }
+html[data-loading-animation="on"] :is(.atlas-loading-shape,[data-loading-row] [data-loading-part]) {
  background-image:linear-gradient(105deg,transparent 35%,color-mix(in srgb,var(--muted-foreground) 18%,transparent) 50%,transparent 65%);
  background-size:260% 100%; background-position:var(--atlas-loading-position) 0;
 }
 /* Long tables keep lower rows static; a loading group never sweeps hundreds of cells. */
-html[data-loading-mode="shimmer"] [data-loading-large] :is(tr:nth-child(n+5),[data-loading-rank]:nth-child(n+5)) :is(.atlas-loading-shape,[data-loading-part]) { background-image:none; }
+html[data-loading-animation="on"] [data-loading-large] :is(tr:nth-child(n+5),[data-loading-rank]:nth-child(n+5)) :is(.atlas-loading-shape,[data-loading-part]) { background-image:none; }
 
 @media (prefers-reduced-motion: no-preference) {
  html[data-data-motion="on"] .atlas-preview-enter[data-reveal="entered"] { animation: atlas-preview-enter 220ms var(--ease) both; }
- html[data-data-motion="on"][data-loading-mode="shimmer"] :is(.atlas-loading-group,.atlas-shared-skeleton)[data-reveal="entered"] { animation:atlas-loading-sweep 1.4s ease-in-out 2 both; }
- html[data-data-motion="on"][data-loading-mode="shimmer"] .atlas-loading-group .atlas-shared-skeleton { animation:none; }
+ html[data-data-motion="on"][data-loading-animation="on"] :is(.atlas-loading-group,.atlas-shared-skeleton)[data-reveal="entered"] { animation:atlas-loading-sweep 1.4s ease-in-out 2 both; }
+ html[data-data-motion="on"][data-loading-animation="on"] .atlas-loading-group :is(.atlas-shared-skeleton,.atlas-loading-group) { animation:none; }
 }
 
 /* Candidate result is semantic, not a party color; badges stay attached to the name even on narrow tables. */
@@ -554,13 +554,13 @@ html[data-motion-covered] #app *::after {
 
 /* Fit geometry to the actual map surface; labels remain CSS-pixel sized. */
 .atlas-map-shimmer,.atlas-svg-shimmer { opacity:0; transform-box:fill-box; }
-html[data-loading-mode="none"] .atlas-svg-loading { visibility:hidden; }
+html[data-loading-shapes="off"] .atlas-svg-loading { visibility:hidden; }
 @keyframes atlas-map-shimmer {
  from { transform:translateX(-100%); }
  to { transform:translateX(100%); }
 }
 @media (prefers-reduced-motion:no-preference) {
- html[data-data-motion="on"][data-loading-mode="shimmer"] :is(.atlas-map-skeleton,.atlas-svg-loading)[data-reveal="entered"] :is(.atlas-map-shimmer,.atlas-svg-shimmer) { opacity:1; animation:atlas-map-shimmer 1.4s ease-in-out 2 both; }
+ html[data-data-motion="on"][data-loading-animation="on"] :is(.atlas-map-skeleton,.atlas-svg-loading)[data-reveal="entered"] :is(.atlas-map-shimmer,.atlas-svg-shimmer) { opacity:1; animation:atlas-map-shimmer 1.4s ease-in-out 2 both; }
 }
 .atlas-map-svg { position:absolute; inset:0; display:block; width:100%; height:100%; min-width:0; min-height:0; max-width:none; }
 .atlas-map-svg[data-map-layout="readable"] .map-label { font-family:system-ui,sans-serif; font-size:var(--map-label-size,12px); font-weight:600; stroke-width:2px; }
