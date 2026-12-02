@@ -66,7 +66,7 @@ const csv=()=>downloadCsv('election-mayor.csv',[[t('col.county'),t('col.highestV
       </MapPanel>
       <aside class="grid content-start gap-4">
         <NationalPanel :loading="store.mayorInitialLoading" :title="t('mayor.national')" :values="counts" :labels="labels" :total="22" :confirmed="confirmed" :mode-label="t(mode===2?'mayor.mode.complete':'mayor.mode.leading')" :confirmed-label="t('col.complete')" />
-        <CountyMayorCard v-model="selected" :race="mayors[selected]" :county="counties[selected]" :counties="counties" />
+        <CountyMayorCard v-model="selected" :loading="store.mayorLoading(selected)" :race="mayors[selected]" :county="counties[selected]" :counties="counties" />
       </aside>
     </div>
     <TrendChart :title="t('mayor.trend.title')" :description="t('mayor.trend.description')" :history="history" :labels="labels" :total="22" />
