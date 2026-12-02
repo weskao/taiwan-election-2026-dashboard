@@ -1919,7 +1919,7 @@ for(const locale of ['zh-TW','en-US'] as const)test.describe('header navigation 
     const css=getComputedStyle(el),marker=getComputedStyle(el,'::after')
     const box=el.getBoundingClientRect()
     const icon=el.querySelector('svg')!.getBoundingClientRect(),label=el.querySelector('span')!.getBoundingClientRect()
-    return {background:css.backgroundColor,marker:marker.content,opacity:marker.opacity,height:box.height,
+    return {background:css.backgroundColor,marker:marker.content,height:box.height,
      center:Math.abs((Math.min(icon.left,label.left)+Math.max(icon.right,label.right)-box.left-box.right)/2)}
    })
    expect(state.height).toBeGreaterThanOrEqual(44)
@@ -1934,8 +1934,9 @@ for(const locale of ['zh-TW','en-US'] as const)test.describe('header navigation 
     }).toBe(true)
    }else{
     await expect(bar).toBeHidden()
-    await expect.poll(()=>link.evaluate(el=>getComputedStyle(el,'::after').opacity)).toBe('1')
     expect(state.marker).not.toBe('none')
+    // The marker fades in and out, so wait for the settled opacity.
+    await expect.poll(()=>link.evaluate(el=>getComputedStyle(el,'::after').opacity)).toBe('1')
    }
    for(const inactive of await nav.locator('a:not([aria-current="page"])').all()){
     await expect(inactive).toHaveCSS('background-color','rgba(0, 0, 0, 0)')
