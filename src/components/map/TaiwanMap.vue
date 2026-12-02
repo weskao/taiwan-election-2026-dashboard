@@ -212,7 +212,7 @@ function sheetClosed(e:Event){
       </g>
     </svg>
     <template v-else>
-      <svg data-testid="map-skeleton" :viewBox="viewBox" preserveAspectRatio="xMidYMid meet" role="img" :aria-label="msg(liveStore.mapStatus)" class="atlas-map-svg atlas-map-skeleton pointer-events-none">
+      <svg v-data-reveal data-testid="map-skeleton" :viewBox="viewBox" preserveAspectRatio="xMidYMid meet" role="img" :aria-label="msg(liveStore.mapStatus)" class="atlas-map-svg atlas-map-skeleton pointer-events-none">
         <defs>
           <clipPath :id="skeletonId+'-clip'">
             <path v-for="p in layout.labels" :key="p.i" :d="p.d" :transform="`translate(${p.tx} ${p.ty}) scale(${p.scale})`" clip-rule="evenodd" />
@@ -228,6 +228,7 @@ function sheetClosed(e:Event){
           <rect v-if="!mapFailed" class="atlas-map-shimmer" width="100%" height="100%" :fill="'url(#'+skeletonId+'-shine)'" />
         </g>
       </svg>
+      <p v-if="!mapFailed" class="atlas-loading-no-shapes absolute inset-0 m-auto h-fit text-center text-sm text-muted-foreground" role="status">{{ msg(liveStore.mapStatus) }}</p>
       <div v-if="mapFailed" class="absolute bottom-2 right-2 z-10 flex gap-1" data-testid="map-recovery">
         <Button variant="outline" size="icon" class="size-11" :aria-label="t('map.missing.retry')" :title="t('map.missing.retry')" @click="emit('retry')"><RefreshCw aria-hidden="true" /></Button>
         <Button variant="outline" size="icon" class="size-11" as="label" :title="t('map.missing.import')"><Upload aria-hidden="true" /><input type="file" accept=".json,.geojson" :aria-label="t('map.missing.import')" class="sr-only" @change="onFile"></Button>
