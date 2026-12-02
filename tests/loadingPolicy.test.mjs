@@ -32,3 +32,29 @@ test('directory uses the same responsive rows for loading and ready states',()=>
  assert.match(dir,/data-loading-part/)
  assert.match(dir,/v-for="\(p,i\) in directoryRows"/)
 })
+
+test('strategies own visual capabilities so features never branch on presentation mode',()=>{
+ assert.deepEqual(loadingStrategy('shimmer'),{mode:'shimmer',placeholder:true,animate:true})
+ assert.deepEqual(loadingStrategy('static'),{mode:'static',placeholder:true,animate:false})
+ assert.deepEqual(loadingStrategy('none'),{mode:'none',placeholder:false,animate:false})
+ const app=read('src/App.vue')
+ assert.match(app,/dataset\.loadingShapes/)
+ assert.match(app,/dataset\.loadingAnimation/)
+ for(const p of ['src/views/PeopleView.vue','src/components/charts/SeatDonut.vue','src/components/charts/SeatColumns.vue','src/components/council/CountyRanks.vue','src/components/charts/CandidateVoteRow.vue','src/components/council/CouncilCandidatePreview.vue']){
+  assert.doesNotMatch(read(p),/loadingMode|loadingPresentation|election-loading-mode/)
+ }
+})
+test('async select keeps the real trigger and disables it only while options are pending',()=>{
+ const select=read('src/components/common/AppSelect.vue')
+ assert.match(select,/loading\?:boolean/)
+ assert.match(select,/v-loading-reveal/)
+ assert.match(select,/:disabled="loading"/)
+})
+test('loading observation registers only while pending and disposes when ready',()=>{
+ const reveal=read('src/lib/dataReveal.ts')
+ assert.match(reveal,/function updateLoading/)
+ assert.match(reveal,/if\(pending\)/)
+ assert.match(reveal,/beforeUnmount/)
+ assert.match(read('src/styles/main.css'),/atlas-loading-sweep 1\.4s ease-in-out 2/)
+ assert.doesNotMatch(read('src/styles/main.css'),/atlas-preview-pulse/)
+})
