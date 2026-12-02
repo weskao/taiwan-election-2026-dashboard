@@ -16,6 +16,7 @@ import {councilDistricts,councilKey} from '../../../relay/upstreams'
 import {useElectionStore} from '@/stores/election'
 import {useDisplayStore} from '@/stores/display'
 import {t} from '@/i18n'
+import {loadingState} from '@/lib/loadingPolicy'
 const props=defineProps<{index:number;seats:number[];preview?:boolean;loadOnMount?:boolean}>()
 const store=useElectionStore(),display=useDisplayStore()
 const id=useId()
@@ -40,7 +41,8 @@ const initialRows=computed(()=>visible.value.slice(0,4)),extraRows=computed(()=>
 function collapse(){cancelExpansion?.();expanded.value=false;visibleLimit.value=4}
 onBeforeUnmount(()=>cancelExpansion?.())
 const title=computed(()=>active.value===null?t('inspector.all'):active.value===4?t('inspector.pending'):partyName(active.value))
-const loading=computed(()=>!!store.councilLoading[props.index])
+const loading=computed(()=>!!store.councilLoading[props.index]||store.busy&&results.value.length<districts.value.length)
+const pending=computed(()=>loadingState({hasData:results.value.length>0,pending:loading.value,failed:!!store.councilErrors[props.index]})==='loading')
 const errors=computed(()=>store.councilErrors[props.index]??0)
 const request=()=>{void store.ensureCouncilCounty(props.index)}
 watch(()=>props.index,()=>{selected.value=null;hover.value=null;focused.value=null;collapse()})
@@ -101,8 +103,8 @@ async function toggleExpanded(){
         <span v-if="loading">{{ t('people.officialLoading') }}</span>
         <span v-else-if="errors"><I18nT keypath="people.officialFailed" tag="span"><template #n><CountUp :value="errors" :entrance="false" :identity-key="index" /></template></I18nT></span>
       </div>
-      <div v-if="loading&&!results.length" v-data-reveal class="grid gap-3 py-3" aria-hidden="true">
-        <div v-for="n in 2" :key="n" class="atlas-preview-skeleton grid gap-2 rounded-lg bg-secondary/50 p-3"><div class="h-3 w-2/5 rounded bg-track"/><div class="h-2 w-4/5 rounded bg-track"/></div>
+      <div v-if="pending" v-data-reveal data-testid="candidate-preview-loading" class="atlas-loading-group grid min-w-0" aria-hidden="true">
+        <CouncilCandidateRow v-for="n in 2" :key="n" />
       </div>
       <div v-else-if="visible.length" v-data-reveal :key="county+'-'+active" class="atlas-preview-enter min-w-0">
         <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0">
