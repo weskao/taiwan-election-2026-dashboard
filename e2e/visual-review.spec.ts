@@ -1801,6 +1801,7 @@ test('county scrollbars stay hidden on mobile and desktop lens changes do not ac
 
 test('loaded UI keeps map geometry stable through delayed geography on all three map pages',async({page})=>{
  for(const routeName of ['overview','mayor','council']){
+  await page.goto('about:blank')
   let release!:()=>void
   const gate=new Promise<void>(resolve=>{release=resolve})
   const pattern='**/maps/tw-counties.geojson'
@@ -1831,4 +1832,68 @@ test('loaded UI keeps map geometry stable through delayed geography on all three
    await page.unroute(pattern)
   }
  }
+})
+
+test('loaded UI switches loading appearance globally without reloading geography',async({page,hasTouch})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.addInitScript(()=>{localStorage.setItem('election-loading-mode','shimmer');localStorage.setItem('election-data-motion','true')})
+ let release!:()=>void
+ const gate=new Promise<void>(resolve=>{release=resolve})
+ let calls=0
+ await page.route('**/maps/tw-counties.geojson',async route=>{calls++;await gate;await route.continue()})
+ try{
+  await page.goto('/#/overview')
+  const root=page.locator('html'),skeleton=page.getByTestId('map-skeleton'),shine=skeleton.locator('.atlas-map-shimmer')
+  await expect(skeleton).toBeVisible()
+  await expect(root).toHaveAttribute('data-loading-mode','shimmer')
+  await expect(shine).toHaveCSS('animation-name','atlas-map-shimmer')
+  const frame=page.getByTestId('map-stage').locator('.atlas-map-stage-visual')
+  const before=await frame.boundingBox()
+  const settings=page.getByRole('button',{name:'顯示設定',exact:true})
+  const tap=async (locator:ReturnType<typeof page.locator>)=>{if(hasTouch)await locator.tap();else await locator.click()}
+  await tap(settings)
+  for(const [name,mode] of [['靜態骨架','static'],['關閉骨架','none']] as const){
+   const chooser=page.getByRole('combobox',{name:'載入畫面樣式'})
+   await tap(chooser)
+   await tap(page.getByRole('option',{name,exact:true}))
+   await expect(root).toHaveAttribute('data-loading-mode',mode)
+   await expect(shine).toHaveCSS('animation-name','none')
+   if(mode==='none')await expect(skeleton).not.toBeVisible()
+   else await expect(skeleton).toBeVisible()
+   expect(await page.evaluate(()=>localStorage.getItem('election-loading-mode'))).toBe(mode)
+  }
+  await page.keyboard.press('Escape')
+  expect(await frame.boundingBox()).toEqual(before)
+  expect(calls).toBe(1)
+  release()
+  await expect(page.getByTestId('map').locator('path.county')).toHaveCount(22)
+  await expect(skeleton).toHaveCount(0)
+  await expect(root).toHaveAttribute('data-data-motion','on')
+ }finally{release()}
+})
+
+for(const view of ['list','table'] as const)test('loaded UI directory '+view+' uses bounded real rows only on initial missing data',async({page,hasTouch})=>{
+ await page.addInitScript(value=>{localStorage.setItem('election-directory-view',value);localStorage.setItem('election-loading-mode','none')},view)
+ let release!:()=>void
+ const gate=new Promise<void>(resolve=>{release=resolve})
+ await page.route('**/data/cec.json',async route=>{await gate;await route.continue()})
+ try{
+  await page.goto('/#/people')
+  const retry=page.getByTestId('directory-empty').getByRole('button',{name:'重新載入',exact:true})
+  await expect(retry).toBeVisible()
+  if(hasTouch)await retry.tap();else await retry.click()
+  const directory=page.getByTestId('directory-'+view)
+  await expect(directory).toHaveAttribute('aria-busy','true')
+  const rows=directory.locator('[data-loading-row]')
+  await expect(rows).toHaveCount(4)
+  await expect(rows.first().locator('[data-loading-part]').first()).toHaveCSS('visibility','hidden')
+  await expect(page.locator('html')).toHaveAttribute('data-loading-animation','off')
+  release()
+  await expect(directory).toHaveAttribute('aria-busy','false')
+  await expect(rows).toHaveCount(0)
+  const search=page.getByRole('textbox',{name:'姓名或選區搜尋'})
+  await search.fill('no-match-zzzz9999')
+  await expect(page.getByTestId('directory-empty')).toBeVisible()
+  await expect(page.locator('[data-loading-row]')).toHaveCount(0)
+ }finally{release()}
 })
