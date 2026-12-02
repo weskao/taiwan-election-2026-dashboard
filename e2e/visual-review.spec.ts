@@ -1914,6 +1914,7 @@ for(const locale of ['zh-TW','en-US'] as const)test.describe('header navigation 
    await expect(page).toHaveURL(new RegExp('#/'+route+'(?:\\?|$)'))
    await expect(nav.locator('[aria-current="page"]')).toHaveCount(1)
    await expect(link).toHaveAttribute('aria-current','page')
+   if(top)await expect(bar).toBeVisible()
    const state=await link.evaluate(el=>{
     const css=getComputedStyle(el),marker=getComputedStyle(el,'::after')
     const box=el.getBoundingClientRect()
@@ -1925,7 +1926,6 @@ for(const locale of ['zh-TW','en-US'] as const)test.describe('header navigation 
    expect(state.center).toBeLessThanOrEqual(2)
    expect(state.background).toBe('rgba(0, 0, 0, 0)')
    if(top){
-    await expect(bar).toBeVisible()
     await expect(bar).toHaveAttribute('aria-hidden','true')
     expect(state.marker).toBe('none')
     await expect.poll(async()=>{
@@ -1971,12 +1971,13 @@ test('all route tabs slide one indicator between routes and resize without movin
  await assertPosition(sources)
  const before=await overview.boundingBox()
  await bar.evaluate(el=>{
-  el.addEventListener('transitionrun',event=>{if(event.propertyName==='transform')el.setAttribute('data-test-slid','true')})
+  el.addEventListener('transitionrun',event=>{if((event as TransitionEvent).propertyName==='transform')el.setAttribute('data-test-slid','true')})
  })
  await activate(overview)
  await expect(overview).toHaveAttribute('aria-current','page')
  await expect(bar).toHaveAttribute('data-test-slid','true')
  await assertPosition(overview)
+ await expect.poll(()=>overview.locator('svg').evaluate(el=>new DOMMatrixReadOnly(getComputedStyle(el).transform).m42)).toBeCloseTo(-1,1)
  expect(await overview.boundingBox()).toEqual(before)
  await expect(bar).toHaveCSS('pointer-events','none')
  await page.goBack()
@@ -1989,6 +1990,7 @@ test('all route tabs slide one indicator between routes and resize without movin
  await activate(overview)
  await expect(overview).toHaveAttribute('aria-current','page')
  await expect(bar).toHaveCSS('transition-property','none')
+ await expect(overview.locator('svg')).toHaveCSS('transform','none')
  await assertPosition(overview)
  await page.setViewportSize({width:390,height:844})
  await expect(bar).toBeHidden()
