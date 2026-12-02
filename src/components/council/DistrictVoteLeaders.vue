@@ -6,6 +6,7 @@ import {useElectionStore} from '@/stores/election'
 import {councilDistricts,councilKey} from '../../../relay/upstreams'
 import {districtVoteLeaders} from '@/domain/councilResults'
 import {t} from '@/i18n'
+import {loadingState} from '@/lib/loadingPolicy'
 import AppSelect from '@/components/common/AppSelect.vue'
 import CouncilCandidateRow from './CouncilCandidateRow.vue'
 const props=defineProps<{index:number;compact?:boolean}>()
@@ -14,6 +15,7 @@ const districts=computed(()=>councilDistricts.filter(d=>d.county===props.index).
  const result=store.councilResults[councilKey(d)]
  return result?[{district:d.district,result}]:[]
 }))
+const pending=computed(()=>loadingState({hasData:districts.value.length>0,pending:store.busy||!!store.councilLoading[props.index],failed:!!store.councilErrors[props.index]})==='loading')
 const picked=ref<number|null>(null)
 watch(()=>props.index,()=>{picked.value=null})
 const district=computed(()=>districts.value.some(d=>d.district===picked.value)?picked.value!:districts.value[0]?.district??null)
@@ -37,5 +39,11 @@ const roster=computed(()=>leaders.value.map(p=>p.number).join(','))
   </div>
   <VoteGap :scope="index+'|'+district" :candidates="leaders" />
   <small class="text-xs text-muted-foreground">{{ t('section.districtLeadersHint') }}</small>
+ </section>
+ <section v-else-if="pending" v-data-reveal class="atlas-loading-group grid min-w-0 gap-1.5 border-t pt-2" :aria-busy="true">
+  <strong class="text-xs">{{ t('section.districtLeaders') }}</strong>
+  <span role="status" class="sr-only">{{ t('people.officialLoading') }}</span>
+  <span class="atlas-loading-no-shapes text-xs text-muted-foreground">{{ t('people.officialLoading') }}</span>
+  <CouncilCandidateRow v-for="n in 2" :key="n" :compact="compact" />
  </section>
 </template>
