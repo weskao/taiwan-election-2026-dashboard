@@ -161,10 +161,19 @@ html[data-data-motion="off"] :is(.atlas-toggle-item,.atlas-nav-link) { transitio
 .atlas-nav-link[aria-current="page"]::after { opacity: 1; transform: scaleX(1); }
 /* Editorial header: a quiet, equal-width marker centered under the icon and label. */
 @media (min-width: 768px), (min-width: 640px) and (max-height: 500px) {
- .atlas-nav-link::after { inset-inline: 0; width: 24px; margin-inline: auto; bottom: 0; }
+ .atlas-nav-link::after { inset-inline: 0; width: 24px; margin-inline: auto; bottom: 0; transform: translateY(2px) scaleX(.35); }
+ .atlas-nav-link[aria-current="page"]::after { transform: translateY(0) scaleX(1); }
+ @media (prefers-reduced-motion: no-preference) {
+  html[data-data-motion="on"] .atlas-nav-link svg { transition: transform 200ms var(--ease); }
+  html[data-data-motion="on"] .atlas-nav-link[aria-current="page"] svg { transform: translateY(-1px); }
+  @media (hover: hover) and (pointer: fine) {
+   html[data-data-motion="on"] .atlas-nav-link:hover svg { transform: translateY(-1px); }
+  }
+  html[data-data-motion="on"] .atlas-nav-link:active svg { transform: scale(.94); }
+ }
 }
 @media (prefers-reduced-motion: no-preference) {
- html[data-data-motion="on"] .atlas-nav-link::after { transition: transform 180ms var(--ease), opacity 180ms var(--ease); }
+ html[data-data-motion="on"] .atlas-nav-link::after { transition: transform 220ms var(--ease), opacity 180ms var(--ease); }
 }
 .series-legend { display: grid; min-width: 0; }
 .series-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 44px; min-width: 0; padding: .5rem .25rem; font-size: .875rem; text-align: left; border-bottom: 1px solid var(--border); transition: background-color 160ms var(--ease), color 160ms var(--ease); }
