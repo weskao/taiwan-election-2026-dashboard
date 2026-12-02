@@ -1,3 +1,123 @@
+## [0.10.0] - 2026-12-02
+
+### 🚀 Features
+
+- Animate changed visible values using shared frame queue
+- Extend live counters to hover previews, candidate rows and directory
+- Extend shared live motion to chart details and coverage metrics
+- Animate visible rank changes without measuring layout and extend status counters
+- Shared visible refresh cues and district ranking helper
+- Display district leaders in live map previews and details
+- Synchronize visible chart geometry and map refresh feedback
+- Apply finite roster and number refresh cues across all election views
+- Smoothly move and reveal bounded live ranking lists without stale candidate rows
+- Unify mayor count status badges across hover and detail views
+- Readable bilingual map callouts and shared vote margin presentation
+- Shared manual refresh feedback and bilingual map and margin strings
+- **map:** Restore interactive island insets and centre mainland geography
+- **ui:** Shared sliding toggle and discernible candidate row hover
+- **ui:** Conditional scroll fade and lens entry replay
+
+### 🐛 Bug Fixes
+
+- Guard nullable previous rank in Vue directive
+- Preserve candidate identity in all mayor previews and animate remaining live coverage counts
+- Avoid hover handler shadowing live preview prop
+- Prevent entrance replay on motion toggle and gently reveal latest trend segment
+- Settle disabled and hidden reveals without replaying chart entrance
+- Stabilize live chart scale and make refresh profiling accurate
+- Await new route before live profiling and cover rank swap/history retention
+- Simplify counting status labels across all mayor views
+- Keep mobile live refresh charts and candidate layouts intact
+- Resolve live roster and motion regression failures across browsers
+- Isolate listener ownership and reject stale lifecycle callbacks
+- Make map callouts selectable and consolidate refresh and margin contracts
+- Preserve explicit rate-gap label and refresh feedback through populated directory
+- Align mobile and English map callouts with geography and unify candidate names
+- Reclaim map space and enlarge county geometry without coordinate clutter
+- Retain readable English font size within map callout rails
+- Fit the complete Taiwan map into the first viewport across all routes
+- Maximize map geography while keeping all county labels visible
+- Render county names at geographic anchors before callouts
+- **map:** Improve responsive map labels and sheets
+- **map:** Stabilize initial SVG geometry and reflow responsive map header
+- **map:** Settle teleported header geometry and exercise native county hit targets
+- **map:** Device-aware county details, stationary mobile sheet and centred Hualien label
+- **ui:** Center shared toggle labels independently of check icons
+- **directory:** Ensure shared hover color wins over alternating table stripes
+- **map:** Constrain hover preview below fixed navigation
+- **ui:** Compact localized select labels and establish shared responsive control rules
+- **ui:** Text-only tabs and responsive overview details below map
+- **ui:** Keep lens scroll stationary and hide mobile scrollbars
+- **ci:** Align browser regressions with lens and map interaction contracts
+
+### 🚜 Refactor
+
+- Centralize data and interface motion in shared policy and scope
+- **map:** Unify dashboard layout and reclaim map viewport space
+
+### 📚 Documentation
+
+- Refresh Election Watch screenshots and demos from website
+- Consolidate reusable live motion, refresh and mobile acceptance rules
+- **rules:** Generalize geometry-centred map label placement
+- **ui:** Codify shared motion, map, scroll and row interaction rules
+
+### ⚡ Performance
+
+- Suspend hidden refresh timers and pace mobile data motion
+- Preserve unchanged directory indexes and simplify covered-motion CSS
+- Skip unchanged race and directory renders during live updates
+
+### 🧪 Testing
+
+- Specify visible live number transitions before implementation
+- Cover live updates and rank motion; assert localized pending count binding
+- Specify third-place replacement and visible refresh cues
+- Require shared counting badge and live status transitions
+- Prevent settled entry reveals from restarting offscreen
+- Profile equivalent live refresh workloads on desktop and mobile
+- Cover live motion and shared status in every browser project
+- Retain readable column scale through small live changes
+- Distinguish counting progress from candidate rank in both locales
+- Mobile visibility lifecycle and high refresh animation budget
+- Assert mobile refresh layout stability and continuous chart geometry
+- Verify full snapshot geometry and preserve numeric accessibility
+- Require one shared motion policy and comprehensive switch cancellation
+- Preserve unchanged directory rows and normalize search at indexing
+- Align directory heading assertion with extracted grouping helper
+- Exercise actual scheduled refresh under open modal and stabilize frame assertions
+- Reproduce stale listener, observer, frame and timer cleanup failures
+- Cover readable bilingual mobile maps and manual refresh feedback
+- Cover vote-gap identity, missing data and live panel updates
+- Verify geographically aligned map callouts and shared candidate typography
+- Verify live comparison typography and both readable map orientations
+- Require larger geographic map and remove coordinate decorations
+- Require complete viewport-fit map and legible labels in both orientations
+- Require all county labels on maximized viewport map
+- Specify map surface sizing and shared header controls
+- **map:** Require lower-left island insets and centred mainland
+- **map:** Cover centred Hualien label and responsive county picker details
+- **map:** Preserve mobile background scroll and map position while details are open
+- **ui:** Cover shared sliding toggle and global motion preference
+- **ui:** Cover shared map geometry and conditional county scroll fade
+- **motion:** Explicit lens changes replay visible entrance effects
+- **directory:** Require consistent candidate row hover feedback
+- **ui:** Require centered toggle labels independent of selection
+- **directory:** Compare hovered odd and even row colors against their own baselines
+- **map:** Prevent county hover card clipping under fixed navigation
+- **ui:** Cover compact localized select labels and toolbar heights
+- **ui:** Require text-only centered segmented tabs
+- **overview:** Require county details beneath map without growing map frame
+- **ui:** Require data lens switches to preserve page scroll
+- **ui:** Cover hidden mobile scrollbars and scroll-only desktop feedback
+- **e2e:** Improve live motion regressions
+- **e2e:** Declare a fine hover pointer for headless Firefox
+
+### ⚙️ Miscellaneous Tasks
+
+- **data:** Refresh official CEC snapshot
+- **data:** Refresh official CEC snapshot
 ## [0.9.0] - 2026-11-30
 
 ### 🐛 Bug Fixes
