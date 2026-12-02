@@ -1948,3 +1948,36 @@ for(const locale of ['zh-TW','en-US'] as const)test.describe('header navigation 
   }
  })
 })
+
+test('all route tabs animate selection subtly and settle immediately with motion disabled',async({page,hasTouch})=>{
+ await page.setViewportSize({width:900,height:600})
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await page.addInitScript(()=>localStorage.setItem('election-data-motion','true'))
+ await page.goto('/#/sources')
+ const nav=page.getByTestId('tab-bar'),html=page.locator('html')
+ const people=nav.locator('a[href="#/people"]'),sources=nav.locator('a[href="#/sources"]')
+ const activate=async(link:typeof people)=>{if(hasTouch)await link.tap();else await link.click()}
+ const iconOffset=(link:typeof people)=>link.locator('svg').evaluate(el=>{
+  const transform=getComputedStyle(el).transform
+  return transform==='none'?0:new DOMMatrixReadOnly(transform).m42
+ })
+ await expect(html).toHaveAttribute('data-data-motion','on')
+ await expect(sources).toHaveAttribute('aria-current','page')
+ const before=await people.boundingBox()
+ const duration=await people.locator('svg').evaluate(el=>parseFloat(getComputedStyle(el).transitionDuration))
+ expect(duration).toBeGreaterThan(0)
+ await activate(people)
+ await expect(people).toHaveAttribute('aria-current','page')
+ await expect.poll(()=>iconOffset(people)).toBeCloseTo(-1,1)
+ await expect.poll(()=>sources.evaluate(el=>getComputedStyle(el,'::after').opacity)).toBe('0')
+ await expect.poll(()=>people.evaluate(el=>getComputedStyle(el,'::after').opacity)).toBe('1')
+ expect(await people.boundingBox()).toEqual(before)
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await expect(html).toHaveAttribute('data-data-motion','off')
+ await activate(sources)
+ await expect(sources).toHaveAttribute('aria-current','page')
+ await expect(sources.locator('svg')).toHaveCSS('transition-property','none')
+ expect(await iconOffset(sources)).toBe(0)
+ expect(await sources.evaluate(el=>getComputedStyle(el,'::after').opacity)).toBe('1')
+ expect(await people.evaluate(el=>getComputedStyle(el,'::after').opacity)).toBe('0')
+})
