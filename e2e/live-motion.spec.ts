@@ -74,8 +74,11 @@ for(const motion of [true,false])test('live motion: visible vote delta respects 
   ['測試乙',updated?60000:80000,updated?'30.00':'40.00','中國國民黨']
  ]})}))
  await nav(page,'縣市長')
+ // Populate the trend chart before measuring a counter below it.
+ await refreshNow(page)
+ await expect(page.getByTestId('trend')).toBeVisible()
  const counter=page.getByTestId('race').first().getByTestId('mayor-leader').locator('.count').nth(1)
- await counter.scrollIntoViewIfNeeded()
+ await counter.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
  await expect(counter).toHaveText('120,000')
  await expect(counter).toHaveAttribute('data-count-phase','settled')
  await expect(counter).toBeInViewport()
