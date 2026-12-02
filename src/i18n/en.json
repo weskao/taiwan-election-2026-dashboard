@@ -550,6 +550,9 @@
     }
   },
   "settings": {
+    "loadingMode": "Loading appearance",
+    "loadingHint": "Only affects regions awaiting data, not data animations.",
+    "loadingModes": {"shimmer":"Animated shimmer","static":"Static skeleton","none":"No skeleton"},
     "title": "Display settings",
     "dataMotion": "Data animation",
     "dataMotionHint": "Control number, chart, ranking, refresh and interface transitions. Turn off to show current values immediately.",
