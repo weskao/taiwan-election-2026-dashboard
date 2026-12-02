@@ -550,6 +550,9 @@
     }
   },
   "settings": {
+    "loadingMode": "載入畫面樣式",
+    "loadingHint": "僅影響尚未取得資料的區域，不影響數據動畫。",
+    "loadingModes": {"shimmer":"Shimmer 動態","static":"靜態骨架","none":"關閉骨架"},
     "title": "顯示設定",
     "dataMotion": "數據動畫",
     "dataMotionHint": "控制數字、圖表、排名、刷新提示及介面過渡動畫；關閉後直接呈現最新資料。",
