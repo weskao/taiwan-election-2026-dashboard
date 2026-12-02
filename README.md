@@ -22,34 +22,34 @@
 選舉觀測站（Election Watch）以互動式台灣地圖呈現 2026 年地方選舉結果，涵蓋 22 縣市、221 個議員選區與 919 席議員席次。
 
 <p align="center">
-  <a href="docs/videos/desktop-demo.mp4"><img src="docs/screenshots/desktop.jpeg" alt="桌面版總覽 — 查看桌面版操作影片" width="72%"></a>
-  <a href="docs/videos/mobile-demo.mp4"><img src="docs/screenshots/mobile.jpeg" alt="手機版總覽 — 查看手機版操作影片" width="22%"></a>
+  <a href="docs/videos/desktop-demo.mp4"><img src="docs/screenshots/desktop.jpeg?v=20261203" alt="桌面版總覽 — 查看桌面版操作影片" width="72%"></a>
+  <a href="docs/videos/mobile-demo.mp4"><img src="docs/screenshots/mobile.jpeg?v=20261203" alt="手機版總覽 — 查看手機版操作影片" width="22%"></a>
 </p>
 
 ## 操作展示
 
-以下影片由網站正式建置版本透過 Playwright 實際操作及錄製，使用內建中選會資料快照，並開啟資料動態效果，完整呈現互動與動態表現。
+以下截圖與影片由網站透過 Playwright 實際操作及錄製，使用模擬候選人與選舉數據，僅供介面展示，並非實際選舉結果。影片開啟資料動態效果。
 
 ### 桌面版操作展示
 
 滑鼠移過縣市即時預覽、點擊釘選縣市卡片並切換檢視、數字與圖表進場動畫、向下捲動，以及五個分頁切換。
 
-https://github.com/user-attachments/assets/5c83caaf-65a1-4af3-906b-dd2613372c60
+https://github.com/user-attachments/assets/2c0571f1-5372-44be-83b9-6dbc1a5ffd1a
 
 ### 手機版操作展示
 
 點選任意縣市開啟底部面板、查看詳情、向下捲動，以及底部導覽切換（圈圈標示實際觸控點）。
 
-https://github.com/user-attachments/assets/eb41d5f3-0e97-414b-bfda-15aa63a58028
+https://github.com/user-attachments/assets/19f66eea-6253-4b82-a086-d388ed378947
 
 ### English UI
 
 <p align="center">
-  <img src="docs/screenshots/desktop-en.jpeg" alt="Election Watch desktop overview in English" width="72%">
-  <img src="docs/screenshots/mobile-en.jpeg" alt="Election Watch mobile overview in English" width="22%">
+  <img src="docs/screenshots/desktop-en.jpeg?v=20261203" alt="Election Watch desktop overview in English" width="72%">
+  <img src="docs/screenshots/mobile-en.jpeg?v=20261203" alt="Election Watch mobile overview in English" width="22%">
 </p>
 
-重新產生素材：`make media-capture`（需要 Chromium、FFmpeg 及支援繁體中文的字型）。
+重新產生素材：`make media-capture`（需要 Chromium、FFmpeg 及支援繁體中文的字型；預設使用內建中選會資料快照）。
 
 ## 功能
 
