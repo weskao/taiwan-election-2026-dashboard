@@ -66,3 +66,8 @@ test('chart skeletons share geometry constants with the real chart',()=>{
  assert.match(trend,/:viewBox="trendViewBox"/)
  assert.match(trend,/:style="\{aspectRatio:trendAspect\}"/)
 })
+
+test('ready mayor rows do not subscribe to global refresh busy state',()=>{
+ const store=read('src/stores/election.ts')
+ assert.match(store,/const mayorLoading=\(index:number\)=>!mayorHasData\(index\)&&busy\.value/)
+})
