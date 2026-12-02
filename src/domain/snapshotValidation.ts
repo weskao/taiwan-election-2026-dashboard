@@ -30,6 +30,10 @@ export function validateSnapshot(value:unknown):CecSnapshot{
  return value as unknown as CecSnapshot
 }
 
+/** A later collection must never retreat from a completed mayor count or a larger council coverage. */
+export const mayorRegressed=(previous:readonly unknown[],next:readonly unknown[])=>previous[8]===1&&next[8]===0
+export const councilRegressed=(previous:{sent:number},next:{sent:number})=>next.sent<previous.sent
+
 export function newestValidSnapshot(candidates:readonly unknown[]):CecSnapshot|undefined{
  let best:CecSnapshot|undefined
  for(const candidate of candidates){

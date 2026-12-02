@@ -3,6 +3,7 @@ import {setTimeout as delay} from 'node:timers/promises'
 import {parseCecMayor,parseCecCouncil} from '../src/services/cecMayor.ts'
 import {shouldCollectScheduled} from '../src/domain/updatePolicy.ts'
 import {mayorSeatCounts} from '../src/domain/model.ts'
+import {mayorRegressed,councilRegressed} from '../src/domain/snapshotValidation.ts'
 import {cecCodes,councilDistricts,councilKey,mayorKeys,councilKeys,upstream} from '../relay/upstreams.ts'
 const target=new URL('../public/data/cec.json',import.meta.url)
 const initial=JSON.parse(await readFile(new URL('../src/snapshot.json',import.meta.url),'utf8'))
@@ -25,8 +26,10 @@ async function collect(key){
   const html=await response.text()
   const record={collectedAt,result:district?parseCecCouncil(html,county,Number(district)):parseCecMayor(html,county)}
   if(district&&record.result.seats!==councilDistricts.find(d=>councilKey(d)===key).seats)throw Error('District seat count does not match announcement')
-  if(district)snapshot.council[cecCodes[Number(index)]+'-'+district]=record
-  else snapshot.mayors[cecCodes[Number(index)]]=record
+  const slot=district?snapshot.council:snapshot.mayors,id=cecCodes[Number(index)]+(district?'-'+district:'')
+  const retreat=district?councilRegressed:mayorRegressed
+  if(slot[id]&&retreat(slot[id].result,record.result))throw Error('Upstream retreated from a more complete count; last valid observation retained')
+  slot[id]=record
   successes++
  }catch(error){failedKeys.push(key);console.error(key,String(error))}
 }

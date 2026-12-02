@@ -58,3 +58,14 @@ test('a failed publication uses the newest validated saved snapshot without inve
  assert.equal(newestValidSnapshot([null,{},old]),old)
  assert.equal(newestValidSnapshot([null,{}]),undefined)
 })
+
+test('collector rejects an observation that retreats from a completed or further count',async()=>{
+ const {mayorRegressed,councilRegressed}=await import('../src/domain/snapshotValidation.ts')
+ const done=['A',0,10,50,'B',1,8,40,1,1],counting=['A',0,10,50,'B',1,8,40,0]
+ assert.equal(mayorRegressed(done,counting),true)
+ assert.equal(mayorRegressed(done,done),false)
+ assert.equal(mayorRegressed(counting,done),false)
+ assert.equal(councilRegressed({sent:100,total:100},{sent:0,total:100}),true)
+ assert.equal(councilRegressed({sent:60,total:100},{sent:60,total:100}),false)
+ assert.equal(councilRegressed({sent:0,total:100},{sent:60,total:100}),false)
+})
