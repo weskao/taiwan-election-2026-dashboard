@@ -7,8 +7,9 @@ import {createMotionPolicy} from '@/lib/motionPolicy'
 // User preference is persisted; OS reduced motion always takes priority.
 export const useDisplayStore=defineStore('display',()=>{
  const animateData=useStorage('election-data-motion',true)
- const loadingMode=useStorage<LoadingMode>('election-loading-mode','shimmer')
- const loadingPresentation=computed(()=>loadingStrategy(loadingMode.value))
+ const loadingPreference=useStorage<LoadingMode>('election-loading-mode','shimmer')
+ const loadingPresentation=computed(()=>loadingStrategy(loadingPreference.value))
+ const loadingMode=computed({get:()=>loadingPresentation.value.mode,set:(mode:LoadingMode)=>{loadingPreference.value=loadingStrategy(mode).mode}})
  const directoryView=useStorage<'auto'|'list'|'table'>('election-directory-view','auto')
  const seatChartView=useStorage<'chart'|'legend'>('election-seat-chart-view','chart')
  const reducedMotion=useMediaQuery('(prefers-reduced-motion: reduce)')
