@@ -11,7 +11,7 @@ import {fmt,pct} from '@/domain/format'
 import {reveal} from '@/lib/reveal'
 import {nextColumnScale} from '@/lib/liveNumber'
 
-const props=defineProps<{values:number[];total:number;counties:string[];countySeats:number[][]}>()
+const props=defineProps<{values:number[];total:number;counties:string[];countySeats:number[][];loading?:boolean}>()
 const plot=ref<HTMLDivElement|null>(null),detail=ref<HTMLElement|null>(null)
 const entered=ref(false),selected=ref<number|null>(null),hover=ref<number|null>(null)
 const active=computed(()=>hover.value??selected.value)
@@ -36,7 +36,7 @@ async function select(i:number|null){
 </script>
 
 <template>
-  <Card data-testid="seat-columns" class="atlas-statistics atlas-seat-columns min-w-0 gap-4 p-4 md:p-5">
+  <Card v-loading-reveal="!!loading" :class="{'atlas-loading-group':loading}" :aria-busy="loading||undefined" data-testid="seat-columns" class="atlas-statistics atlas-seat-columns min-w-0 gap-4 p-4 md:p-5">
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div class="min-w-0">
         <h2 class="flex items-center gap-2 font-semibold"><ChartColumnIncreasing class="size-4 shrink-0 text-primary" aria-hidden="true" />{{ t('columns.title') }}</h2>
@@ -50,17 +50,17 @@ async function select(i:number|null){
           <span v-for="(tick,i) in ticks" :key="i" v-live-cue="{scope:i,value:tick,kind:'trend'}" class="absolute right-1 -translate-y-1/2 tabular-nums" :style="{top:i*25+'%'}">{{ tick }}</span>
         </div>
       </div>
-      <button v-for="(n,i) in values" :key="i" type="button" data-testid="seat-column" :aria-label="t('columns.aria',{party:partyName(i),n,pct:pct(n,total)})" :aria-pressed="selected===i" :data-active="active===i" :class="{'atlas-column-active':active===i}" class="atlas-column-control min-w-0 rounded-lg border border-transparent px-0.5 py-2 text-center"
+      <button v-for="(n,i) in values" :key="i" type="button" data-testid="seat-column" :aria-label="loading&&i!==4?partyName(i)+' · '+t('map.status.loading'):t('columns.aria',{party:partyName(i),n,pct:pct(n,total)})" :aria-pressed="selected===i" :disabled="loading&&i!==4" :data-active="active===i" :class="{'atlas-column-active':active===i}" class="atlas-column-control min-w-0 rounded-lg border border-transparent px-0.5 py-2 text-center"
         @pointerenter="preview($event,i)" @pointerleave="preview($event,null)" @focus="focus($event,i)" @blur="hover=null" @click="select(i)" @keydown.esc.stop="select(null)">
-        <b class="text-[clamp(1rem,2.6vw,1.5rem)] leading-tight tabular-nums"><CountUp :value="n" :ready="entered" /></b>
-        <small class="text-[.7rem] tabular-nums text-muted-foreground"><CountUp v-if="total" :value="n/total*100" :decimals="1" suffix="%" :ready="entered" /><span v-else>—</span></small>
-        <div class="atlas-column-track relative mx-auto flex h-full min-h-0 w-full max-w-14 items-end overflow-hidden rounded-md bg-track/35" aria-hidden="true">
-          <span class="atlas-column-fill block w-full rounded-t-md" :style="{height:pct(n,max),background:PARTY_COLORS[i]}" />
+        <b class="text-[clamp(1rem,2.6vw,1.5rem)] leading-tight tabular-nums"><CountUp :loading="loading&&i!==4" :value="n" :ready="entered" /></b>
+        <small class="text-[.7rem] tabular-nums text-muted-foreground"><CountUp v-if="total" :loading="loading&&i!==4" :value="n/total*100" :decimals="1" suffix="%" :ready="entered" /><span v-else>—</span></small>
+        <div  :class="{'atlas-loading-shape':loading&&i!==4}" class="atlas-column-track relative mx-auto flex h-full min-h-0 w-full max-w-14 items-end overflow-hidden rounded-md bg-track/35" aria-hidden="true">
+          <span v-if="!loading||i===4" class="atlas-column-fill block w-full rounded-t-md" :style="{height:pct(n,max),background:PARTY_COLORS[i]}" />
         </div>
         <small class="atlas-column-label flex w-full items-start justify-center gap-0.5 text-[.7rem] leading-snug"><Check v-if="selected===i" class="size-3 shrink-0 text-primary" aria-hidden="true" /><span class="min-w-0 break-words">{{ partyShort(i) }}</span></small>
       </button>
     </div>
-    <p class="text-right text-xs text-muted-foreground">{{ t('columns.scale') }}</p>
+    <p class="text-right text-xs text-muted-foreground">{{ t(loading?'people.officialLoading':'columns.scale') }}</p>
     <section ref="detail" data-testid="seat-column-detail" class="atlas-scroll-target min-w-0 rounded-xl border bg-background/50 p-3 sm:p-4" :aria-label="t('columns.detail')">
       <div class="flex min-w-0 items-center justify-between gap-2">
         <div class="flex min-w-0 items-center gap-2">
@@ -71,8 +71,8 @@ async function select(i:number|null){
         <span v-else class="shrink-0 text-xs text-muted-foreground">{{ t(active===null?'columns.summaryTag':'map.preview') }}</span>
       </div>
       <div class="mt-2 grid grid-cols-2 gap-3">
-        <div><small class="text-xs text-muted-foreground">{{ t(active===null?'columns.confirmed':'columns.seats') }}</small><p class="text-2xl font-semibold leading-tight tabular-nums"><CountUp :value="activeSeats" :identity-key="active" :entrance="false" /><small class="ml-1 text-xs font-normal text-muted-foreground">{{ t('unit.seat') }}</small></p></div>
-        <div class="border-l pl-3"><small class="text-xs text-muted-foreground">{{ t('columns.share') }}</small><p class="text-2xl font-semibold leading-tight tabular-nums"><CountUp v-if="total" :value="activeSeats/total*100" :decimals="1" suffix="%" :identity-key="active" :entrance="false" /><span v-else>—</span></p></div>
+        <div><small class="text-xs text-muted-foreground">{{ t(active===null?'columns.confirmed':'columns.seats') }}</small><p class="text-2xl font-semibold leading-tight tabular-nums"><CountUp :loading="loading&&active!==4" :value="activeSeats" :identity-key="active" :entrance="false" /><small class="ml-1 text-xs font-normal text-muted-foreground">{{ t('unit.seat') }}</small></p></div>
+        <div class="border-l pl-3"><small class="text-xs text-muted-foreground">{{ t('columns.share') }}</small><p class="text-2xl font-semibold leading-tight tabular-nums"><CountUp v-if="total" :loading="loading&&active!==4" :value="activeSeats/total*100" :decimals="1" suffix="%" :identity-key="active" :entrance="false" /><span v-else>—</span></p></div>
       </div>
       <div class="mt-3 border-t pt-3">
         <p class="mb-2 text-xs font-medium text-muted-foreground">{{ t(active===null?'columns.categoryBreakdown':'columns.countyBreakdown') }}</p>
