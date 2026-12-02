@@ -531,6 +531,14 @@ html[data-motion-covered] #app *::after {
 }
 
 /* Fit geometry to the actual map surface; labels remain CSS-pixel sized. */
+.atlas-map-shimmer { opacity:0; transform-box:fill-box; }
+@keyframes atlas-map-shimmer {
+ from { transform:translateX(-100%); }
+ to { transform:translateX(100%); }
+}
+@media (prefers-reduced-motion:no-preference) {
+ html[data-data-motion="on"] .atlas-map-shimmer { opacity:1; animation:atlas-map-shimmer 1.4s ease-in-out 2 both; }
+}
 .atlas-map-svg { position:absolute; inset:0; display:block; width:100%; height:100%; min-width:0; min-height:0; max-width:none; }
 .atlas-map-svg[data-map-layout="readable"] .map-label { font-family:system-ui,sans-serif; font-size:var(--map-label-size,12px); font-weight:600; stroke-width:2px; }
 .atlas-map-svg[data-map-layout="readable"] .map-label polyline { stroke-width:.8px; opacity:.82; }
