@@ -47,7 +47,7 @@ export const useElectionStore=defineStore('election',()=>{
  const councilReceived=computed(()=>Object.keys(councilResults.value).length)
  const councilInitialLoading=computed(()=>loadingState({hasData:councilReceived.value>0,pending:busy.value})==='loading')
  const mayorHasData=(index:number)=>[data.value.mayors[index]?.[0],data.value.mayors[index]?.[4]].some(name=>!!name&&name!=='—')
- const mayorLoading=(index:number)=>loadingState({hasData:mayorHasData(index),pending:busy.value})==='loading'
+ const mayorLoading=(index:number)=>!mayorHasData(index)&&busy.value
  const mayorInitialLoading=computed(()=>loadingState({hasData:data.value.mayors.some((_,i)=>mayorHasData(i)),pending:busy.value})==='loading')
  const councilFailures=computed(()=>Object.values(councilErrors.value).reduce((a,b)=>a+b,0))
  const councilComplete=computed(()=>Object.values(councilResults.value).filter(r=>r.sent===r.total&&r.marked&&r.people.filter(p=>p.status==='elected'||p.status==='reserved').length===r.seats).length)
