@@ -16,6 +16,7 @@ import {cecCodes,councilDistricts,councilKey,councilSeats} from '../../relay/ups
 import {sameHistory} from '@/domain/snapshotValidation'
 import {aggregateCouncil,reconcileCouncilResult,reconcilePeopleRows} from '@/domain/councilResults'
 import {createVisibleTicker} from '@/lib/performance'
+import {loadingState} from '@/lib/loadingPolicy'
 import {emptyRefreshChanges,refreshFeedback,type RefreshFeedback} from '@/domain/refreshFeedback'
 
 const STORAGE_KEY='election-refresh-seconds'
@@ -44,6 +45,10 @@ export const useElectionStore=defineStore('election',()=>{
  const councilResults=shallowRef<Record<string,CouncilResult>>({}),councilLoading=ref<Record<number,boolean>>({}),councilErrors=ref<Record<number,number>>({})
  const councilRefreshing=ref(false)
  const councilReceived=computed(()=>Object.keys(councilResults.value).length)
+ const councilInitialLoading=computed(()=>loadingState({hasData:councilReceived.value>0,pending:busy.value})==='loading')
+ const mayorHasData=(index:number)=>[data.value.mayors[index]?.[0],data.value.mayors[index]?.[4]].some(name=>!!name&&name!=='—')
+ const mayorLoading=(index:number)=>loadingState({hasData:mayorHasData(index),pending:busy.value})==='loading'
+ const mayorInitialLoading=computed(()=>loadingState({hasData:data.value.mayors.some((_,i)=>mayorHasData(i)),pending:busy.value})==='loading')
  const councilFailures=computed(()=>Object.values(councilErrors.value).reduce((a,b)=>a+b,0))
  const councilComplete=computed(()=>Object.values(councilResults.value).filter(r=>r.sent===r.total&&r.marked&&r.people.filter(p=>p.status==='elected'||p.status==='reserved').length===r.seats).length)
  const districtCount=councilDistricts.length
@@ -211,5 +216,5 @@ export const useElectionStore=defineStore('election',()=>{
  const baseline=initialCecSnapshot()
  if(baseline)applySnapshot({snapshot:baseline,source:'snapshot'},true)
 
- return {data,dataRevision,manualFeedback,manualScope,refreshManually,mode,selected,lens,councilResults,councilLoading,councilErrors,councilLast,councilRefreshing,councilReceived,councilFailures,councilComplete,districtCount,liveMode,defaultInterval,loadCouncilCounty,ensureCouncilCounty,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,ensureMap,refresh,start}
+ return {data,dataRevision,manualFeedback,manualScope,refreshManually,mode,selected,lens,councilResults,councilLoading,councilErrors,councilLast,councilRefreshing,councilReceived,councilInitialLoading,mayorInitialLoading,mayorLoading,councilFailures,councilComplete,districtCount,liveMode,defaultInterval,loadCouncilCounty,ensureCouncilCounty,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,ensureMap,refresh,start}
 })
