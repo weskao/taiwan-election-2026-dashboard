@@ -19,13 +19,15 @@ export const dataReveal:ObjectDirective<Element,(()=>void)|undefined>={
  mounted(el,binding){cleanup.set(el,observeReveal(el,binding.value))},
  beforeUnmount:stop
 }
+const loadingCleanup=new WeakMap<Element,()=>void>()
+function stopLoading(el:Element){loadingCleanup.get(el)?.();loadingCleanup.delete(el)}
 function updateLoading(el:Element,pending:boolean){
- if(pending){if(!cleanup.has(el))cleanup.set(el,observeReveal(el))}
- else{stop(el);el.removeAttribute('data-reveal')}
+ if(pending){if(!loadingCleanup.has(el))loadingCleanup.set(el,observeReveal(el))}
+ else{stopLoading(el);el.removeAttribute('data-reveal')}
 }
 // Active only for genuinely pending regions; ready rows create no additional observer.
 export const loadingReveal:ObjectDirective<Element,boolean>={
  mounted(el,{value}){updateLoading(el,value)},
  updated(el,{value,oldValue}){if(value!==oldValue)updateLoading(el,value)},
- beforeUnmount:stop
+ beforeUnmount:stopLoading
 }
