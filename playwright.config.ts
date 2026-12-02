@@ -14,7 +14,9 @@ export default defineConfig({
  {name:'iPhone landscape WebKit',testMatch:/(visual-review|i18n|app-brand|live-motion)\.spec\.ts/,grep:/all five pages|loaded UI|native touch opens|first actual tap|directory can jump|advanced disclosure|column scale|donut arc hover|English UI|install branding|all route tabs|live motion:/,use:{...devices['iPhone 13 landscape'],browserName:'webkit'}},
  {name:'Android landscape',testMatch:/(visual-review|i18n|app-brand|live-motion)\.spec\.ts/,grep:/all five pages|loaded UI|native touch opens|first actual tap|directory can jump|advanced disclosure|column scale|donut arc hover|English UI|install branding|all route tabs|live motion:/,use:{...devices['Pixel 7'],viewport:{width:915,height:412},defaultBrowserType:'chromium'}},
  {name:'iPad WebKit',testMatch:/(visual-review|snapshot-startup|performance|performance-profile|app-brand|i18n|live-motion)\.spec\.ts/,use:{...devices['iPad Mini'],browserName:'webkit'}},
- {name:'Firefox desktop',testMatch:/(visual-review|snapshot-startup|performance|performance-profile|app-brand|i18n|live-motion)\.spec\.ts/,use:{...devices['Desktop Firefox'],viewport:{width:1440,height:900}}},
+ {name:'Firefox desktop',testMatch:/(visual-review|snapshot-startup|performance|performance-profile|app-brand|i18n|live-motion)\.spec\.ts/,use:{...devices['Desktop Firefox'],viewport:{width:1440,height:900},
+  // Headless Linux Firefox reports no pointer (hover/pointer media all false); declare the mouse a desktop user has (Fine|Hover = 2|4).
+  launchOptions:{firefoxUserPrefs:{'ui.primaryPointerCapabilities':6,'ui.allPointerCapabilities':6}}}},
  {name:'wide desktop',testMatch:/(visual-review|snapshot-startup|performance|performance-profile|app-brand|i18n|live-motion)\.spec\.ts/,use:{...devices['Desktop Chrome'],viewport:{width:1920,height:1080}}}
  ],
  webServer:{command:'npm run preview -- --port 4173 --strictPort',url:'http://127.0.0.1:4173',reuseExistingServer:!process.env.CI}
