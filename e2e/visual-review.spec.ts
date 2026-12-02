@@ -1904,7 +1904,7 @@ for(const locale of ['zh-TW','en-US'] as const)test.describe('header navigation 
  test('all route tabs keep a clear selected state without changing their hit areas',async({page,hasTouch})=>{
   await page.addInitScript(()=>localStorage.setItem('election-ui-locale','system'))
   await page.goto('/#/overview')
-  const nav=page.getByTestId('tab-bar')
+  const nav=page.getByTestId('tab-bar'),bar=nav.getByTestId('header-nav-indicator')
   const links=nav.getByRole('link')
   await expect(links).toHaveCount(5)
   const top=await nav.evaluate(el=>getComputedStyle(el).position!=='fixed')
@@ -1919,24 +1919,27 @@ for(const locale of ['zh-TW','en-US'] as const)test.describe('header navigation 
     const box=el.getBoundingClientRect()
     const icon=el.querySelector('svg')!.getBoundingClientRect(),label=el.querySelector('span')!.getBoundingClientRect()
     return {background:css.backgroundColor,marker:marker.content,opacity:marker.opacity,height:box.height,
-     markerWidth:parseFloat(marker.width),markerHeight:parseFloat(marker.height),markerBottom:parseFloat(marker.bottom),
-     markerCenter:Math.abs(parseFloat(marker.left)+parseFloat(marker.marginLeft)+parseFloat(marker.width)/2-box.width/2),
      center:Math.abs((Math.min(icon.left,label.left)+Math.max(icon.right,label.right)-box.left-box.right)/2)}
    })
    expect(state.height).toBeGreaterThanOrEqual(44)
    expect(state.center).toBeLessThanOrEqual(2)
    expect(state.background).toBe('rgba(0, 0, 0, 0)')
-   expect(state.opacity).toBe('1')
-   expect(state.marker).not.toBe('none')
    if(top){
-    expect(state.markerWidth).toBe(24)
-    expect(state.markerHeight).toBe(2)
-    expect(state.markerBottom).toBe(0)
-    expect(state.markerCenter).toBeLessThanOrEqual(1)
+    await expect(bar).toBeVisible()
+    await expect(bar).toHaveAttribute('aria-hidden','true')
+    expect(state.marker).toBe('none')
+    await expect.poll(async()=>{
+     const [a,b]=await Promise.all([link.boundingBox(),bar.boundingBox()])
+     return !!a&&!!b&&Math.abs(b.x-a.x-6)<=1&&Math.abs(b.width-a.width+12)<=1&&Math.abs(b.y+b.height-a.y-a.height)<=1&&b.height===2
+    }).toBe(true)
+   }else{
+    await expect(bar).toBeHidden()
+    expect(state.opacity).toBe('1')
+    expect(state.marker).not.toBe('none')
    }
    for(const inactive of await nav.locator('a:not([aria-current="page"])').all()){
     await expect(inactive).toHaveCSS('background-color','rgba(0, 0, 0, 0)')
-    expect(await inactive.evaluate(el=>getComputedStyle(el,'::after').opacity)).toBe('0')
+    if(!top)expect(await inactive.evaluate(el=>getComputedStyle(el,'::after').opacity)).toBe('0')
    }
   }
   if(!hasTouch){
@@ -1949,35 +1952,45 @@ for(const locale of ['zh-TW','en-US'] as const)test.describe('header navigation 
  })
 })
 
-test('all route tabs animate selection subtly and settle immediately with motion disabled',async({page,hasTouch})=>{
- await page.setViewportSize({width:900,height:600})
+test('all route tabs slide one indicator between routes and resize without moving the links',async({page,hasTouch})=>{
+ await page.setViewportSize({width:1100,height:650})
  await page.emulateMedia({reducedMotion:'no-preference'})
- await page.addInitScript(()=>localStorage.setItem('election-data-motion','true'))
+ await page.addInitScript(()=>{localStorage.setItem('election-data-motion','true');localStorage.setItem('election-ui-locale','en')})
  await page.goto('/#/sources')
- const nav=page.getByTestId('tab-bar'),html=page.locator('html')
- const people=nav.locator('a[href="#/people"]'),sources=nav.locator('a[href="#/sources"]')
- const activate=async(link:typeof people)=>{if(hasTouch)await link.tap();else await link.click()}
- const iconOffset=(link:typeof people)=>link.locator('svg').evaluate(el=>{
-  const transform=getComputedStyle(el).transform
-  return transform==='none'?0:new DOMMatrixReadOnly(transform).m42
- })
+ const nav=page.getByTestId('tab-bar'),html=page.locator('html'),bar=nav.getByTestId('header-nav-indicator')
+ const overview=nav.locator('a[href="#/overview"]'),sources=nav.locator('a[href="#/sources"]')
+ const activate=async(link:typeof overview)=>{if(hasTouch)await link.tap();else await link.click()}
+ const assertPosition=async(link:typeof overview)=>{
+  await expect.poll(async()=>{
+   const [a,b]=await Promise.all([link.boundingBox(),bar.boundingBox()])
+   return !!a&&!!b&&Math.abs(b.x-a.x-6)<=1&&Math.abs(b.width-a.width+12)<=1&&Math.abs(b.y+b.height-a.y-a.height)<=1
+  }).toBe(true)
+ }
  await expect(html).toHaveAttribute('data-data-motion','on')
  await expect(sources).toHaveAttribute('aria-current','page')
- const before=await people.boundingBox()
- const duration=await people.locator('svg').evaluate(el=>parseFloat(getComputedStyle(el).transitionDuration))
- expect(duration).toBeGreaterThan(0)
- await activate(people)
- await expect(people).toHaveAttribute('aria-current','page')
- await expect.poll(()=>iconOffset(people)).toBeCloseTo(-1,1)
- await expect.poll(()=>sources.evaluate(el=>getComputedStyle(el,'::after').opacity)).toBe('0')
- await expect.poll(()=>people.evaluate(el=>getComputedStyle(el,'::after').opacity)).toBe('1')
- expect(await people.boundingBox()).toEqual(before)
+ await assertPosition(sources)
+ const before=await overview.boundingBox()
+ await bar.evaluate(el=>{
+  el.addEventListener('transitionrun',event=>{if(event.propertyName==='transform')el.setAttribute('data-test-slid','true')})
+ })
+ await activate(overview)
+ await expect(overview).toHaveAttribute('aria-current','page')
+ await expect(bar).toHaveAttribute('data-test-slid','true')
+ await assertPosition(overview)
+ expect(await overview.boundingBox()).toEqual(before)
+ await expect(bar).toHaveCSS('pointer-events','none')
+ await page.goBack()
+ await expect(sources).toHaveAttribute('aria-current','page')
+ await assertPosition(sources)
+ await page.setViewportSize({width:750,height:390})
+ await assertPosition(sources)
  await page.emulateMedia({reducedMotion:'reduce'})
  await expect(html).toHaveAttribute('data-data-motion','off')
- await activate(sources)
- await expect(sources).toHaveAttribute('aria-current','page')
- await expect(sources.locator('svg')).toHaveCSS('transition-property','none')
- expect(await iconOffset(sources)).toBe(0)
- expect(await sources.evaluate(el=>getComputedStyle(el,'::after').opacity)).toBe('1')
- expect(await people.evaluate(el=>getComputedStyle(el,'::after').opacity)).toBe('0')
+ await activate(overview)
+ await expect(overview).toHaveAttribute('aria-current','page')
+ await expect(bar).toHaveCSS('transition-property','none')
+ await assertPosition(overview)
+ await page.setViewportSize({width:390,height:844})
+ await expect(bar).toBeHidden()
+ await expect.poll(()=>overview.evaluate(el=>getComputedStyle(el,'::after').opacity)).toBe('1')
 })
