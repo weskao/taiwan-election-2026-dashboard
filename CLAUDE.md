@@ -136,3 +136,7 @@
 - For all selects, filters and adjacent controls, follow the shared compact-label contract in `.claude/rules/i18n-ui-ux.md`: use concise localized selected labels when full labels would unnecessarily increase control height; preserve full option names, accessible descriptions and readable fallback wrapping. Match heights within each toolbar row while retaining 44px touch targets.
 
 - Mobile and coarse-pointer layouts hide native horizontal and vertical scrollbars throughout the app while retaining native scrolling and visual overflow cues. Desktop page/county scroll feedback must follow actual scroll events, not tab selection or content re-rendering. Keep stable scroll containers and release any feedback timers/listeners on disposal.
+
+## Shared loading presentation contract
+
+- Follow [.claude/rules/loading-ui.md](.claude/rules/loading-ui.md) for every loading, skeleton or shimmer surface. Use one capability-based loading strategy and the existing motion lifecycle; reuse actual responsive geometry and distinguish pending, valid data, empty and failed states. No per-feature mode switches, duplicate placeholder layouts, fake values or unbounded sweeps.
