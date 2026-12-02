@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import {useElectionStore} from '@/stores/election'
 import {countyLabel} from '@/domain/localizedElection'
-import {t} from '@/i18n'
-import {computed,inject,nextTick,ref,shallowRef,watch,watchPostEffect,type Ref} from 'vue'
+import {msg,t} from '@/i18n'
+import {computed,inject,nextTick,ref,shallowRef,watch,watchPostEffect,useId,type Ref} from 'vue'
 import {useFloating,autoUpdate,offset,flip,shift,size} from '@floating-ui/vue'
 import {onClickOutside,onKeyStroke,useMediaQuery,useResizeObserver} from '@vueuse/core'
-import {MapPinned,Upload} from '@lucide/vue'
+import {RefreshCw,Upload} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
 import {layoutFittedMap,type MapPath} from '@/domain/geo'
+import {mapSkeletonPaths} from '@/domain/mapSkeleton'
 import AppSelect from '@/components/common/AppSelect.vue'
 import type {Lens} from '@/domain/model'
 import {reveal} from '@/lib/reveal'
@@ -48,8 +49,10 @@ const textWidths=computed(()=>{
  if(measure)measure.font=`700 ${size}px system-ui,sans-serif`
  return Object.fromEntries(names.value.map((name,i)=>[i,Math.ceil(measure?.measureText(name).width??name.length*size)+8]))
 })
+const skeletonId=useId()
+const mapFailed=computed(()=>liveStore.mapStatus.key==='map.status.failed')
 const measured=computed(()=>mapSize.value.width>0&&mapSize.value.height>0)
-const layout=computed(()=>layoutFittedMap(measured.value?props.paths:[],mapSize.value.width||1,mapSize.value.height||1,textWidths.value,fontSize.value,coarsePointer.value?44:0))
+const layout=computed(()=>layoutFittedMap(measured.value?(props.paths.length?props.paths:mapSkeletonPaths):[],mapSize.value.width||1,mapSize.value.height||1,textWidths.value,fontSize.value,coarsePointer.value?44:0,!!props.paths.length))
 const labels=computed(()=>layout.value.labels.map(p=>({...p,name:names.value[p.i]})))
 const viewBox=computed(()=>layout.value.view.join(' '))
 const labelMode=computed(()=>measured.value?'full':'pending')
@@ -187,9 +190,9 @@ function sheetClosed(e:Event){
 </script>
 
 <template>
-  <div ref="box" class="relative atlas-map-surface">
-    <Teleport v-if="paths.length&&pickerTarget" :to="pickerTarget">
-      <div ref="picker" data-testid="map-county-picker" class="atlas-map-picker min-w-0"><AppSelect :model-value="'none'" :label="t('map.findCounty')" :options="countyOptions" @update:model-value="chooseCounty" /></div>
+  <div ref="box" class="relative atlas-map-surface" :aria-busy="!paths.length&&!mapFailed">
+    <Teleport v-if="pickerTarget" :to="pickerTarget">
+      <div ref="picker" data-testid="map-county-picker" class="atlas-map-picker min-w-0" :class="{invisible:!paths.length}" :inert="!paths.length" :aria-hidden="!paths.length||undefined"><AppSelect :model-value="'none'" :label="t('map.findCounty')" :options="countyOptions" @update:model-value="chooseCounty" /></div>
     </Teleport>
     <svg v-if="paths.length" data-testid="map" data-map-layout="readable" :data-label-mode="labelMode" :style="{'--map-label-size':layout.fontSize+'px'}" :viewBox="viewBox" preserveAspectRatio="xMidYMid meet" role="group" :aria-label="t('map.aria')" class="atlas-map-svg mx-auto block w-full">
       <g v-for="l in labels.filter(l=>l.inset)" :key="'inset-'+l.i" class="map-inset" :data-inset-county="l.i" :class="{'map-inset-active':l.i===(active??selected)}" aria-hidden="true">
@@ -208,18 +211,28 @@ function sheetClosed(e:Event){
         <text :data-county-label="l.i" aria-hidden="true" @click="pin($event,l.i)" @pointerenter="enterCounty($event,l.i)" @pointerleave="leaveCounty" @pointermove="$event.pointerType==='mouse'&&preview($event,l.i)" :x="l.labelX" :y="l.labelY" :text-anchor="l.textAnchor" dominant-baseline="central">{{ l.name }}</text>
       </g>
     </svg>
-    <div v-else class="grid place-items-center gap-3 rounded-xl border border-dashed p-6 text-center">
-      <MapPinned class="size-8 text-primary" aria-hidden="true" />
-      <h3 class="font-semibold">{{ t('map.missing.title') }}</h3>
-      <p class="text-sm text-muted-foreground">{{ t('map.missing.hint') }}</p>
-      <div class="flex flex-wrap justify-center gap-2">
-        <Button variant="outline" class="h-11" @click="emit('retry')">{{ t('map.missing.retry') }}</Button>
-        <Button variant="outline" class="h-11" as="label"><Upload aria-hidden="true" />{{ t('map.missing.import') }}<input type="file" accept=".json,.geojson" class="sr-only" @change="onFile"></Button>
+    <template v-else>
+      <svg data-testid="map-skeleton" :viewBox="viewBox" preserveAspectRatio="xMidYMid meet" role="img" :aria-label="msg(liveStore.mapStatus)" class="atlas-map-svg atlas-map-skeleton pointer-events-none">
+        <defs>
+          <clipPath :id="skeletonId+'-clip'">
+            <path v-for="p in layout.labels" :key="p.i" :d="p.d" :transform="`translate(${p.tx} ${p.ty}) scale(${p.scale})`" clip-rule="evenodd" />
+          </clipPath>
+          <linearGradient :id="skeletonId+'-shine'" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="var(--muted-foreground)" stop-opacity="0"/>
+            <stop offset="50%" stop-color="var(--muted-foreground)" stop-opacity=".25"/>
+            <stop offset="100%" stop-color="var(--muted-foreground)" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <g :clip-path="'url(#'+skeletonId+'-clip)'">
+          <rect width="100%" height="100%" fill="var(--muted)" />
+          <rect v-if="!mapFailed" class="atlas-map-shimmer" width="100%" height="100%" :fill="'url(#'+skeletonId+'-shine)'" />
+        </g>
+      </svg>
+      <div v-if="mapFailed" class="absolute bottom-2 right-2 z-10 flex gap-1" data-testid="map-recovery">
+        <Button variant="outline" size="icon" class="size-11" :aria-label="t('map.missing.retry')" :title="t('map.missing.retry')" @click="emit('retry')"><RefreshCw aria-hidden="true" /></Button>
+        <Button variant="outline" size="icon" class="size-11" as="label" :title="t('map.missing.import')"><Upload aria-hidden="true" /><input type="file" accept=".json,.geojson" :aria-label="t('map.missing.import')" class="sr-only" @change="onFile"></Button>
       </div>
-      <div class="grid w-full grid-cols-3 gap-1.5 sm:grid-cols-4">
-        <button v-for="(c,i) in counties" :key="c" type="button" class="min-h-11 rounded-lg border-2 bg-secondary px-1 text-sm" :style="{borderColor:fill(i)}" @click="emit('select',i)">{{ countyLabel(c,true) }}</button>
-      </div>
-    </div>
+    </template>
     <Transition enter-from-class="opacity-0" leave-to-class="opacity-0">
       <div v-if="paths.length&&active!==null" ref="card" data-testid="county-card" :role="pinned?'dialog':'tooltip'" :aria-label="t('map.cardLabel',{county:countyLabel(counties[active])})" :tabindex="pinned?-1:undefined"
         class="atlas-map-float z-20 max-w-[calc(100%-16px)] rounded-xl border border-border/70 text-card-foreground shadow-xl shadow-black/40 tabular-nums transition-opacity duration-150 motion-reduce:transition-none"
