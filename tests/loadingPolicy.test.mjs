@@ -18,8 +18,8 @@ test('loading presentation switches centrally and unknown preferences default sa
 test('global loading mode covers HTML and SVG and is separate from data motion',()=>{
  const app=read('src/App.vue'),css=read('src/styles/main.css')
  assert.match(app,/dataset\.loadingMode/)
- assert.match(css,/data-loading-mode="none"/)
- assert.match(css,/data-loading-mode="shimmer"/)
+ assert.match(css,/data-loading-shapes="off"/)
+ assert.match(css,/data-loading-animation="on"/)
  assert.match(css,/atlas-map-shimmer/)
  assert.match(css,/atlas-loading-shape/)
  assert.match(css,/data-reveal="entered"/)
