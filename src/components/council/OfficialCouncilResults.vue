@@ -11,6 +11,7 @@ import {reveal} from '@/lib/reveal'
 import {ChevronDown,ExternalLink} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
 import {t} from '@/i18n'
+import {loadingState} from '@/lib/loadingPolicy'
 import {useElectionStore} from '@/stores/election'
 import {councilDistricts,councilKey,upstream,councilSource} from '../../../relay/upstreams'
 const props=defineProps<{county:string}>()
@@ -19,6 +20,7 @@ const id=useId()
 const index=computed(()=>store.counties.indexOf(props.county))
 const districts=computed(()=>councilDistricts.filter(d=>d.county===index.value).map(d=>({key:councilKey(d),n:d.district})))
 const results=computed(()=>districts.value.flatMap(d=>{const result=store.councilResults[d.key];return result?[{...d,result}]:[]}))
+const pending=computed(()=>loadingState({hasData:results.value.length>0,pending:store.busy||!!store.councilLoading[index.value],failed:!!store.councilErrors[index.value]})==='loading')
 const expanded=ref(new Set<string>())
 let cancelExpansion:(()=>void)|undefined
 watch(index,()=>{cancelExpansion?.();expanded.value=new Set()})
@@ -61,6 +63,7 @@ const elected=(d:typeof results.value[number])=>d.result.people.filter(p=>p.stat
         <I18nT keypath="people.officialReady" tag="span"><template #n><CountUp :value="results.length" :identity-key="index" :entrance="false" /></template><template #total>{{ districts.length }}</template></I18nT>
         <span v-if="store.councilErrors[index]" class="text-destructive"><I18nT keypath="people.officialFailed" tag="span"><template #n><CountUp :value="store.councilErrors[index]" :identity-key="index" :entrance="false" /></template></I18nT></span>
       </p>
+      <div v-if="pending" v-data-reveal class="atlas-loading-group" :aria-busy="true"><p role="status" class="text-xs text-muted-foreground">{{ t('people.officialLoading') }}</p><CouncilCandidateRow v-for="n in 2" :key="n" /></div>
       <div v-for="d in results" :key="d.key" :data-testid="'official-district-'+d.key.slice(8)" class="atlas-official-district min-w-0 border-t">
         <button v-live-cue="{scope:d.key,value:d.result.people.map(p=>p.number).join(','),revision:store.dataRevision,kind:'roster'}" type="button" :id="id+'-trigger-'+d.key" :aria-expanded="expanded.has(d.key)" :aria-controls="id+'-panel-'+d.key" @click="openDistrict(d.key,$event)" :aria-label="t('people.officialDistrict',{n:d.n})" class="flex min-h-14 w-full flex-wrap items-center gap-x-3 gap-y-1 py-2 text-left">
           <ChevronDown class="atlas-disclosure-icon size-4 shrink-0 text-primary" aria-hidden="true" />
