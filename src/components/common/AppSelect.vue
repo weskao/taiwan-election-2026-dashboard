@@ -4,8 +4,10 @@ import {Check,ChevronDown,Search,X} from '@lucide/vue'
 import {ComboboxRoot,ComboboxAnchor,ComboboxTrigger,ComboboxPortal,ComboboxContent,ComboboxInput,ComboboxViewport,ComboboxItem,ComboboxItemIndicator,ComboboxEmpty} from 'reka-ui'
 import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from '@/components/ui/select'
 import {t} from '@/i18n'
+import {loadingState} from '@/lib/loadingPolicy'
 const props=defineProps<{options:readonly (readonly [T,string])[];label:string;id?:string;caption?:string;shortLabel?:string;loading?:boolean}>()
 const model=defineModel<T>({required:true})
+const pending=computed(()=>loadingState({hasData:props.options.length>0,pending:!!props.loading})==='loading')
 const current=computed(()=>props.options.find(([v])=>v===model.value)?.[1])
 const displayLabel=computed(()=>props.shortLabel ?? current.value)
 // Long option lists (county/district) need search; short toggles remain ordinary selects.
@@ -21,9 +23,9 @@ function choose(value:unknown){
 </script>
 
 <template>
-  <div v-loading-reveal="!!loading" :class="{'atlas-loading-group':loading}" :aria-busy="loading||undefined" class="grid min-w-0 max-w-full gap-1">
+  <div v-loading-reveal="pending" :class="{'atlas-loading-group':pending}" :aria-busy="pending||undefined" class="grid min-w-0 max-w-full gap-1">
     <span v-if="caption" class="text-xs text-muted-foreground">{{ caption }}</span>
-    <ComboboxRoot v-if="searchable" :disabled="loading" v-model:open="open" :model-value="model" :ignore-filter="true" @update:model-value="choose">
+    <ComboboxRoot v-if="searchable" :disabled="pending" v-model:open="open" :model-value="model" :ignore-filter="true" @update:model-value="choose">
       <ComboboxAnchor as-child>
         <ComboboxTrigger as-child>
           <button :id="id" type="button" role="combobox"  :aria-label="label" :aria-description="current" :title="current" :aria-expanded="open" :data-value="String(model)" data-slot="select-trigger" class="flex h-11 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-background/40 px-3 text-sm shadow-xs max-w-full sm:w-auto sm:min-w-40">
@@ -48,9 +50,9 @@ function choose(value:unknown){
         </ComboboxContent>
       </ComboboxPortal>
     </ComboboxRoot>
-    <Select v-else v-model="model" :disabled="loading">
+    <Select v-else v-model="model" :disabled="pending">
       <SelectTrigger :id="id" :aria-label="label" :aria-description="current" :title="current" :data-value="String(model)" class="h-11 w-full min-w-0 bg-background/40 max-w-full sm:w-auto sm:min-w-40">
-        <SelectValue><template v-if="loading"><span class="atlas-loading-shape">——————</span><span class="atlas-loading-no-shapes">{{ t('map.status.loading') }}</span></template><template v-else>{{ displayLabel }}</template></SelectValue>
+        <SelectValue><template v-if="pending"><span class="atlas-loading-shape">——————</span><span class="atlas-loading-no-shapes">{{ t('map.status.loading') }}</span></template><template v-else>{{ displayLabel }}</template></SelectValue>
       </SelectTrigger>
       <SelectContent>
         <SelectItem v-for="[value,name] in options" :key="value" :value="value" class="min-h-11">{{ name }}</SelectItem>
