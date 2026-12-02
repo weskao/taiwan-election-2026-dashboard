@@ -346,7 +346,8 @@ html[data-data-motion="off"] .donut-segment { transition:none; }
  min-inline-size:1ch;
 }
 .atlas-loading-shape :is(*), [data-loading-row] [data-loading-part] :is(*) { visibility:hidden; }
-.atlas-loading-shape { display:inline-block; max-width:100%; vertical-align:baseline; }
+.atlas-loading-shape { max-width:100%; vertical-align:baseline; }
+.count.atlas-loading-shape,span.atlas-shared-skeleton { display:inline-block; }
 div.atlas-shared-skeleton { display:block; }
 html[data-loading-shapes="off"] :is(.atlas-loading-shape,[data-loading-row] [data-loading-part],.atlas-map-skeleton) { visibility:hidden; }
 .atlas-loading-no-shapes { display:none; }
