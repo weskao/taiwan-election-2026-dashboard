@@ -12,7 +12,7 @@ const pending=computed(()=>loadingState({hasData:hasCandidate.value,pending:!!pr
 </script>
 
 <template>
-  <div :data-testid="secondary?'mayor-runner-up':'mayor-leader'" v-loading-reveal="pending" :data-loading-row="pending||undefined" :aria-busy="pending||undefined" class="atlas-live-candidate grid min-w-0 gap-1.5" :data-compact="compact?'true':'false'" :class="[secondary?'atlas-candidate-secondary':'atlas-candidate-primary',{'atlas-loading-group':pending}]">
+  <div :data-testid="secondary?'mayor-runner-up':'mayor-leader'" v-loading-reveal="pending" :data-loading-row="pending||undefined" :aria-busy="pending||undefined" class="atlas-live-candidate relative grid min-w-0 gap-1.5" :data-compact="compact?'true':'false'" :class="[secondary?'atlas-candidate-secondary':'atlas-candidate-primary',{'atlas-loading-group':pending}]">
     <template v-if="hasCandidate||pending">
       <div class="atlas-live-candidate-line flex items-start justify-between gap-3" :class="secondary?'text-xs':'text-sm'">
         <div class="grid min-w-0 gap-1">
@@ -21,11 +21,11 @@ const pending=computed(()=>loadingState({hasData:hasCandidate.value,pending:!!pr
         </div>
         <div class="atlas-live-candidate-values shrink-0 text-right tabular-nums">
           <b class="block leading-tight" :class="compact?(secondary?'font-medium':'font-semibold'):secondary?'text-base font-medium':'text-xl font-semibold'"><CountUp :loading="pending" :value="rate" :identity-key="name+party" :entrance="false" suffix="%" /></b>
-          <small class="text-xs text-muted-foreground"><CountUp :loading="pending" :value="votes" :identity-key="name+party" :entrance="false" /> {{ t('unit.vote') }}</small>
+          <small data-loading-part class="text-xs text-muted-foreground"><CountUp :loading="pending" :value="votes" :identity-key="name+party" :entrance="false" /> {{ t('unit.vote') }}</small>
         </div>
       </div>
       <div v-if="!compact" v-data-reveal v-live-geometry data-loading-part class="atlas-vote-track" aria-hidden="true"><span v-if="hasCandidate" :style="{width:Math.max(0,Math.min(100,rate))+'%',background:PARTY_COLORS[party]}"/></div>
-      <small v-if="pending" class="atlas-loading-no-shapes text-xs text-muted-foreground">{{ t('map.status.loading') }}</small>
+      <small v-if="pending" class="atlas-loading-no-shapes pointer-events-none absolute inset-0 m-auto h-fit text-center text-xs text-muted-foreground" role="status">{{ t('map.status.loading') }}</small>
     </template>
     <small v-else class="text-xs text-muted-foreground">{{ t('mayor.noCandidateData') }}</small>
   </div>
