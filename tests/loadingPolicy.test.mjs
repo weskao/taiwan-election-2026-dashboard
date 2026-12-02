@@ -29,6 +29,6 @@ test('directory uses the same responsive rows for loading and ready states',()=>
  const dir=read('src/views/PeopleView.vue')
  assert.match(dir,/loadingState\(/)
  assert.match(dir,/directoryRows/)
- assert.match(dir,/atlas-loading-shape/)
+ assert.match(dir,/data-loading-part/)
  assert.match(dir,/v-for="\(p,i\) in directoryRows"/)
 })
