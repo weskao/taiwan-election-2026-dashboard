@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import {computed,ref,watch,onMounted,onBeforeUnmount} from 'vue'
-import {currentLocale} from '@/i18n'
+import {currentLocale,t} from '@/i18n'
 import {animationFrames} from '@/lib/performance'
 import {observeDataMotion} from '@/lib/motion'
 import {canAnimateUpdate,interpolateNumber} from '@/lib/liveNumber'
 import {numberFormatter} from '@/domain/numberFormat'
-const props=withDefaults(defineProps<{value:number;decimals?:number;suffix?:string;replayKey?:string|number|null;identityKey?:string|number|null;ready?:boolean;entrance?:boolean}>(),{suffix:'',ready:true,entrance:true})
+const props=withDefaults(defineProps<{value:number;decimals?:number;suffix?:string;replayKey?:string|number|null;identityKey?:string|number|null;ready?:boolean;entrance?:boolean;loading?:boolean}>(),{suffix:'',ready:true,entrance:true})
 const display=ref(props.value)
 const phase=ref<'waiting'|'running'|'settled'>('settled'),kind=ref<'entry'|'live'>('entry')
 const element=ref<HTMLElement|null>(null)
@@ -30,7 +30,7 @@ function animate(from:number,target:number,duration:number){
 }
 function startWhenVisible(){
  settle()
- if(!element.value||typeof IntersectionObserver==='undefined'||!props.entrance||!props.ready||!scope?.enabled||props.value===0||!Number.isFinite(props.value))return
+ if(!element.value||typeof IntersectionObserver==='undefined'||props.loading||!props.entrance||!props.ready||!scope?.enabled||props.value===0||!Number.isFinite(props.value))return
  if(scope.allowed)animate(0,props.value,650)
  else phase.value='waiting'
 }
@@ -39,13 +39,14 @@ onMounted(()=>{
  scope=observeDataMotion(element.value,motion=>{
   if(!motion.enabled||(!motion.allowed&&phase.value==='running'))settle()
   if(motion.allowed&&phase.value==='waiting'){
-   if(props.ready&&Number.isFinite(props.value)&&props.value!==0)animate(0,props.value,650)
+   if(!props.loading&&props.ready&&Number.isFinite(props.value)&&props.value!==0)animate(0,props.value,650)
    else settle()
   }
  })
  startWhenVisible()
 })
-watch([()=>props.value,()=>props.replayKey,()=>props.ready,()=>props.identityKey],([value,key,ready,identity],[oldValue,oldKey,oldReady,oldIdentity])=>{
+watch([()=>props.value,()=>props.replayKey,()=>props.ready,()=>props.identityKey,()=>props.loading],([value,key,ready,identity,loading],[oldValue,oldKey,oldReady,oldIdentity,oldLoading])=>{
+ if(loading||oldLoading){settle();return}
  if(!ready){settle();return}
  if(key!==oldKey||!oldReady){startWhenVisible();return}
  // Switching candidate, county or hover category is not a change in the same metric.
@@ -56,4 +57,4 @@ watch([()=>props.value,()=>props.replayKey,()=>props.ready,()=>props.identityKey
 })
 onBeforeUnmount(()=>{cancelFrame?.();scope?.dispose()})
 </script>
-<template><span ref="element" class="count" :aria-label="accessibleValue" :data-value="value" :data-count-phase="phase" :data-count-kind="kind" aria-live="off">{{ formatted }}</span></template>
+<template><span ref="element" class="count" :class="{'atlas-loading-shape':loading}" :aria-label="loading?t('map.status.loading'):accessibleValue" :data-value="loading?undefined:value" :data-count-phase="phase" :data-count-kind="kind" aria-live="off">{{ loading?'———':formatted }}</span></template>
