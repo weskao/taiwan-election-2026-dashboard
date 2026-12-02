@@ -25,6 +25,7 @@ import {currentLocale,t} from '@/i18n'
 import {countyLabel,districtLabel,officialPartyLabel,personStatus} from '@/domain/localizedElection'
 import {downloadCsv} from '@/lib/csv'
 import {useElectionStore} from '@/stores/election'
+import {loadingState} from '@/lib/loadingPolicy'
 
 const store=useElectionStore()
 const {data,counties}=storeToRefs(store)
@@ -52,7 +53,11 @@ const sortedPeople=computed(()=>{
 const people=computed(()=>filterPeople(sortedPeople.value,query.value,county.value,party.value,status.value))
 const page=ref(1)
 const visiblePeople=computed(()=>pageWindow(people.value,page.value,100))
-const districtStart=(p:Person,i:number)=>sort.value==='region'&&(i===0||visiblePeople.value.items[i-1]?.[0]!==p[0]||visiblePeople.value.items[i-1]?.[1]!==p[1])
+const directoryLoading=computed(()=>loadingState({hasData:!!data.value.people.length||store.councilReceived>0,pending:store.busy,failed:!!store.mayorFail})==='loading')
+// Reuse the actual list/table markup and its responsive typography. Placeholder rows are never part of data, search or CSV.
+const placeholderPeople:Person[]=Array.from({length:4},(_,i)=>['—','——','—'.repeat(4+i),4,null,null,'—',undefined,'pending'])
+const directoryRows=computed(()=>directoryLoading.value?placeholderPeople:visiblePeople.value.items)
+const districtStart=(p:Person,i:number)=>!directoryLoading.value&&sort.value==='region'&&(i===0||visiblePeople.value.items[i-1]?.[0]!==p[0]||visiblePeople.value.items[i-1]?.[1]!==p[1])
 const pageInput=ref('1'),heading=ref<HTMLElement|null>(null)
 const validPage=computed(()=>parsePageNumber(pageInput.value,visiblePeople.value.pages))
 watch([query,county,party,sort,status],()=>{page.value=1;pageInput.value='1'})
@@ -93,34 +98,34 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
     </div>
     <OfficialCouncilResults :county="county" />
     <h2 v-live-cue="{scope:JSON.stringify([county,party,status,query,sort,page]),value:visiblePeople.items.map(p=>JSON.stringify([p[0],p[1],p[2],p[3]])).join(','),revision:store.dataRevision,kind:'roster'}" ref="heading" class="atlas-section atlas-scroll-target pt-4 font-semibold">{{ t('people.resultsTitle') }}</h2>
-    <p class="text-sm text-muted-foreground" aria-live="polite"><I18nT keypath="people.matched" tag="span"><template #n><CountUp :value="people.length" :identity-key="JSON.stringify([query,county,party,status])" :entrance="false" /></template></I18nT></p>
-    <div v-if="!people.length" data-testid="directory-empty" role="status" class="grid min-h-40 justify-items-center content-center gap-2 rounded-lg border border-dashed p-4 text-center sm:p-6">
+    <p class="text-sm text-muted-foreground" aria-live="polite"><span v-if="directoryLoading">{{ t('people.officialLoading') }}</span><I18nT v-else keypath="people.matched" tag="span"><template #n><CountUp :value="people.length" :identity-key="JSON.stringify([query,county,party,status])" :entrance="false" /></template></I18nT></p>
+    <div v-if="!people.length&&!directoryLoading" data-testid="directory-empty" role="status" class="grid min-h-40 justify-items-center content-center gap-2 rounded-lg border border-dashed p-4 text-center sm:p-6">
       <SearchX class="size-8 text-muted-foreground" aria-hidden="true" />
       <strong>{{ t(data.people.length?'people.empty.title':'people.empty.unavailable') }}</strong>
       <p class="text-sm text-muted-foreground">{{ t(data.people.length?'people.empty.hint':'people.empty.sourceHint') }}</p>
       <Button v-if="data.people.length" variant="outline" class="h-11" @click="clear">{{ t('people.empty.clear') }}</Button>
       <RefreshButton v-else variant="outline" :label="t('map.missing.retry')" />
     </div>
-    <ul v-else-if="listView" data-testid="directory-list" class="grid min-w-0 divide-y">
-      <li v-for="(p,i) in visiblePeople.items" v-memo="[p,i,sort,districtStart(p,i),currentLocale()]" v-live-rank="i" :key="JSON.stringify([p[0],p[1],p[2],p[3]])" class="atlas-directory-row grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 px-2 py-3">
+    <ul v-else-if="listView" :key="directoryLoading?'loading-list':'ready-list'" v-data-reveal data-testid="directory-list" :aria-busy="directoryLoading" class="atlas-loading-group grid min-w-0 divide-y">
+      <li v-for="(p,i) in directoryRows" :data-loading-row="directoryLoading||undefined" :aria-hidden="directoryLoading||undefined" v-memo="[p,i,sort,districtStart(p,i),currentLocale(),directoryLoading]" v-live-rank="i" :key="JSON.stringify([p[0],p[1],p[2],p[3]])" class="atlas-directory-row grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 px-2 py-3">
         <div v-if="districtStart(p,i)" data-testid="directory-district-heading" class="col-span-2 mb-1 border-b pb-1 text-xs font-medium text-muted-foreground">{{ t('people.districtGroup',{county:countyLabel(p[0]),district:districtLabel(p[1])}) }}</div>
         <div class="grid min-w-0 gap-1">
-          <CandidateName :name="p[2]" :result="p[8]==='elected'||p[8]==='reserved'?p[8]:undefined" class="font-semibold" />
-          <span v-if="sort!=='region'" class="text-xs text-muted-foreground">{{ countyLabel(p[0]) }} · {{ districtLabel(p[1]) }}</span>
-          <span class="break-words text-xs" :style="{color:PARTY_COLORS[p[3]]}">{{ officialPartyLabel(p[3],p[7]) }}</span>
-          <span v-if="p[8]!=='elected'" class="text-xs text-muted-foreground">{{ personStatus(p) }}</span>
+          <CandidateName data-loading-part :name="p[2]" :result="p[8]==='elected'||p[8]==='reserved'?p[8]:undefined" class="font-semibold" />
+          <span v-if="sort!=='region'" data-loading-part class="text-xs text-muted-foreground">{{ countyLabel(p[0]) }} · {{ districtLabel(p[1]) }}</span>
+          <span data-loading-part class="break-words text-xs" :style="{color:PARTY_COLORS[p[3]]}">{{ officialPartyLabel(p[3],p[7]) }}</span>
+          <span v-if="p[8]!=='elected'" data-loading-part class="text-xs text-muted-foreground">{{ personStatus(p) }}</span>
         </div>
-        <div class="text-right tabular-nums"><strong class="text-lg"><CountUp v-if="p[5]!==null" :value="p[5]" :entrance="false" suffix="%" /><span v-else>—</span></strong><p class="text-xs text-muted-foreground"><CountUp v-if="p[4]!==null" :value="p[4]" :entrance="false" /><span v-else>—</span> {{ t('unit.vote') }}</p></div>
+        <div class="text-right tabular-nums"><strong data-loading-part class="text-lg"><CountUp v-if="p[5]!==null" :value="p[5]" :entrance="false" suffix="%" /><span v-else>—</span></strong><p data-loading-part class="text-xs text-muted-foreground"><CountUp v-if="p[4]!==null" :value="p[4]" :entrance="false" /><span v-else>—</span> {{ t('unit.vote') }}</p></div>
       </li>
     </ul>
-    <div v-else data-testid="directory-table" class="min-w-0 rounded-lg border">
+    <div v-else :key="directoryLoading?'loading-table':'ready-table'" v-data-reveal data-testid="directory-table" :aria-busy="directoryLoading" class="atlas-loading-group min-w-0 rounded-lg border">
       <Table role="region" tabindex="0" :aria-label="t('people.tableLabel')" class="min-w-[640px]">
         <TableHeader><TableRow><TableHead>{{ t('col.county') }}</TableHead><TableHead>{{ t('col.district') }}</TableHead><TableHead>{{ t('col.name') }}</TableHead><TableHead>{{ t('col.party') }}</TableHead><TableHead class="text-right">{{ t('col.votes') }}</TableHead><TableHead class="text-right">{{ t('col.rate') }}</TableHead><TableHead>{{ t('col.status') }}</TableHead></TableRow></TableHeader>
         <TableBody>
-          <TableRow v-for="(p,i) in visiblePeople.items" class="atlas-directory-row" v-memo="[p,i,currentLocale()]" v-live-rank="i" :key="JSON.stringify([p[0],p[1],p[2],p[3]])">
-            <TableCell>{{ countyLabel(p[0]) }}</TableCell><TableCell>{{ districtLabel(p[1]) }}</TableCell><TableCell class="font-semibold"><CandidateName :name="p[2]" :result="p[8]==='elected'||p[8]==='reserved'?p[8]:undefined" /></TableCell>
-            <TableCell :style="{color:PARTY_COLORS[p[3]]}">{{ officialPartyLabel(p[3],p[7]) }}</TableCell>
-            <TableCell class="text-right tabular-nums"><CountUp v-if="p[4]!==null" :value="p[4]" :entrance="false" /><span v-else>—</span></TableCell><TableCell class="text-right tabular-nums"><CountUp v-if="p[5]!==null" :value="p[5]" :entrance="false" suffix="%" /><span v-else>—</span></TableCell><TableCell><span v-if="p[8]!=='elected'">{{ personStatus(p) }}</span></TableCell>
+          <TableRow v-for="(p,i) in directoryRows" :data-loading-row="directoryLoading||undefined" :aria-hidden="directoryLoading||undefined" class="atlas-directory-row" v-memo="[p,i,currentLocale(),directoryLoading]" v-live-rank="i" :key="JSON.stringify([p[0],p[1],p[2],p[3]])">
+            <TableCell><span data-loading-part>{{ countyLabel(p[0]) }}</span></TableCell><TableCell><span data-loading-part>{{ districtLabel(p[1]) }}</span></TableCell><TableCell class="font-semibold"><CandidateName :name="p[2]" :result="p[8]==='elected'||p[8]==='reserved'?p[8]:undefined" /></TableCell>
+            <TableCell :style="{color:PARTY_COLORS[p[3]]}"><span data-loading-part>{{ officialPartyLabel(p[3],p[7]) }}</span></TableCell>
+            <TableCell class="text-right tabular-nums"><span data-loading-part><CountUp v-if="p[4]!==null" :value="p[4]" :entrance="false" /><span v-else>—</span></span></TableCell><TableCell class="text-right tabular-nums"><span data-loading-part><CountUp v-if="p[5]!==null" :value="p[5]" :entrance="false" suffix="%" /><span v-else>—</span></span></TableCell><TableCell><span data-loading-part v-if="p[8]!=='elected'">{{ personStatus(p) }}</span></TableCell>
           </TableRow>
         </TableBody>
       </Table>
