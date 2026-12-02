@@ -4,7 +4,7 @@ import {Check,ChevronDown,Search,X} from '@lucide/vue'
 import {ComboboxRoot,ComboboxAnchor,ComboboxTrigger,ComboboxPortal,ComboboxContent,ComboboxInput,ComboboxViewport,ComboboxItem,ComboboxItemIndicator,ComboboxEmpty} from 'reka-ui'
 import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from '@/components/ui/select'
 import {t} from '@/i18n'
-const props=defineProps<{options:readonly (readonly [T,string])[];label:string;id?:string;caption?:string;shortLabel?:string}>()
+const props=defineProps<{options:readonly (readonly [T,string])[];label:string;id?:string;caption?:string;shortLabel?:string;loading?:boolean}>()
 const model=defineModel<T>({required:true})
 const current=computed(()=>props.options.find(([v])=>v===model.value)?.[1])
 const displayLabel=computed(()=>props.shortLabel ?? current.value)
@@ -21,9 +21,9 @@ function choose(value:unknown){
 </script>
 
 <template>
-  <div class="grid min-w-0 max-w-full gap-1">
+  <div v-loading-reveal="!!loading" :class="{'atlas-loading-group':loading}" :aria-busy="loading||undefined" class="grid min-w-0 max-w-full gap-1">
     <span v-if="caption" class="text-xs text-muted-foreground">{{ caption }}</span>
-    <ComboboxRoot v-if="searchable" v-model:open="open" :model-value="model" :ignore-filter="true" @update:model-value="choose">
+    <ComboboxRoot v-if="searchable" :disabled="loading" v-model:open="open" :model-value="model" :ignore-filter="true" @update:model-value="choose">
       <ComboboxAnchor as-child>
         <ComboboxTrigger as-child>
           <button :id="id" type="button" role="combobox"  :aria-label="label" :aria-description="current" :title="current" :aria-expanded="open" :data-value="String(model)" data-slot="select-trigger" class="flex h-11 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-background/40 px-3 text-sm shadow-xs max-w-full sm:w-auto sm:min-w-40">
@@ -48,9 +48,9 @@ function choose(value:unknown){
         </ComboboxContent>
       </ComboboxPortal>
     </ComboboxRoot>
-    <Select v-else v-model="model">
+    <Select v-else v-model="model" :disabled="loading">
       <SelectTrigger :id="id" :aria-label="label" :aria-description="current" :title="current" :data-value="String(model)" class="h-11 w-full min-w-0 bg-background/40 max-w-full sm:w-auto sm:min-w-40">
-        <SelectValue>{{ displayLabel }}</SelectValue>
+        <SelectValue><template v-if="loading"><span class="atlas-loading-shape">——————</span><span class="atlas-loading-no-shapes">{{ t('map.status.loading') }}</span></template><template v-else>{{ displayLabel }}</template></SelectValue>
       </SelectTrigger>
       <SelectContent>
         <SelectItem v-for="[value,name] in options" :key="value" :value="value" class="min-h-11">{{ name }}</SelectItem>
