@@ -12,7 +12,7 @@ const pending=computed(()=>loadingState({hasData:hasCandidate.value,pending:!!pr
 </script>
 
 <template>
-  <div :data-testid="secondary?'mayor-runner-up':'mayor-leader'" v-data-reveal :data-loading-row="pending||undefined" :aria-busy="pending||undefined" class="atlas-live-candidate grid min-w-0 gap-1.5" :data-compact="compact?'true':'false'" :class="[secondary?'atlas-candidate-secondary':'atlas-candidate-primary',{'atlas-loading-group':pending}]">
+  <div :data-testid="secondary?'mayor-runner-up':'mayor-leader'" v-loading-reveal="pending" :data-loading-row="pending||undefined" :aria-busy="pending||undefined" class="atlas-live-candidate grid min-w-0 gap-1.5" :data-compact="compact?'true':'false'" :class="[secondary?'atlas-candidate-secondary':'atlas-candidate-primary',{'atlas-loading-group':pending}]">
     <template v-if="hasCandidate||pending">
       <div class="atlas-live-candidate-line flex items-start justify-between gap-3" :class="secondary?'text-xs':'text-sm'">
         <div class="grid min-w-0 gap-1">
