@@ -1798,3 +1798,37 @@ test('county scrollbars stay hidden on mobile and desktop lens changes do not ac
  if(hasTouch)await expect(scroll).toHaveCSS('scrollbar-width','none')
  else {await expect(scroll).toHaveAttribute('data-test-scroll-feedback','seen');await expect(scroll).not.toHaveAttribute('data-scroll-active','',{timeout:2000})}
 })
+
+test('loaded UI keeps map geometry stable through delayed geography on all three map pages',async({page})=>{
+ for(const routeName of ['overview','mayor','council']){
+  let release!:()=>void
+  const gate=new Promise<void>(resolve=>{release=resolve})
+  const pattern='**/maps/tw-counties.geojson'
+  await page.route(pattern,async route=>{await gate;await route.continue()})
+  try{
+   await page.goto('/#/'+routeName)
+   const stage=page.getByTestId('map-stage')
+   const skeleton=stage.getByTestId('map-skeleton')
+   await expect(skeleton).toBeVisible()
+   await expect(skeleton.locator('clipPath path')).toHaveCount(22)
+   await expect(stage.getByTestId('map')).toHaveCount(0)
+   await expect(stage.getByText('行政區圖資尚未載入',{exact:true})).toHaveCount(0)
+   await expect(stage.locator('button').filter({hasText:'匯入 GeoJSON'})).toHaveCount(0)
+   await expect(stage.locator('path[role="button"]')).toHaveCount(0)
+   const before=await skeleton.boundingBox()
+   expect(before?.width).toBeGreaterThan(0)
+   expect(before?.height).toBeGreaterThan(0)
+   release()
+   const map=stage.getByTestId('map')
+   await expect(map.locator('path.county')).toHaveCount(22)
+   await expect(skeleton).toHaveCount(0)
+   await expect.poll(async()=>{
+    const after=await map.boundingBox()
+    return !!before&&!!after&&(['x','y','width','height'] as const).every(key=>Math.abs(before[key]-after[key])<=1)
+   },{message:routeName+' keeps the same map frame'}).toBe(true)
+  }finally{
+   release()
+   await page.unroute(pattern)
+  }
+ }
+})
