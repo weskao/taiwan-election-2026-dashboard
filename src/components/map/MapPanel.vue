@@ -5,6 +5,8 @@ import {Button} from '@/components/ui/button'
 import {Card} from '@/components/ui/card'
 import {PARTY_COLORS} from '@/domain/parties'
 import MapStage from './MapStage.vue'
+import {useElectionStore} from '@/stores/election'
+const store=useElectionStore()
 defineProps<{subtitle:string;freshness:string;ribbon:number[];status:string}>()
 const emit=defineEmits<{csv:[]}>()
 </script>
@@ -31,6 +33,6 @@ const emit=defineEmits<{csv:[]}>()
     <small class="text-xs text-muted-foreground">{{ freshness }}</small>
     <slot name="notice" />
     <slot name="inspector" />
-    <small class="text-xs text-muted-foreground">{{ t('map.footnote',{status}) }}</small>
+    <small v-if="store.paths.length" class="text-xs text-muted-foreground">{{ t('map.footnote',{status}) }}</small>
   </Card>
 </template>
