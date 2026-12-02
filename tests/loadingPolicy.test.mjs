@@ -48,7 +48,8 @@ test('async select keeps the real trigger and disables it only while options are
  const select=read('src/components/common/AppSelect.vue')
  assert.match(select,/loading\?:boolean/)
  assert.match(select,/v-loading-reveal/)
- assert.match(select,/:disabled="loading"/)
+ assert.match(select,/:disabled="pending"/)
+ assert.match(select,/hasData:props.options.length>0/)
 })
 test('loading observation registers only while pending and disposes when ready',()=>{
  const reveal=read('src/lib/dataReveal.ts')
@@ -57,4 +58,11 @@ test('loading observation registers only while pending and disposes when ready',
  assert.match(reveal,/beforeUnmount/)
  assert.match(read('src/styles/main.css'),/atlas-loading-sweep 1\.4s ease-in-out 2/)
  assert.doesNotMatch(read('src/styles/main.css'),/atlas-preview-pulse/)
+})
+
+test('chart skeletons share geometry constants with the real chart',()=>{
+ const donut=read('src/components/charts/SeatDonut.vue'),trend=read('src/components/charts/TrendChart.vue')
+ assert.match(donut,/class="donut-segment"[^>]*v-bind="ring"/)
+ assert.match(trend,/:viewBox="trendViewBox"/)
+ assert.match(trend,/:style="\{aspectRatio:trendAspect\}"/)
 })
