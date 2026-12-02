@@ -53,11 +53,11 @@ const csv=()=>downloadCsv('election-mayor.csv',[[t('col.county'),t('col.highestV
         </template>
         <TaiwanMap lens="mayor" :paths="paths" :fill="fill" :describe="describe" :selected="selected" :counties="counties" @select="selected=$event" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
         <template #inspector>
-          <MapInspector v-if="paths.length" :title="countyLabel(counties[shown])" :caption="hover!==null?t('map.preview'):t('map.selected')" :color="fill(shown)">
+          <MapInspector :title="countyLabel(counties[shown])" :caption="hover!==null?t('map.preview'):t('map.selected')" :color="fill(shown)">
             <template #badge><MayorCountStatus :complete="mayors[shown][8]" :scope="shown" /></template>
             <div v-live-cue="{scope:shown,value:JSON.stringify(candidates.map(c=>[c.name,c.party])),revision:store.dataRevision,kind:'roster'}" class="grid min-w-0 gap-2 rounded-md">
               <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
-                <CandidateVoteRow v-for="(c,j) in candidates" :key="shown+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :secondary="j===1" compact />
+                <CandidateVoteRow v-for="(c,j) in candidates" :key="shown+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :loading="store.mayorLoading(shown)" :secondary="j===1" compact />
               </TransitionGroup>
               <VoteGap :scope="shown" :candidates="candidates" />
             </div>
@@ -65,7 +65,7 @@ const csv=()=>downloadCsv('election-mayor.csv',[[t('col.county'),t('col.highestV
         </template>
       </MapPanel>
       <aside class="grid content-start gap-4">
-        <NationalPanel :title="t('mayor.national')" :values="counts" :labels="labels" :total="22" :confirmed="confirmed" :mode-label="t(mode===2?'mayor.mode.complete':'mayor.mode.leading')" :confirmed-label="t('col.complete')" />
+        <NationalPanel :loading="store.mayorInitialLoading" :title="t('mayor.national')" :values="counts" :labels="labels" :total="22" :confirmed="confirmed" :mode-label="t(mode===2?'mayor.mode.complete':'mayor.mode.leading')" :confirmed-label="t('col.complete')" />
         <CountyMayorCard v-model="selected" :race="mayors[selected]" :county="counties[selected]" :counties="counties" />
       </aside>
     </div>
