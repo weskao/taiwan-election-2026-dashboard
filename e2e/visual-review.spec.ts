@@ -1918,21 +1918,25 @@ for(const locale of ['zh-TW','en-US'] as const)test.describe('header navigation 
     const css=getComputedStyle(el),marker=getComputedStyle(el,'::after')
     const box=el.getBoundingClientRect()
     const icon=el.querySelector('svg')!.getBoundingClientRect(),label=el.querySelector('span')!.getBoundingClientRect()
-    return {background:css.backgroundColor,radius:parseFloat(css.borderTopLeftRadius),marker:marker.content,opacity:marker.opacity,height:box.height,
+    return {background:css.backgroundColor,marker:marker.content,opacity:marker.opacity,height:box.height,
+     markerWidth:parseFloat(marker.width),markerHeight:parseFloat(marker.height),markerBottom:parseFloat(marker.bottom),
+     markerCenter:Math.abs(parseFloat(marker.left)+parseFloat(marker.marginLeft)+parseFloat(marker.width)/2-box.width/2),
      center:Math.abs((Math.min(icon.left,label.left)+Math.max(icon.right,label.right)-box.left-box.right)/2)}
    })
    expect(state.height).toBeGreaterThanOrEqual(44)
    expect(state.center).toBeLessThanOrEqual(2)
+   expect(state.background).toBe('rgba(0, 0, 0, 0)')
+   expect(state.opacity).toBe('1')
+   expect(state.marker).not.toBe('none')
    if(top){
-    expect(state.background).not.toBe('rgba(0, 0, 0, 0)')
-    expect(state.radius).toBeGreaterThanOrEqual(state.height/2)
-    expect(state.marker).toBe('none')
-   }else{
-    expect(state.background).toBe('rgba(0, 0, 0, 0)')
-    expect(state.opacity).toBe('1')
+    expect(state.markerWidth).toBe(24)
+    expect(state.markerHeight).toBe(2)
+    expect(state.markerBottom).toBe(0)
+    expect(state.markerCenter).toBeLessThanOrEqual(1)
    }
    for(const inactive of await nav.locator('a:not([aria-current="page"])').all()){
     await expect(inactive).toHaveCSS('background-color','rgba(0, 0, 0, 0)')
+    expect(await inactive.evaluate(el=>getComputedStyle(el,'::after').opacity)).toBe('0')
    }
   }
   if(!hasTouch){
