@@ -12,6 +12,9 @@ import {dateTimeOf} from '@/domain/format'
 // Only plots complete official collection rounds; nothing is back-filled.
 const props=defineProps<{title:string;description:string;history:{t:number;v:number[]}[];labels:string[];total:number}>()
 // Track the selected timestamp rather than the array index: new rounds and the 120-point cap must not reset inspection.
+const trendWidth=620,trendHeight=240
+const trendViewBox=`0 0 ${trendWidth} ${trendHeight}`
+const trendAspect=`${trendWidth} / ${trendHeight}`
 const store=useElectionStore()
 const pending=computed(()=>loadingState({hasData:props.history.length>0,pending:store.busy})==='loading')
 const selectedAt=ref<number|null>(null)
@@ -51,7 +54,7 @@ const lines=computed(()=>props.labels.map((_,i)=>props.history.slice(0,-1).map(p
     <h2 class="font-semibold">{{ title }}</h2>
     <p class="text-sm text-muted-foreground">{{ description }}</p>
     <template v-if="history.length>=2&&point">
-      <svg v-data-reveal data-testid="trend" class="atlas-trend-chart w-full" viewBox="0 0 620 240" role="img" @pointerdown="startInspect" @pointermove="moveInspect" @pointerup="stopInspect" @pointercancel="stopInspect" @lostpointercapture="stopInspect" :aria-label="t('trend.aria',{title})">
+      <svg v-data-reveal data-testid="trend" class="atlas-trend-chart w-full" :viewBox="trendViewBox" role="img" @pointerdown="startInspect" @pointermove="moveInspect" @pointerup="stopInspect" @pointercancel="stopInspect" @lostpointercapture="stopInspect" :aria-label="t('trend.aria',{title})">
         <g v-for="n in [0,25,50,75,100]" :key="n">
           <line x1="42" x2="582" :y1="205-175*n/100" :y2="205-175*n/100" stroke="var(--chart-grid)" stroke-dasharray="2 5"/>
           <text x="3" :y="209-175*n/100" fill="var(--muted-foreground)" font-size="10">{{ Math.round(total*n/100) }}</text>
@@ -79,7 +82,7 @@ const lines=computed(()=>props.labels.map((_,i)=>props.history.slice(0,-1).map(p
         <span v-for="(n,i) in point.v" :key="i" class="flex items-center gap-1.5"><i class="size-2.5 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" />{{ labels[i] }} <b class="tabular-nums"><CountUp :value="n" :identity-key="selectedAt" /></b></span>
       </div>
     </template>
-    <div v-else-if="pending" :aria-busy="true" class="grid gap-2"><Skeleton class="aspect-[620/240] w-full" /><small role="status" class="text-xs text-muted-foreground">{{ t('map.status.loading') }}</small></div>
+    <div v-else-if="pending" :aria-busy="true" class="grid gap-2"><Skeleton class="w-full" :style="{aspectRatio:trendAspect}" /><small role="status" class="text-xs text-muted-foreground">{{ t('map.status.loading') }}</small></div>
     <p v-else data-testid="trend-empty" class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">{{ t('trend.empty',{n:history.length}) }}</p>
   </Card>
 </template>
