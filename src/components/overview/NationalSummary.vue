@@ -31,36 +31,37 @@ const confirmedSeats=computed(()=>totals(store.data.rows,2).slice(0,4).reduce((a
 
 <template>
   <div :key="lens" data-testid="overview-national" class="atlas-national-grid">
-    <Card v-if="lens!=='council'" class="atlas-statistics min-w-0 gap-3 p-4">
+    <Card v-if="lens!=='council'" v-loading-reveal="store.mayorInitialLoading" :class="{'atlas-loading-group':store.mayorInitialLoading}" class="atlas-statistics min-w-0 gap-3 p-4">
       <h2 data-summary-heading="mayor" class="atlas-section-title atlas-scroll-target">{{ t('mayor.national') }}</h2>
       <div data-testid="overview-mayor-progress" class="grid gap-1 border-b pb-3">
         <span class="text-xs text-muted-foreground">{{ t('overview.mayorProgress') }}</span>
-        <div class="flex flex-wrap items-baseline justify-between gap-2"><b class="text-2xl tabular-nums"><CountUp :value="done" /> / {{ store.data.mayors.length }}</b><strong class="text-sm tabular-nums text-primary"><CountUp :value="store.data.mayors.length?done/store.data.mayors.length*100:0" :decimals="1" suffix="%" /></strong></div>
+        <div class="flex flex-wrap items-baseline justify-between gap-2"><b class="text-2xl tabular-nums"><CountUp :loading="store.mayorInitialLoading" :value="done" /> / {{ store.data.mayors.length }}</b><strong class="text-sm tabular-nums text-primary"><CountUp :loading="store.mayorInitialLoading" :value="store.data.mayors.length?done/store.data.mayors.length*100:0" :decimals="1" suffix="%" /></strong></div>
       </div>
       <ul class="grid gap-4 text-sm">
         <li v-for="i in [1,0,2,3]" :key="i" class="grid gap-1">
           <div class="flex items-center justify-between gap-2">
             <span class="flex min-w-0 items-center gap-1.5"><i class="size-2.5 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ labels[i] }}</span></span>
-            <span class="whitespace-nowrap text-xs text-muted-foreground" :aria-label="t('overview.mayorAria',{confirmed:confirmed[i],leading:leading[i]})"><b class="text-sm text-foreground tabular-nums"><CountUp :value="confirmed[i]" /></b><template v-if="confirmed[i]!==leading[i]"> / <CountUp :value="leading[i]" /></template><small v-else class="ml-1">{{ t('unit.seat') }}</small></span>
+            <span class="whitespace-nowrap text-xs text-muted-foreground" :aria-label="t('overview.mayorAria',{confirmed:confirmed[i],leading:leading[i]})"><b class="text-sm text-foreground tabular-nums"><CountUp :loading="store.mayorInitialLoading" :value="confirmed[i]" /></b><template v-if="confirmed[i]!==leading[i]"> / <CountUp :loading="store.mayorInitialLoading" :value="leading[i]" /></template><small v-else class="ml-1">{{ t('unit.seat') }}</small></span>
           </div>
-          <div v-data-reveal v-live-geometry class="relative h-2.5 overflow-hidden rounded-full bg-track" aria-hidden="true">
-            <span class="atlas-bar-fill absolute inset-y-0 left-0 opacity-45" :style="{width:pct(leading[i],store.data.mayors.length),background:PARTY_COLORS[i]}" />
+          <div v-data-reveal v-live-geometry  :class="{'atlas-loading-shape':store.mayorInitialLoading}" class="relative h-2.5 overflow-hidden rounded-full bg-track" aria-hidden="true">
+            <span v-if="!store.mayorInitialLoading" class="atlas-bar-fill absolute inset-y-0 left-0 opacity-45" :style="{width:pct(leading[i],store.data.mayors.length),background:PARTY_COLORS[i]}" />
             <span class="atlas-bar-fill absolute inset-y-0 left-0" :style="{width:pct(confirmed[i],store.data.mayors.length),background:PARTY_COLORS[i]}" />
           </div>
         </li>
       </ul>
       <small v-if="confirmed.some((n,i)=>n!==leading[i])" class="mt-auto text-xs text-muted-foreground">{{ t('overview.mayorNote') }}</small>
     </Card>
-    <Card v-if="lens!=='mayor'" class="atlas-statistics min-w-0 gap-2 p-4">
+    <Card v-if="lens!=='mayor'" v-loading-reveal="store.councilInitialLoading" :class="{'atlas-loading-group':store.councilInitialLoading}" class="atlas-statistics min-w-0 gap-2 p-4">
       <h2 data-summary-heading="council" class="atlas-section-title atlas-scroll-target">{{ t('council.national') }}</h2>
       <div data-testid="overview-council-progress" class="grid gap-1 border-b pb-3">
         <span class="text-xs text-muted-foreground">{{ t('overview.councilProgress') }}</span>
-        <div class="flex flex-wrap items-baseline justify-between gap-2"><b class="text-2xl tabular-nums"><CountUp :value="confirmedSeats" /> / {{ seatTotal }}</b><strong class="text-sm tabular-nums text-primary"><CountUp :value="seatTotal?confirmedSeats/seatTotal*100:0" :decimals="1" suffix="%" /></strong></div>
+        <div class="flex flex-wrap items-baseline justify-between gap-2"><b class="text-2xl tabular-nums"><CountUp :loading="store.councilInitialLoading" :value="confirmedSeats" /> / {{ seatTotal }}</b><strong class="text-sm tabular-nums text-primary"><CountUp :loading="store.councilInitialLoading" :value="seatTotal?confirmedSeats/seatTotal*100:0" :decimals="1" suffix="%" /></strong></div>
         <small class="text-xs text-muted-foreground"><I18nT keypath="national.pending" tag="span"><template #n><CountUp :value="seatTotal-confirmedSeats" /></template></I18nT></small>
       </div>
       <p class="text-xs leading-relaxed text-muted-foreground"><I18nT keypath="council.coverage" tag="span"><template #received><CountUp :value="store.councilReceived" :entrance="false" /></template><template #total>{{ store.districtCount }}</template><template #complete><CountUp :value="store.councilComplete" :entrance="false" /></template></I18nT></p>
-      <div v-if="display.seatChartView==='chart'" class="mx-auto w-full max-w-[280px]"><SeatDonut :values="seats" :labels="labels" :colors="PARTY_COLORS" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" /></div>
-      <PartyLegend prefix="overview-series" :show-share="display.seatChartView==='legend'" :values="seats" :labels="labels" :total="seatTotal" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" />
+      <div v-if="display.seatChartView==='chart'" class="mx-auto w-full max-w-[280px]"><SeatDonut :loading="store.councilInitialLoading" :values="seats" :labels="labels" :colors="PARTY_COLORS" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" /></div>
+      <small v-if="store.councilInitialLoading" role="status" class="text-xs text-muted-foreground">{{ t('people.officialLoading') }}</small>
+      <PartyLegend :loading="store.councilInitialLoading" prefix="overview-series" :show-share="display.seatChartView==='legend'" :values="seats" :labels="labels" :total="seatTotal" :active="hover??picked" :selected="picked" @preview="preview" @select="pick" />
     </Card>
   </div>
 </template>
