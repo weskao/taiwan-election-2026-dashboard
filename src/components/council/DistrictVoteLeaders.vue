@@ -42,8 +42,8 @@ const roster=computed(()=>leaders.value.map(p=>p.number).join(','))
  </section>
  <section v-else-if="pending" v-data-reveal class="atlas-loading-group grid min-w-0 gap-1.5 border-t pt-2" :aria-busy="true">
   <strong class="text-xs">{{ t('section.districtLeaders') }}</strong>
-  <span role="status" class="sr-only">{{ t('people.officialLoading') }}</span>
-  <span class="atlas-loading-no-shapes text-xs text-muted-foreground">{{ t('people.officialLoading') }}</span>
+  <AppSelect v-if="!compact" :model-value="0" :options="options" :label="t('section.districtSelect')" loading />
+  <span role="status" class="text-xs text-muted-foreground">{{ t('people.officialLoading') }}</span>
   <CouncilCandidateRow v-for="n in 2" :key="n" :compact="compact" />
  </section>
 </template>
