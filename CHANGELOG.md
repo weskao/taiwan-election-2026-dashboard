@@ -1,3 +1,117 @@
+## [0.11.0] - 2026-12-02
+
+### 🚀 Features
+
+- Bundle lightweight geographic loading outlines
+- Replace unloaded map grid with responsive geographic shimmer
+- Centralize loading state and presentation strategies
+- Persist one app-wide loading presentation mode
+- Apply loading strategy at the root including portals
+- Let users select shimmer static or no skeleton in settings
+- Make shared skeleton size itself from inline content or layout
+- Apply shared loading mode and visibility to map skeleton
+- Use actual responsive candidate directory rows for cold loading
+- Reuse candidate rows for pending council preview
+- Cover missing county district leaders in shared desktop and touch details
+- Show local loading only for missing party candidate details
+- Provide bounded initial official council results placeholder
+- Expose source-aware initial loading state without clearing valid observations
+- Let numeric placeholders inherit exact final typography and suppress count animations
+- Share the final mayor comparison row when its source is genuinely pending
+- Apply candidate loading in mobile sheets and desktop floating cards
+- Keep mayor data visible independent of geometry and pass loading policy
+- Let county comparison inherit the shared pending state
+- Wire county comparison source state
+- Preserve known races and shimmer only genuinely missing comparisons
+- Register shared conditional loading reveal directive
+- Share real donut geometry with its neutral loading ring
+- Keep real party labels and pending totals while unknown values load
+- Preserve known seat totals and load only missing national results
+- Propagate initial council source state to all charts and ranking surfaces
+- Retain actual column track dimensions without fabricating party shares
+- Preserve county names and totals while loading rank bars and table cells
+- Use the real trend chart aspect ratio during initial history loading
+- Keep known national totals and update only unavailable values
+- Support pending option lists through the existing adaptive select trigger
+- Keep async district selector aligned with normal control dimensions
+- Track the active route with one adaptive navigation indicator
+
+### 🐛 Bug Fixes
+
+- **data:** Restore the last valid CEC snapshot after a retreated collection
+- **collector:** Keep the last valid observation when upstream retreats from a completed count
+- Hide unloaded geometry status from map footer
+- Normalize persisted loading modes at a single boundary
+- Keep table candidate names within shared placeholder geometry
+- Do not override flex grid or block geometry of real chart surfaces
+- Isolate directive cleanup ownership per registration
+- Keep valid select options usable during background requests
+- Keep the no-skeleton loading message inside the existing row frame
+- Avoid tracking refresh state for ready mayor rows
+- Use a centered active pill for top header navigation
+
+### 💼 Other
+
+- Localize loading strategy preferences
+- Localize loading strategy preferences
+- Use a quiet centered editorial navigation marker
+- Add subtle motion to editorial navigation
+
+### 🚜 Refactor
+
+- Share responsive map transforms without placing skeleton labels
+- Render candidate loading rows with the real candidate row layout
+- Publish loading strategy capabilities once for all renderers
+- Gate all effects by strategy capabilities rather than mode names
+- Derive donut placeholder and active arcs from one ring definition
+- Derive trend placeholder aspect ratio from the real chart dimensions
+
+### 📚 Documentation
+
+- Define shared responsive loading UI and performance acceptance contract
+- Require common loading UI policy for future features
+- Track implemented loading work separately from unverified acceptance
+- Define the adaptive editorial navigation indicator
+- Refresh demo media and screenshots
+
+### ⚡ Performance
+
+- Subscribe loading reveal only while its region is pending
+- Do not register loading observers for already available mayor data
+- Keep directory loading subscriptions and sweeps limited to actual cold loads
+- Reduce cold map outline payload while preserving exact county bounds
+
+### 🎨 Styling
+
+- Animate only the map silhouette using shared motion preference
+- Centralize finite accessible skeleton sweep and all-device off mode
+- Unify SVG shimmer and bound large table paint work
+- Slide and resize a single full-tab editorial underline
+
+### 🧪 Testing
+
+- Require geographic map loading skeleton and stable bounds
+- Exercise delayed map loading across device projects
+- Specify global loading modes and responsive shared skeleton contracts
+- Assert shared row loading markers
+- Require capability-based loading policy and bounded async controls
+- Verify global strategy capability selectors
+- Verify actual mobile and desktop mode switching and directory cold loading
+- Ensure valid options stay active and chart skeletons reuse geometry
+- Preserve loading dependencies in memo regression checks
+- Guard ready mayor rows against refresh subscriptions
+- Cover top navigation active state across routes and devices
+- Require a centered editorial navigation indicator without pill fill
+- Verify editorial tab micro-motion and reduced motion
+- Cover sliding full-tab navigation indicator and responsive geometry
+- Retain icon motion and synchronize indicator assertions
+- Wait for the tab marker fade before reading its opacity
+
+### ⚙️ Miscellaneous Tasks
+
+- Make geographic skeleton reproducible from official map
+- Reproduce simplified loading geometry with two-unit tolerance
+- Add telegram failure alerts
 ## [0.10.0] - 2026-12-02
 
 ### 🚀 Features
