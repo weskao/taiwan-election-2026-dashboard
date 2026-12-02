@@ -1934,12 +1934,12 @@ for(const locale of ['zh-TW','en-US'] as const)test.describe('header navigation 
     }).toBe(true)
    }else{
     await expect(bar).toBeHidden()
-    expect(state.opacity).toBe('1')
+    await expect.poll(()=>link.evaluate(el=>getComputedStyle(el,'::after').opacity)).toBe('1')
     expect(state.marker).not.toBe('none')
    }
    for(const inactive of await nav.locator('a:not([aria-current="page"])').all()){
     await expect(inactive).toHaveCSS('background-color','rgba(0, 0, 0, 0)')
-    if(!top)expect(await inactive.evaluate(el=>getComputedStyle(el,'::after').opacity)).toBe('0')
+    if(!top)await expect.poll(()=>inactive.evaluate(el=>getComputedStyle(el,'::after').opacity)).toBe('0')
    }
   }
   if(!hasTouch){
