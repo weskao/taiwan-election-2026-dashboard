@@ -145,5 +145,6 @@ Vue 3.5、TypeScript、Vite、Pinia、Vue Router（hash 路由）、Tailwind CSS
 - 尋找縣市與地圖點選共用裝置適應流程。桌面以縣市旁的非模態固定卡片顯示，空間不足時改為受視窗限制的浮動卡，非底部 Sheet。手機 Sheet 覆蓋原本畫面，不主動推移背景；只有使用者按查看詳情才捲動頁面。花蓮縣文字優先採行政區幾何中心內的錨點。
 
 - Single-choice controls share one 260ms sliding selection indicator; the data motion switch and reduced-motion preference control both the indicator and explicit lens entry effects. County detail scroll regions use a conditional decorative bottom fade with no text. Candidate rows share a warm hover background and edge accent; the effect is fine-pointer only and preserves semantic party colors.
+- Header route navigation uses one 2px copper sliding underline, centered beneath the active link with 6px inset on each side. Position and width transition together over 260ms on route changes; initial layout, resizing and motion-off states settle directly. Keep RouterLink semantics, focus visibility, 44px targets and the existing portrait bottom navigation.
 
 - 手機及粗指標裝置全站隱藏原生橫向與垂直捲軸，維持自然捲動及既有溢出提示。桌面頁面與縣市詳情捲軸維持穩定空間，只有實際捲動才短暫顯示，切換資料視角不閃現捲軸、不重建捲動容器。
