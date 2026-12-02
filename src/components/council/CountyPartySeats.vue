@@ -10,6 +10,7 @@ import {councilDistricts,councilKey} from '../../../relay/upstreams'
 import {useElectionStore} from '@/stores/election'
 import {useDisplayStore} from '@/stores/display'
 import {t} from '@/i18n'
+import {loadingState} from '@/lib/loadingPolicy'
 import {pct} from '@/domain/format'
 
 const props=defineProps<{index:number;seats:number[];confirmed?:number[];showMajority?:boolean;preview?:boolean}>()
@@ -25,6 +26,7 @@ const results=computed(()=>districts.value.flatMap(d=>{
  return result?[{district:d.district,result}]:[]
 }))
 // Match aggregateCouncil: no ranking-based winners or uncompleted district counts.
+const pending=computed(()=>loadingState({hasData:results.value.length>0,pending:store.busy||!!store.councilLoading[props.index],failed:!!store.councilErrors[props.index]})==='loading')
 const winners=computed(()=>results.value.flatMap(({district,result})=>result.sent===result.total&&result.marked?
  result.people.filter(isElected).map(p=>({district,p})):[]))
 // Keep each party's content stable while its leave transition runs.
@@ -85,7 +87,8 @@ function toggle(i:number){
               <p v-if="i===4" class="py-2 text-xs leading-relaxed text-muted-foreground">{{ t('partyDisclosure.pendingNote') }}</p>
               <template v-else>
                 <CouncilCandidateRow v-for="({district,p},rank) in members[i]" v-live-rank="rank" :key="district+'-'+p.number" :candidate="p" :district="district" :live-only="preview" />
-                <p v-if="!members[i].length" role="status" class="py-3 text-xs leading-relaxed text-muted-foreground">{{ t(store.busy?'people.officialLoading':results.length?'partyDisclosure.empty':'inspector.noData') }}</p>
+                <div v-if="pending" v-data-reveal class="atlas-loading-group" :aria-busy="true"><p role="status" class="text-xs text-muted-foreground">{{ t('people.officialLoading') }}</p><CouncilCandidateRow v-for="n in 2" :key="n" compact /></div>
+                <p v-else-if="!members[i].length" role="status" class="py-3 text-xs leading-relaxed text-muted-foreground">{{ t(results.length?'partyDisclosure.empty':'inspector.noData') }}</p>
                 <p v-if="results.length<districts.length" class="pb-2 text-xs leading-relaxed text-muted-foreground">{{ t('partyDisclosure.partial') }}</p>
               </template>
             </div>
