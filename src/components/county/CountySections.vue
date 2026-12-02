@@ -34,7 +34,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
     <div v-if="showMayor" v-live-cue="{scope:index,value:JSON.stringify(candidates.map(c=>[c.name,c.party])),kind:'roster'}" class="grid min-w-0 gap-2 rounded-md">
       <div class="flex flex-wrap items-center justify-between gap-1"><small class="text-xs text-muted-foreground">{{ t('section.mayor') }}</small><MayorCountStatus :complete="m[8]" :scope="index" /></div>
       <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
-        <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :secondary="j===1" :live-only="preview" compact />
+        <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :loading="store.mayorLoading(index)" :secondary="j===1" :live-only="preview" compact />
       </TransitionGroup>
       <VoteGap :scope="index" :candidates="candidates" />
     </div>
@@ -58,7 +58,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
         <MayorCountStatus :complete="m[8]" :scope="index" />
       </div>
       <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
-        <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :secondary="j===1" :live-only="preview" />
+        <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :loading="store.mayorLoading(index)" :secondary="j===1" :live-only="preview" />
       </TransitionGroup>
       <VoteGap :scope="index" :candidates="candidates" :show-points="expanded" />
     </section>
