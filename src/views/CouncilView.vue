@@ -75,19 +75,19 @@ const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'
         </template>
         <TaiwanMap lens="council" :paths="paths" :fill="fill" :opacity="opacity" :describe="describe" :selected="selected" :counties="counties" @select="selected=$event;store.ensureCouncilCounty($event)" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
         <template #inspector>
-          <MapInspector v-if="paths.length" :title="countyLabel(rows[shown][0])" :caption="hover!==null?t('map.preview'):t('map.selected')" :badge="t('count.seatsSpaced',{n:rows[shown][1]})" :color="fill(shown)">
+          <MapInspector :title="countyLabel(rows[shown][0])" :caption="hover!==null?t('map.preview'):t('map.selected')" :badge="t('count.seatsSpaced',{n:rows[shown][1]})" :color="fill(shown)">
             <DistrictVoteLeaders :index="shown" :compact="hover!==null" />
             <CouncilCandidatePreview :index="shown" :seats="seats[shown]" :preview="hover!==null" />
           </MapInspector>
         </template>
       </MapPanel>
       <aside class="grid content-start gap-4">
-        <NationalPanel :title="t('council.national')" :values="all" :labels="names" :total="total" :confirmed="confirmed" :mode-label="t(!distinctModes?'council.modeLabel.official':mode===2?'council.modeLabel.confirmed':'council.modeLabel.projected')" :confirmed-label="t('council.confirmedLabel')" />
+        <NationalPanel :loading="store.councilInitialLoading" :title="t('council.national')" :values="all" :labels="names" :total="total" :confirmed="confirmed" :mode-label="t(!distinctModes?'council.modeLabel.official':mode===2?'council.modeLabel.confirmed':'council.modeLabel.projected')" :confirmed-label="t('council.confirmedLabel')" />
         <CountyCouncilCard v-model="selected" :row="rows[selected]" :seats="seats[selected]" :counties="counties" @people="router.push({path:'/people',query:{county:rows[selected][0]}})" />
       </aside>
     </div>
     <div class="grid gap-4 md:grid-cols-2">
-      <SeatColumns :values="all" :total="total" :counties="counties" :county-seats="seats" />
+      <SeatColumns :loading="store.councilInitialLoading" :values="all" :total="total" :counties="counties" :county-seats="seats" />
       <Card class="gap-3 p-4 md:p-5">
         <h2 class="font-semibold">{{ t('council.overview.title') }}</h2>
         <p class="text-sm text-muted-foreground">{{ t('council.overview.note',{basis:t(mode===2?'council.overview.basisConfirmed':'council.overview.basisProjected')}) }}</p>
@@ -98,6 +98,6 @@ const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'
         <small class="text-xs text-muted-foreground">{{ t('council.overview.footnote') }}</small>
       </Card>
     </div>
-    <CountyRanks :rows="rows" :seats="seats" :selected="selected" @select="pickRank" />
+    <CountyRanks :loading="store.councilInitialLoading" :rows="rows" :seats="seats" :selected="selected" @select="pickRank" />
   </div>
 </template>
