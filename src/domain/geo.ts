@@ -48,7 +48,7 @@ const ISLAND_IDS=[16,20,21]
 type Inset={x:number;y:number;w:number;h:number}
 type Label=MapPath&{x:number;y:number;labelX:number;labelY:number;scale:number;tx:number;ty:number;textAnchor:'middle';leader:Point[];hitWidth:number;hitHeight:number;inset?:Inset}
 type LabelBox={x:number;y:number;w:number;h:number}
-export function layoutFittedMap(paths:readonly MapPath[],width:number,height:number,textWidths:Readonly<Record<number,number>>,fontSize=12,touchSize=0){
+export function layoutFittedMap(paths:readonly MapPath[],width:number,height:number,textWidths:Readonly<Record<number,number>>,fontSize=12,touchSize=0,placeLabels=true){
  const view:[number,number,number,number]=[0,0,width,height]
  if(!paths.length)return {view,fontSize,labels:[] as Label[]}
  const pad=5
@@ -99,6 +99,7 @@ export function layoutFittedMap(paths:readonly MapPath[],width:number,height:num
   const x=p.lx*k+dx,y=p.ly*k+dy,labelX=inset.x+inset.w/2
   return {...p,x,y,scale:k,tx:dx,ty:dy,labelX,labelY,textAnchor:'middle',leader:[[x,y],[labelX,labelY-textHalf]],hitWidth:2*halfWidth(p.i),hitHeight:2*halfH,inset}
  })
+ if(!placeLabels)return {view,fontSize,labels}
  const fixedBoxes:LabelBox[]=labels.flatMap(l=>l.inset?[{x:l.inset.x+l.inset.w/2,y:l.inset.y+l.inset.h/2,w:l.inset.w/2,h:l.inset.h/2}]:[])
  const boxes:LabelBox[]=[...fixedBoxes],pending:Label[]=[]
  const halfW=(l:Label)=>Math.min(width/2-pad,l.hitWidth/2)
