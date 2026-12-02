@@ -12,7 +12,7 @@ import {useElectionStore} from '@/stores/election'
 import {t} from '@/i18n'
 import {useDisplayStore} from '@/stores/display'
 const store=useElectionStore(),display=useDisplayStore()
-watchEffect(()=>{document.documentElement.dataset.dataMotion=display.effectiveMotion?'on':'off'},{flush:'sync'})
+watchEffect(()=>{document.documentElement.dataset.dataMotion=display.effectiveMotion?'on':'off';document.documentElement.dataset.loadingMode=display.loadingPresentation.mode},{flush:'sync'})
 // Native scroll events only; a single passive listener covers the page and county overlays.
 const desktopScrollbars=useMediaQuery('(hover:hover) and (pointer:fine) and (min-width:768px)')
 const scrollFeedback=new Map<HTMLElement,ReturnType<typeof setTimeout>>()
