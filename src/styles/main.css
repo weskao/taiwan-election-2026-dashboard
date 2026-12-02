@@ -146,7 +146,7 @@ html[data-data-motion="off"] .atlas-toggle-indicator { transition:none; }
 @media (prefers-reduced-motion: no-preference) {
  .atlas-nav-link { transition: background-color 120ms var(--ease), color 120ms var(--ease); }
 }
-html[data-data-motion="off"] :is(.atlas-toggle-item,.atlas-nav-link) { transition: none; }
+html[data-data-motion="off"] :is(.atlas-toggle-item,.atlas-nav-link,.atlas-nav-indicator) { transition: none; }
 .atlas-national-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; min-width: 0; }
 .atlas-kpi { font-size: clamp(2.5rem, 4.5vw, 3.75rem); letter-spacing: -.045em; }
 .count, .tabular-nums { font-family: var(--font-data); font-variant-numeric: tabular-nums slashed-zero; }
@@ -159,10 +159,16 @@ html[data-data-motion="off"] :is(.atlas-toggle-item,.atlas-nav-link) { transitio
 .atlas-nav-link:not([aria-current="page"]):active { color: var(--foreground); }
 .atlas-nav-link::after { content: ""; position: absolute; inset-inline: 28%; bottom: 3px; height: 2px; background: var(--primary); border-radius: 2px; opacity: 0; transform: scaleX(.7); pointer-events: none; }
 .atlas-nav-link[aria-current="page"]::after { opacity: 1; transform: scaleX(1); }
-/* Editorial header: a quiet, equal-width marker centered under the icon and label. */
+/* One shared underline follows the real active link; the phone bottom bar keeps its compact marker. */
+.atlas-nav-indicator { display: none; position: absolute; top: 0; left: 0; height: 2px; border-radius: 2px; background: var(--primary); pointer-events: none; }
 @media (min-width: 768px), (min-width: 640px) and (max-height: 500px) {
- .atlas-nav-link::after { inset-inline: 0; width: 24px; margin-inline: auto; bottom: 0; transform: translateY(2px) scaleX(.35); }
- .atlas-nav-link[aria-current="page"]::after { transform: translateY(0) scaleX(1); }
+ .atlas-nav { position: relative; }
+ .atlas-nav-link::after { inset-inline: 6px; bottom: 0; }
+ .atlas-nav[data-indicator-ready="true"] .atlas-nav-link::after { content: none; }
+ .atlas-nav-indicator { display: block; }
+ @media (prefers-reduced-motion: no-preference) {
+  html[data-data-motion="on"] .atlas-nav-indicator[data-sliding="true"] { transition: transform 260ms cubic-bezier(.22,.8,.25,1), width 260ms cubic-bezier(.22,.8,.25,1); }
+ }
  @media (prefers-reduced-motion: no-preference) {
   html[data-data-motion="on"] .atlas-nav-link svg { transition: transform 200ms var(--ease); }
   html[data-data-motion="on"] .atlas-nav-link[aria-current="page"] svg { transform: translateY(-1px); }
@@ -228,7 +234,7 @@ html[data-data-motion="off"] :is(.atlas-toggle-item,.atlas-nav-link) { transitio
   .atlas-main [data-county-detail], .atlas-main [data-testid="map-inspector"] { scroll-margin-bottom: 1rem; }
 }
 @media (min-width: 640px) and (max-width: 767px) and (max-height: 500px) {
-  .atlas-nav { position: static; display: flex; min-width: 0; flex: 1 1 auto; justify-content: center; gap: .125rem; padding: 0; border: 0; background: transparent; }
+  .atlas-nav { position: relative; display: flex; min-width: 0; flex: 1 1 auto; justify-content: center; gap: .125rem; padding: 0; border: 0; background: transparent; }
   .atlas-nav-link { min-height: 44px; flex-direction: row; gap: .25rem; padding-inline: .375rem; }
   .atlas-nav-link svg { width: 1rem; height: 1rem; }
 }
