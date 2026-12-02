@@ -55,7 +55,7 @@ const page=ref(1)
 const visiblePeople=computed(()=>pageWindow(people.value,page.value,100))
 const directoryLoading=computed(()=>loadingState({hasData:!!data.value.people.length||store.councilReceived>0,pending:store.busy,failed:!!store.mayorFail})==='loading')
 // Reuse the actual list/table markup and its responsive typography. Placeholder rows are never part of data, search or CSV.
-const placeholderPeople:Person[]=Array.from({length:4},(_,i)=>['—','——','—'.repeat(4+i),4,null,null,'—',undefined,'pending'])
+const placeholderPeople:Person[]=Array.from({length:4},(_,i):Person=>['—','——','—'.repeat(4+i),4,null,null,'—',undefined,'pending'])
 const directoryRows=computed(()=>directoryLoading.value?placeholderPeople:visiblePeople.value.items)
 const districtStart=(p:Person,i:number)=>!directoryLoading.value&&sort.value==='region'&&(i===0||visiblePeople.value.items[i-1]?.[0]!==p[0]||visiblePeople.value.items[i-1]?.[1]!==p[1])
 const pageInput=ref('1'),heading=ref<HTMLElement|null>(null)
@@ -123,7 +123,7 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
         <TableHeader><TableRow><TableHead>{{ t('col.county') }}</TableHead><TableHead>{{ t('col.district') }}</TableHead><TableHead>{{ t('col.name') }}</TableHead><TableHead>{{ t('col.party') }}</TableHead><TableHead class="text-right">{{ t('col.votes') }}</TableHead><TableHead class="text-right">{{ t('col.rate') }}</TableHead><TableHead>{{ t('col.status') }}</TableHead></TableRow></TableHeader>
         <TableBody>
           <TableRow v-for="(p,i) in directoryRows" :data-loading-row="directoryLoading||undefined" :aria-hidden="directoryLoading||undefined" class="atlas-directory-row" v-memo="[p,i,currentLocale(),directoryLoading]" v-live-rank="i" :key="JSON.stringify([p[0],p[1],p[2],p[3]])">
-            <TableCell><span data-loading-part>{{ countyLabel(p[0]) }}</span></TableCell><TableCell><span data-loading-part>{{ districtLabel(p[1]) }}</span></TableCell><TableCell class="font-semibold"><CandidateName :name="p[2]" :result="p[8]==='elected'||p[8]==='reserved'?p[8]:undefined" /></TableCell>
+            <TableCell><span data-loading-part>{{ countyLabel(p[0]) }}</span></TableCell><TableCell><span data-loading-part>{{ districtLabel(p[1]) }}</span></TableCell><TableCell class="font-semibold"><CandidateName data-loading-part :name="p[2]" :result="p[8]==='elected'||p[8]==='reserved'?p[8]:undefined" /></TableCell>
             <TableCell :style="{color:PARTY_COLORS[p[3]]}"><span data-loading-part>{{ officialPartyLabel(p[3],p[7]) }}</span></TableCell>
             <TableCell class="text-right tabular-nums"><span data-loading-part><CountUp v-if="p[4]!==null" :value="p[4]" :entrance="false" /><span v-else>—</span></span></TableCell><TableCell class="text-right tabular-nums"><span data-loading-part><CountUp v-if="p[5]!==null" :value="p[5]" :entrance="false" suffix="%" /><span v-else>—</span></span></TableCell><TableCell><span data-loading-part v-if="p[8]!=='elected'">{{ personStatus(p) }}</span></TableCell>
           </TableRow>
