@@ -9,8 +9,10 @@ import {partyFilterOptions,partyShort} from '@/domain/parties'
 import CandidateVoteRow from '@/components/charts/CandidateVoteRow.vue'
 import {t,currentLocale} from '@/i18n'
 import MayorCountStatus from '@/components/mayor/MayorCountStatus.vue'
+import {useElectionStore} from '@/stores/election'
 import {mayorCandidateResult,type Mayor} from '@/domain/model'
 const props=defineProps<{mayors:Mayor[];counties:string[]}>()
+const store=useElectionStore()
 const filter=ref('all'),sort=ref('region')
 const sortOptions=computed(()=>[['region',t('sort.region')],['margin',t('sort.margin')],['rate',t('sort.rateTop')]] as const)
 const partyOptions=computed(()=>partyFilterOptions())
@@ -27,10 +29,10 @@ const candidates=(m:Mayor)=>[{name:m[0],party:m[1],votes:m[2],rate:m[3],result:m
       <div class="flex flex-wrap gap-2"><AppSelect v-model="filter" :label="t('races.partyFilter')" :options="partyOptions" :short-label="filter==='all'?undefined:partyShort(Number(filter))" /><AppSelect v-model="sort" :label="t('sort.label')" :options="sortOptions" :short-label="sort==='region'?t('compactSelect.sortRegion'):undefined" /></div>
     </div>
     <div class="grid gap-x-6 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
-      <article v-for="(x,rank) in races" v-memo="[x.m,rank,counties[x.i],currentLocale()]" v-live-rank="rank" :key="x.i" data-testid="race" v-live-cue="{scope:x.i,value:JSON.stringify([x.m[0],x.m[1],x.m[4],x.m[5]]),kind:'roster'}" class="atlas-race grid gap-3">
+      <article v-for="(x,rank) in races" v-memo="[x.m,rank,counties[x.i],currentLocale(),store.mayorLoading(x.i)]" v-live-rank="rank" :key="x.i" data-testid="race" v-live-cue="{scope:x.i,value:JSON.stringify([x.m[0],x.m[1],x.m[4],x.m[5]]),kind:'roster'}" class="atlas-race grid gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-serif text-lg">{{ countyLabel(counties[x.i]) }}</h3><MayorCountStatus :complete="x.m[8]" :scope="x.i" /></div>
         <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
-          <CandidateVoteRow v-for="(c,j) in candidates(x.m)" :key="c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j" v-bind="c" :secondary="j===1" />
+          <CandidateVoteRow v-for="(c,j) in candidates(x.m)" :key="c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j" v-bind="c" :loading="store.mayorLoading(x.i)" :secondary="j===1" />
         </TransitionGroup>
         <VoteGap :scope="x.i" :candidates="candidates(x.m)" />
       </article>
