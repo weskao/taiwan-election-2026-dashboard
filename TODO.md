@@ -516,3 +516,12 @@ Historical verification is scoped to the cited revisions. Remaining physical-dev
 - [x] Common Overview/Mayor/Council dashboard grid and compact map toolbar.
 - [x] Consistent visible candidate row hover (official district rows, directory table/list).
 - [ ] Verify full CI, screenshots, intermediate sliding animation, map dimensions and iOS/Android real-device behavior.
+
+## Shared loading UI / UX
+
+- [x] Implement shared loading state and Shimmer / Static / None strategies, persisted display setting and bilingual labels.
+- [x] Reuse map geometry, directory list/table, council and mayor comparison rows, county overlays, numeric fields, national/rank/trend charts and asynchronous select trigger.
+- [x] Bound loading sweeps, preserve valid snapshots and dispose loading observers when ready.
+- [x] Document future loading implementation rules and add policy/geometry/browser regression tests.
+- [ ] Verify exact HEAD unit suite, typecheck, production build and full Playwright device matrix (including motion/none/error and delayed network).
+- [ ] Verify actual physical iOS/Android/tablet scrolling, thermal and energy behavior; measure cold-start bundle and frame costs against develop.
