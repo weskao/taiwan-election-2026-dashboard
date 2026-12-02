@@ -1897,3 +1897,50 @@ for(const view of ['list','table'] as const)test('loaded UI directory '+view+' u
   await expect(page.locator('[data-loading-row]')).toHaveCount(0)
  }finally{release()}
 })
+
+// Exercise the real navigation on desktop, touch and short landscape projects.
+for(const locale of ['zh-TW','en-US'] as const)test.describe('header navigation '+locale,()=>{
+ test.use({locale})
+ test('all route tabs keep a clear selected state without changing their hit areas',async({page,hasTouch})=>{
+  await page.addInitScript(()=>localStorage.setItem('election-ui-locale','system'))
+  await page.goto('/#/overview')
+  const nav=page.getByTestId('tab-bar')
+  const links=nav.getByRole('link')
+  await expect(links).toHaveCount(5)
+  const top=await nav.evaluate(el=>getComputedStyle(el).position!=='fixed')
+  for(const route of ['overview','mayor','council','people','sources']){
+   const link=nav.locator('a[href="#/'+route+'"]')
+   if(hasTouch)await link.tap();else await link.click()
+   await expect(page).toHaveURL(new RegExp('#/'+route+'(?:\\?|$)'))
+   await expect(nav.locator('[aria-current="page"]')).toHaveCount(1)
+   await expect(link).toHaveAttribute('aria-current','page')
+   const state=await link.evaluate(el=>{
+    const css=getComputedStyle(el),marker=getComputedStyle(el,'::after')
+    const box=el.getBoundingClientRect()
+    const icon=el.querySelector('svg')!.getBoundingClientRect(),label=el.querySelector('span')!.getBoundingClientRect()
+    return {background:css.backgroundColor,radius:parseFloat(css.borderTopLeftRadius),marker:marker.content,opacity:marker.opacity,height:box.height,
+     center:Math.abs((Math.min(icon.left,label.left)+Math.max(icon.right,label.right)-box.left-box.right)/2)}
+   })
+   expect(state.height).toBeGreaterThanOrEqual(44)
+   expect(state.center).toBeLessThanOrEqual(2)
+   if(top){
+    expect(state.background).not.toBe('rgba(0, 0, 0, 0)')
+    expect(state.radius).toBeGreaterThanOrEqual(state.height/2)
+    expect(state.marker).toBe('none')
+   }else{
+    expect(state.background).toBe('rgba(0, 0, 0, 0)')
+    expect(state.opacity).toBe('1')
+   }
+   for(const inactive of await nav.locator('a:not([aria-current="page"])').all()){
+    await expect(inactive).toHaveCSS('background-color','rgba(0, 0, 0, 0)')
+   }
+  }
+  if(!hasTouch){
+   const first=links.first()
+   await first.focus()
+   await expect(first).toBeFocused()
+   await first.press('Enter')
+   await expect(first).toHaveAttribute('aria-current','page')
+  }
+ })
+})
