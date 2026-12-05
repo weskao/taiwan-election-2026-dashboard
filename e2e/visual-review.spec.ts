@@ -854,6 +854,23 @@ test('county party seat lists expand only counted official winners and animate d
  }
  expect((await bar.boundingBox())!.height).toBeGreaterThanOrEqual(44)
  if(!hasTouch){
+  // Use real Tab traversal, including the reverse direction; the hit area must never acquire a ring.
+  await segment.focus()
+  await page.keyboard.press('Tab')
+  const next=bar.locator('button:focus')
+  await expect(next).toHaveAttribute('tabindex','0')
+  await expect(next).toHaveCSS('outline-style','none')
+  await expect(next).toHaveCSS('box-shadow','none')
+  await expect(next).toHaveCSS('background-image',/linear-gradient/)
+  await page.keyboard.press('Shift+Tab')
+  await expect(segment).toBeFocused()
+  await expect(segment).toHaveCSS('outline-style','none')
+  await expect(segment).toHaveCSS('box-shadow','none')
+  await expect(segment).toHaveCSS('background-image',/linear-gradient/)
+  expect(await geometry()).toEqual(initial)
+  await page.keyboard.press('Shift+Tab')
+ } 
+ if(!hasTouch){
   await segment.hover()
   await expect(preview).toContainText('民主進步黨')
   await expect(preview).toContainText('測試當選甲')
@@ -867,6 +884,8 @@ test('county party seat lists expand only counted official winners and animate d
   await expect(dpp).toHaveAttribute('data-active','false')
  }
  if(hasTouch)await segment.tap();else await segment.click()
+ await expect(segment).toHaveCSS('outline-style','none')
+ await expect(segment).toHaveCSS('box-shadow','none')
  await expect(dpp).toHaveAttribute('aria-expanded','true')
  await expect(detail.getByTestId('county-party-panel-0')).toContainText('測試當選甲')
  await expect(segment).toHaveAttribute('aria-pressed','true')
@@ -1996,4 +2015,28 @@ test('all route tabs slide one indicator between routes and resize without movin
  await page.setViewportSize({width:390,height:844})
  await expect(bar).toBeHidden()
  await expect.poll(()=>overview.evaluate(el=>getComputedStyle(el,'::after').opacity)).toBe('1')
+})
+
+
+test('loaded UI: shared controls use internal keyboard feedback without enclosing focus rings',async({page,hasTouch})=>{
+ await page.goto('/#/overview')
+ const nav=page.getByTestId('tab-bar').locator('a')
+ const first=nav.first(),second=nav.nth(1)
+ await expect(first).toBeVisible()
+ if(!hasTouch){
+  await first.focus()
+  await page.keyboard.press('Tab')
+  await expect(second).toBeFocused()
+  await expect(second).toHaveCSS('outline-style','none')
+  await expect(second).toHaveCSS('box-shadow',/inset/)
+  await page.keyboard.press('Shift+Tab')
+  await expect(first).toBeFocused()
+  await expect(first).toHaveCSS('outline-style','none')
+ }
+ const trigger=page.locator('[data-slot="select-trigger"]').first()
+ await expect(trigger).toBeVisible()
+ if(hasTouch)await trigger.tap();else await trigger.click()
+ await expect(trigger).toHaveCSS('outline-style','none')
+ await page.keyboard.press('Escape')
+ await expect(trigger).toHaveCSS('outline-style','none')
 })

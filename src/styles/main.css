@@ -80,10 +80,6 @@
   :where(button, input, select, textarea, [role="button"], [role="option"], [role="tab"], [role="switch"]):is(:disabled, [aria-disabled="true"], [data-disabled]) {
     cursor: not-allowed;
   }
-  :where(a, button, input, select, [tabindex], [role="combobox"]):focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 3px;
-  }
 }
 
 @layer components {
@@ -245,7 +241,6 @@ html[data-data-motion="off"] :is(.atlas-toggle-item,.atlas-nav-link,.atlas-nav-i
 .atlas-rank-label { display: none; width: 100%; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
 @container (min-width: 3.5rem) { .atlas-rank-label { display: block; } }
 .atlas-column-label { min-height: 2.5em; line-height: 1.25; overflow-wrap: anywhere; text-wrap: balance; }
-[data-slot="table-container"]:focus-visible { outline-offset: -2px; }
 
 .atlas-search-select { width: max(12rem, var(--reka-combobox-trigger-width, 12rem)); max-width: calc(100vw - 24px); max-height: min(24rem, var(--reka-combobox-content-available-height, 60dvh)); }
 .atlas-search-select [role="option"], summary { cursor: pointer; }
@@ -339,7 +334,6 @@ html[data-data-motion="off"] .donut-segment { transition:none; }
   color: var(--select-hover-foreground);
 }
 .atlas-table-scroll-button:disabled { opacity: .32; }
-.atlas-table-scroll-button:focus-visible { outline-offset: -2px; }
 .atlas-table-scroll-edge {
   position: absolute;
   inset-block: 0;
@@ -353,7 +347,6 @@ html[data-data-motion="off"] .donut-segment { transition:none; }
 /* Selection feedback is discrete: the old tile must never retain a fading selected color. */
 .atlas-inspector-tile { transition: none; }
 .atlas-inspector-tile.atlas-inspector-active { border-color: var(--primary); background: var(--select-hover); }
-.atlas-inspector-tile:focus-visible { outline-offset: 2px; }
 @keyframes atlas-preview-enter { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 /* One inherited sweep per visible loading group, not one JS animation per field. */
 @property --atlas-loading-position {
@@ -425,7 +418,6 @@ html[data-data-motion="off"] .atlas-column-control { transition: none; }
 .atlas-county-seat-segment:nth-child(1 of :not([aria-hidden="true"])) .atlas-county-seat-fill { border-start-start-radius:9px; border-end-start-radius:9px; }
 .atlas-county-seat-segment:nth-last-child(1 of :not([aria-hidden="true"])) .atlas-county-seat-fill { border-start-end-radius:9px; border-end-end-radius:9px; }
 .atlas-county-seat-segment[data-active="true"] .atlas-county-seat-fill { filter: brightness(1.15); }
-.atlas-county-seat-segment:focus-visible { z-index: 1; outline-offset: -2px; border-radius: 999px; }
 .atlas-county-majority { top: 9px; bottom: 9px; width: 2px; border-radius: 999px; background: var(--foreground); }
 .atlas-county-seat-preview { min-height: 3.5rem; padding-inline: .5rem; }
 .atlas-party-disclosure + .atlas-party-disclosure { border-top: 1px solid color-mix(in srgb,var(--border) 70%,transparent); }
@@ -440,7 +432,6 @@ html[data-data-motion="off"] .atlas-column-control { transition: none; }
  html[data-data-motion="on"] .atlas-stacked-reveal:focus-within { animation: none; clip-path: none; }
  html[data-data-motion="on"] .atlas-county-seat-fill { transition: filter 180ms var(--ease); }
 }
-.atlas-party-toggle:focus-visible { outline-offset: -2px; }
 @media (hover: hover) and (pointer: fine) {
  .atlas-party-toggle:hover { background: var(--select-hover); color: var(--select-hover-foreground); }
 }
@@ -722,4 +713,28 @@ html[data-data-motion="on"] .atlas-refresh-progress i { animation:atlas-refresh-
 @media (pointer:coarse), (max-width:767px) {
  :root, :root * { scrollbar-width:none !important; scrollbar-gutter:auto !important; }
  :root::-webkit-scrollbar, :root *::-webkit-scrollbar { display:none !important; }
+}
+
+/* Shared focus contract: no browser outlines or enclosing focus rings in the
+   normal theme. Keep native focus and a distinct, internal keyboard cue. The
+   unlayered rules deliberately take precedence over Tailwind utility layers. */
+:focus { outline: none; }
+:where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="tab"], [role="switch"], [role="combobox"]):not(:where(svg, svg *, [role="dialog"], [data-slot="select-item"], .atlas-county-seat-segment)):focus-visible {
+  box-shadow: inset 0 -2px 0 currentColor;
+}
+/* Chart focus follows the actual data mark, never the 44px hit-area perimeter.
+   A short internal underline distinguishes keyboard focus from hover/selection. */
+.atlas-county-seat-segment:focus-visible {
+  background-image: linear-gradient(var(--ring), var(--ring));
+  background-repeat: no-repeat;
+  background-size: min(100%, 1.25rem) 2px;
+  background-position: center calc(100% - 5px);
+}
+.atlas-county-seat-segment:focus-visible .atlas-county-seat-fill { filter: brightness(1.15); }
+/* Programmatic headings can receive focus without a box around the heading. */
+:where(h1, h2, h3, h4, h5, h6):focus-visible { text-decoration: underline; text-underline-offset: .2em; }
+/* System high-contrast mode may suppress shadows and background images. */
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+  .county:focus-visible, .donut-segment:focus-visible { stroke: Highlight; }
 }
