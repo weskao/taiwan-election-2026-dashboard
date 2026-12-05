@@ -1,8 +1,14 @@
 import {test,expect,type Page} from '@playwright/test'
 import {readFileSync} from 'node:fs'
 import {config} from './fixtures/sources'
+import type {CecSnapshot} from '../src/services/cecSnapshot'
 
-const published=JSON.parse(readFileSync(new URL('../public/data/cec.json',import.meta.url),'utf8'))
+const published=JSON.parse(readFileSync(new URL('../public/data/cec.json',import.meta.url),'utf8')) as CecSnapshot
+// A certified correction can be newer than the publication's overall timestamp.
+const latestPublishedAt=Math.max(
+ Date.parse(published.collectedAt??'1970-01-01'),
+ ...[...Object.values(published.mayors),...Object.values(published.council)].map(({collectedAt})=>Date.parse(collectedAt))
+)
 const coverage='中選會選區已取得 '+Object.keys(published.council).length+'/221'
 const site='https://'+config.publication.host+'/taiwan-election-2026-dashboard/'
 
@@ -60,7 +66,7 @@ for(const paused of [false,true]){
 
 test('a newer cached observation and bundled districts survive a partial publication',async({page})=>{
  await servePublishedBuild(page,false)
- const collectedAt=new Date(Date.parse(published.collectedAt)+60_000).toISOString()
+ const collectedAt=new Date(latestPublishedAt+60_000).toISOString()
  const code=config.cec.countyCodes[0]
  const result=[...published.mayors[code].result]
  result[0]='測試快照候選人'
@@ -83,7 +89,7 @@ test('newer observations written by another tab during refresh survive pagehide 
  await servePublishedBuild(page,true)
  const key='election-last-valid-snapshot-v1'
  const code=config.cec.countyCodes[0]
- const remoteAt=new Date(Date.parse(published.collectedAt)+60_000).toISOString()
+ const remoteAt=new Date(latestPublishedAt+60_000).toISOString()
  const newerAt=new Date(Date.parse(remoteAt)+60_000).toISOString()
  const other=config.cec.countyCodes[1]
  const otherResult=[...published.mayors[other].result];otherResult[0]='遠端新快照候選人'
