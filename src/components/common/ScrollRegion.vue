@@ -7,7 +7,10 @@ const content=ref<HTMLElement|null>(null)
 const more=ref(false)
 function measure(){
  const el=viewport.value
- more.value=!!el&&el.scrollHeight - el.clientHeight - el.scrollTop>1
+ // The decorative edge indicates hidden content, not the viewport's trailing padding.
+ // WebKit can settle a few pixels short of the integer scrollHeight after scrolling.
+ const padding=el?parseFloat(getComputedStyle(el).paddingBottom)||0:0
+ more.value=!!el&&el.scrollHeight - el.clientHeight - el.scrollTop>Math.max(1,padding)
 }
 watchPostEffect(measure)
 useResizeObserver([viewport,content],measure)

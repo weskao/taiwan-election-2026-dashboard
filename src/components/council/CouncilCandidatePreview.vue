@@ -53,7 +53,11 @@ watch([()=>props.index,()=>props.preview],([index,preview],old,onCleanup)=>{
  const timer=setTimeout(()=>{void store.ensureCouncilCounty(index)},preview?250:0)
  onCleanup(()=>clearTimeout(timer))
 },{immediate:true})
-function inspect(i:number){hover.value=i;request()}
+function inspect(e:PointerEvent,i:number){
+ // WebKit can synthesize mouse boundary events when a touch-triggered scroll moves the tiles.
+ if(e.pointerType!=='mouse'||!matchMedia('(any-hover: hover) and (any-pointer: fine)').matches)return
+ hover.value=i;request()
+}
 function inspectFocus(i:number){focused.value=i;request()}
 function clearFocus(i:number){if(focused.value===i)focused.value=null}
 async function select(i:number|null){
@@ -84,7 +88,7 @@ async function toggleExpanded(){
 <template>
   <section ref="panel" data-testid="council-candidate-preview" class="grid min-w-0 gap-3" :aria-labelledby="id">
     <div class="grid grid-cols-2 gap-2 sm:grid-cols-5" @pointerleave="$event.pointerType==='mouse'&&(hover=null)">
-      <button v-for="(n,i) in seats" :key="i" type="button" :data-testid="'council-preview-party-'+i" :aria-pressed="selected===i" :class="{'atlas-inspector-active':active===i}" class="atlas-inspector-tile grid min-w-0 content-start gap-1 rounded-lg border border-transparent bg-secondary/60 p-2.5 text-left" @pointerenter="$event.pointerType==='mouse'&&inspect(i)" @focus="($event.currentTarget as Element).matches(':focus-visible')&&inspectFocus(i)" @blur="clearFocus(i)" @click="select(i)">
+      <button v-for="(n,i) in seats" :key="i" type="button" :data-testid="'council-preview-party-'+i" :aria-pressed="selected===i" :class="{'atlas-inspector-active':active===i}" class="atlas-inspector-tile grid min-w-0 content-start gap-1 rounded-lg border border-transparent bg-secondary/60 p-2.5 text-left" @pointerenter="inspect($event,i)" @focus="($event.currentTarget as Element).matches(':focus-visible')&&inspectFocus(i)" @blur="clearFocus(i)" @click="select(i)">
         <small class="flex items-start gap-1.5 text-xs leading-snug text-muted-foreground"><i class="mt-1 size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[i]}" aria-hidden="true" /><span class="min-w-0 break-words">{{ partyShort(i) }}</span></small>
         <strong class="text-xl leading-tight tabular-nums"><CountUp :value="n" :identity-key="index" :entrance="false" /><small class="ml-1 text-xs font-normal text-muted-foreground">{{ t('unit.seat') }}</small></strong>
         <span class="text-xs text-muted-foreground"><CountUp v-if="store.data.rows[index][1]" :value="n/store.data.rows[index][1]*100" :decimals="1" suffix="%" :identity-key="index" :entrance="false" /><span v-else>—</span></span>

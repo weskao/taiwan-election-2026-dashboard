@@ -617,6 +617,14 @@ test('map inspector loads official candidates and previews every party tile',asy
   await expect(panel.getByTestId('council-candidate-row').first()).toContainText(name)
   if(!hasTouch)await panel.getByTestId('council-preview-heading').hover()
   await expect(tile).toHaveClass(/atlas-inspector-active/)
+  if(hasTouch&&!(await page.evaluate(()=>matchMedia('(any-hover: hover) and (any-pointer: fine)').matches))){
+   // WebKit can emit mouse boundary events over a different tile after a touch-triggered scroll.
+   const other=panel.getByTestId('council-preview-party-'+((i+1)%5))
+   await other.dispatchEvent('pointerenter',{pointerType:'mouse'})
+   await expect(tile).toHaveClass(/atlas-inspector-active/)
+   await expect(other).not.toHaveClass(/atlas-inspector-active/)
+   await expect(panel.getByTestId('council-candidate-row').first()).toContainText(name)
+  }
  }
  await panel.getByRole('button',{name:'全部候選人',exact:true}).click()
  await expect(panel.getByTestId('council-candidate-row')).toHaveCount(4)
@@ -1635,6 +1643,10 @@ test('English UI and Chinese county details bottom fade reflects actual remainin
  await expect(edge).toBeVisible()
  await expect(edge).toHaveCSS('pointer-events','none')
  await expect(edge).toHaveAttribute('aria-hidden','true')
+ // The trailing viewport padding is not hidden content. A small WebKit scroll
+ // position adjustment near the end must not make the fade reappear.
+ await scroll.evaluate(el=>el.scrollTop=el.scrollHeight-el.clientHeight-3)
+ await expect(edge).toBeHidden()
  await scroll.evaluate(el=>el.scrollTop=el.scrollHeight)
  await expect(edge).toBeHidden()
  await scroll.evaluate(el=>el.scrollTop=0)
