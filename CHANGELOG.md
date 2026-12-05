@@ -1,3 +1,17 @@
+## [0.11.1] - 2026-12-06
+
+### 🐛 Bug Fixes
+
+- **data:** Apply the December 4 CEC correction to Taipei mayor vote totals.
+- **ui:** Replace enclosing focus rings with shared internal keyboard focus cues.
+- **ui:** Preserve touch selection and horizontal scroll-edge feedback in WebKit.
+
+### 🧪 Tests
+
+- Anchor snapshot fixtures to the latest official observation.
+- Wait for portrait navigation indicator transitions to settle.
+- Cover shared focus cues and WebKit touch/scroll behavior.
+
 ## [0.11.0] - 2026-12-02
 
 ### 🚀 Features
