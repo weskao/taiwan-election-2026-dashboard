@@ -49,3 +49,23 @@ test('transparency: switching language keeps the legal route',async({page,hasTou
  await expect(page).toHaveURL(/#\/privacy$/)
  await expect(page.locator('html')).toHaveAttribute('lang','en')
 })
+
+test('transparency: legal navigation loads no third-party resources',async({page,context,baseURL})=>{
+ const external:string[]=[]
+ await context.route('**/*',route=>{
+  const {origin,hostname}=new URL(route.request().url())
+  if(origin===new URL(baseURL!).origin)return route.continue()
+  external.push(hostname)
+  return route.abort()
+ })
+ await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
+ await page.goto('/#/privacy')
+ await expect(page.getByRole('heading',{level:1})).toBeVisible()
+ await expect(page.locator('meta[name="referrer"]')).toHaveAttribute('content','no-referrer')
+ await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute('content',/object-src 'none'/)
+ await page.getByTestId('transparency-footer').locator('a[href="#/corrections"]').click()
+ await expect(page).toHaveURL(/#\/corrections$/)
+ await page.waitForLoadState('networkidle')
+ expect(await context.cookies()).toEqual([])
+ expect(external).toEqual([])
+})

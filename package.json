@@ -13,6 +13,7 @@
     "test": "npm run i18n:check && node --experimental-strip-types --test tests/*.test.mjs",
     "test:e2e": "playwright test",
     "data:collect": "node --experimental-strip-types scripts/collect-cec.mjs",
+    "verify:public-build": "node --experimental-strip-types scripts/check-public-build.mjs",
     "i18n:sync": "node scripts/sync-app-metadata.mjs",
     "i18n:check": "node scripts/sync-app-metadata.mjs --check",
     "media:capture": "node scripts/capture-media.mjs"

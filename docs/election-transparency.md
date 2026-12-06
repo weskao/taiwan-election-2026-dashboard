@@ -38,3 +38,5 @@ Engineering review for the 2026 Taiwan local election. Primary-source references
 2. Verify processing purposes/bases/categories, notices, vendors and transfers, logging, deletion/retention, incident response, funding and attribution. Obtain Taiwan counsel review and set true effective dates/revisions. Prefer not launching optional features until verified.
 3. For a material correction: compare with CEC source, preserve original observation separately, distinguish source revisions from site errors, record Taiwan-time discovery and correction dates, affected election/district/record, original and corrected data and source URL. Remove personal details from the public log. Escalate urgent or legally qualifying material to the operator.
 4. Re-verify the CEC calendar, laws in force, source licenses, operator settings and validated data before the next election or material change. Keep each unverified TODO unchecked, even when the code or draft is ready.
+
+See [release evidence and physical-device runbook](election-release-evidence.md) for the recorded full browser run, read-only production observations and sign-offs still required.

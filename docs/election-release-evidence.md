@@ -1,0 +1,38 @@
+# 選舉觀測站：上線驗收與交接
+
+這份紀錄把「程式已完成」、「有測試證據」和「允許上線」分開。進度仍以 [TODO.md](../TODO.md#taiwan-election-compliance-disclosures-and-trust-release-backlog) 的 26 項原始條件為準。暫未啟用的功能不算驗收通過。本分支不得藉驗收合併至 main 或部署。
+
+## 已取得的證據
+
+- 分支 `28e584b5da8baa036b52c92df5e7175e578b9979` 的 [CI #519](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/47684312090)：單元測試 227 通過、1 跳過；建置成功；完整 Playwright 矩陣 1,417 通過、59 跳過、0 失敗。[瀏覽器測試報告](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/47684312090/artifacts/16004880011) 是該 SHA 的產物，不能當作後續 SHA 或實體裝置的執行證明。後續 run 由 [Draft PR #3](https://github.com/weskao/taiwan-election-2026-dashboard/pull/3) 記錄。
+- 2026-12-07（台灣時間），從公開 [既有 Pages 網站](https://weskao.github.io/taiwan-election-2026-dashboard/) 只讀查核：首頁、`legacy.html`、manifest、`data/cec.json` 回 200；抽查 `fixtures/example.json` 回 404。公開 JSON 是 schema 1，觀測時間 `2026-12-01 14:59:48.473 UTC+08:00`，22 組市長、221 組議員資料。這是抽樣結果，不代表所有歷史附件、快取、預覽或資料權利均已確認。
+- 上述既有線上版仍有 `fonts.googleapis.com` / `fonts.gstatic.com` 的外部字型宣告；新分支已改本機字型。公開首頁該次回應未觀察到 `Set-Cookie`、`Content-Security-Policy` 或 `Referrer-Policy` 標頭。這不代表所有路由或操作不會有其他請求，也不能從公開回應推斷主機業者的資料留存、區域或管理設定。
+
+## 重跑產物查核
+
+```sh
+npm ci
+npm test
+npm run build
+npm run verify:public-build
+npx playwright install chromium webkit firefox
+npm run test:e2e
+```
+
+`verify:public-build` 已納入 CI 和離線 release gate。它檢查建置輸出的允許清單、快照與來源逐位元組一致且符合應用程式資料結構、公開頁面的初始資源，以及最低安全 metadata。額外的資料／預覽／fixture／source map 等檔案須先明確覆核再納入允許清單。HTML 增加 `no-referrer` 與限制 base URI、object、表單目的地的 CSP；這只補強靜態頁，不是完整的 CSP，也不是 HTTP 安全標頭驗證。此檢查不會辨識來源數值是否被偽造，也不能替代瀏覽器網路盤點、面板驗證或人工授權。
+
+## 實機簽核（尚未執行）
+
+在可指定 **相同 git SHA** 的本機或私用測試環境執行，不以正式網站作為本分支的替代驗收。開新分頁或無痕視窗：
+
+1. iPhone Safari／Chrome 與 Android Chrome 各測直向與橫向，從網址直接進入 `/#/privacy`、`/#/sources`；檢查主導覽、底部安全區、頁尾與繁中／英文。切換語系後頁面不應跳回首頁；頁尾可點且不應致橫向捲動。
+2. 進入總覽與縣市圖，收合瀏覽器工具列、轉向後再開圖；圖與點選範圍應完整，說明不應擋圖。桌面僅用鍵盤操作導覽與語言設定，焦點應可見。
+3. 匯出中文及英文 CSV，核對來源、台灣時間、缺值和 0。已載入頁面切離網路後，確認畫面保留有效快照並提示狀態；全新離線開啟不是本案保證。
+4. 記錄 SHA、裝置／OS／瀏覽器版本、方向、截圖及問題。安全／網路紀錄只保留必要欄位，刪除 cookie、識別碼和帳戶資訊再分享。
+
+## 上線前仍需有權人確認
+
+- 公開營運者名稱、可用的更正地址與個資權利申請方式；可共用一個管道，但權利申請資料不得張貼在公開 issues。
+- 實際生產設定：主機、Cloudflare、Firebase／App Check 或功能是否啟用；留存期限、資料所在／傳輸區域、刪除、事故應對與真正有效的 Firestore TTL。選用統計預設關閉，未覆核不得打開。
+- 經費或贊助／利益衝突、現有素材的授權證明、選務資料使用與個資權利流程。僅在官方檔案註明適用的授權，不把所有素材一概視為開放授權。
+- 台灣法律審閱及正式生效日期；最新法規與採用的選務期限見 [工程審查](election-transparency.md)。本紀錄沒有代替實機或法務簽核。
