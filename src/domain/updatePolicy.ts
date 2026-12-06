@@ -3,6 +3,7 @@ import config from '../../config/sources.json' with {type:'json'}
 const localTime=(ms:number)=>new Date(ms+config.election.utcOffsetMinutes*60_000)
 const localDay=(ms:number)=>localTime(ms).toISOString().slice(0,10)
 export const isPostElection=(ms=Date.now())=>localDay(ms)>config.election.date
+export const shouldRetainStaleCollection=(ms:number,retreated:number,total:number)=>total>0&&retreated===total&&isPostElection(ms)
 export const isElectionDay=(ms=Date.now())=>localDay(ms)===config.election.date
 export const defaultRefreshSeconds=(ms=Date.now())=>isElectionDay(ms)?config.live.refreshSeconds:config.publication.refreshSeconds
 export function shouldCollectScheduled(ms:number,last:string|null){
