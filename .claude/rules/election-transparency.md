@@ -1,0 +1,7 @@
+# Election data integrity and transparency
+
+- Treat CEC results, site-derived statistics, leading and officially elected as separate states. Preserve per-source timestamps in Asia/Taipei, missing versus zero, coverage and last validated data across previews, charts, exports and publication. Do not turn fixtures into public statistics.
+- Verify an election and its voting cutoff with the CEC before configuring new results; enforce the authoritative schedule on publishing paths, not UI alone. Do not add polls, forecasts, campaign content or paid/community features without scoped legal and operator review.
+- Keep policy text, metadata, public examples and accessibility labels aligned in zh-TW and en. Keep test fixtures out of production and provenance embedded in result captures. Preserve actual dataset license/attribution and keep a dated trace for material corrections.
+- For personal data, minimize and document actual processing. Do not assume that public data or pseudonyms waive applicable obligations. Optional metrics stay disabled until verified approval and affirmative choice. Do not invent operator, funding, retention, location, contact, legal approval or physical device evidence.
+- Before releasing a feature, verify the legal copy against official primary sources and the actual deployed configuration; leave blocked checklist items open. Add test-first coverage for data ownership, statuses, failure handling, responsive first interaction and locale parity.

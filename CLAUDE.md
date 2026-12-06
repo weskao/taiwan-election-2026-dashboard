@@ -141,3 +141,5 @@
 ## Shared loading presentation contract
 
 - Follow [.claude/rules/loading-ui.md](.claude/rules/loading-ui.md) for every loading, skeleton or shimmer surface. Use one capability-based loading strategy and the existing motion lifecycle; reuse actual responsive geometry and distinguish pending, valid data, empty and failed states. No per-feature mode switches, duplicate placeholder layouts, fake values or unbounded sweeps.
+
+- Follow [.claude/rules/election-transparency.md](.claude/rules/election-transparency.md) for election publication cutoffs, legal copy, data provenance, privacy gates and evidence-based acceptance.
