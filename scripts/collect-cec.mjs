@@ -1,7 +1,7 @@
 import {readFile,writeFile,rename} from 'node:fs/promises'
 import {setTimeout as delay} from 'node:timers/promises'
 import {parseCecMayor,parseCecCouncil} from '../src/services/cecMayor.ts'
-import {shouldCollectScheduled} from '../src/domain/updatePolicy.ts'
+import {mayCollectElectionResults,shouldCollectScheduled} from '../src/domain/updatePolicy.ts'
 import {mayorSeatCounts} from '../src/domain/model.ts'
 import {mayorRegressed,councilRegressed} from '../src/domain/snapshotValidation.ts'
 import {cecCodes,councilDistricts,councilKey,mayorKeys,councilKeys,upstream} from '../relay/upstreams.ts'
@@ -9,12 +9,13 @@ const target=new URL('../public/data/cec.json',import.meta.url)
 const initial=JSON.parse(await readFile(new URL('../src/snapshot.json',import.meta.url),'utf8'))
 const previous=JSON.parse(await readFile(target,'utf8'))
 if(previous.schemaVersion!==1)throw Error('Unsupported snapshot schema')
-if(process.env.GITHUB_EVENT_NAME==='schedule'&&!shouldCollectScheduled(Date.now(),previous.collectedAt)){
+const now=Date.now()
+if(!mayCollectElectionResults(now)||(process.env.GITHUB_EVENT_NAME==='schedule'&&!shouldCollectScheduled(now,previous.collectedAt))){
  console.log('Collection skipped by election-date policy; last valid snapshot retained.')
  process.exit(0)
 }
 const snapshot=structuredClone(previous)
-const collectedAt=new Date().toISOString()
+const collectedAt=new Date(now).toISOString()
 const failedKeys=[]
 let successes=0
 async function collect(key){

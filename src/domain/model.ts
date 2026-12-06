@@ -2,7 +2,10 @@ export type Row = [string,number,number[],number[],string,number,string,number,n
 // Slot 8 is counting completion; optional slot 9 is the validated CEC elected mark.
 export type Mayor = [string,number,number,number,string,number,number,number,number,1?]
 export type CandidateResult='elected'|'reserved'|'complete'|'leading'
+export const isMayorCandidateName=(name:string|undefined)=>!!name&&name!=='—'
+export const hasMayorCandidates=(race:Mayor|undefined)=>isMayorCandidateName(race?.[0])||isMayorCandidateName(race?.[4])
 export function mayorCandidateResult(race:Mayor):CandidateResult|undefined {
+ if(!hasMayorCandidates(race))return
  return race[9]===1?'elected':race[8]===1?'complete':race[2]>race[6]&&race[2]>0?'leading':undefined
 }
 export type CouncilCandidateStatus='elected'|'reserved'|'pending'|'notElected'|'tie'|'displaced'|'belowMinimum'
@@ -25,6 +28,7 @@ export function validInterval(n:number){return Number.isInteger(n)&&(n===0||(n>=
 export function mayorSeatCounts(races:readonly Mayor[],mode:Mode):number[]{
  const counts=[0,0,0,0,0]
  for(const race of races){
+  if(!hasMayorCandidates(race)){counts[4]++;continue}
   const party=race[1]
   if(!Number.isInteger(party)||party<0||party>3||(race[8]!==0&&race[8]!==1))throw Error('Invalid mayoral classification')
   counts[mode===2&&race[8]!==1?4:party]++

@@ -2,13 +2,13 @@
 import {defineStore} from 'pinia'
 import {computed,ref,shallowRef,markRaw,onScopeDispose} from 'vue'
 import initial from '@/snapshot.json'
-import {validInterval,shouldAutoRefresh,type Lens,type Mode,type Snapshot} from '@/domain/model'
+import {hasMayorCandidates,validInterval,shouldAutoRefresh,type Lens,type Mode,type Snapshot} from '@/domain/model'
 import type {MapPath} from '@/domain/geo'
 import {fullDateTimeOf} from '@/domain/format'
 import zh from '@/i18n/zh-TW.json'
 import {initialCecSnapshot,loadCecSnapshot} from '@/services/cecSnapshot'
 import type {SnapshotLoad} from '@/domain/liveFallback'
-import {defaultRefreshSeconds,isElectionDay} from '@/domain/updatePolicy'
+import {defaultRefreshSeconds,isLiveResultWindow} from '@/domain/updatePolicy'
 import {errorText,t,type Msg} from '@/i18n'
 import type {CouncilResult} from '@/services/cecMayor'
 import {loadMapPaths} from '@/services/geometry'
@@ -30,6 +30,20 @@ export const useElectionStore=defineStore('election',()=>{
  const mode=ref<Mode>(2),selected=ref(3)
  const interval=ref(defaultRefreshSeconds()),resumeInterval=ref(defaultRefreshSeconds()),next=ref(0),clock=ref(Date.now()),busy=ref(false)
  const mayorLastAt=ref(0),councilLastAt=ref(0),lastAttemptAt=ref(0),mayorOk=ref<number|null>(null)
+ // These are read only on explicit CSV export, so they need no reactive subscriptions.
+ const mayorObservedAt:number[]=[],districtObservedAt:Record<string,number>={}
+ const officialDistrictName=(index:number)=>zh.people.officialDistrict.replace('{n}',String(index))
+ function csvObservation(kind:'mayor'|'council'|'candidate',county:number,district?:string){
+  if(kind==='mayor')return {time:mayorObservedAt[county]??0,sourceKey:'mayor-'+county}
+  const districts=districtsByCounty[county]??[]
+  if(kind==='candidate'){
+   const observation=districts.find(d=>officialDistrictName(d.district)===district)
+   const sourceKey=observation?councilKey(observation):undefined
+   return {time:sourceKey?districtObservedAt[sourceKey]??0:0,sourceKey}
+  }
+  const received=districts.map(d=>districtObservedAt[councilKey(d)]??0).filter(Boolean)
+  return {time:Math.max(0,...received),received:received.length,expected:districts.length,sourceKey:undefined}
+ }
  const mayorError=shallowRef<unknown>(undefined),failedSourceCount=ref(0)
  const mayorFail=computed(()=>mayorError.value!==undefined?errorText(mayorError.value):failedSourceCount.value?t('status.partial',{n:failedSourceCount.value}):'')
  const mayorLast=computed(()=>mayorLastAt.value?fullDateTimeOf(mayorLastAt.value):null)
@@ -46,13 +60,13 @@ export const useElectionStore=defineStore('election',()=>{
  const councilRefreshing=ref(false)
  const councilReceived=computed(()=>Object.keys(councilResults.value).length)
  const councilInitialLoading=computed(()=>loadingState({hasData:councilReceived.value>0,pending:busy.value})==='loading')
- const mayorHasData=(index:number)=>[data.value.mayors[index]?.[0],data.value.mayors[index]?.[4]].some(name=>!!name&&name!=='—')
+ const mayorHasData=(index:number)=>hasMayorCandidates(data.value.mayors[index])
  const mayorLoading=(index:number)=>!mayorHasData(index)&&busy.value
  const mayorInitialLoading=computed(()=>loadingState({hasData:data.value.mayors.some((_,i)=>mayorHasData(i)),pending:busy.value})==='loading')
  const councilFailures=computed(()=>Object.values(councilErrors.value).reduce((a,b)=>a+b,0))
  const councilComplete=computed(()=>Object.values(councilResults.value).filter(r=>r.sent===r.total&&r.marked&&r.people.filter(p=>p.status==='elected'||p.status==='reserved').length===r.seats).length)
  const districtCount=councilDistricts.length
- const liveMode=computed(()=>isElectionDay(clock.value)),defaultInterval=computed(()=>defaultRefreshSeconds(clock.value))
+ const liveMode=computed(()=>isLiveResultWindow(clock.value)),defaultInterval=computed(()=>defaultRefreshSeconds(clock.value))
  let customInterval=false
  function applyCouncilCounty(index:number){
   const districts=districtsByCounty[index]
@@ -60,7 +74,7 @@ export const useElectionStore=defineStore('election',()=>{
   const counts=aggregateCouncil(entries.map(x=>x.result),councilSeats[index])
   const row=data.value.rows[index]
   if(counts.some((n,i)=>n!==row[2][i]||n!==row[3][i])){row[2]=counts;row[3]=[...counts]}
-  const people:Snapshot['people']=entries.flatMap(({d,result})=>result.people.map((p):Snapshot['people'][number]=>[row[0],zh.people.officialDistrict.replace('{n}',String(d.district)),p.name,p.party,p.votes,p.rate,zh.people.officialStatus[p.status],p.partyLabel,p.status]))
+  const people:Snapshot['people']=entries.flatMap(({d,result})=>result.people.map((p):Snapshot['people'][number]=>[row[0],officialDistrictName(d.district),p.name,p.party,p.votes,p.rate,zh.people.officialStatus[p.status],p.partyLabel,p.status]))
   return people
  }
 
@@ -112,7 +126,9 @@ export const useElectionStore=defineStore('election',()=>{
   cecCodes.forEach((code,i)=>{
    const record=snapshot.mayors[code]
    if(!record)return
-   mayorCount++;mayorTime=Math.max(mayorTime,Date.parse(record.collectedAt))
+   const observedAt=Date.parse(record.collectedAt)
+   mayorObservedAt[i]=observedAt
+   mayorCount++;mayorTime=Math.max(mayorTime,observedAt)
    if(record.result.length!==data.value.mayors[i].length||record.result.some((v,k)=>v!==data.value.mayors[i][k])){data.value.mayors[i]=record.result;mayorChanged++;affected.add(i)}
   })
   const changed=new Set<number>()
@@ -122,7 +138,9 @@ export const useElectionStore=defineStore('election',()=>{
    if(record&&record.result.seats===d.seats){
     const key=councilKey(d),result=reconcileCouncilResult(results[key],record.result)
     if(result!==results[key]){results[key]=result;changed.add(d.county);affected.add(d.county);districtChanges++}
-    councilTime=Math.max(councilTime,Date.parse(record.collectedAt))
+    const observedAt=Date.parse(record.collectedAt)
+    districtObservedAt[key]=observedAt
+    councilTime=Math.max(councilTime,observedAt)
    }
   }
   if(changed.size){
@@ -216,5 +234,5 @@ export const useElectionStore=defineStore('election',()=>{
  const baseline=initialCecSnapshot()
  if(baseline)applySnapshot({snapshot:baseline,source:'snapshot'},true)
 
- return {data,dataRevision,manualFeedback,manualScope,refreshManually,mode,selected,lens,councilResults,councilLoading,councilErrors,councilLast,councilRefreshing,councilReceived,councilInitialLoading,mayorInitialLoading,mayorLoading,councilFailures,councilComplete,districtCount,liveMode,defaultInterval,loadCouncilCounty,ensureCouncilCounty,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,ensureMap,refresh,start}
+ return {data,csvObservation,dataRevision,manualFeedback,manualScope,refreshManually,mode,selected,lens,councilResults,councilLoading,councilErrors,councilLast,councilRefreshing,councilReceived,councilInitialLoading,mayorInitialLoading,mayorLoading,councilFailures,councilComplete,districtCount,liveMode,defaultInterval,loadCouncilCounty,ensureCouncilCounty,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,ensureMap,refresh,start}
 })

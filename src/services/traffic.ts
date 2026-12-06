@@ -1,10 +1,12 @@
-import {countsTraffic,validMetrics,type TrafficMetrics} from '@/domain/traffic'
+import {shouldCollectTraffic,trafficReleasePolicy,validMetrics,type TrafficMetrics} from '@/domain/traffic'
 
 const projectId=import.meta.env.VITE_TRAFFIC_PROJECT_ID
 const apiKey=import.meta.env.VITE_TRAFFIC_API_KEY
 const appId=import.meta.env.VITE_TRAFFIC_APP_ID
 const siteKey=import.meta.env.VITE_TRAFFIC_RECAPTCHA_SITE_KEY
-export const trafficEnabled=countsTraffic(import.meta.env.PROD,location.href)&&!!(projectId&&apiKey&&appId&&siteKey)
+export const trafficEnabled=shouldCollectTraffic({
+ production:import.meta.env.PROD,href:location.href,configured:!!(projectId&&apiKey&&appId&&siteKey),
+},trafficReleasePolicy)
 const sdk='https://www.gstatic.com/firebasejs/13.4.0/'
 let client:Promise<()=>Promise<TrafficMetrics|undefined>>|undefined
 async function initialize(){

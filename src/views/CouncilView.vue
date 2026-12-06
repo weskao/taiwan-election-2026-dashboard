@@ -22,7 +22,7 @@ import {PARTY_COLORS,partyName,partyNames,partyShort} from '@/domain/parties'
 import {msg,t} from '@/i18n'
 import {I18nT} from 'vue-i18n'
 import {pct} from '@/domain/format'
-import {downloadCsv} from '@/lib/csv'
+import {downloadElectionCsv} from '@/lib/csv'
 import {reveal} from '@/lib/reveal'
 import {useElectionStore} from '@/stores/election'
 
@@ -51,7 +51,15 @@ const fill=(i:number)=>PARTY_COLORS[metric.value==='all'?majorityParty(seats.val
 async function pickRank(i:number){selected.value=i;await nextTick();reveal(document.querySelector<HTMLElement>('[data-county-detail]'))}
 const opacity=(i:number)=>metric.value==='all'?1:.18+.82*seats.value[i][+metric.value]/rows.value[i][1]
 const describe=(i:number)=>countyLabel(rows.value[i][0])+' · '+seats.value[i].map((n,j)=>t('count.partySeats',{party:partyName(j),n})).join(' / ')
-const csv=()=>downloadCsv('election-council.csv',[[t('col.county'),t('col.seats'),...names.value],...rows.value.map((r,i)=>[countyLabel(r[0]),r[1],...seats.value[i]])])
+function csv(){
+ const header=[t('col.county'),t('col.seats'),...names.value,t('csv.council.received'),t('csv.council.expected'),t('csv.council.basis')]
+ downloadElectionCsv('council',header,rows.value.map((row,i)=>{
+  const {time,received,expected}=store.csvObservation('council',i)
+  const counts=time?seats.value[i]:names.value.map(()=>null)
+  return [[countyLabel(row[0]),row[1],...counts,received??null,expected??null,
+   time?t('council.modeLabel.'+(!distinctModes.value?'official':mode.value===2?'confirmed':'projected')):null],time]
+ }),store.liveState)
+}
 </script>
 
 <template>
