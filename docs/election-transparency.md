@@ -1,6 +1,6 @@
 # Election disclosures and transparency review
 
-Engineering review for the 2026 Taiwan local election. This is a pre-release record, not legal advice or approval. The bilingual route copy is usable for branch review; the legal notices, funding disclosure and rights/correction contacts are not release-ready until the owner and Taiwan counsel have reviewed them. Do not turn on optional telemetry or deploy this work by merging to main.
+Engineering review for the 2026 Taiwan local election. Primary-source references reviewed on 2026-12-07 (Asia/Taipei). This is a pre-release record, not legal advice or approval. The bilingual route copy is usable for branch review; the legal notices, funding disclosure and rights/correction contacts are not release-ready until the owner and Taiwan counsel have reviewed them. Do not turn on optional telemetry or deploy this work by merging to main.
 
 ## Classification and publication
 

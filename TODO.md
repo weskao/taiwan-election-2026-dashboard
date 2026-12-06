@@ -563,8 +563,8 @@ Scope: the current site presents official CEC election results, historical obser
 
 ### P2 — Accessibility and acceptance
 
-- [ ] Keep all legal and transparency copy in matching zh-TW/en locale keys, with clear headings, stable routes, keyboard-accessible 44px touch targets, readable text, wrapping, contrast and focus treatment; preserve the existing five primary tabs and mobile safe areas. Avoid obstructive consent banners unless required by the actual data flows.
-- [ ] Add regression tests before implementation for direct legal-page navigation, footer links on all existing routes, locale switching, unavailable data, stale state, source attribution, status semantics, export provenance, optional analytics controls and relevant policy gates.
+- [x] Keep all legal and transparency copy in matching zh-TW/en locale keys, with clear headings, stable routes, keyboard-accessible 44px touch targets, readable text, wrapping, contrast and focus treatment; preserve the existing five primary tabs and mobile safe areas. Avoid obstructive consent banners unless required by the actual data flows.
+- [x] Add regression tests before implementation for direct legal-page navigation, footer links on all existing routes, locale switching, unavailable data, stale state, source attribution, status semantics, export provenance, optional analytics controls and relevant policy gates.
 - [ ] Run npm test, npm run build and the complete Playwright matrix (Chromium, WebKit, Firefox; 320px through desktop, landscape, touch and keyboard); verify actual physical devices separately. Record exact commit, CI evidence, unresolved legal/operator inputs and production checks. Do not check items off without evidence.
 - [ ] Recheck applicable Taiwan law, CEC guidance, source licenses and privacy practices before each election and whenever data sources or site features change. Obtain legal review before treating the site as compliant.
 
@@ -576,8 +576,11 @@ Official legal references for implementation review:
 
 ### Branch evidence and release blockers
 
+Verified: 4/26 (15.4%). The remainder includes prerequisites for inactive or future features and work that cannot be marked as verified on a feature branch.
+
 - Verified UI steps: shared unofficial/CEC-source notice on result routes and footer; expanded existing Sources page with actual boundary attribution, refresh configuration, history/coverage and CEC reuse/results links. See the bilingual transparency, cold-start and CSV regression suites.
 - Implementation ready for review, not marked as release-complete: bilingual Disclaimer/Privacy/Terms/Editorial/Corrections routes; optional traffic stays off; validated observation-only startup; source- and status-aware CSV; election-day cutoff gating; dated media and branding-only share card.
 - Operator/counsel input: legal operator identity, public corrections contact and private rights-request channel, production vendor processing/retention/regions and Firestore TTL, funding/conflicts, candidate reuse and third-party asset terms, final policy wording and effective dates. No legal approval or physical-device acceptance has been recorded.
 - No applicable poll, forecast, approval/enablement, political advertising, subscriptions or community publishing feature currently exists. Their checklist items remain unchecked and gated by future legal review. Recheck law, provider settings, data and licenses before a subsequent election or material feature change.
+- At code commit `0d465c3`, `npm test`: 227 passed, 1 existing optional test skipped; production build passed. The focused Playwright run passed 114 tests across Chromium, iPhone/iPad WebKit and Firefox, including 320 px, keyboard and touch. Full CI [run #518](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/47684113211) was still running when this evidence was recorded.
 - No production deployment was performed for this branch. See [engineering audit](docs/election-transparency.md) and [capture provenance](docs/media-integrity.md).
