@@ -45,6 +45,6 @@
   ],
   "name": "Election Watch",
   "short_name": "VoteWatch",
-  "description": "Taiwan election results and analysis: mayoral races, council seats and candidate information.",
+  "description": "Unofficial Taiwan election data and site-derived analysis. Official results are announced by the Central Election Commission.",
   "lang": "en"
 }

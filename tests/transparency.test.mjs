@@ -1,0 +1,53 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {policyPages} from '../src/domain/transparency.ts'
+
+test('each stable policy has all paragraphs, headings and cross-links in both locales',()=>{
+ const byLocale=['zh-TW','en'].map(locale=>JSON.parse(readFileSync(new URL('../src/i18n/'+locale+'.json',import.meta.url),'utf8')).transparency)
+ assert.deepEqual(Object.keys(policyPages),['disclaimer','privacy','terms','editorial','corrections'])
+ for(const [route,sections] of Object.entries(policyPages)){
+  assert.ok(sections.length>=3)
+  for(const messages of byLocale){
+   const copy=messages.pages[route]
+   assert.ok(copy.title&&copy.summary)
+   assert.deepEqual(Object.keys(copy.sections),sections)
+   for(const section of sections)assert.ok(copy.sections[section].title&&copy.sections[section].body)
+  }
+ }
+})
+
+test('sources view exposes the actual map attribution and official CEC reuse terms',()=>{
+ const view=readFileSync(new URL('../src/views/SourcesView.vue',import.meta.url),'utf8')
+ assert.match(view,/data\.gov\.tw\/dataset\/7442/)
+ assert.match(view,/web\.cec\.gov\.tw\/central\/article\/21322/)
+ assert.doesNotMatch(view,/href:sourceLinks\.geometry/)
+})
+
+test('numeric typeface is local and ships with its redistribution notice',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
+ const css=readFileSync(new URL('../src/styles/main.css',import.meta.url),'utf8')
+ assert.doesNotMatch(html,/fonts\.(?:googleapis|gstatic)\.com/)
+ const faces=[...css.matchAll(/\/fonts\/(JetBrainsMono-[a-zA-Z]+\.woff2)/g)].map(m=>m[1])
+ assert.equal(new Set(faces).size,3)
+ for(const name of faces)assert.equal(readFileSync(new URL('../public/fonts/'+name,import.meta.url)).subarray(0,4).toString(),'wOF2')
+ assert.match(readFileSync(new URL('../public/fonts/OFL.txt',import.meta.url),'utf8'),/SIL OPEN FONT LICENSE/)
+})
+
+test('published material corrections are explicitly sourced, dated, and localized',()=>{
+ const corrections=JSON.parse(readFileSync(new URL('../config/material-corrections.json',import.meta.url),'utf8'))
+ const ids=new Set()
+ for(const item of corrections){
+  assert.match(item.id,/^[a-z0-9-]+$/)
+  assert.ok(!ids.has(item.id))
+  ids.add(item.id)
+  assert.match(item.correctedAt,/\+08:00$/)
+  assert.ok(Number.isFinite(Date.parse(item.correctedAt)))
+  assert.ok(item.election&&item.dataset)
+  assert.match(new URL(item.source).hostname,/(^|\.)cec\.gov\.tw$/)
+  for(const locale of ['en','zh-TW'])assert.ok(item.summary[locale]?.trim())
+ }
+ const view=readFileSync(new URL('../src/views/PolicyView.vue',import.meta.url),'utf8')
+ assert.match(view,/material-corrections\.json/)
+ assert.match(view,/<time/)
+})

@@ -3,11 +3,11 @@
     "name": "Election Watch",
     "shortName": "VoteWatch",
     "storeName": "Taiwan Election Watch",
-    "description": "Taiwan election results and analysis: mayoral races, council seats and candidate information.",
+    "description": "Unofficial Taiwan election data and site-derived analysis. Official results are announced by the Central Election Commission.",
     "pageTitle": "{page} {'|'} {name}",
     "defaultTitle": "{name}",
     "ogTitle": "{name} · Taiwan election data and analysis",
-    "ogImageAlt": "{name}: interactive maps and seat statistics",
+    "ogImageAlt": "{name}: unofficial Taiwan election data and analysis",
     "legacy": "The previous site has moved to {name}. Use the new site to view CEC data.",
     "footer": "{name} · Unofficial · Refer to official CEC results",
     "year": "2026",
@@ -38,6 +38,47 @@
     "tableScrollLeft": "Scroll columns left",
     "tableScrollRight": "Scroll columns right",
     "clearSearch": "Clear search"
+  },
+  "csv": {
+    "sourceName": "Central Election Commission (CEC), Taiwan",
+    "source": "Source attribution",
+    "sourceUrl": "Official source URL",
+    "observedAt": "Latest observation (Taiwan time)",
+    "dataState": "Observation status",
+    "noRows": "No matching export rows",
+    "freshness": {
+      "available": "Validated observation",
+      "cached": "Validated bundled or cached snapshot",
+      "offline": "Offline; previously validated data",
+      "refreshFailed": "Retained after failed or partial refresh",
+      "unavailable": "No validated observation"
+    },
+    "council": {
+      "received": "Districts observed",
+      "expected": "Districts expected",
+      "basis": "Seat count basis"
+    },
+    "mayor": {
+      "highest": {
+        "name": "Most votes: candidate",
+        "party": "Most votes: party",
+        "votes": "Most votes: votes",
+        "rate": "Most votes: vote share (%)"
+      },
+      "other": {
+        "name": "Other candidate: name",
+        "party": "Other candidate: party",
+        "votes": "Other candidate: votes",
+        "rate": "Other candidate: vote share (%)"
+      },
+      "result": "Count and official elected status",
+      "status": {
+        "unavailable": "No validated observation",
+        "counting": "Counting incomplete",
+        "counted": "Count complete; no official elected mark",
+        "elected": "Official elected mark for candidate with the most votes"
+      }
+    }
   },
   "tab": {
     "overview": "Overview",
@@ -530,9 +571,9 @@
     "mayor": {
       "title": "Mayoral election results",
       "link": "Central Election Commission results",
-      "source": "Mayoral data is obtained from the Central Election Commission results website under the Government Open Data License, version 1.",
-      "validation": "GitHub Actions collects and validates county names, vote totals and shares daily. The website reads static snapshots and retains the previous valid data on failure.",
-      "result": "Count complete means all polling stations reported and the top vote total is unique. Official elected results are determined by the CEC."
+      "source": "The Central Election Commission results site links its open-data declaration. Check the declaration and exceptions before reusing the data or related assets.",
+      "validation": "The collector checks county identities, vote totals and shares. Completed, leading and tied states are distinct from elected; only the CEC determines official results.",
+      "result": "An elected badge requires an explicit CEC elected mark and a complete count with a unique top candidate; a top-ranked candidate without that mark is not shown as elected."
     },
     "council": {
       "title": "Council seats and candidates",
@@ -543,16 +584,31 @@
     },
     "method": {
       "title": "Map data and calculations",
-      "link": "GeoJSON map data",
+      "link": "National Land Surveying and Mapping Center boundary dataset",
       "legacy": "Back to overview",
-      "geometry": "Administrative boundaries use simplified government open GeoJSON data.",
-      "denominator": "Council seat shares use available seats in each county or city; mayoral shares use 22 counties and cities nationwide. Vote shares and seat shares are separate measures."
+      "geometry": "The map uses a simplified conversion of the government county and city boundary dataset, retaining 22 jurisdiction codes and shapes. It is not a survey or a definitive legal boundary map for 2026.",
+      "denominator": "Vote shares describe votes in the underlying race. Council seat shares use the scheduled seats for the relevant jurisdiction; national mayoral seat shares use the 22 cities and counties. Missing or pending seats are not treated as confirmed.",
+      "license": "Government Open Data License v1",
+      "ranking": "Candidate ranks follow vote totals within the same race; ties or incomplete data do not establish winners. Council seats aggregate official elected marks across districts without inferring winners from vote ranks.",
+      "history": "Trends show retained, validated observations at the times they were recorded. Gaps are not filled with synthetic points and are not evidence that counts were unchanged."
+    },
+    "publication": {
+      "title": "Publication, caching and reuse",
+      "refresh": "The browser reads a shared snapshot, never the CEC results directly. The default check interval is {live} in election-day live mode and {routine} otherwise; visitors can change or pause this interval.",
+      "cache": "Failed, partial or offline refreshes preserve the latest valid data where available. The display may combine district observations collected at different times. Observation times are shown in Taiwan time and are not certification times.",
+      "limitations": "The CEC’s published tables and government boundary data have separate attribution requirements. An open-data notice does not grant rights to separately restricted material or override personal-data rules.",
+      "reuse": "CEC open data declaration",
+      "certified": "CEC official announcement of elected candidates"
     }
   },
   "settings": {
     "loadingMode": "Loading appearance",
     "loadingHint": "Only affects regions awaiting data, not data animations.",
-    "loadingModes": {"shimmer":"Animated shimmer","static":"Static skeleton","none":"No skeleton"},
+    "loadingModes": {
+      "shimmer": "Animated shimmer",
+      "static": "Static skeleton",
+      "none": "No skeleton"
+    },
     "title": "Display settings",
     "dataMotion": "Data animation",
     "dataMotionHint": "Control number, chart, ranking, refresh and interface transitions. Turn off to show current values immediately.",
@@ -633,5 +689,123 @@
     "share": "{party} share",
     "allCounties": "All counties",
     "sortRegion": "By county"
+  },
+  "transparency": {
+    "title": "Transparency and policies",
+    "sourceLabel": "Election data source notice",
+    "related": "Related information",
+    "sources": "Sources & Methodology",
+    "resultNotice": "Unofficial site. The CEC is the source for election results; this site produces its own charts and calculations. Refer to CEC announcements for official results.",
+    "pages": {
+      "disclaimer": {
+        "title": "Disclaimer",
+        "summary": "Election Watch is an unofficial information and education site, not a service of Taiwan’s election authorities.",
+        "sections": {
+          "scope": {
+            "title": "What takes precedence",
+            "body": "Use Central Election Commission (CEC) announcements and certified results for official information. A displayed lead, a completed count or a site calculation does not by itself certify an elected candidate."
+          },
+          "data": {
+            "title": "Limitations of the data",
+            "body": "Upstream errors, delayed or partial results, missing districts, cached observations and service outages may affect what you see. Maps, charts and derived statistics simplify the underlying data and may use different coverage or rounding."
+          },
+          "reliance": {
+            "title": "Using the information",
+            "body": "Check the official source before relying on a result. External resources and hosting services may be unavailable or change without notice. No wording here limits non-waivable statutory rights or purports to exclude liability for intent or gross negligence."
+          },
+          "revision": {
+            "title": "Review and revisions",
+            "body": "This notice has no release effective date yet. Once approved, material changes will be dated and recorded in the project history."
+          }
+        }
+      },
+      "privacy": {
+        "title": "Privacy Notice",
+        "summary": "This notice describes the site’s design. The operator and rights-request channel still need confirmation before this can serve as a complete statutory notice.",
+        "sections": {
+          "hosting": {
+            "title": "What a visit sends",
+            "body": "Your browser requests the site and data from GitHub Pages and the snapshot delivery service. GitHub Pages documents that it logs visitor IP addresses for security. When the election-day relay is enabled, it uses the connecting IP for rate limiting. Processing regions and retention still need confirmation. Reading results does not require a personal account."
+          },
+          "device": {
+            "title": "Preferences and local snapshots",
+            "body": "The site saves language, display and update preferences and may retain validated election snapshots or observations in browser storage. Use your browser’s site-data controls to clear them; doing so resets preferences and may remove cached data."
+          },
+          "metrics": {
+            "title": "Optional traffic counters",
+            "body": "Optional traffic counters use anonymous authentication and an app-integrity check if enabled. The feature must remain off until the operator confirms the applicable notice, choice, legal basis, processing locations, retention, recipients and deletion process. Viewing results does not require traffic counters."
+          },
+          "rights": {
+            "title": "Personal data rights",
+            "body": "Taiwan law provides rights to ask about, access, copy, correct and, where applicable, stop or delete personal data. The operator and private request channel are not yet verified. Do not post identity documents or private information in public reports."
+          }
+        }
+      },
+      "terms": {
+        "title": "Terms of Use",
+        "summary": "These are proposed terms for accessing this independent election information site. They do not ask you to accept or waive statutory rights.",
+        "sections": {
+          "use": {
+            "title": "Permitted use",
+            "body": "Use the site to read, compare or reference election information. Do not impersonate an election authority, misrepresent site statistics as official announcements, interfere with availability or access non-public systems."
+          },
+          "reuse": {
+            "title": "Data and intellectual property",
+            "body": "Check each original source’s reuse terms, attribution and third-party rights before redistribution. Public candidate information is not unrestricted. Nothing here grants rights to third-party material or changes applicable personal data obligations."
+          },
+          "availability": {
+            "title": "Availability and revisions",
+            "body": "The site may change or temporarily be unavailable. External links are subject to their own terms. Material revisions should be dated and recorded after release approval."
+          },
+          "rights": {
+            "title": "Applicable law and contacts",
+            "body": "Taiwan law applies where applicable; non-waivable rights are preserved, including limits on pre-excluding liability. The operator and contact channel must be confirmed before these terms take effect."
+          }
+        }
+      },
+      "editorial": {
+        "title": "Editorial Policy",
+        "summary": "Our presentation rules are designed to make official source data and site calculations easy to distinguish.",
+        "sections": {
+          "sources": {
+            "title": "Sources and consistent treatment",
+            "body": "Use CEC election data as the upstream source. Apply the same calculation, sorting and missing-data rules across parties and candidates. Separate elected marks from ranks, tie states and counting progress."
+          },
+          "presentation": {
+            "title": "Presentation and verification",
+            "body": "Party colors are identifiers, not endorsements; labels also identify the parties. Explain noteworthy changes and compare against primary records when a claim or correction would affect how readers understand a result."
+          },
+          "ai": {
+            "title": "AI-assisted wording",
+            "body": "AI assisted the drafting and translation of these transparency pages. It was not a source for published election returns. Consequential claims and translations require review against primary sources before release; generated content must never be presented as a CEC result."
+          },
+          "funding": {
+            "title": "Funding and conflicts",
+            "body": "Funding, sponsorship and relevant conflicts require a verified operator disclosure. This draft does not claim that none exist."
+          }
+        }
+      },
+      "corrections": {
+        "title": "Data Corrections",
+        "summary": "Compare the displayed result and observation time with the relevant CEC record before flagging a discrepancy.",
+        "sections": {
+          "report": {
+            "title": "What to include",
+            "body": "Note the election, county or district, page URL, observation time, suspected error and a public official source. Keep identity documents and private information out of public reports. The operator’s verified correction and private rights-request channels are pending."
+          },
+          "review": {
+            "title": "How material issues are handled",
+            "body": "Verify reports against source records, document the original and corrected values and distinguish upstream revisions from site errors. Escalate misleading or sensitive material for review; do not promise a response deadline or publish personal details."
+          },
+          "history": {
+            "title": "Material correction log",
+            "body": "Entries identify the affected dataset and observation, what changed, the Taiwan-time correction timestamp and its official source. Published historical observations should not be silently rewritten."
+          }
+        }
+      }
+    },
+    "emptyLog": "There are no entries in this public log yet.",
+    "correctionTime": "Corrected: {time} (Taiwan time)",
+    "correctionSource": "View the CEC source"
   }
 }

@@ -1,5 +1,7 @@
 import {createRouter,createWebHashHistory} from 'vue-router'
 import {prefetchTarget} from '@/lib/performance'
+import {policyRoutes} from '@/domain/transparency'
+const policyView=()=>import('@/views/PolicyView.vue')
 const loaders={
  '/overview':()=>import('@/views/OverviewView.vue'),
  '/council':()=>import('@/views/CouncilView.vue'),
@@ -19,6 +21,7 @@ export const router=createRouter({
   {path:'/mayor',component:loaders['/mayor'],meta:{titleKey:'nav.mayor'}},
   {path:'/people',component:loaders['/people'],meta:{titleKey:'nav.people'}},
   {path:'/sources',component:loaders['/sources'],meta:{titleKey:'nav.sources'}},
+  ...policyRoutes.map(policyPage=>({path:'/'+policyPage,component:policyView,meta:{policyPage,titleKey:'transparency.pages.'+policyPage+'.title'}})),
   {path:'/:pathMatch(.*)*',redirect:'/overview'},
  ],
  // A query-only change (the ?lens= sync) keeps the scroll position.
