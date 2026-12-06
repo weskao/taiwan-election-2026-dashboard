@@ -2,6 +2,7 @@ import {interactWithCounty} from './fixtures/mapInteraction'
 import {cecCodes} from './fixtures/sources'
 import {parseCecCouncil,parseCecMayor} from '../src/services/cecMayor'
 import {readFileSync} from 'node:fs'
+import {cecFragment} from '../tests/fixtures/cecFragment.mjs'
 const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'))
 import {test,expect} from '@playwright/test'
 
@@ -278,6 +279,19 @@ test('national donut and mayor bars share the data motion switch',async({page})=
  await expect(ring).toHaveCSS('animation-name','none')
  await expect(bar).toHaveCSS('animation-name','none')
 })
+async function loadVisualMayorFixture(page:import('@playwright/test').Page){
+ const county='臺中市',collectedAt='2026-11-28T21:00:00Z'
+ const result=parseCecMayor(cecFragment({county,sent:20,total:20,candidates:[
+  ['測試市長甲',50700,'50.70','民主進步黨'],['測試市長乙',48400,'48.40','中國國民黨']
+ ]}),county)
+ const snapshot={schemaVersion:1,collectedAt,mayors:{[cecCodes[3]]:{collectedAt,result}},council:{},failedKeys:[],history:[]}
+ await page.route('**/data/cec.json',route=>route.fulfill({json:snapshot}))
+ await page.getByTestId('live-status').click()
+ await page.getByRole('dialog',{name:'更新資訊'}).getByRole('button',{name:'立即更新',exact:true}).click()
+ await page.keyboard.press('Escape')
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
+}
+
 test('overview coloring exposes quantitative indicators and matching legend',async({page})=>{
  await page.goto('/#/overview')
  const map=page.getByTestId('map')
@@ -287,6 +301,8 @@ test('overview coloring exposes quantitative indicators and matching legend',asy
  await page.getByRole('option',{name:'縣市長前兩名得票率差',exact:true}).click()
  await expect(page.getByTestId('metric-legend')).toContainText('百分點')
  const county=map.getByRole('button',{name:/^臺中市/})
+ await expect(county).toHaveAccessibleName(/缺少資料/)
+ await loadVisualMayorFixture(page)
  await expect(county).toHaveAccessibleName(/2\.3/)
  await select.click()
  await page.getByRole('option',{name:'議員待確認席次比例',exact:true}).click()
@@ -296,35 +312,36 @@ test('overview coloring exposes quantitative indicators and matching legend',asy
 
 test('mayor preview and details show the runner-up with secondary visual weight',async({page,hasTouch})=>{
   await page.goto('/#/overview?lens=mayor')
+  await loadVisualMayorFixture(page)
   const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
   if(!hasTouch&&await page.evaluate(()=>matchMedia('(hover: hover) and (pointer: fine)').matches)){
     await interactWithCounty(county,'hover')
     const tip=page.getByRole('tooltip')
-    await expect(tip.getByTestId('mayor-runner-up')).toContainText('江啟臣')
+    await expect(tip.getByTestId('mayor-runner-up')).toContainText('測試市長乙')
     await expect(tip.getByTestId('mayor-runner-up')).toContainText('48.4%')
-    await expect(tip.getByTestId('mayor-runner-up')).toContainText('741,230')
+    await expect(tip.getByTestId('mayor-runner-up')).toContainText('48,400')
     await expect(tip).not.toContainText('第二名')
   }
   await county.press('Enter')
   const dialog=page.getByRole('dialog',{name:/^臺中市/})
-  await expect(dialog.getByTestId('mayor-leader')).toContainText('何欣純')
+  await expect(dialog.getByTestId('mayor-leader')).toContainText('測試市長甲')
   const second=dialog.getByTestId('mayor-runner-up')
-  await expect(second).toContainText('江啟臣')
+  await expect(second).toContainText('測試市長乙')
   // Short landscape sheets scroll internally; each counter starts on its own visible entry.
   const rate=second.locator('.count').first(),votes=second.locator('.count').last()
   await rate.scrollIntoViewIfNeeded()
   await expect(rate).toHaveText('48.4%')
   await votes.scrollIntoViewIfNeeded()
-  await expect(votes).toHaveText('741,230')
+  await expect(votes).toHaveText('48,400')
   await expect(second).toContainText('48.4%')
-  await expect(second).toContainText('741,230')
+  await expect(second).toContainText('48,400')
   await expect(second).not.toContainText('第二名')
   await expect(second).toHaveClass(/atlas-candidate-secondary/)
   await page.keyboard.press('Escape')
   await page.goto('/#/mayor')
   const raceRunnerUp=page.getByTestId('race').nth(3).getByTestId('mayor-runner-up')
   await raceRunnerUp.scrollIntoViewIfNeeded()
-  await expect(raceRunnerUp).toContainText('741,230')
+  await expect(raceRunnerUp).toContainText('48,400')
   await expect(page.locator('body')).not.toContainText('第二名')
   await expect(page.getByTestId('map-inspector').getByTestId('mayor-runner-up')).toBeVisible()
 })
@@ -400,8 +417,9 @@ test('sources presents readable sections and distinct source links',async({page}
  await page.goto('/#/sources')
  const article=page.getByTestId('sources-article')
  await expect(article.getByRole('heading',{level:1})).toHaveText('資料來源與方法')
- await expect(article.getByRole('heading',{level:2})).toHaveCount(3)
- for(const name of ['中央選舉委員會開票網站','中選會選區及名額公告','GeoJSON 圖資','返回總覽'])await expect(article.getByRole('link',{name,exact:true})).toBeVisible()
+ await expect(article.getByRole('heading',{level:2})).toHaveCount(4)
+ for(const name of ['中央選舉委員會開票網站','中選會選區及名額公告','國土測繪中心直轄市、縣市界線資料集','中選會網站資料開放宣告','資料更正'])await expect(article.getByRole('link',{name,exact:true})).toBeVisible()
+ await expect(article.getByRole('link',{name:'國土測繪中心直轄市、縣市界線資料集'})).toHaveAttribute('href','https://data.gov.tw/dataset/7442')
  for(const p of await article.locator('section p').all()){
    expect(await p.evaluate(el=>{const s=getComputedStyle(el);return parseFloat(s.lineHeight)>=parseFloat(s.fontSize)*1.5&&el.scrollWidth<=el.clientWidth+1})).toBe(true)
  }

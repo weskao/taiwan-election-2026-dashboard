@@ -9,4 +9,3 @@ export const policyPages={
 export type PolicyPage=keyof typeof policyPages
 export const policyRoutes=Object.keys(policyPages) as PolicyPage[]
 export const transparencyRoutes=[...policyRoutes,'sources'] as const
-export const resultRoutes=['/overview','/mayor','/council','/people'] as const

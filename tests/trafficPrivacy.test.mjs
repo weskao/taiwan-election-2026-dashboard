@@ -22,3 +22,12 @@ test('approval and user choice cannot enable traffic outside a configured produc
  assert.equal(traffic.shouldCollectTraffic({...currentBuild,href:'http://localhost:4173/'},reviewAndChoice),false)
  assert.equal(traffic.shouldCollectTraffic({...currentBuild,href:'invalid'},reviewAndChoice),false)
 })
+
+test('the dormant server callable refuses collection before authentication or writes',async()=>{
+ const {trafficWritesEnabled}=await import('../functions/traffic-policy.mjs')
+ const {readFileSync}=await import('node:fs')
+ const callable=readFileSync(new URL('../functions/index.mjs',import.meta.url),'utf8')
+ assert.equal(trafficWritesEnabled,false)
+ assert.ok(callable.indexOf('if(!trafficWritesEnabled)')>0)
+ assert.ok(callable.indexOf('if(!trafficWritesEnabled)')<callable.indexOf('db.runTransaction'))
+})

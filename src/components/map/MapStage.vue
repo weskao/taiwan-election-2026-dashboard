@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {provide,ref} from 'vue'
+import ElectionSourceNotice from '@/components/common/ElectionSourceNotice.vue'
 const pickerTarget=ref<HTMLElement>()
 provide('map-picker-target',pickerTarget)
 </script>
@@ -18,4 +19,5 @@ provide('map-picker-target',pickerTarget)
     <div class="atlas-map-stage-visual min-w-0"><slot /></div>
   </div>
   <div v-if="$slots.controls" class="flex min-w-0 flex-wrap items-end gap-2 border-t pt-3"><slot name="controls" /></div>
+  <ElectionSourceNotice />
 </template>

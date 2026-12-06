@@ -22,6 +22,7 @@ for(const locale of ['zh-TW','en'] as const)test('transparency: footer, direct r
   await page.goto('/#/'+route)
   await expect(page.getByRole('heading',{name:titles[locale][index],exact:true,level:1})).toBeVisible()
   await expect(footer.locator('[aria-current="page"]')).toHaveCount(1)
+  await expect(page.getByTestId('live-status')).toHaveCount(0)
   expect(await footer.locator('a').evaluateAll(links=>links.every(link=>link.getBoundingClientRect().height>=44))).toBe(true)
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true)
  }

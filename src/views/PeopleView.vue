@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ElectionSourceNotice from '@/components/common/ElectionSourceNotice.vue'
 import RefreshButton from '@/components/common/RefreshButton.vue'
 import RefreshFeedback from '@/components/common/RefreshFeedback.vue'
 import {I18nT} from 'vue-i18n'
@@ -90,6 +91,7 @@ function csv(){
       <div><h1 class="font-serif text-3xl">{{ t('people.title') }}</h1><p class="text-sm text-muted-foreground"><I18nT keypath="people.count" tag="span"><template #n><CountUp :value="data.people.length" :entrance="false" /></template></I18nT></p></div>
       <Button variant="outline" class="h-11" @click="csv"><Download aria-hidden="true" />{{ t('common.csv') }}</Button>
     </div>
+    <ElectionSourceNotice />
     <div class="flex flex-wrap items-end gap-2">
       <div class="relative min-w-0 flex-1 basis-56">
         <Input v-model="query" :aria-label="t('people.searchLabel')" :placeholder="t('people.searchPlaceholder')" class="h-11 w-full pr-12" />

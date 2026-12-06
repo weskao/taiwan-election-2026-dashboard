@@ -152,12 +152,30 @@ test('national charts are interactive and mayor pending count matches the map',a
  await expect(page.getByTestId('race')).toHaveCount(22)
  const pending=page.getByTestId('series-control-4')
  await expect(pending).toBeVisible()
- const pendingPaths=await page.locator('path.county[fill="#a69b90"]').count()
- // CountUp begins on first viewport entry, not on route mount.
- await pending.locator('.count').first().scrollIntoViewIfNeeded()
- await expect(pending.locator('.count').first()).toHaveText(String(pendingPaths))
+ const pendingPaths=page.locator('path.county[fill="#a69b90"]')
+ async function expectPending(count:number){
+  await expect(pendingPaths).toHaveCount(count)
+  // CountUp begins on first viewport entry, not on route mount.
+  const counter=pending.locator('.count').first()
+  await counter.scrollIntoViewIfNeeded()
+  await expect(counter).toHaveText(String(count))
+ }
+ // No observations means no projected winners either.
+ await expectPending(22)
  await pick(page,'統計模式','含領先')
- await expect(pending.locator('.count').first()).toHaveText('0')
+ await expectPending(22)
+
+ // One completed race and one in-progress race; other counties are unobserved.
+ const collectedAt='2026-11-28T08:05:00Z'
+ const mayors=Object.fromEntries(countyNames.slice(0,2).map((county,i)=>[
+  cecCodes[i],{collectedAt,result:parseCecMayor(cecFragment({county,sent:i===0?20:10,total:20,
+   candidates:[['測試甲',1200,'60.00','民主進步黨'],['測試乙',800,'40.00','中國國民黨']]}),county)}
+ ]))
+ await page.route('**/data/cec.json',route=>route.fulfill({json:{schemaVersion:1,collectedAt,mayors,council:{},failedKeys:[],history:[]}}))
+ await refresh(page)
+ await expectPending(20)
+ await pick(page,'統計模式','僅開票完成')
+ await expectPending(21)
  expect(await noOverflow(page)).toBe(true)
 })
 
