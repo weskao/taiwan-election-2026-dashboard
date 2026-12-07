@@ -67,3 +67,11 @@ test('both locales disclose personal, noncommercial operation without claiming f
   assert.match(privacy.sections.rights.body,rights)
  }
 })
+
+test('the approved handle is a public editorial byline, not a substitute for privacy contact',()=>{
+ for(const locale of ['zh-TW','en']){
+  const {editorial,privacy}=JSON.parse(readFileSync(new URL('../src/i18n/'+locale+'.json',import.meta.url),'utf8')).transparency.pages
+  assert.match(editorial.sections.funding.body,/weskao/)
+  assert.doesNotMatch(JSON.stringify(privacy),/weskao|mailto:/i)
+ }
+})
