@@ -1361,15 +1361,19 @@ for(const viewport of [{width:320,height:740},{width:740,height:360}])for(const 
 })
 
 for(const viewport of [{width:320,height:740},{width:390,height:844},{width:740,height:360},{width:1280,height:720}])test('English UI and Chinese complete map fits first viewport '+viewport.width,async({page,hasTouch})=>{
- test.setTimeout(90_000)
+ // Six cold navigations each load GeoJSON and start the geometry worker. Its
+ // 15-second deadline is longer than Playwright's default 5-second assertion.
+ // Allow bounded startup on a loaded CI runner without weakening map checks.
+ test.setTimeout(180_000)
  await page.setViewportSize(viewport)
  for(const locale of ['zh-TW','en']){
   await page.goto('/#/overview')
   await page.evaluate(value=>localStorage.setItem('election-ui-locale',value),locale)
   for(const route of ['overview','mayor','council']){
    await page.goto('/?map-fit='+locale+'-'+route+'#/'+route)
+   await expect(page.locator('html'),locale+' / '+route+' locale').toHaveAttribute('lang',locale)
    const map=page.getByTestId('map')
-   await expect(map.locator('path.county')).toHaveCount(22)
+   await expect(map.locator('path.county'),locale+' / '+route+' geometry startup').toHaveCount(22,{timeout:20_000})
    await expect(map).toHaveAttribute('data-label-mode','full')
    await expect.poll(()=>map.evaluate(svg=>{
     const r=svg.getBoundingClientRect(),v=(svg as unknown as SVGSVGElement).viewBox.baseVal
