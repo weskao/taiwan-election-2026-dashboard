@@ -51,3 +51,19 @@ test('published material corrections are explicitly sourced, dated, and localize
  assert.match(view,/material-corrections\.json/)
  assert.match(view,/<time/)
 })
+
+test('both locales disclose personal, noncommercial operation without claiming funding or contact is resolved',()=>{
+ const expected={
+  'zh-TW':[/個人營運/,/不以營利為目的/,/資金來源.*贊助.*利益衝突/,/非公開.*尚待確認/],
+  en:[/operated by an individual/i,/noncommercial/i,/funding sources.*sponsorship.*conflicts of interest/i,/private request channel.*not yet verified/i],
+ }
+ for(const [locale,[operator,noncommercial,funding,rights]] of Object.entries(expected)){
+  const {disclaimer,editorial,privacy}=JSON.parse(readFileSync(new URL('../src/i18n/'+locale+'.json',import.meta.url),'utf8')).transparency.pages
+  for(const copy of [disclaimer.summary,editorial.sections.funding.body]){
+   assert.match(copy,operator)
+   assert.match(copy,noncommercial)
+  }
+  assert.match(editorial.sections.funding.body,funding)
+  assert.match(privacy.sections.rights.body,rights)
+ }
+})

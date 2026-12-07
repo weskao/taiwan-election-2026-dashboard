@@ -699,7 +699,7 @@
     "pages": {
       "disclaimer": {
         "title": "Disclaimer",
-        "summary": "Election Watch is an unofficial information and education site, not a service of Taiwan’s election authorities.",
+        "summary": "Election Watch is a noncommercial information and education site operated by an individual, not a service of Taiwan’s election authorities.",
         "sections": {
           "scope": {
             "title": "What takes precedence",
@@ -721,7 +721,7 @@
       },
       "privacy": {
         "title": "Privacy Notice",
-        "summary": "This notice describes the site’s design. The operator and rights-request channel still need confirmation before this can serve as a complete statutory notice.",
+        "summary": "This site is operated by an individual. This notice describes how it handles data. The operator’s public name and rights-request channel still need confirmation before this can serve as a complete statutory notice.",
         "sections": {
           "hosting": {
             "title": "What a visit sends",
@@ -781,7 +781,7 @@
           },
           "funding": {
             "title": "Funding and conflicts",
-            "body": "Funding, sponsorship and relevant conflicts require a verified operator disclosure. This draft does not claim that none exist."
+            "body": "This is a noncommercial site operated by an individual. Funding sources, sponsorship and relevant conflicts of interest are separate disclosures; noncommercial operation does not imply their absence."
           }
         }
       },
