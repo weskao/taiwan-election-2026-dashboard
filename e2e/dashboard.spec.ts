@@ -75,8 +75,10 @@ test('refresh interval persists and a failed upstream preserves the snapshot',as
  await expect(page.locator('path.county')).toHaveCount(22)
 })
 
-test('source-wide 403 is explained once and the 1-minute default is hinted',async({page})=>{
- await expect(page.locator('#monitor')).toContainText('預設每 1 小時檢查')
+test('source-wide 403 is explained once and routine refresh cadence is shown',async({page})=>{
+ const monitor=page.locator('#monitor')
+ await expect(monitor).toContainText('預設每小時檢查靜態快照')
+ await expect(monitor).toContainText('後台排定每小時第 23 分抓取')
  await page.getByTestId('live-status').click()
  await expect(page.getByRole('dialog',{name:'更新資訊'})).toContainText('預設每 1 小時')
  await page.keyboard.press('Escape')
