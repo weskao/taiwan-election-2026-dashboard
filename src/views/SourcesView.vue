@@ -8,7 +8,7 @@ const sections=[
  {id:'mayor',paragraphs:['source','validation','result'],links:[{label:'sources.mayor.link',href:sourceLinks.mayor}]},
  {id:'council',paragraphs:['snapshot','coverage'],links:[{label:'sources.council.officialLink',href:sourceLinks.council},{label:'sources.council.announcement',href:councilAnnouncement}]},
  {id:'method',paragraphs:['geometry','denominator','ranking','history'],links:[{label:'sources.method.link',href:'https://data.gov.tw/dataset/7442'},{label:'sources.method.license',href:'https://data.gov.tw/license'}]},
- {id:'publication',paragraphs:['refresh','cache','limitations'],links:[{label:'sources.publication.reuse',href:'https://web.cec.gov.tw/central/article/21322'},{label:'sources.publication.certified',href:'https://web.cec.gov.tw/central/article/66575'}]}
+ {id:'publication',paragraphs:['refresh','cache','limitations'],links:[{label:'sources.publication.reuse',href:'https://web.cec.gov.tw/central/article/21322'},{label:'sources.publication.certified',href:'https://web.cec.gov.tw/central/article/66572'}]}
 ] as const
 const copyParams=()=>({live:intervalText(config.live.refreshSeconds),routine:intervalText(config.publication.refreshSeconds)})
 </script>

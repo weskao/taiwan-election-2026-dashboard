@@ -75,3 +75,18 @@ test('the approved handle is a public editorial byline, not a substitute for pri
   assert.doesNotMatch(JSON.stringify(privacy),/weskao|mailto:/i)
  }
 })
+
+test('the official certified results link and hourly collection copy match their primary sources',()=>{
+ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
+ assert.match(read('src/views/SourcesView.vue'),/sources\.publication\.certified[^\n]+https:\/\/web\.cec\.gov\.tw\/central\/article\/66572/)
+ assert.match(read('.github/workflows/cec-daily.yml'),/cron: '23 \* \* \* \*'/)
+ assert.match(read('README.md'),/每小時第 23 分/)
+ for(const [locale,certified,frequency] of [
+  ['zh-TW',/2026-12-04.*正式當選人名單/,/每小時第 23 分/],
+  ['en',/certified elected candidates.*2026-12-04/i,/every hour at minute 23/i],
+ ]){
+  const copy=JSON.parse(read('src/i18n/'+locale+'.json'))
+  assert.match(copy.sources.publication.certified,certified)
+  assert.match(copy.monitor.default,frequency)
+ }
+})

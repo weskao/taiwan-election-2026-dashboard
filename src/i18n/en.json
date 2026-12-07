@@ -200,7 +200,7 @@
     "region": "Data update settings",
     "countdown": "Next snapshot check",
     "interval": "Update frequency",
-    "default": "Checks the static snapshot hourly; official data is collected daily",
+    "default": "Checks the static snapshot hourly; collection is scheduled every hour at minute 23",
     "custom": "Custom seconds (30–3600)",
     "apply": "Apply",
     "pause": "Pause",
@@ -598,7 +598,7 @@
       "cache": "Failed, partial or offline refreshes preserve the latest valid data where available. The display may combine district observations collected at different times. Observation times are shown in Taiwan time and are not certification times.",
       "limitations": "The CEC’s published tables and government boundary data have separate attribution requirements. An open-data notice does not grant rights to separately restricted material or override personal-data rules.",
       "reuse": "CEC open data declaration",
-      "certified": "CEC official announcement of elected candidates"
+      "certified": "CEC announcement of certified elected candidates (2026-12-04)"
     }
   },
   "settings": {
