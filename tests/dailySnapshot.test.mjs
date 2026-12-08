@@ -69,3 +69,12 @@ test('collector rejects an observation that retreats from a completed or further
  assert.equal(councilRegressed({sent:60,total:100},{sent:60,total:100}),false)
  assert.equal(councilRegressed({sent:0,total:100},{sent:60,total:100}),false)
 })
+
+test('only a wholly older post-election collection can retain the snapshot without failing',async()=>{
+ const {shouldRetainStaleCollection}=await import('../src/domain/updatePolicy.ts')
+ const after=Date.parse('2026-11-29T00:00:00+08:00')
+ assert.equal(shouldRetainStaleCollection(after,243,243),true)
+ assert.equal(shouldRetainStaleCollection(after,242,243),false)
+ assert.equal(shouldRetainStaleCollection(after,0,0),false)
+ assert.equal(shouldRetainStaleCollection(after-1,243,243),false)
+})
