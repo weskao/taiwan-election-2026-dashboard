@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ElectionSourceNotice from '@/components/common/ElectionSourceNotice.vue'
 import RefreshButton from '@/components/common/RefreshButton.vue'
 import RefreshFeedback from '@/components/common/RefreshFeedback.vue'
 import {I18nT} from 'vue-i18n'
@@ -23,7 +24,7 @@ import OfficialCouncilResults from '@/components/council/OfficialCouncilResults.
 import {PARTY_COLORS,partyFilterOptions,partyShort} from '@/domain/parties'
 import {currentLocale,t} from '@/i18n'
 import {countyLabel,districtLabel,officialPartyLabel,personStatus} from '@/domain/localizedElection'
-import {downloadCsv} from '@/lib/csv'
+import {downloadElectionCsv} from '@/lib/csv'
 import {useElectionStore} from '@/stores/election'
 import {loadingState} from '@/lib/loadingPolicy'
 
@@ -72,7 +73,16 @@ function clearSearch(event:MouseEvent){
  ;(event.currentTarget as HTMLElement).parentElement?.querySelector('input')?.focus()
 }
 const clear=()=>{query.value='';county.value='all';party.value='all';status.value='all';sort.value='region'}
-const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.district'),t('col.name'),t('col.party'),t('col.votes'),t('col.rate'),t('col.status')],...people.value.map(p=>[countyLabel(p[0]),districtLabel(p[1]),p[2],officialPartyLabel(p[3],p[7]),p[4],p[5],personStatus(p)])])
+function csv(){
+ const header=['county','district','name','party','votes','rate','status'].map(key=>t('col.'+key))
+ const countyIndices=new Map(counties.value.map((name,i)=>[name,i]))
+ downloadElectionCsv('people',header,people.value.flatMap(person=>{
+  const {time,sourceKey}=store.csvObservation('candidate',countyIndices.get(person[0])??-1,person[1])
+  if(!time)return []
+  return [[[countyLabel(person[0]),districtLabel(person[1]),person[2],officialPartyLabel(person[3],person[7]),
+   person[4],person[5],person[8]?t('people.officialStatus.'+person[8]):null],time,sourceKey] as const]
+ }),store.liveState)
+}
 </script>
 
 <template>
@@ -81,6 +91,7 @@ const csv=()=>downloadCsv('election-people.csv',[[t('col.county'),t('col.distric
       <div><h1 class="font-serif text-3xl">{{ t('people.title') }}</h1><p class="text-sm text-muted-foreground"><I18nT keypath="people.count" tag="span"><template #n><CountUp :value="data.people.length" :entrance="false" /></template></I18nT></p></div>
       <Button variant="outline" class="h-11" @click="csv"><Download aria-hidden="true" />{{ t('common.csv') }}</Button>
     </div>
+    <ElectionSourceNotice />
     <div class="flex flex-wrap items-end gap-2">
       <div class="relative min-w-0 flex-1 basis-56">
         <Input v-model="query" :aria-label="t('people.searchLabel')" :placeholder="t('people.searchPlaceholder')" class="h-11 w-full pr-12" />

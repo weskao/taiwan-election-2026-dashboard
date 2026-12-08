@@ -132,3 +132,45 @@ test('edited live settings cannot exceed platform safety caps',()=>{
  assert.equal(worker.collectionLimits({batchSize:999,concurrency:99,roundTimeoutSeconds:999}).concurrency,4)
  assert.equal(worker.collectionLimits({batchSize:999,concurrency:99,roundTimeoutSeconds:999}).roundTimeoutSeconds,45)
 })
+
+test('the CEC results window opens only at the verified Taipei voting cutoff',()=>{
+ const close=Date.parse('2026-11-28T16:00:00+08:00')
+ assert.equal(policy.isLiveResultWindow(close-1),false)
+ assert.equal(policy.isLiveResultWindow(close),true)
+ assert.equal(policy.isLiveResultWindow(Date.parse('2026-11-29T00:00:00+08:00')),false)
+ assert.equal(policy.defaultRefreshSeconds(close-1),3600)
+ assert.equal(policy.defaultRefreshSeconds(close),60)
+ assert.equal(policy.shouldCollectScheduled(close-1,null),false)
+ assert.equal(policy.shouldCollectScheduled(close,null),true)
+ assert.equal(policy.mayCollectElectionResults(Date.parse('2026-11-27T19:00:00+08:00')),false)
+ for(const invalid of [
+  {...config.election,votingCutoff:undefined},{...config.election,votingCutoff:'24:00'},{...config.election,utcOffsetMinutes:0},
+  {...config.election,date:'2026-02-30'},{...config.election,votingCutoff:'16:0'},
+ ])assert.equal(policy.mayCollectElectionResults(close+1,invalid),false)
+ assert.equal(policy.mayCollectElectionResults(NaN),false)
+ assert.equal(policy.mayCollectElectionResults(close+86400000),true)
+ assert.equal(policy.mayCollectElectionResults(close,{...config.election,votingCutoff:'17:00'}),false)
+})
+
+test('pre-cutoff relay paths do not fetch or modify state',async()=>{
+ const before=Date.parse('2026-11-28T15:59:59+08:00')
+ const real=globalThis.fetch
+ let fetched=0,touched=0
+ try{
+  globalThis.fetch=async()=>{fetched++;return new Response(null,{status:503})}
+  const result=await worker.collect(snapshot,4,before)
+  assert.deepEqual(result,{snapshot,successes:0,failed:0,cursor:4})
+ }finally{globalThis.fetch=real}
+ const storage={get:async()=>{touched++;return {snapshot}},put:async()=>{touched++}}
+ const object=new worker.LiveSnapshot({storage},{},async()=>{fetched++;throw Error('unexpected collection')},()=>before)
+ await object.tick()
+ const direct=await object.fetch(new Request('https://internal/snapshot'))
+ assert.equal(direct.status,403)
+ assert.equal(direct.headers.get('Cache-Control'),'no-store')
+ const env={RATE_LIMIT:{limit:async()=>{touched++;return {success:true}}}}
+ const publicResponse=await worker.serveLive(new Request('https://worker.test/api/snapshot'),env,before)
+ assert.equal(publicResponse.status,403)
+ assert.equal(publicResponse.headers.get('Cache-Control'),'no-store')
+ assert.equal(fetched,0)
+ assert.equal(touched,0)
+})

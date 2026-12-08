@@ -4,7 +4,7 @@ import config from '../../config/sources.json'
 import {mergeParsedSnapshots,createSnapshotBaseline} from '../domain/snapshotValidation'
 import {parseSnapshotInBackground} from './snapshotParser'
 import {latestTask,scheduleIdle} from '../lib/performance'
-import {createLiveGate,isElectionDay} from '../domain/updatePolicy'
+import {createLiveGate,isLiveResultWindow} from '../domain/updatePolicy'
 import {loadWithLiveFallback,type SnapshotLoad} from '../domain/liveFallback'
 export type Observation<T>={collectedAt:string;result:T}
 export type CecSnapshot={
@@ -90,7 +90,7 @@ export async function loadCecSnapshot(signal?:AbortSignal):Promise<SnapshotLoad>
    return lastLive
   }catch(error){signal?.throwIfAborted();lastLiveError=error;liveGate.failed(now);throw error}
  }
- const result=await loadWithLiveFallback(isElectionDay(),live,daily)
+ const result=await loadWithLiveFallback(isLiveResultWindow(),live,daily)
  signal?.throwIfAborted()
  // A different tab may have published newer observations while this request was pending.
  const latest=baselineCache.read(savedSnapshot())

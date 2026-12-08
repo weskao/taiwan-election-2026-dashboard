@@ -7,7 +7,7 @@ import {computed,useId} from 'vue'
 import MayorCountStatus from '@/components/mayor/MayorCountStatus.vue'
 import CandidateVoteRow from '@/components/charts/CandidateVoteRow.vue'
 import CountyPartySeats from '@/components/council/CountyPartySeats.vue'
-import {majorityParty,seatCounts,mayorCandidateResult,type Lens} from '@/domain/model'
+import {hasMayorCandidates,majorityParty,seatCounts,mayorCandidateResult,type Lens} from '@/domain/model'
 import {PARTY_COLORS,partyShort} from '@/domain/parties'
 import {t} from '@/i18n'
 import {I18nT} from 'vue-i18n'
@@ -32,7 +32,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
 <template>
   <div v-if="mini" class="grid gap-2 text-sm">
     <div v-if="showMayor" v-live-cue="{scope:index,value:JSON.stringify(candidates.map(c=>[c.name,c.party])),kind:'roster'}" class="grid min-w-0 gap-2 rounded-md">
-      <div class="flex flex-wrap items-center justify-between gap-1"><small class="text-xs text-muted-foreground">{{ t('section.mayor') }}</small><MayorCountStatus :complete="m[8]" :scope="index" /></div>
+      <div class="flex flex-wrap items-center justify-between gap-1"><small class="text-xs text-muted-foreground">{{ t('section.mayor') }}</small><MayorCountStatus :complete="m[8]" :available="hasMayorCandidates(m)" :scope="index" /></div>
       <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
         <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :loading="store.mayorLoading(index)" :secondary="j===1" :live-only="preview" compact />
       </TransitionGroup>
@@ -55,7 +55,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
     <section v-if="showMayor" v-live-cue="{scope:index,value:JSON.stringify(candidates.map(c=>[c.name,c.party])),kind:'roster'}" :aria-labelledby="id+'-m'" data-testid="section-mayor" class="grid gap-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h4 :id="id+'-m'" class="text-sm font-semibold">{{ t('section.mayor') }}</h4>
-        <MayorCountStatus :complete="m[8]" :scope="index" />
+        <MayorCountStatus :complete="m[8]" :available="hasMayorCandidates(m)" :scope="index" />
       </div>
       <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
         <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :loading="store.mayorLoading(index)" :secondary="j===1" :live-only="preview" />

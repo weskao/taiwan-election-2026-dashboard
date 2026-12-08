@@ -1,5 +1,5 @@
 import {test,expect,type Page} from '@playwright/test'
-import {cecCodes} from './fixtures/sources'
+import {cecCodes,councilDistricts} from './fixtures/sources'
 import {parseCecMayor} from '../src/services/cecMayor'
 import {mayorSeatCounts} from '../src/domain/model'
 import {cecFragment} from '../tests/fixtures/cecFragment.mjs'
@@ -75,8 +75,10 @@ test('refresh interval persists and a failed upstream preserves the snapshot',as
  await expect(page.locator('path.county')).toHaveCount(22)
 })
 
-test('source-wide 403 is explained once and the 1-minute default is hinted',async({page})=>{
- await expect(page.locator('#monitor')).toContainText('預設每 1 小時檢查')
+test('source-wide 403 is explained once and routine refresh cadence is shown',async({page})=>{
+ const monitor=page.locator('#monitor')
+ await expect(monitor).toContainText('預設每小時檢查靜態快照')
+ await expect(monitor).toContainText('後台排程每小時第 23 分檢查')
  await page.getByTestId('live-status').click()
  await expect(page.getByRole('dialog',{name:'更新資訊'})).toContainText('預設每 1 小時')
  await page.keyboard.press('Escape')
@@ -125,10 +127,28 @@ test('party legend controls the map and the inspector never covers geography',as
  await dpp.click()
  await expect(dpp).toHaveAttribute('aria-pressed','true')
  await expect(page.getByRole('combobox',{name:'地圖顯示方式'})).toHaveAttribute('data-value','0')
- await expect(map.locator('path.county').first()).toHaveAttribute('fill','#36c89a')
+ // Missing observations must remain neutral even when a party filter is active.
+ const observed=map.locator('[data-county-path="0"]')
+ const missing=map.locator('[data-county-path="21"]')
+ await expect(missing).toHaveAttribute('fill','#a69b90')
+ await expect(missing).toHaveAttribute('aria-label',/缺少資料/)
+ const district=councilDistricts.find(d=>d.county===0)!
+ const collectedAt='2026-11-28T19:45:30Z'
+ await page.route('**/data/cec.json',route=>route.fulfill({json:{
+  schemaVersion:1,collectedAt,mayors:{},failedKeys:[],history:[],
+  council:{[cecCodes[0]+'-'+district.district]:{collectedAt,result:{
+   seats:district.seats,sent:5,total:10,marked:false,
+   people:[{number:1,name:'測試議員',party:0,partyLabel:'民主進步黨',votes:100,rate:100,status:'pending'}]
+  }}}
+ }}))
+ await refresh(page)
+ await expect(page.getByTestId('result-provenance')).toContainText('議員資料：1/221 選區')
+ await expect(observed).toHaveAttribute('fill','#36c89a')
+ await expect(missing).toHaveAttribute('fill','#a69b90')
+ await expect(missing).toHaveAttribute('fill-opacity','1')
  await legend.getByRole('button',{name:'全部',exact:true}).click()
  await expect(page.getByRole('combobox',{name:'地圖顯示方式'})).toHaveAttribute('data-value','all')
- await map.locator('path.county').first().focus()
+ await observed.focus()
  const inspector=page.getByTestId('map-inspector')
  await expect(inspector).toContainText('席')
  await expect(inspector).toContainText('%')
@@ -152,12 +172,30 @@ test('national charts are interactive and mayor pending count matches the map',a
  await expect(page.getByTestId('race')).toHaveCount(22)
  const pending=page.getByTestId('series-control-4')
  await expect(pending).toBeVisible()
- const pendingPaths=await page.locator('path.county[fill="#a69b90"]').count()
- // CountUp begins on first viewport entry, not on route mount.
- await pending.locator('.count').first().scrollIntoViewIfNeeded()
- await expect(pending.locator('.count').first()).toHaveText(String(pendingPaths))
+ const pendingPaths=page.locator('path.county[fill="#a69b90"]')
+ async function expectPending(count:number){
+  await expect(pendingPaths).toHaveCount(count)
+  // CountUp begins on first viewport entry, not on route mount.
+  const counter=pending.locator('.count').first()
+  await counter.scrollIntoViewIfNeeded()
+  await expect(counter).toHaveText(String(count))
+ }
+ // No observations means no projected winners either.
+ await expectPending(22)
  await pick(page,'統計模式','含領先')
- await expect(pending.locator('.count').first()).toHaveText('0')
+ await expectPending(22)
+
+ // One completed race and one in-progress race; other counties are unobserved.
+ const collectedAt='2026-11-28T08:05:00Z'
+ const mayors=Object.fromEntries(countyNames.slice(0,2).map((county,i)=>[
+  cecCodes[i],{collectedAt,result:parseCecMayor(cecFragment({county,sent:i===0?20:10,total:20,
+   candidates:[['測試甲',1200,'60.00','民主進步黨'],['測試乙',800,'40.00','中國國民黨']]}),county)}
+ ]))
+ await page.route('**/data/cec.json',route=>route.fulfill({json:{schemaVersion:1,collectedAt,mayors,council:{},failedKeys:[],history:[]}}))
+ await refresh(page)
+ await expectPending(20)
+ await pick(page,'統計模式','僅開票完成')
+ await expectPending(21)
  expect(await noOverflow(page)).toBe(true)
 })
 

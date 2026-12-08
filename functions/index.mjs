@@ -2,7 +2,7 @@ import {initializeApp} from 'firebase-admin/app'
 import {getFirestore,FieldValue,Timestamp} from 'firebase-admin/firestore'
 import {onCall,HttpsError} from 'firebase-functions/v2/https'
 import {createHash} from 'node:crypto'
-import {nextVisit} from './traffic-policy.mjs'
+import {nextVisit,trafficWritesEnabled} from './traffic-policy.mjs'
 initializeApp()
 const db=getFirestore()
 const sessions=db.collection('trafficSessions'),totals=db.doc('traffic/aggregate')
@@ -19,6 +19,7 @@ async function metrics(now){
  return cached
 }
 export const trafficHeartbeat=onCall({region:'asia-east1',enforceAppCheck:true,maxInstances:3,timeoutSeconds:15,cors:['https://weskao.github.io']},async request=>{
+ if(!trafficWritesEnabled)throw new HttpsError('failed-precondition','Traffic collection is not enabled')
  if(!request.auth||request.auth.token.firebase?.sign_in_provider!=='anonymous')throw new HttpsError('unauthenticated','Anonymous authentication required')
  if(request.data&&Object.keys(request.data).length)throw new HttpsError('invalid-argument','Unexpected data')
  const now=Date.now(),key=createHash('sha256').update(request.auth.uid).digest('hex'),session=sessions.doc(key)
