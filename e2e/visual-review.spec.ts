@@ -471,17 +471,27 @@ test('mayor precedes council in navigation, national summary, county detail and 
 })
 
 test('overview keeps the county details below the map and national summary in its own column',async({page})=>{
+ // County selection may load the published snapshot. Hold provenance constant
+ // so this layout regression measures selection, not newly arriving observations.
+ const collectedAt='2026-11-28T08:05:00Z'
+ await page.route('**/data/cec.json',route=>route.fulfill({json:{schemaVersion:1,collectedAt,mayors:{},council:{},failedKeys:[],history:[]}}))
  await page.goto('/#/overview?lens=all')
+ await page.getByRole('button',{name:'立即更新',exact:true}).click()
+ await expect(page.getByTestId('live-status')).toContainText('已更新')
+ await expect(page.locator('#monitor button[aria-busy]')).toHaveAttribute('aria-busy','false')
  await expect(page.getByTestId('map').locator('path.county')).toHaveCount(22)
  const map=page.locator('.atlas-overview > .atlas-map'),stats=page.locator('.atlas-overview > .atlas-overview-stats'),detail=page.locator('.atlas-overview > [data-county-detail]')
  await expect(detail).toHaveCount(1)
  const before=await map.boundingBox()
+ const svg=page.getByTestId('map')
+ const svgBefore=await svg.boundingBox()
  for(const name of ['金門縣','臺中市']){
    await detail.getByRole('combobox',{name:'選擇縣市',exact:true}).click()
    await page.getByRole('option',{name,exact:true}).click()
    await expect(detail.locator('[data-inspector-heading]')).toHaveText(name)
    const [a,b,c]=await Promise.all([map.boundingBox(),stats.boundingBox(),detail.boundingBox()])
    expect(Math.abs(a!.height-before!.height)).toBeLessThanOrEqual(1)
+   expect(Math.abs((await svg.boundingBox())!.height-svgBefore!.height)).toBeLessThanOrEqual(1)
    if(page.viewportSize()!.width>=1024){
     expect(Math.abs(c!.x-a!.x)).toBeLessThanOrEqual(1)
     expect(Math.abs(c!.width-a!.width)).toBeLessThanOrEqual(1)

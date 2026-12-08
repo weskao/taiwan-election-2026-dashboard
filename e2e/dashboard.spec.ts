@@ -1,5 +1,5 @@
 import {test,expect,type Page} from '@playwright/test'
-import {cecCodes} from './fixtures/sources'
+import {cecCodes,councilDistricts} from './fixtures/sources'
 import {parseCecMayor} from '../src/services/cecMayor'
 import {mayorSeatCounts} from '../src/domain/model'
 import {cecFragment} from '../tests/fixtures/cecFragment.mjs'
@@ -127,10 +127,28 @@ test('party legend controls the map and the inspector never covers geography',as
  await dpp.click()
  await expect(dpp).toHaveAttribute('aria-pressed','true')
  await expect(page.getByRole('combobox',{name:'地圖顯示方式'})).toHaveAttribute('data-value','0')
- await expect(map.locator('path.county').first()).toHaveAttribute('fill','#36c89a')
+ // Missing observations must remain neutral even when a party filter is active.
+ const observed=map.locator('[data-county-path="0"]')
+ const missing=map.locator('[data-county-path="21"]')
+ await expect(missing).toHaveAttribute('fill','#a69b90')
+ await expect(missing).toHaveAttribute('aria-label',/缺少資料/)
+ const district=councilDistricts.find(d=>d.county===0)!
+ const collectedAt='2026-11-28T19:45:30Z'
+ await page.route('**/data/cec.json',route=>route.fulfill({json:{
+  schemaVersion:1,collectedAt,mayors:{},failedKeys:[],history:[],
+  council:{[cecCodes[0]+'-'+district.district]:{collectedAt,result:{
+   seats:district.seats,sent:5,total:10,marked:false,
+   people:[{number:1,name:'測試議員',party:0,partyLabel:'民主進步黨',votes:100,rate:100,status:'pending'}]
+  }}}
+ }}))
+ await refresh(page)
+ await expect(page.getByTestId('result-provenance')).toContainText('議員資料：1/221 選區')
+ await expect(observed).toHaveAttribute('fill','#36c89a')
+ await expect(missing).toHaveAttribute('fill','#a69b90')
+ await expect(missing).toHaveAttribute('fill-opacity','1')
  await legend.getByRole('button',{name:'全部',exact:true}).click()
  await expect(page.getByRole('combobox',{name:'地圖顯示方式'})).toHaveAttribute('data-value','all')
- await map.locator('path.county').first().focus()
+ await observed.focus()
  const inspector=page.getByTestId('map-inspector')
  await expect(inspector).toContainText('席')
  await expect(inspector).toContainText('%')
