@@ -14,6 +14,7 @@ import type {CouncilResult} from '@/services/cecMayor'
 import {loadMapPaths} from '@/services/geometry'
 import {cecCodes,councilDistricts,councilKey,councilSeats} from '../../relay/upstreams'
 import {sameHistory} from '@/domain/snapshotValidation'
+import {observationCoverage} from '@/domain/transparency'
 import {aggregateCouncil,reconcileCouncilResult,reconcilePeopleRows} from '@/domain/councilResults'
 import {createVisibleTicker} from '@/lib/performance'
 import {loadingState} from '@/lib/loadingPolicy'
@@ -30,8 +31,11 @@ export const useElectionStore=defineStore('election',()=>{
  const mode=ref<Mode>(2),selected=ref(3)
  const interval=ref(defaultRefreshSeconds()),resumeInterval=ref(defaultRefreshSeconds()),next=ref(0),clock=ref(Date.now()),busy=ref(false)
  const mayorLastAt=ref(0),councilLastAt=ref(0),lastAttemptAt=ref(0),mayorOk=ref<number|null>(null)
- // These are read only on explicit CSV export, so they need no reactive subscriptions.
+ // Per-record times support CSV and the aggregate provenance summary.
  const mayorObservedAt:number[]=[],districtObservedAt:Record<string,number>={}
+ const observationSummary=shallowRef({
+  mayor:observationCoverage([],cecCodes.length),council:observationCoverage([],councilDistricts.length),
+ })
  const officialDistrictName=(index:number)=>zh.people.officialDistrict.replace('{n}',String(index))
  function csvObservation(kind:'mayor'|'council'|'candidate',county:number,district?:string){
   if(kind==='mayor')return {time:mayorObservedAt[county]??0,sourceKey:'mayor-'+county}
@@ -58,6 +62,8 @@ export const useElectionStore=defineStore('election',()=>{
  const lens=ref<Lens>('all')
  const councilResults=shallowRef<Record<string,CouncilResult>>({}),councilLoading=ref<Record<number,boolean>>({}),councilErrors=ref<Record<number,number>>({})
  const councilRefreshing=ref(false)
+ const councilObservedByCounty=computed(()=>districtsByCounty.map(districts=>districts.some(d=>Object.hasOwn(councilResults.value,councilKey(d)))))
+ const councilHasData=(index:number)=>councilObservedByCounty.value[index]??false
  const councilReceived=computed(()=>Object.keys(councilResults.value).length)
  const councilInitialLoading=computed(()=>loadingState({hasData:councilReceived.value>0,pending:busy.value})==='loading')
  const mayorHasData=(index:number)=>hasMayorCandidates(data.value.mayors[index])
@@ -165,6 +171,7 @@ export const useElectionStore=defineStore('election',()=>{
   }
   mayorOk.value=fallbackError?0:mayorCount
   mayorError.value=fallbackError||undefined;failedSourceCount.value=failures.size
+  observationSummary.value={mayor:observationCoverage(mayorObservedAt,cecCodes.length),council:observationCoverage(Object.values(districtObservedAt),districtCount)}
   if(mayorTime)mayorLastAt.value=mayorTime
   if(councilTime)councilLastAt.value=councilTime
   const historyChanged=!sameHistory(history.value,snapshot.history)
@@ -234,5 +241,5 @@ export const useElectionStore=defineStore('election',()=>{
  const baseline=initialCecSnapshot()
  if(baseline)applySnapshot({snapshot:baseline,source:'snapshot'},true)
 
- return {data,csvObservation,dataRevision,manualFeedback,manualScope,refreshManually,mode,selected,lens,councilResults,councilLoading,councilErrors,councilLast,councilRefreshing,councilReceived,councilInitialLoading,mayorInitialLoading,mayorLoading,councilFailures,councilComplete,districtCount,liveMode,defaultInterval,loadCouncilCounty,ensureCouncilCounty,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,ensureMap,refresh,start}
+ return {data,csvObservation,councilHasData,observationSummary,dataRevision,manualFeedback,manualScope,refreshManually,mode,selected,lens,councilResults,councilLoading,councilErrors,councilLast,councilRefreshing,councilReceived,councilInitialLoading,mayorInitialLoading,mayorLoading,councilFailures,councilComplete,districtCount,liveMode,defaultInterval,loadCouncilCounty,ensureCouncilCounty,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,ensureMap,refresh,start}
 })

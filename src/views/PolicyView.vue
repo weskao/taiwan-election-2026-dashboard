@@ -4,10 +4,8 @@ import {useRoute} from 'vue-router'
 import {currentLocale,t} from '@/i18n'
 import {fullDateTimeOf} from '@/domain/format'
 import rawCorrections from '../../config/material-corrections.json'
-import {policyPages,type PolicyPage} from '@/domain/transparency'
-
-type Correction={id:string;correctedAt:string;election:string;dataset:string;source:string;summary:Record<'zh-TW'|'en',string>}
-const corrections:Correction[]=[...(rawCorrections as Correction[])].sort((a,b)=>Date.parse(b.correctedAt)-Date.parse(a.correctedAt))
+import {parseCorrections,policyPages,type PolicyPage} from '@/domain/transparency'
+const corrections=parseCorrections(rawCorrections)
 const route=useRoute()
 const page=computed(()=>route.meta.policyPage as PolicyPage)
 const copy=computed(()=>`transparency.pages.${page.value}`)

@@ -40,3 +40,14 @@ Engineering review for the 2026 Taiwan local election. Primary-source references
 4. Re-verify the CEC calendar, laws in force, source licenses, operator settings and validated data before the next election or material change. Keep each unverified TODO unchecked, even when the code or draft is ready.
 
 See [release evidence and physical-device runbook](election-release-evidence.md) for the recorded full browser run, read-only production observations and sign-offs still required.
+
+### Engineering controls implemented without release sign-off
+
+| Surface | Verified behavior | Still outside the engineering check |
+|---|---|---|
+| Summary, mayor/council maps, and candidate directory | The source notice shows loaded coverage and the latest validated observation for the relevant dataset(s) in Taiwan time. Retained data keeps its original timestamp. Missing observations render no timestamp. Detail views and CSV exports retain their own scope; the national timestamp is not every district's observation time. | Formal certification, device legibility, and unverified production/CDN behavior. |
+| Collection | The workflow triggers at minute 23; outside the election-day window it ignores pre-03:23 runs and skips if a snapshot has already been obtained on the same Taipei day. A later run may retry. A workflow trigger, an upstream collection, and a new public observation are three different events. | Future dates and legal policy changes. |
+| Demo, assets, and build graph | The public inventory check covers emitted files; an additional Vite build check rejects test, mock, or fixture modules even if imported into an otherwise normally named chunk. Browser emulation checks policy routes without cross-origin requests. Static shares remain branding only. | Historical third-party copies, cache purge, deployment review, and asset rights. |
+| Corrections | A bilingual, date-ordered public log validates a strict record shape before builds and only accepts canonical Taiwan timestamps and HTTPS CEC document links without query/fragment. An empty verified log remains empty. Do not store private intake fields or publish raw submissions. | No public or private intake channel, operator identity, response promise, or legal determination is enabled by this change. |
+
+For a material correction, keep the prior observation intact; verify the public source, scope and changed fact, prepare short redacted copy in both languages, and add one reviewed row to `config/material-corrections.json`. Use a stable identifier; an exact Taiwan publication timestamp (`YYYY-MM-DDTHH:mm:ss+08:00`); a short election and dataset label; the direct official CEC document URL; and two summaries. The verifier rejects extra fields, invalid dates, duplicate IDs, non-CEC URLs, URL parameters and incomplete language coverage. A valid record shape is not editorial approval. Unverified or private reports should not enter the public repository.

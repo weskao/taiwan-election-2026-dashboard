@@ -78,7 +78,7 @@ test('refresh interval persists and a failed upstream preserves the snapshot',as
 test('source-wide 403 is explained once and routine refresh cadence is shown',async({page})=>{
  const monitor=page.locator('#monitor')
  await expect(monitor).toContainText('預設每小時檢查靜態快照')
- await expect(monitor).toContainText('後台排定每小時第 23 分抓取')
+ await expect(monitor).toContainText('後台排程每小時第 23 分檢查')
  await page.getByTestId('live-status').click()
  await expect(page.getByRole('dialog',{name:'更新資訊'})).toContainText('預設每 1 小時')
  await page.keyboard.press('Escape')

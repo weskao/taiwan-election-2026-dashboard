@@ -46,11 +46,11 @@ const confirmed=computed(()=>sum(rows.value.map(r=>sum(r[2]))))
 const leader=computed(()=>all.value.slice(0,4).map((n,i)=>({n,i})).sort((a,b)=>b.n-a.n))
 const shown=computed(()=>hover.value??selected.value)
 
-const fill=(i:number)=>PARTY_COLORS[metric.value==='all'?majorityParty(seats.value[i]):+metric.value]
+const fill=(i:number)=>!store.councilHasData(i)?PARTY_COLORS[4]:PARTY_COLORS[metric.value==='all'?majorityParty(seats.value[i]):+metric.value]
 // A rank row selects a county; on narrow layouts the detail card sits far above, so bring it into view.
 async function pickRank(i:number){selected.value=i;await nextTick();reveal(document.querySelector<HTMLElement>('[data-county-detail]'))}
-const opacity=(i:number)=>metric.value==='all'?1:.18+.82*seats.value[i][+metric.value]/rows.value[i][1]
-const describe=(i:number)=>countyLabel(rows.value[i][0])+' · '+seats.value[i].map((n,j)=>t('count.partySeats',{party:partyName(j),n})).join(' / ')
+const opacity=(i:number)=>metric.value==='all'||!store.councilHasData(i)?1:.18+.82*seats.value[i][+metric.value]/rows.value[i][1]
+const describe=(i:number)=>countyLabel(rows.value[i][0])+' · '+(store.councilHasData(i)?seats.value[i].map((n,j)=>t('count.partySeats',{party:partyName(j),n})).join(' / '):t('overview.metricMissing'))
 function csv(){
  const header=[t('col.county'),t('col.seats'),...names.value,t('csv.council.received'),t('csv.council.expected'),t('csv.council.basis')]
  downloadElectionCsv('council',header,rows.value.map((row,i)=>{

@@ -200,7 +200,7 @@
     "region": "資料更新設定",
     "countdown": "下次快照檢查",
     "interval": "更新頻率",
-    "default": "預設每小時檢查靜態快照；後台排定每小時第 23 分抓取",
+    "default": "預設每小時檢查靜態快照；後台排程每小時第 23 分檢查",
     "custom": "自訂秒數（30–3600）",
     "apply": "套用",
     "pause": "暫停",
@@ -695,6 +695,10 @@
     "sourceLabel": "選舉資料來源說明",
     "related": "相關說明",
     "sources": "資料來源與統計方法",
+    "coverage": {"mayor": "縣市長資料：{received}/{total} 縣市", "council": "議員資料：{received}/{total} 選區"},
+    "latestObserved": "最新觀測（臺灣時間）：",
+    "retainedObservation": "使用保留資料",
+    "noObservation": "尚無已驗證的觀測資料",
     "resultNotice": "本站為非官方網站。選舉資料取自中選會；圖表與衍生統計由本站整理。正式結果以中選會公告為準。",
     "pages": {
       "disclaimer": {

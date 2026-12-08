@@ -36,6 +36,10 @@ for(const locale of ['zh-TW','en-US'] as const)test.describe('CSV '+locale,()=>{
    return (await readFile(path!,'utf8')).split('\r\n')
   }
 
+  const provenance=page.getByTestId('result-provenance')
+  await expect(provenance).toContainText(en?'Council data: 1/221 districts':'議員資料：1/221 選區')
+  await expect(provenance.locator('time')).toHaveAttribute('datetime','2026-11-28T19:45:30.000Z')
+  await expect(provenance.locator('time')).toContainText('03:45:30')
   const people=await csv('people')
   expect(people[0]).toContain(en?'Latest observation (Taiwan time)':'最新觀測時間（臺灣時間）')
   expect(people[1]).toContain('"測試議員"')
@@ -47,6 +51,8 @@ for(const locale of ['zh-TW','en-US'] as const)test.describe('CSV '+locale,()=>{
   fail=true
   await page.getByRole('button',{name:en?'Reload CEC data':'重新載入中選會資料',exact:true}).click()
   await expect(page.getByTestId('official-results-status')).toContainText(en?/retained/i:/保留/)
+  await expect(provenance).toContainText(en?'Retained data':'使用保留資料')
+  await expect(provenance.locator('time')).toHaveAttribute('datetime','2026-11-28T19:45:30.000Z')
   const retained=await csv('people')
   expect(retained[1]).toContain(expectedTaipei)
   expect(retained[1]).toContain(en?'Retained after failed or partial refresh':'更新失敗或不完整，保留既有資料')
@@ -62,6 +68,8 @@ for(const locale of ['zh-TW','en-US'] as const)test.describe('CSV '+locale,()=>{
   expect(mayor[2]).not.toContain(expectedTaipei)
 
   await navigation.getByRole('link',{name:en?'Council':'議員',exact:true}).click()
+  const unobservedCounty=page.getByTestId('map').locator('[data-county-path="1"]')
+  await expect(unobservedCounty).toHaveAttribute('aria-label',en?/No data/:/缺少資料/)
   const council=await csv('council')
   expect(council[0]).toContain(en?'Districts observed':'已取得選區數')
   expect(council[1]).toContain(expectedTaipei)
@@ -75,6 +83,9 @@ test('cold local preview keeps unavailable mayor data out of results and map sty
  await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','0'))
  await page.route('**/data/cec.json',route=>route.fulfill({status:503}))
  await page.goto('/#/mayor')
+ const provenance=page.getByTestId('result-provenance')
+ await expect(provenance).toContainText('尚無已驗證的觀測資料')
+ await expect(provenance.locator('time')).toHaveCount(0)
  const firstRace=page.getByTestId('race').first()
  await expect(firstRace.getByTestId('mayor-count-status')).toHaveAttribute('data-count-status','unavailable')
  await expect(firstRace).toContainText('尚無候選人資料')

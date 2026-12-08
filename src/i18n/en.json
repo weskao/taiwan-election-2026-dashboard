@@ -200,7 +200,7 @@
     "region": "Data update settings",
     "countdown": "Next snapshot check",
     "interval": "Update frequency",
-    "default": "Checks the static snapshot hourly; collection is scheduled every hour at minute 23",
+    "default": "Checks the static snapshot hourly; the collection job checks every hour at minute 23",
     "custom": "Custom seconds (30–3600)",
     "apply": "Apply",
     "pause": "Pause",
@@ -695,6 +695,10 @@
     "sourceLabel": "Election data source notice",
     "related": "Related information",
     "sources": "Sources & Methodology",
+    "coverage": {"mayor": "Mayor data: {received}/{total} counties and cities", "council": "Council data: {received}/{total} districts"},
+    "latestObserved": "Latest observation (Taiwan time):",
+    "retainedObservation": "Retained data",
+    "noObservation": "No validated observation",
     "resultNotice": "Unofficial site. The CEC is the source for election results; this site produces its own charts and calculations. Refer to CEC announcements for official results.",
     "pages": {
       "disclaimer": {

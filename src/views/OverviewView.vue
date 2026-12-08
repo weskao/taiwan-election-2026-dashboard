@@ -28,7 +28,7 @@ const colorOptions=computed(()=>(['mayor',...metricKeys.slice(0,3),'council',...
 const metric=computed(()=>colorBy.value==='mayor'||colorBy.value==='council'?null:colorBy.value)
 const ceiling=computed(()=>metric.value==='mayorMargin'?30:100)
 const palette=computed(()=>{const i=['dppShare','kmtShare','tppShare','otherShare'].indexOf(metric.value??'');return i>=0?PARTY_COLORS[i]:'#e6ae83'})
-const value=(i:number)=>metric.value?metricValue(metric.value,store.data.rows[i],store.data.mayors[i],store.mode):null
+const value=(i:number)=>metric.value&&(metric.value.startsWith('mayor')||store.councilHasData(i))?metricValue(metric.value,store.data.rows[i],store.data.mayors[i],store.mode):null
 const formatted=(i:number)=>{const n=value(i);return n===null?t('overview.metricMissing'):metric.value==='mayorComplete'?t(n===100?'overview.metricComplete':'overview.metricIncomplete'):n.toFixed(1)+(metric.value==='mayorMargin'?t('overview.metricPoints'):'%')}
 const party=(i:number)=>colorBy.value==='mayor'?(hasMayorCandidates(store.data.mayors[i])?store.data.mayors[i][1]:4):majorityParty(seatCounts(store.data.rows[i],store.mode))
 const fill=(i:number)=>metric.value?metricColor(value(i),ceiling.value,palette.value):PARTY_COLORS[party(i)]
@@ -39,6 +39,7 @@ const describe=(i:number)=>{
   const race=store.data.mayors[i]
   return hasMayorCandidates(race)?t('overview.describe.mayor',{county,name:race[0],party:partyName(race[1])}):county+' · '+t('mayor.noCandidateData')
  }
+ if(!store.councilHasData(i))return county+' · '+t('overview.metricMissing')
  return t('overview.describe.council',{county,party:party(i)===4?t('overview.describe.tie'):partyName(party(i))})
 }
 const detail=()=>document.querySelector<HTMLElement>('[data-county-detail]')
