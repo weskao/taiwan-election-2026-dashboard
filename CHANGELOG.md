@@ -1,3 +1,36 @@
+## [0.12.0] - 2026-12-12
+
+### 🚀 Features
+
+- Add bilingual disclosures and source transparency
+- Strengthen provenance and election transparency release checks
+
+### 🐛 Bug Fixes
+
+- **data:** Retain snapshot on stale CEC rounds
+- Protect election publication and data provenance
+- Preserve compact maps and guard dormant traffic writes
+
+### 📚 Documentation
+
+- Add election compliance and transparency backlog
+- Record branch evidence and release review blockers
+- Record bilingual and cross-browser acceptance evidence
+- Disclose personal noncommercial operation in both locales
+- Add the approved public editorial byline
+- Link certified election results and correct collection cadence
+- Audit certified council winners by district
+- Defer unverified release prerequisites in TODO
+- Keep the public backlog focused on release prerequisites
+- Verify all CEC council candidate result marks
+- **release:** Recommend merging develop first
+
+### 🧪 Testing
+
+- Verify public release artifacts and document remaining sign-offs
+- Align bilingual map startup assertions with geometry worker deadline
+- Verify updated snapshot collection cadence copy
+- Stabilize map provenance and visibility refresh regressions
 ## [0.11.1] - 2026-12-06
 
 ### 🐛 Bug Fixes
