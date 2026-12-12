@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import { upstream, cecCodes, councilDistricts } from '../relay/upstreams.ts'
 
 test('all configured result URLs share a replaceable source configuration', () => {
@@ -77,4 +78,19 @@ test('only a wholly older post-election collection can retain the snapshot witho
  assert.equal(shouldRetainStaleCollection(after,242,243),false)
  assert.equal(shouldRetainStaleCollection(after,0,0),false)
  assert.equal(shouldRetainStaleCollection(after-1,243,243),false)
+})
+
+test('manual and scheduled collectors never fetch or replace the static snapshot before cutoff',()=>{
+ const snapshotPath=new URL('../public/data/cec.json',import.meta.url)
+ const before=readFileSync(snapshotPath)
+ const script=new URL('../scripts/collect-cec.mjs',import.meta.url)
+ for(const event of ['workflow_dispatch','schedule']){
+  const code=`Date.now=()=>Date.parse('2026-11-28T15:59:59.999+08:00')
+globalThis.fetch=()=>process.exit(42)
+await import(${JSON.stringify(script.href)})`
+  const result=spawnSync(process.execPath,['--experimental-strip-types','--input-type=module','--eval',code],{env:{...process.env,GITHUB_EVENT_NAME:event},encoding:'utf8',timeout:5000})
+  assert.equal(result.status,0,result.stderr)
+  assert.match(result.stdout,/last valid snapshot retained/)
+ }
+ assert.deepEqual(readFileSync(snapshotPath),before)
 })

@@ -1,10 +1,15 @@
 import {chromium,devices} from '@playwright/test'
-import {mkdir,rm,stat} from 'node:fs/promises'
+import {mkdir,readFile,rm,stat} from 'node:fs/promises'
 import {spawn,execFileSync} from 'node:child_process'
 import {once} from 'node:events'
-import {join} from 'node:path'
+import {mediaNotice,mediaStrip,mediaStripHeight,shareCard} from './media-provenance.mjs'
+import sourceConfig from '../config/sources.json' with {type:'json'}
 
 const origin='http://127.0.0.1:4191'
+const screenshotsOnly=process.argv.includes('--screenshots-only')
+const captureSnapshot=JSON.parse(await readFile(new URL('../dist/'+sourceConfig.publication.localPath,import.meta.url),'utf8'))
+if(captureSnapshot.schemaVersion!==1)throw new Error('Expected the published CEC snapshot')
+const captureNotices=Object.fromEntries(['zh-TW','en'].map(locale=>[locale,mediaNotice(locale,'official',captureSnapshot.collectedAt)]))
 const temp='test-results/media-capture'
 const server=spawn('npm',['run','preview','--','--host','127.0.0.1','--port','4191','--strictPort'],{stdio:'inherit',detached:process.platform!=='win32'})
 let browser
@@ -17,12 +22,12 @@ async function ready(){
  }
  throw new Error('Preview server did not start')
 }
-async function setup(context,locale){
- await context.addInitScript(value=>{
-  localStorage.setItem('election-ui-locale',value)
+async function setup(context,locale,motion){
+ await context.addInitScript(({locale,motion})=>{
+  localStorage.setItem('election-ui-locale',locale)
   localStorage.setItem('election-refresh-seconds','0')
-  localStorage.setItem('election-data-motion','false')
- },locale)
+  localStorage.setItem('election-data-motion',String(motion))
+ },{locale,motion})
  // Record only the bundled, verified election snapshot. Prevent tracking and external font requests.
  await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
 }
@@ -35,14 +40,31 @@ async function overview(page,locale){
  await page.evaluate(()=>document.fonts.ready)
 }
 const ffmpeg=(args)=>execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y',...args],{stdio:'inherit'})
+const padAndStamp=(width=0)=>`[0:v]${width?`scale=${width}:-2,`:''}pad=iw:ih+${mediaStripHeight}:0:0[canvas];[canvas][1:v]overlay=0:H-h`
+const stamps=new Map()
+async function stampFor(width,locale){
+ const path=`${temp}/stamp-${width}-${locale}.png`
+ if(stamps.has(path))return path
+ const page=await browser.newPage({viewport:{width,height:mediaStripHeight},deviceScaleFactor:1})
+ try{
+  await page.setContent(mediaStrip(locale,captureNotices[locale]))
+  await page.evaluate(()=>document.fonts.ready)
+  await page.screenshot({path})
+  stamps.set(path,true)
+  return path
+ }finally{await page.close()}
+}
 async function capture(kind,options,locale){
  const suffix=locale==='en'?'-en':''
  const context=await browser.newContext({...options,locale,reducedMotion:'reduce'})
- await setup(context,locale)
+ await setup(context,locale,false)
  const page=await context.newPage()
  try{
   await overview(page,locale)
-  await page.screenshot({path:'docs/screenshots/'+kind+suffix+'.jpeg',type:'jpeg',quality:90,animations:'disabled',scale:'css'})
+  const still=temp+'/'+kind+suffix+'.png'
+  await page.screenshot({path:still,animations:'disabled',scale:'css'})
+  const stamp=await stampFor(options.viewport.width,locale)
+  ffmpeg(['-i',still,'-i',stamp,'-filter_complex',padAndStamp(),'-frames:v','1','-q:v','2','docs/screenshots/'+kind+suffix+'.jpeg'])
  }finally{await context.close()}
 }
 // Recording-only pointer: the mouse dot follows moves and every press (mouse or touch) flashes a ring.
@@ -59,12 +81,6 @@ function pointerOverlay(){
   ring.animate([{transform:'scale(.4)',opacity:1},{transform:'scale(1.6)',opacity:0}],{duration:600,easing:'ease-out'}).finished.then(()=>ring.remove())
  },true)
 }
-const smoothScroll=(page,by,ms)=>page.evaluate(([by,ms])=>new Promise(done=>{
- const y0=scrollY,t0=performance.now()
- const step=t=>{const p=Math.min(1,(t-t0)/ms);scrollTo(0,y0+by*(p<.5?2*p*p:1-2*(1-p)**2));p<1?requestAnimationFrame(step):done()}
- requestAnimationFrame(step)
-}),[by,ms])
-const scrollRoom=page=>page.evaluate(()=>document.documentElement.scrollHeight-innerHeight)
 async function glide(page,locator){
  const b=await locator.boundingBox()
  await page.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:30})
@@ -77,59 +93,39 @@ async function press(page,locator,touch){
  await locator.click()
 }
 const county=(page,name)=>page.getByTestId('map').getByRole('button',{name:new RegExp('^'+name)})
-// Records the zh-TW production build with data motion ON: count-ups, hover previews, taps, scrolling and tab changes.
+// Short zh-TW recordings use native input and preserve the full map and navigation in the original viewport.
 async function record(kind,options){
  const touch=kind==='mobile'
  const context=await browser.newContext({...options,locale:'zh-TW',reducedMotion:'no-preference',recordVideo:{dir:temp,size:options.viewport}})
  await context.addInitScript(pointerOverlay)
- await context.addInitScript(()=>{localStorage.setItem('election-ui-locale','zh-TW');localStorage.setItem('election-refresh-seconds','0');localStorage.setItem('election-data-motion','true')})
- await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort())
+ await setup(context,'zh-TW',true)
  const page=await context.newPage()
  const video=page.video()
  const trim=0.3 // drop the blank page-creation frames
  try{
-  await page.goto(origin+'/#/overview')
-  await page.getByTestId('map').waitFor({state:'visible',timeout:30000})
-  await wait(2200)
-  const tab=route=>press(page,page.getByTestId('tab-bar').locator('a[href="#/'+route+'"]'),touch)
+  await overview(page,'zh-TW')
+  await wait(1800)
   if(touch){
-   await press(page,county(page,'臺中市'),true)
-   await wait(2200)
-   await page.getByRole('button',{name:'關閉縣市資訊'}).tap()
-   await wait(800)
    await press(page,county(page,'屏東縣'),true)
-   await wait(2000)
-   await page.getByRole('dialog',{name:/^屏東縣/}).getByRole('button',{name:'查看詳情'}).tap()
-   await wait(1500)
+   await wait(2500)
+   await page.getByRole('button',{name:'關閉縣市資訊'}).tap()
   }else{
-   for(const name of ['臺中市','高雄市']){await glide(page,county(page,name));await wait(1400)}
+   await glide(page,county(page,'臺中市'))
+   await wait(1700)
    await press(page,county(page,'屏東縣'),false)
-   const card=page.getByRole('dialog',{name:/^屏東縣/})
-   await card.waitFor({state:'visible'})
-   await wait(1800)
-   await press(page,card.getByTestId('lens').getByRole('button',{name:'縣市長',exact:true}),false)
-   await wait(1500)
+   await page.getByRole('dialog',{name:/^屏東縣/}).waitFor({state:'visible'})
+   await wait(1200)
    await page.keyboard.press('Escape')
-   await wait(600)
   }
-  await smoothScroll(page,Math.min(1400,await scrollRoom(page)),2200)
-  await wait(1200)
-  await smoothScroll(page,-5000,1500)
-  await wait(500)
-  for(const route of ['mayor','council','people','sources']){
-   await tab(route)
-   await page.waitForFunction(r=>location.hash.startsWith('#/'+r),route)
-   await wait(1500)
-   await smoothScroll(page,Math.min(900,await scrollRoom(page)),1800)
-   await wait(900)
-   await smoothScroll(page,-5000,1000)
-  }
-  await tab('overview')
-  await page.getByTestId('map').waitFor({state:'visible'})
-  await wait(1500)
+  await wait(700)
+  await press(page,page.getByTestId('tab-bar').locator('a[href="#/mayor"]'),touch)
+  await page.waitForFunction(()=>location.hash.startsWith('#/mayor'))
+  await wait(2600)
  }finally{await context.close()}
  await video.saveAs(temp+'/'+kind+'.webm')
- ffmpeg(['-ss',String(trim),'-i',temp+'/'+kind+'.webm','-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2','-c:v','libx264','-preset','slow','-crf','23','-pix_fmt','yuv420p','-movflags','+faststart','-an','docs/videos/'+kind+'-demo.mp4'])
+ const width=touch?options.viewport.width:864
+ const stamp=await stampFor(width,'zh-TW')
+ ffmpeg(['-ss',String(trim),'-i',temp+'/'+kind+'.webm','-i',stamp,'-filter_complex',padAndStamp(width),'-t','12','-r','12','-c:v','libx264','-preset','slow','-crf','28','-maxrate','235k','-bufsize','235k','-pix_fmt','yuv420p','-movflags','+faststart','-an','docs/videos/'+kind+'-demo.mp4'])
 }
 try{
  await ready()
@@ -142,16 +138,16 @@ try{
   await capture('desktop',desktop,locale)
   await capture('mobile',mobile,locale)
  }
- await record('desktop',desktop)
- await record('mobile',mobile)
+ if(!screenshotsOnly){await record('desktop',desktop);await record('mobile',mobile)}
  const og=await browser.newContext({viewport:{width:1200,height:630},deviceScaleFactor:1,locale:'zh-TW',reducedMotion:'reduce'})
  try{
-  await setup(og,'zh-TW')
   const page=await og.newPage()
-  await overview(page,'zh-TW')
+  const logo=await readFile(new URL('../public/icon-192.webp',import.meta.url),'base64')
+  await page.setContent(shareCard('data:image/webp;base64,'+logo))
+  await page.evaluate(()=>document.fonts.ready)
   await page.screenshot({path:'public/og-image.png',animations:'disabled',scale:'css'})
  }finally{await og.close()}
- for(const path of ['public/og-image.png','docs/screenshots/desktop.jpeg','docs/screenshots/mobile.jpeg','docs/screenshots/desktop-en.jpeg','docs/screenshots/mobile-en.jpeg','docs/videos/desktop-demo.mp4','docs/videos/mobile-demo.mp4']){
+ for(const path of ['public/og-image.png','docs/screenshots/desktop.jpeg','docs/screenshots/mobile.jpeg','docs/screenshots/desktop-en.jpeg','docs/screenshots/mobile-en.jpeg',...(screenshotsOnly?[]:['docs/videos/desktop-demo.mp4','docs/videos/mobile-demo.mp4'])]){
   const info=await stat(path)
   if(info.size<1024)throw new Error('Invalid captured asset: '+path)
   console.log(path,info.size,'bytes')

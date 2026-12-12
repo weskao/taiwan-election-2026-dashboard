@@ -272,17 +272,27 @@ test('live motion: background suspends refresh and resumes once without a burst'
   const collectedAt=new Date(Date.UTC(2026,10,28)+requests*60000).toISOString()
   return r.fulfill({json:{schemaVersion:1,collectedAt,mayors:{},council:{},failedKeys:[],history:[]}})
  })
- await page.clock.install()
+ // Freeze the clock before startup and finish the initial fetch before hiding.
+ // Otherwise an in-flight fetch can reset the deadline after fastForward.
+ const start=Date.now()
+ await page.clock.install({time:start})
+ await page.clock.pauseAt(start+60_000)
  await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','30'))
- await page.reload()
+ await Promise.all([
+  page.waitForResponse(r=>r.url().includes('/data/cec.json')),
+  page.reload()
+ ])
  await expect(page.getByTestId('live-status')).toContainText('已更新')
+ await waitForRefreshIdle(page)
  const before=requests
+ expect(before).toBe(1)
  await page.evaluate(()=>(window as any).__setElectionHidden(true))
  await page.clock.fastForward(180000)
  expect(requests).toBe(before)
  const response=page.waitForResponse(r=>r.url().includes('/data/cec.json'))
  await page.evaluate(()=>(window as any).__setElectionHidden(false))
  await response
+ await waitForRefreshIdle(page)
  await expect.poll(()=>requests).toBe(before+1)
  await page.clock.runFor(1000)
  expect(requests).toBe(before+1)

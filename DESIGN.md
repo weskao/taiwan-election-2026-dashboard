@@ -148,3 +148,9 @@ Vue 3.5、TypeScript、Vite、Pinia、Vue Router（hash 路由）、Tailwind CSS
 - Header route navigation uses one 2px copper sliding underline, centered beneath the active link with 6px inset on each side. Position and width transition together over 260ms on route changes; initial layout, resizing and motion-off states settle directly. Keep RouterLink semantics, focus visibility, 44px targets and the existing portrait bottom navigation.
 
 - 手機及粗指標裝置全站隱藏原生橫向與垂直捲軸，維持自然捲動及既有溢出提示。桌面頁面與縣市詳情捲軸維持穩定空間，只有實際捲動才短暫顯示，切換資料視角不閃現捲軸、不重建捲動容器。
+
+## Legal and transparency pages
+
+- Keep the five primary data tabs. Put the policy links in a shared non-sticky footer; use a two-column wrap on narrow screens and native, keyboard-accessible links with 44px targets.
+- Put an unobtrusive source notice near the election results. Legal articles use readable line lengths, semantic headings and existing theme tokens, not modals, consent overlays or data-driven motion.
+- A language change keeps the same hash route, current locale and heading hierarchy. Provide the same information and related-page links in zh-TW and en; review the longer English text at 320px.

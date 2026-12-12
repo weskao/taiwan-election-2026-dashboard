@@ -27,3 +27,4 @@ done
 echo "release-gate: CI green for $sha ($url)"
 npm test
 npm run build
+npm run verify:public-build

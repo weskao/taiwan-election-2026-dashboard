@@ -14,11 +14,12 @@ import TrendChart from '@/components/charts/TrendChart.vue'
 import CountyMayorCard from '@/components/mayor/CountyMayorCard.vue'
 import MayorRaces from '@/components/mayor/MayorRaces.vue'
 import CandidateVoteRow from '@/components/charts/CandidateVoteRow.vue'
-import {mayorSeatCounts,mayorCandidateResult,type Mode} from '@/domain/model'
+import {hasMayorCandidates,mayorSeatCounts,mayorCandidateResult,type Mode} from '@/domain/model'
 import {PARTY_COLORS,mayorLabels,partyName} from '@/domain/parties'
 import {msg,t} from '@/i18n'
 import {mayorStatus} from '@/domain/format'
-import {downloadCsv} from '@/lib/csv'
+import {downloadElectionCsv} from '@/lib/csv'
+import {mayorExportCells} from '@/domain/electionCsv'
 import {useElectionStore} from '@/stores/election'
 
 const store=useElectionStore()
@@ -34,9 +35,18 @@ const candidates=computed(()=>{
  const race=mayors.value[shown.value]
  return [{name:race[0],party:race[1],votes:race[2],rate:race[3],result:mayorCandidateResult(race)},{name:race[4],party:race[5],votes:race[6],rate:race[7]}]
 })
-const fill=(i:number)=>{const m=mayors.value[i];return PARTY_COLORS[mode.value===3||m[8]?m[1]:4]}
-const describe=(i:number)=>{const m=mayors.value[i];return countyLabel(counties.value[i])+' · '+m[0]+' '+partyName(m[1])+' · '+mayorStatus(m[8])}
-const csv=()=>downloadCsv('election-mayor.csv',[[t('col.county'),t('col.highestVotesCandidate'),t('col.party'),t('col.votes'),t('col.rate'),t('col.otherCandidate'),t('col.party'),t('col.votes'),t('col.rate'),t('col.complete')],...mayors.value.map((m,i)=>[countyLabel(counties.value[i]),m[0],partyName(m[1]),m[2],m[3],m[4],partyName(m[5]),m[6],m[7],m[8]])])
+const fill=(i:number)=>{const m=mayors.value[i];return PARTY_COLORS[hasMayorCandidates(m)&&(mode.value===3||m[8])?m[1]:4]}
+const describe=(i:number)=>{const m=mayors.value[i];return countyLabel(counties.value[i])+' · '+(hasMayorCandidates(m)?m[0]+' '+partyName(m[1])+' · '+mayorStatus(m[8]):t('mayor.noCandidateData'))}
+function csv(){
+ const header=[t('col.county'),...['highest','other'].flatMap(candidate=>
+  ['name','party','votes','rate'].map(field=>t('csv.mayor.'+candidate+'.'+field))
+ ),t('csv.mayor.result')]
+ downloadElectionCsv('mayor',header,mayors.value.map((race,i)=>{
+  const {time,sourceKey}=store.csvObservation('mayor',i)
+  const {values,status}=mayorExportCells(race,!!time,partyName)
+  return [[countyLabel(counties.value[i]),...values,t('csv.mayor.status.'+status)],time,sourceKey]
+ }),store.liveState)
+}
 </script>
 
 <template>
@@ -54,7 +64,7 @@ const csv=()=>downloadCsv('election-mayor.csv',[[t('col.county'),t('col.highestV
         <TaiwanMap lens="mayor" :paths="paths" :fill="fill" :describe="describe" :selected="selected" :counties="counties" @select="selected=$event" @hover="hover=$event" @retry="store.loadMap()" @import="store.loadMap($event)" />
         <template #inspector>
           <MapInspector :title="countyLabel(counties[shown])" :caption="hover!==null?t('map.preview'):t('map.selected')" :color="fill(shown)">
-            <template #badge><MayorCountStatus :complete="mayors[shown][8]" :scope="shown" /></template>
+            <template #badge><MayorCountStatus :complete="mayors[shown][8]" :available="hasMayorCandidates(mayors[shown])" :scope="shown" /></template>
             <div v-live-cue="{scope:shown,value:JSON.stringify(candidates.map(c=>[c.name,c.party])),revision:store.dataRevision,kind:'roster'}" class="grid min-w-0 gap-2 rounded-md">
               <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
                 <CandidateVoteRow v-for="(c,j) in candidates" :key="shown+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :loading="store.mayorLoading(shown)" :secondary="j===1" compact />

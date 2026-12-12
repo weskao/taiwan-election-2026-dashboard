@@ -1,7 +1,8 @@
-import {seatCounts,type Row,type Mayor,type Mode} from './model.ts'
+import {hasMayorCandidates,seatCounts,type Row,type Mayor,type Mode} from './model.ts'
 export const metricKeys=['mayorRate','mayorMargin','mayorComplete','dppShare','kmtShare','tppShare','otherShare','councilLargest','councilConfirmed','councilPending'] as const
 export type Metric=typeof metricKeys[number]
 export function metricValue(metric:Metric,row:Row,mayor:Mayor,mode:Mode):number|null{
+ if((metric==='mayorComplete'||metric==='mayorRate'||metric==='mayorMargin')&&!hasMayorCandidates(mayor))return null
  if(metric==='mayorComplete')return mayor[8]*100
  if(metric==='mayorRate'||metric==='mayorMargin')return mayor[2]+mayor[6]===0?null:metric==='mayorRate'?mayor[3]:Math.max(0,mayor[3]-mayor[7])
  const seats=seatCounts(row,mode)

@@ -4,6 +4,7 @@ on:
     branches: [develop]
     paths:
       - 'scripts/capture-media.mjs'
+      - 'scripts/media-provenance.mjs'
       - '.github/workflows/refresh-media.yml'
       - 'assets/branding/master.webp'
       - 'public/icon-192.webp'

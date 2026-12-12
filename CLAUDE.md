@@ -52,6 +52,7 @@
 
 - Cloudflare live mode is restricted to the configured election day. Only scheduled collection may fetch CEC upstreams; public snapshot reads must be bounded, cached and never trigger collection. Preserve last valid observations and retain static fallback. Optional traffic metrics require a separate Firebase project, anonymous authentication and enforced App Check; deny client database access, avoid storing IP or personal profiles, never enable with unreviewed credentials or billing.
 
+- When `$release` starts on `develop`, recommend 「先將 develop 合併到 main，保留 develop，再發布」 as the first branch option. After the user authorizes the merge, merge `develop` into `main` with `--no-ff`, push `main`, and wait for CI on that commit. Keep `develop` locally and on `origin`.
 - A release runs from clean main: release gate, shared version/tag/GitHub Release, Pages deployment and live version verification, then back-merge the exact released commit into origin/develop using a temporary worktree and a normal push. Never force-push or choose a conflicting side blindly. A conflict stops synchronization with a file list; resolve it explicitly and retry only synchronization, not the release.
 
 ## Cross-device interaction contract (all UI)
@@ -141,3 +142,5 @@
 ## Shared loading presentation contract
 
 - Follow [.claude/rules/loading-ui.md](.claude/rules/loading-ui.md) for every loading, skeleton or shimmer surface. Use one capability-based loading strategy and the existing motion lifecycle; reuse actual responsive geometry and distinguish pending, valid data, empty and failed states. No per-feature mode switches, duplicate placeholder layouts, fake values or unbounded sweeps.
+
+- Follow [.claude/rules/election-transparency.md](.claude/rules/election-transparency.md) for election publication cutoffs, legal copy, data provenance, privacy gates and evidence-based acceptance.

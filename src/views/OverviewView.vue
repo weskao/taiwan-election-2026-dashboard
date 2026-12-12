@@ -12,7 +12,7 @@ import MapStage from '@/components/map/MapStage.vue'
 import CountySections from '@/components/county/CountySections.vue'
 import CouncilCandidatePreview from '@/components/council/CouncilCandidatePreview.vue'
 import NationalSummary from '@/components/overview/NationalSummary.vue'
-import {isLens,majorityParty,seatCounts,type Lens} from '@/domain/model'
+import {hasMayorCandidates,isLens,majorityParty,seatCounts,type Lens} from '@/domain/model'
 import {metricKeys,metricValue,metricColor,type Metric} from '@/domain/mapMetrics'
 import {PARTY_COLORS,partyName,partyShort} from '@/domain/parties'
 import {t} from '@/i18n'
@@ -28,11 +28,20 @@ const colorOptions=computed(()=>(['mayor',...metricKeys.slice(0,3),'council',...
 const metric=computed(()=>colorBy.value==='mayor'||colorBy.value==='council'?null:colorBy.value)
 const ceiling=computed(()=>metric.value==='mayorMargin'?30:100)
 const palette=computed(()=>{const i=['dppShare','kmtShare','tppShare','otherShare'].indexOf(metric.value??'');return i>=0?PARTY_COLORS[i]:'#e6ae83'})
-const value=(i:number)=>metric.value?metricValue(metric.value,store.data.rows[i],store.data.mayors[i],store.mode):null
+const value=(i:number)=>metric.value&&(metric.value.startsWith('mayor')||store.councilHasData(i))?metricValue(metric.value,store.data.rows[i],store.data.mayors[i],store.mode):null
 const formatted=(i:number)=>{const n=value(i);return n===null?t('overview.metricMissing'):metric.value==='mayorComplete'?t(n===100?'overview.metricComplete':'overview.metricIncomplete'):n.toFixed(1)+(metric.value==='mayorMargin'?t('overview.metricPoints'):'%')}
-const party=(i:number)=>colorBy.value==='mayor'?store.data.mayors[i][1]:majorityParty(seatCounts(store.data.rows[i],store.mode))
+const party=(i:number)=>colorBy.value==='mayor'?(hasMayorCandidates(store.data.mayors[i])?store.data.mayors[i][1]:4):majorityParty(seatCounts(store.data.rows[i],store.mode))
 const fill=(i:number)=>metric.value?metricColor(value(i),ceiling.value,palette.value):PARTY_COLORS[party(i)]
-const describe=(i:number)=>metric.value?countyLabel(store.counties[i])+' · '+t('overview.color.'+metric.value)+' '+formatted(i):colorBy.value==='mayor'?t('overview.describe.mayor',{county:countyLabel(store.counties[i]),name:store.data.mayors[i][0],party:partyName(store.data.mayors[i][1])}):t('overview.describe.council',{county:countyLabel(store.counties[i]),party:party(i)===4?t('overview.describe.tie'):partyName(party(i))})
+const describe=(i:number)=>{
+ const county=countyLabel(store.counties[i])
+ if(metric.value)return county+' · '+t('overview.color.'+metric.value)+' '+formatted(i)
+ if(colorBy.value==='mayor'){
+  const race=store.data.mayors[i]
+  return hasMayorCandidates(race)?t('overview.describe.mayor',{county,name:race[0],party:partyName(race[1])}):county+' · '+t('mayor.noCandidateData')
+ }
+ if(!store.councilHasData(i))return county+' · '+t('overview.metricMissing')
+ return t('overview.describe.council',{county,party:party(i)===4?t('overview.describe.tie'):partyName(party(i))})
+}
 const detail=()=>document.querySelector<HTMLElement>('[data-county-detail]')
 const countyOptions=computed(()=>[['none',t('overview.chooseCounty')] as const,...store.counties.map((c,i)=>[String(i),countyLabel(c)] as const)])
 

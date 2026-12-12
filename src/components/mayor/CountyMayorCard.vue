@@ -10,7 +10,7 @@ import MayorCountStatus from '@/components/mayor/MayorCountStatus.vue'
 import AppSelect from '@/components/common/AppSelect.vue'
 import CandidateVoteRow from '@/components/charts/CandidateVoteRow.vue'
 import {t} from '@/i18n'
-import {mayorCandidateResult,type Mayor} from '@/domain/model'
+import {hasMayorCandidates,mayorCandidateResult,type Mayor} from '@/domain/model'
 const props=defineProps<{race:Mayor;county:string;counties:string[];loading?:boolean}>()
 const selected=defineModel<number>({required:true})
 const heading=ref<HTMLElement|null>(null)
@@ -26,7 +26,7 @@ const options=computed(()=>props.counties.map((c,i)=>[i,countyLabel(c)] as const
   <Card v-live-cue="{scope:county,value:JSON.stringify(candidates.map(c=>[c.name,c.party])),kind:'roster'}" class="gap-4 p-4 md:p-5">
     <h2 class="text-sm font-semibold tracking-wide text-muted-foreground">{{ t('county.details') }}</h2>
     <AppSelect v-model="selected" @update:model-value="revealSelection" :label="t('county.select')" :options="options" :short-label="countyLabel(counties[selected],true)" />
-    <div class="flex flex-wrap items-center justify-between gap-2"><h3 ref="heading" class="atlas-scroll-target font-serif text-2xl">{{ countyLabel(county) }}</h3><MayorCountStatus :complete="race[8]" :scope="county" /></div>
+    <div class="flex flex-wrap items-center justify-between gap-2"><h3 ref="heading" class="atlas-scroll-target font-serif text-2xl">{{ countyLabel(county) }}</h3><MayorCountStatus :complete="race[8]" :available="hasMayorCandidates(race)" :scope="county" /></div>
     <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
       <CandidateVoteRow v-for="(c,j) in candidates" :key="county+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :loading="loading" :secondary="j===1" />
     </TransitionGroup>

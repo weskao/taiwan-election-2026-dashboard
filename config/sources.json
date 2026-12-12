@@ -433,6 +433,7 @@
   },
   "election": {
     "date": "2026-11-28",
+    "votingCutoff": "16:00",
     "utcOffsetMinutes": 480,
     "dailyCollectionHour": 3,
     "dailyCollectionMinute": 23

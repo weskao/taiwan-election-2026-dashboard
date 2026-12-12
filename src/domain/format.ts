@@ -14,7 +14,6 @@ export function summarize(errors:{county:string;reason:string}[]){
  for(const e of errors)count.set(e.reason,(count.get(e.reason)??0)+1)
  return [...count].slice(0,4).map(([reason,n])=>n>1?t('error.summary.many',{reason,n}):t('error.summary.one',{county:errors.find(e=>e.reason===reason)!.county,reason})).join(t('error.summary.separator'))
 }
-export const toCsv=(lines:readonly (readonly (string|number|null)[])[])=>'﻿'+lines.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')
 // CEC has no elected marker while counting; "complete" only means every polling station reported.
 export const mayorStatus=(complete:number)=>t(complete?'mayor.status.done':'mayor.status.leading')
 

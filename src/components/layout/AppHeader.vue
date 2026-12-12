@@ -39,7 +39,7 @@ const indicatorStyle=computed(()=>geometry.value?{transform:`translate3d(${geome
         </RouterLink>
         <span v-if="geometry" class="atlas-nav-indicator" data-testid="header-nav-indicator" aria-hidden="true" :data-sliding="geometry.animate?'true':undefined" :style="indicatorStyle" />
       </nav>
-      <div class="ml-auto flex shrink-0 items-center gap-2"><StatusPopover /><DisplaySettings /></div>
+      <div class="ml-auto flex shrink-0 items-center gap-2"><StatusPopover v-if="!route.meta.policyPage" /><DisplaySettings /></div>
     </div>
   </header>
 </template>

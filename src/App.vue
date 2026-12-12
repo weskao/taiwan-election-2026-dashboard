@@ -11,6 +11,7 @@ import TrafficMetrics from '@/components/layout/TrafficMetrics.vue'
 import {useElectionStore} from '@/stores/election'
 import {t} from '@/i18n'
 import {useDisplayStore} from '@/stores/display'
+import {transparencyRoutes} from '@/domain/transparency'
 const store=useElectionStore(),display=useDisplayStore()
 watchEffect(()=>{document.documentElement.dataset.dataMotion=display.effectiveMotion?'on':'off';document.documentElement.dataset.loadingMode=display.loadingPresentation.mode;document.documentElement.dataset.loadingShapes=display.loadingPresentation.placeholder?'on':'off';document.documentElement.dataset.loadingAnimation=display.loadingPresentation.animate?'on':'off'},{flush:'sync'})
 // Native scroll events only; a single passive listener covers the page and county overlays.
@@ -50,9 +51,14 @@ onMounted(()=>{
     <!-- No route transition; only data presentation has an optional entrance animation. -->
     <RouterView />
 
-    <MonitorBar class="mt-6" />
+    <MonitorBar v-if="!route.meta.policyPage" class="mt-6" />
     <footer class="mt-6 grid gap-2 border-t pt-3 text-center text-xs text-muted-foreground">
-      <TrafficMetrics />
+      <nav data-testid="transparency-footer" :aria-label="t('transparency.title')" class="grid grid-cols-2 gap-x-2 sm:flex sm:flex-wrap sm:justify-center">
+        <RouterLink v-for="link in transparencyRoutes" :key="link" :to="'/'+link"
+          class="flex min-h-11 min-w-0 items-center justify-center break-words rounded px-1 py-2 text-center leading-snug underline-offset-4 hover:text-primary hover:underline sm:px-3"
+          exact-active-class="font-semibold text-primary underline">{{ t(link==='sources'?'transparency.sources':'transparency.pages.'+link+'.title') }}</RouterLink>
+      </nav>
+      <TrafficMetrics v-if="!route.meta.policyPage" />
       <div class="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1">
         <span>{{ t('app.footer',{name:t('app.name')}) }}</span>
         <span data-testid="app-version" class="shrink-0 whitespace-nowrap tabular-nums" :aria-label="t('app.versionLabel',{version})">{{ t('app.version',{version}) }}</span>
