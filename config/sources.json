@@ -421,6 +421,20 @@
     ],
     "councilAnnouncement": "https://web.cec.gov.tw/api/file/b8a3fa70-cdbd-470a-9622-e247faaa6ca0.pdf"
   },
+  "editorial": {
+    "hualienMayorRecount": {
+      "url": "https://www.judicial.gov.tw/tw/cp-1888-1667962-d4251-1.html",
+      "date": "2026-12-14",
+      "pollingStations": 344,
+      "originalMargin": 357,
+      "candidates": [
+        { "name": "游淑貞", "votes": 62786 },
+        { "name": "張峻", "votes": 62548 },
+        { "name": "魏嘉賢", "votes": 41006 },
+        { "name": "羅佩秦", "votes": 621 }
+      ]
+    }
+  },
   "geometry": {
     "website": "https://geo.maderaojen.me/",
     "dataset": "https://geo.maderaojen.me/datasets/tw-counties/releases/v1/2026-08-07.1/data.geojson"

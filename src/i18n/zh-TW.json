@@ -484,6 +484,12 @@
     "national": "全國縣市長",
     "freshness": "資料時間：{time}",
     "sourceLink": "原始開票頁（中選會）",
+    "recount": {
+      "title": "花蓮地院重計票",
+      "summary": "法院於 {date} 公布全縣 {stations} 個投開票所的重計票結果。",
+      "margin": "重計票後，票差從 {original} 票縮至 {recount} 票。上方候選人票數採中選會資料。",
+      "source": "查看花蓮地院公告"
+    },
     "mode": {
       "complete": "僅開票完成",
       "leading": "含領先"
