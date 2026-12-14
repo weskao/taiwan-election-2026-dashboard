@@ -484,6 +484,12 @@
     "national": "Mayors nationwide",
     "freshness": "Data time: {time}",
     "sourceLink": "Original CEC results",
+    "recount": {
+      "title": "Hualien District Court recount",
+      "summary": "On {date}, the court released recount totals for all {stations} polling stations.",
+      "margin": "The recount narrowed the margin from {original} to {recount} votes. The candidate rows above use CEC data.",
+      "source": "Read the Hualien District Court release"
+    },
     "mode": {
       "complete": "Completed counts only",
       "leading": "Include leaders"
