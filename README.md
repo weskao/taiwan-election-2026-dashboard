@@ -4,7 +4,7 @@
 
 <h1 align="center">選舉觀測站｜Election Watch</h1>
 
-<p align="center"><em><strong>非官方雙語選舉資料觀測平台 — 以互動式台灣地圖探索選舉結果、政黨席次與候選人資訊。</strong></em></p>
+<p align="center"><em><strong>非官方雙語選舉資料觀測平台 — 以互動式台灣地圖探索選舉結果、政黨席次與候選人資訊。<br>An unofficial bilingual election data dashboard: explore results, party seats and candidates on an interactive map of Taiwan.</strong></em></p>
 
 <p align="center">
   <a href="https://weskao.github.io/taiwan-election-2026-dashboard/"><strong>線上版 · Live Demo</strong></a>
@@ -14,7 +14,11 @@
   <img src="https://img.shields.io/badge/platform-Web%20%2F%20PWA-lightgrey" alt="Web / PWA">
   <img src="https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&amp;logoColor=white" alt="Vue 3">
   <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&amp;logoColor=white" alt="TypeScript">
-  <img src="https://img.shields.io/badge/languages-繁體中文%20%2F%20English-64748b" alt="繁體中文 / English">
+  <img src="https://img.shields.io/badge/languages-%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%20%2F%20English-64748b" alt="繁體中文 / English">
+</p>
+
+<p align="center">
+  <img src="public/og-image.png" alt="選舉觀測站社群分享預覽，顯示雙語名稱、「台灣選舉資料與分析」標語與 App 圖示 / Election Watch social preview showing the bilingual name, the tagline Taiwan election data and analysis, and the app icon" width="800" />
 </p>
 
 ---
