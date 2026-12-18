@@ -15,6 +15,7 @@
   <img src="https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&amp;logoColor=white" alt="Vue 3">
   <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&amp;logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/languages-%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%20%2F%20English-64748b" alt="繁體中文 / English">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
 </p>
 
 <p align="center">
@@ -113,3 +114,13 @@ Release synchronization preserves develop-only changes. If a merge conflicts, re
 ## 品牌圖示
 
 `make icons ICON_SOURCE="$HOME/Downloads/new-icon.webp"` 可從 PNG 或 WebP 原圖重新產生網站、PWA、Android 與 iOS 所需的圖示；詳見 [品牌圖示維護說明](assets/branding/README.md)。
+
+## License / 授權
+
+The original source code and software documentation that Wes Kao has the right to license are licensed under the [MIT License](./LICENSE).
+
+Copyright (c) 2026 Wes Kao.
+
+Third-party software, assets, fonts, data, and trademarks remain subject to their respective licenses and ownership rights. Election data, candidate information, geographic datasets, maps, images and branding are excluded from this MIT grant; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [ASSET_LICENSE.md](ASSET_LICENSE.md).
+
+Wes Kao 有權授權的原創程式碼及軟體文件採用 MIT 授權；選舉資料、地圖、候選人資訊、圖片、品牌及第三方素材不在本 MIT 授權範圍內，原有授權及權利不變。
