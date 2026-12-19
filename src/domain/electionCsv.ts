@@ -12,13 +12,16 @@ export function toCsv(lines:readonly Row[]){
  }).join(',')).join('\r\n')
 }
 
-const taipeiDateTime=new Intl.DateTimeFormat('sv-SE',{
+const taipeiDateTime=new Intl.DateTimeFormat('en-US',{
  timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',
  hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',timeZoneName:'longOffset'
 })
 export function observedTaipeiTime(time:number){
  if(!Number.isFinite(time)||time<=0)return null
- return taipeiDateTime.format(time).replace(' ','T').replace(' GMT','')
+ const {year,month,day,hour,minute,second,timeZoneName}=Object.fromEntries(
+  taipeiDateTime.formatToParts(time).map(({type,value})=>[type,value])
+ )
+ return `${year}-${month}-${day}T${hour}:${minute}:${second}${timeZoneName.slice(3)}`
 }
 
 export function exportFreshness(time:number,state:string,online:boolean){
