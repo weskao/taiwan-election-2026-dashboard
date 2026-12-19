@@ -29,9 +29,13 @@ gh run watch "$id" --exit-status >/dev/null || fail "CI/deploy failed: $url"
 site=$(gh api "repos/{owner}/{repo}/pages" --jq .html_url)
 # The minifier may quote the version with " ' or a backtick. A fresh query string bypasses the Pages CDN cache; retry while the new deploy propagates.
 for _ in $(seq 20); do
-  index=$(curl -fsS "$site?v=$RANDOM")
-  # Collect first: `grep -q` exiting early would SIGPIPE curl and, under pipefail, turn a match into a failure.
-  bundle=$(for js in $(grep -oE 'assets/[^"]+\.js' <<<"$index" | sort -u); do curl -fsS "$site$js"; done)
+  # A transient HTML or asset failure must not abort the CDN propagation check.
+  if ! index=$(curl -fsS "$site?v=$RANDOM") ||
+     ! bundle=$(for js in $(grep -oE 'assets/[^"]+\.js' <<<"$index" | sort -u); do curl -fsS "$site$js" || exit 1; done); then
+    sleep 15
+    continue
+  fi
+  # Search only after collecting the full bundle, avoiding SIGPIPE on a match.
   if grep -qE "[\"'\`]${version//./\\.}[\"'\`]" <<<"$bundle"; then
     echo "deploy-pages: live site serves v$version ($site)"
     exit 0
