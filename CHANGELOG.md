@@ -1,3 +1,23 @@
+## [0.12.1] - 2026-12-19
+
+### 🚀 Features
+
+- Cite the Hualien mayoral recount
+
+### 🐛 Bug Fixes
+
+- **csv:** Format Taipei timestamps consistently
+
+### 📚 Documentation
+
+- **readme:** Complete the README header per readme-header
+- **license:** Add MIT license and clarify third-party rights
+
+### 🧪 Testing
+
+- Verify snapshot coverage and live motion without mixing representations
+- **e2e:** Synchronize county panel and inset checks
+- **e2e:** Await route and scheduled refresh
 ## [0.12.0] - 2026-12-12
 
 ### 🚀 Features
