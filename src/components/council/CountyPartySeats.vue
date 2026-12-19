@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {provideRosterEntrance} from '@/lib/rosterEntrance'
 import {I18nT} from 'vue-i18n'
 import {computed,ref,useId,watch} from 'vue'
 import {ChevronDown} from '@lucide/vue'
@@ -45,6 +46,7 @@ function toggle(i:number){
  open.value=open.value===i?null:i
  if(open.value!==null)void store.ensureCouncilCounty(props.index)
 }
+provideRosterEntrance()
 </script>
 
 <template>
@@ -63,7 +65,7 @@ function toggle(i:number){
   <div data-testid="county-seat-preview" class="atlas-county-seat-preview min-w-0" aria-live="off">
     <div class="flex min-w-0 items-center justify-between gap-2 text-xs">
       <span class="flex min-w-0 items-center gap-1.5 font-medium"><i v-if="active!==null" class="size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[active]}" aria-hidden="true"/><span class="min-w-0 break-words">{{ active===null?t('partyDisclosure.barHint'):partyName(active) }}</span></span>
-      <b class="shrink-0 tabular-nums text-foreground"><I18nT v-if="active===null" keypath="columns.total" tag="span"><template #n><CountUp :value="total" :entrance="false" /></template></I18nT><template v-else><CountUp :value="seats[active]" :identity-key="index+'|'+active" :entrance="false" /> {{ t('unit.seat') }} · <CountUp v-if="total" :value="seats[active]/total*100" :decimals="1" suffix="%" :identity-key="index+'|'+active" :entrance="false" /><span v-else>—</span></template></b>
+      <b class="shrink-0 tabular-nums text-foreground"><I18nT v-if="active===null" keypath="columns.total" tag="span"><template #n><CountUp :value="total" :ready="entered" :entrance="!preview" /></template></I18nT><template v-else><CountUp :value="seats[active]" :identity-key="index+'|'+active" :entrance="false" /> {{ t('unit.seat') }} · <CountUp v-if="total" :value="seats[active]/total*100" :decimals="1" suffix="%" :identity-key="index+'|'+active" :entrance="false" /><span v-else>—</span></template></b>
     </div>
     <p class="mt-1 truncate text-xs text-muted-foreground" :title="previewNames||undefined"><template v-if="active===null">{{ t('partyDisclosure.barDetail') }}</template><template v-else-if="active===4">{{ t('partyDisclosure.pending') }}</template><I18nT v-else-if="previewNames" keypath="partyDisclosure.previewNames" tag="span"><template #names>{{ previewNames }}</template><template #n><CountUp :value="members[active].length" :identity-key="active" :entrance="false" /></template></I18nT><template v-else>{{ t('partyDisclosure.empty') }}</template></p>
   </div>

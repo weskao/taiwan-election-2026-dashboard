@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {provideRosterEntrance} from '@/lib/rosterEntrance'
 import VoteGap from '@/components/common/VoteGap.vue'
 import {finishRosterLeave} from '@/lib/motion'
 import DistrictVoteLeaders from '@/components/council/DistrictVoteLeaders.vue'
@@ -27,6 +28,7 @@ const m=computed(()=>store.data.mayors[props.index])
 const candidates=computed(()=>[{name:m.value[0],party:m.value[1],votes:m.value[2],rate:m.value[3],result:mayorCandidateResult(m.value)},{name:m.value[4],party:m.value[5],votes:m.value[6],rate:m.value[7]}])
 const showCouncil=computed(()=>props.lens!=='mayor'),showMayor=computed(()=>props.lens!=='council')
 const expanded=computed(()=>!props.mini&&props.lens!=='all')
+provideRosterEntrance()
 </script>
 
 <template>
@@ -60,7 +62,7 @@ const expanded=computed(()=>!props.mini&&props.lens!=='all')
       <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
         <CandidateVoteRow v-for="(c,j) in candidates" :key="index+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :loading="store.mayorLoading(index)" :secondary="j===1" :live-only="preview" />
       </TransitionGroup>
-      <VoteGap :scope="index" :candidates="candidates" :show-points="expanded" />
+      <VoteGap :scope="index" :candidates="candidates" :show-points="expanded" :entrance="!preview" />
     </section>
 
     <section v-if="showCouncil" :aria-labelledby="id+'-c'" data-testid="section-council" class="grid gap-2" :class="{'border-t pt-4':showMayor}">

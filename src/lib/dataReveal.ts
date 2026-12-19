@@ -15,8 +15,14 @@ function observeReveal(el:Element,notify?:()=>void){
 }
 const cleanup=new WeakMap<Element,()=>void>()
 function stop(el:Element){cleanup.get(el)?.();cleanup.delete(el)}
-export const dataReveal:ObjectDirective<Element,(()=>void)|undefined>={
- mounted(el,binding){cleanup.set(el,observeReveal(el,binding.value))},
+export const dataReveal:ObjectDirective<Element,(()=>void)|false|undefined>={
+ mounted(el,{value}){
+  if(value===false)el.setAttribute('data-reveal','settled')
+  else cleanup.set(el,observeReveal(el,value))
+ },
+ updated(el,{value,oldValue}){
+  if(value===false&&oldValue!==false){stop(el);el.setAttribute('data-reveal','settled')}
+ },
  beforeUnmount:stop
 }
 const loadingCleanup=new WeakMap<Element,()=>void>()

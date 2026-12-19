@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {provideRosterEntrance} from '@/lib/rosterEntrance'
 import VoteGap from '@/components/common/VoteGap.vue'
 import {finishRosterLeave} from '@/lib/motion'
 import {countyLabel} from '@/domain/localizedElection'
@@ -20,6 +21,7 @@ const races=computed(()=>props.mayors.map((m,i)=>({m,i}))
  .filter(x=>filter.value==='all'||(isMayorCandidateName(x.m[0])&&x.m[1]===+filter.value)||(isMayorCandidateName(x.m[4])&&x.m[5]===+filter.value))
  .sort((a,b)=>sort.value==='region'?0:Number(hasMayorCandidates(b.m))-Number(hasMayorCandidates(a.m))||(sort.value==='margin'?(a.m[2]-a.m[6])-(b.m[2]-b.m[6]):b.m[3]-a.m[3])))
 const candidates=(m:Mayor)=>[{name:m[0],party:m[1],votes:m[2],rate:m[3],result:mayorCandidateResult(m)},{name:m[4],party:m[5],votes:m[6],rate:m[7]}]
+provideRosterEntrance()
 </script>
 
 <template>
@@ -34,7 +36,7 @@ const candidates=(m:Mayor)=>[{name:m[0],party:m[1],votes:m[2],rate:m[3],result:m
         <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
           <CandidateVoteRow v-for="(c,j) in candidates(x.m)" :key="c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j" v-bind="c" :loading="store.mayorLoading(x.i)" :secondary="j===1" />
         </TransitionGroup>
-        <VoteGap :scope="x.i" :candidates="candidates(x.m)" />
+        <VoteGap entrance :scope="x.i" :candidates="candidates(x.m)" />
       </article>
     </div>
   </Card>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {provideRosterEntrance} from '@/lib/rosterEntrance'
 import RefreshButton from '@/components/common/RefreshButton.vue'
 import RefreshFeedback from '@/components/common/RefreshFeedback.vue'
 import {finishRosterLeave} from '@/lib/motion'
@@ -83,6 +84,7 @@ async function toggleExpanded(){
  // Animated expansion must finish before measuring the new row's final geometry.
  if(!expanded.value||!display.effectiveMotion)reveal(expanded.value?candidate(previous)??heading():heading(),false)
 }
+provideRosterEntrance()
 </script>
 
 <template>

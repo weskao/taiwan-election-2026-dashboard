@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {provideRosterEntrance} from '@/lib/rosterEntrance'
 import VoteGap from '@/components/common/VoteGap.vue'
 import {finishRosterLeave} from '@/lib/motion'
 import {countyLabel} from '@/domain/localizedElection'
@@ -24,6 +25,7 @@ const candidates=computed(()=>{
 const options=computed(()=>props.counties.map((c,i)=>[i,countyLabel(c)] as const))
 const recount=config.editorial.hualienMayorRecount
 const recountMargin=recount.candidates[0].votes-recount.candidates[1].votes
+provideRosterEntrance()
 </script>
 
 <template>
@@ -34,7 +36,7 @@ const recountMargin=recount.candidates[0].votes-recount.candidates[1].votes
     <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
       <CandidateVoteRow v-for="(c,j) in candidates" :key="county+'|'+(c.name&&c.name!=='—'?c.name+'|'+c.party:'empty-'+j)" v-bind="c" :loading="loading" :secondary="j===1" />
     </TransitionGroup>
-    <VoteGap :scope="county" :candidates="candidates" show-points />
+    <VoteGap entrance :scope="county" :candidates="candidates" show-points />
     <a class="inline-flex min-h-11 items-center gap-1 text-sm text-primary underline-offset-4 hover:underline" href="https://vote.cec.gov.tw/2026-local/zh-TW/index.html" target="_blank" rel="noopener">{{ t('mayor.sourceLink') }}<ExternalLink class="size-3.5" aria-hidden="true" /></a>
     <section v-if="county==='花蓮縣'" aria-labelledby="hualien-recount-heading" class="grid min-w-0 gap-2 border-t pt-3 text-sm">
       <h4 id="hualien-recount-heading" class="font-semibold">{{ t('mayor.recount.title') }}</h4>

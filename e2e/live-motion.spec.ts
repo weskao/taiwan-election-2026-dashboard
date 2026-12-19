@@ -132,6 +132,11 @@ test('live motion: third mayor candidate replaces runner-up in open hover or she
  await expect(panel.locator('[data-testid="mayor-runner-up"]:visible')).toContainText('測試丙')
  await expect(panel.locator('[data-testid="mayor-runner-up"]:visible')).toContainText('70,000')
  await expect(panel.locator('[data-testid="mayor-runner-up"]:visible')).toContainText('28%')
+ if(hasTouch){
+  const replacement=panel.getByTestId('mayor-runner-up')
+  await expect(replacement.locator('.atlas-vote-track')).toHaveAttribute('data-reveal','settled')
+  await expect(replacement.locator('.count').first()).toHaveAttribute('data-count-phase','settled')
+ }
  await expect(panel.locator('[data-testid="mayor-runner-up"]:visible')).not.toContainText('測試乙')
  await expect(page.getByTestId('race').nth(3).locator('[data-testid="mayor-runner-up"]:visible')).toContainText('測試丙')
  await expect(panel).toBeVisible()
@@ -564,4 +569,61 @@ test('live motion: map mayor and council names share typography in both locales'
   expect(parseFloat(typography[0][0])).toBeGreaterThanOrEqual(14)
   await page.keyboard.press('Escape')
  }
+})
+
+for(const mode of ['enabled','disabled','reduced'] as const)test('live motion: progress numbers enter with their bars '+mode,async({page,hasTouch})=>{
+ await page.emulateMedia({reducedMotion:mode==='reduced'?'reduce':'no-preference'})
+ await page.addInitScript(on=>{
+  localStorage.setItem('election-data-motion',String(on))
+  localStorage.setItem('election-refresh-seconds','0')
+ },mode!=='disabled')
+ await page.route('**/data/cec.json',r=>r.fulfill({contentType:'application/json',body:readFileSync('public/data/cec.json','utf8')}))
+ await page.goto('/?progress-numbers=1#/overview?lens=all')
+ await expect(page.locator('html')).toHaveAttribute('data-data-motion',mode==='enabled'?'on':'off')
+ await page.evaluate(()=>{
+  const played=new Set<Element>()
+  ;(window as any).progressNumbersPlayed=played
+  const mark=(node:Node)=>{
+   if(!(node instanceof Element))return
+   if(node.matches('.count[data-count-phase="running"][data-count-kind="entry"]'))played.add(node)
+   for(const child of node.querySelectorAll('.count[data-count-phase="running"][data-count-kind="entry"]'))played.add(child)
+  }
+  new MutationObserver(changes=>changes.forEach(change=>{
+   mark(change.target)
+   for(const node of change.addedNodes)mark(node)
+  })).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-count-phase']})
+ })
+ await interactWithCounty(county(page,'臺中市'),hasTouch?'tap':'click')
+ const panel=page.getByTestId(hasTouch?'county-sheet':'county-card')
+ await expect(panel).toHaveAttribute('role','dialog')
+ const lead=panel.getByTestId('mayor-leader')
+ const mayor=[lead.locator('.count').nth(0),lead.locator('.count').nth(1),panel.getByTestId('vote-gap').locator('.count').first()]
+ await expect(lead.locator('.atlas-vote-track')).toBeVisible()
+ const check=async(counters:typeof mayor)=>{
+  await expect.poll(async()=>Promise.all(counters.map(count=>
+   count.evaluate(el=>(window as any).progressNumbersPlayed.has(el))
+  ))).toEqual(counters.map(()=>mode==='enabled'))
+  for(const count of counters){
+   await expect(count).toHaveAttribute('data-count-phase','settled')
+   const exact=await count.getAttribute('aria-label')
+   expect(exact).toBeTruthy()
+   await expect(count).toHaveText(exact!)
+   await expect(count).toHaveAttribute('aria-hidden','true')
+   expect(await count.evaluate(el=>el.nextElementSibling?.textContent)).toBe(exact)
+  }
+ }
+ await check(mayor.slice(0,2))
+ await mayor[2].scrollIntoViewIfNeeded()
+ await check(mayor.slice(2))
+ const party=panel.getByTestId('county-party-toggle-2')
+ await party.scrollIntoViewIfNeeded()
+ if(hasTouch)await party.tap();else await party.click()
+ const partyPanel=panel.getByTestId('county-party-panel-2')
+ await expect(partyPanel).toBeVisible()
+ await expect(partyPanel).not.toHaveClass(/atlas-party-fold-enter-active/)
+ const council=partyPanel.getByTestId('council-candidate-row').first()
+ const councilBar=council.locator('.atlas-vote-track')
+ await councilBar.scrollIntoViewIfNeeded()
+ await expect(councilBar).toBeInViewport()
+ await check([council.locator('.count').nth(0),council.locator('.count').nth(1)])
 })
