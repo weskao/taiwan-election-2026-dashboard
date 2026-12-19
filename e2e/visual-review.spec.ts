@@ -1520,22 +1520,20 @@ test('English UI and Chinese map uses the real frame on cold load, scroll and ro
 test('English UI and Chinese island inset blank areas activate their own county',async({page,hasTouch})=>{
  await page.setViewportSize({width:hasTouch?390:1280,height:hasTouch?844:800})
  for(const route of ['overview','mayor','council']){
-  await page.goto('/#/'+route)
+  await page.goto('/?island-insets='+route+'#/'+route)
   const map=page.getByTestId('map')
   await expect(map.locator('.map-inset rect')).toHaveCount(3)
   for(const id of [16,20,21]){
    const target=map.locator('[data-map-county="'+id+'"] .map-inset-target')
-   const rect=await target.boundingBox()
-   expect(rect).not.toBeNull()
    // A point in the empty corner, not on the tiny island path or its label.
-   const x=rect!.x+4,y=rect!.y+4
+   const position={x:4,y:4}
    const path=map.locator('[data-county-path="'+id+'"]')
-   if(hasTouch)await page.touchscreen.tap(x,y)
+   if(hasTouch)await target.tap({position})
    else{
-    await page.mouse.move(x,y)
+    await target.hover({position})
     await expect(page.getByTestId('county-card')).toBeVisible()
     await expect(map.locator('[data-inset-county="'+id+'"]')).toHaveClass(/map-inset-active/)
-    await page.mouse.click(x,y)
+    await target.click({position})
    }
    await expect(path).toHaveAttribute('aria-pressed','true')
    const panel=hasTouch?page.getByTestId('county-sheet'):page.getByRole('dialog').filter({has:page.getByRole('button',{name:'關閉縣市資訊'})})

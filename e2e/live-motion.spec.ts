@@ -588,6 +588,8 @@ for(const mode of ['enabled','disabled','reduced'] as const)test('live motion: p
  await page.route('**/data/cec.json',r=>r.fulfill({contentType:'application/json',body:snapshotBody}))
  await page.goto('/?progress-numbers=1#/overview?lens=all')
  await expect(page.locator('html')).toHaveAttribute('data-data-motion',mode==='enabled'?'on':'off')
+ // Load the fixture before measuring entrances in the newly opened county panel.
+ await refreshNow(page)
  await page.evaluate(()=>{
   const played=new Set<Element>()
   ;(window as any).progressNumbersPlayed=played
