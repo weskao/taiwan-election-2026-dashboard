@@ -1,5 +1,6 @@
 import {test,expect,type Page} from '@playwright/test'
 import {cecCodes,councilDistricts} from './fixtures/sources'
+import {expectCoverage} from './fixtures/coverage'
 import {parseCecMayor} from '../src/services/cecMayor'
 import {mayorSeatCounts} from '../src/domain/model'
 import {cecFragment} from '../tests/fixtures/cecFragment.mjs'
@@ -54,7 +55,7 @@ test('refresh requests exactly one static snapshot and never calls an upstream r
  let snapshots=0
  await page.route('**/api/source/**',r=>{upstream.push(r.request().url());return r.abort()})
  await page.route('**/data/cec.json',r=>{snapshots++;return r.fulfill({status:503,body:'unavailable'})})
- await expect(page.getByRole('note')).toContainText('中選會選區已取得 0/221')
+ await expectCoverage(page.getByRole('note'),'中選會選區已取得 0/221')
  await refresh(page)
  await expect(page.getByTestId('live-status')).toContainText('更新失敗')
  expect(snapshots).toBe(1)

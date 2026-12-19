@@ -77,11 +77,17 @@ for(const motion of [true,false])test('live motion: visible vote delta respects 
  // Populate the trend chart before measuring a counter below it.
  await refreshNow(page)
  await expect(page.getByTestId('trend')).toBeVisible()
- const counter=page.getByTestId('race').first().getByTestId('mayor-leader').locator('.count').nth(1)
+ const lead=page.getByTestId('race').first().getByTestId('mayor-leader')
+ const counter=lead.locator('.count').nth(1)
  await counter.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
+ await expect(counter).toBeInViewport()
+ // Safari can report the final number before the delayed first reveal starts.
+ // Wait for that reveal to be armed, then finish it before observing the refresh.
+ if(motion)await expect(lead.locator('.atlas-vote-track')).toHaveAttribute('data-reveal-started','')
+ await page.clock.pauseAt(await page.evaluate(()=>Date.now())+1000)
+ await page.clock.runFor(750)
  await expect(counter).toHaveText('120,000')
  await expect(counter).toHaveAttribute('data-count-phase','settled')
- await expect(counter).toBeInViewport()
  await counter.evaluate(el=>{
   const w=window as any
   w.__liveValues=[];w.__livePhases=[]
@@ -90,8 +96,6 @@ for(const motion of [true,false])test('live motion: visible vote delta respects 
    w.__livePhases.push(el.getAttribute('data-count-phase'))
   }).observe(el,{subtree:true,childList:true,characterData:true,attributes:true})
  })
- // Drive actual animation frames after the snapshot arrives, independent of CI load.
- await page.clock.pauseAt(await page.evaluate(()=>Date.now())+1000)
  updated=true
  await refreshNow(page)
  await expect(counter).toHaveAttribute('data-value','140000')
@@ -108,7 +112,7 @@ for(const motion of [true,false])test('live motion: visible vote delta respects 
  const observed=await page.evaluate(()=>({values:(window as any).__liveValues as string[],phases:(window as any).__livePhases as string[]}))
  expect(observed.phases.includes('running')).toBe(motion)
  const values=observed.values.map(v=>Number(v.replaceAll(',','')))
- expect(values.every(n=>n>=120000&&n<=140000)).toBe(true)
+ expect(values.every(n=>n>=120000&&n<=140000),'refresh samples: '+JSON.stringify(observed)).toBe(true)
  if(motion)expect(values.some(n=>n>120000&&n<140000)).toBe(true)
  await page.clock.resume()
 })
@@ -577,7 +581,11 @@ for(const mode of ['enabled','disabled','reduced'] as const)test('live motion: p
   localStorage.setItem('election-data-motion',String(on))
   localStorage.setItem('election-refresh-seconds','0')
  },mode!=='disabled')
- await page.route('**/data/cec.json',r=>r.fulfill({contentType:'application/json',body:readFileSync('public/data/cec.json','utf8')}))
+ const snapshotBody=readFileSync('public/data/cec.json','utf8')
+ const snapshot:CecSnapshot=JSON.parse(snapshotBody)
+ const [, ,mayorVotes,mayorRate, , ,runnerUpVotes]=snapshot.mayors[cecCodes[3]].result
+ const number=(value:number)=>value.toLocaleString('zh-TW')
+ await page.route('**/data/cec.json',r=>r.fulfill({contentType:'application/json',body:snapshotBody}))
  await page.goto('/?progress-numbers=1#/overview?lens=all')
  await expect(page.locator('html')).toHaveAttribute('data-data-motion',mode==='enabled'?'on':'off')
  await page.evaluate(()=>{
@@ -599,22 +607,25 @@ for(const mode of ['enabled','disabled','reduced'] as const)test('live motion: p
  const lead=panel.getByTestId('mayor-leader')
  const mayor=[lead.locator('.count').nth(0),lead.locator('.count').nth(1),panel.getByTestId('vote-gap').locator('.count').first()]
  await expect(lead.locator('.atlas-vote-track')).toBeVisible()
- const check=async(counters:typeof mayor)=>{
+ const check=async(counters:typeof mayor,expected?:string[])=>{
   await expect.poll(async()=>Promise.all(counters.map(count=>
    count.evaluate(el=>(window as any).progressNumbersPlayed.has(el))
   ))).toEqual(counters.map(()=>mode==='enabled'))
-  for(const count of counters){
+  for(const [i,count] of counters.entries()){
+   // A loading placeholder is also marked settled, but has no numeric data-value.
+   await expect(count).toHaveAttribute('data-value',/^-?\d+(?:\.\d+)?$/)
    await expect(count).toHaveAttribute('data-count-phase','settled')
-   const exact=await count.getAttribute('aria-label')
+   const exact=expected?.[i]??await count.getAttribute('aria-label')
    expect(exact).toBeTruthy()
+   await expect(count).toHaveAttribute('aria-label',exact!)
    await expect(count).toHaveText(exact!)
    await expect(count).toHaveAttribute('aria-hidden','true')
    expect(await count.evaluate(el=>el.nextElementSibling?.textContent)).toBe(exact)
   }
  }
- await check(mayor.slice(0,2))
+ await check(mayor.slice(0,2),[number(mayorRate)+'%',number(mayorVotes)])
  await mayor[2].scrollIntoViewIfNeeded()
- await check(mayor.slice(2))
+ await check(mayor.slice(2),[number(Math.abs(mayorVotes-runnerUpVotes))])
  const party=panel.getByTestId('county-party-toggle-2')
  await party.scrollIntoViewIfNeeded()
  if(hasTouch)await party.tap();else await party.click()
