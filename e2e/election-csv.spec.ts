@@ -59,6 +59,7 @@ for(const locale of ['zh-TW','en-US'] as const)test.describe('CSV '+locale,()=>{
 
   const navigation=page.getByTestId('tab-bar')
   await navigation.getByRole('link',{name:en?'Mayors':'縣市長',exact:true}).click()
+  await expect(page.getByTestId('race').first()).toContainText('甲候選人')
   const mayor=await csv('mayor')
   expect(mayor[1]).toContain('"甲候選人"')
   expect(mayor[1]).toContain(en?'Count complete; no official elected mark':'開票完成，未見官方當選標記')

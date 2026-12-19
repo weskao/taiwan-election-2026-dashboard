@@ -341,7 +341,7 @@ test('live motion: touch sheet keeps bounds and controls stable through a large 
   };requestAnimationFrame(capture)
  })
  updated=true
- await page.clock.fastForward(61_000)
+ await refreshOpenPanel(page)
  await expect(sheet.locator('[data-testid="mayor-runner-up"]:visible')).toContainText(longName)
  await page.clock.runFor(700)
  await expect(sheet.locator('[data-testid="mayor-runner-up"]:visible')).toContainText('2,700,000')
