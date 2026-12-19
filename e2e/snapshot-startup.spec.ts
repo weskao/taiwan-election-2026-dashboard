@@ -1,6 +1,7 @@
 import {test,expect,type Page} from '@playwright/test'
 import {readFileSync} from 'node:fs'
 import {config} from './fixtures/sources'
+import {expectCoverage} from './fixtures/coverage'
 import type {CecSnapshot} from '../src/services/cecSnapshot'
 
 const published=JSON.parse(readFileSync(new URL('../public/data/cec.json',import.meta.url),'utf8')) as CecSnapshot
@@ -36,21 +37,21 @@ for(const paused of [false,true]){
    await page.goto(site+'#/council',{waitUntil:'domcontentloaded'})
    const map=page.getByTestId('map')
    await expect(map.locator('path.county')).toHaveCount(22)
-   await expect(page.getByRole('note')).toContainText(coverage,{timeout:3000})
+   await expectCoverage(page.getByRole('note'),coverage,3000)
    expect(await map.locator('path.county:not([fill="#a69b90"])').count()).toBeGreaterThan(0)
    const nav=page.getByRole('navigation',{name:'分析分類'})
    for(const name of ['總覽','縣市長','名錄','來源','議員']){
     const link=nav.getByRole('link',{name,exact:true})
     if(hasTouch)await link.tap();else await link.click()
-    if(name==='總覽')await expect(page.getByTestId('overview-national')).toContainText(coverage)
+    if(name==='總覽')await expectCoverage(page.getByTestId('overview-national'),coverage)
     if(name==='縣市長'){
      await expect(page.getByTestId('race')).toHaveCount(22)
      await expect(map.locator('path.county:not([fill="#a69b90"])').first()).toBeVisible()
     }
     if(name==='名錄')await expect(page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr').first()).toBeVisible()
-    if(name==='來源')await expect(page.getByTestId('monitor-note')).toContainText(coverage)
+    if(name==='來源')await expectCoverage(page.getByTestId('monitor-note'),coverage)
     if(name==='議員'){
-     await expect(page.getByRole('note')).toContainText(coverage)
+     await expectCoverage(page.getByRole('note'),coverage)
      await expect(map.locator('path.county:not([fill="#a69b90"])').first()).toBeVisible()
     }
    }
@@ -58,7 +59,7 @@ for(const paused of [false,true]){
    else await expect.poll(()=>requests).toBe(1)
    release()
    if(!paused)await expect(page.getByTestId('live-status')).toContainText('更新失敗')
-   await expect(page.getByRole('note')).toContainText(coverage)
+   await expectCoverage(page.getByRole('note'),coverage)
    await expect(map.locator('path.county:not([fill="#a69b90"])').first()).toBeVisible()
   }finally{release()}
  })
@@ -80,7 +81,7 @@ test('a newer cached observation and bundled districts survive a partial publica
  await expect(page.getByTestId('live-status')).toContainText('已更新')
  await expect(page.getByTestId('race').first()).toContainText('測試快照候選人')
  await page.getByRole('navigation',{name:'分析分類'}).getByRole('link',{name:'議員',exact:true}).click()
- await expect(page.getByRole('note')).toContainText(coverage)
+ await expectCoverage(page.getByRole('note'),coverage)
  // Let outstanding intercepted asset requests finish before the page API context is disposed.
  await page.unrouteAll({behavior:'wait'})
 })

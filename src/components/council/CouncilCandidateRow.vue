@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {ref} from 'vue'
+import {useRosterEntrance} from '@/lib/rosterEntrance'
 import CandidateName from '@/components/common/CandidateName.vue'
 import CountUp from '@/components/common/CountUp.vue'
 import {PARTY_COLORS} from '@/domain/parties'
@@ -6,7 +8,11 @@ import {isElected} from '@/domain/councilResults'
 import type {CouncilCandidate} from '@/services/cecMayor'
 import {t} from '@/i18n'
 import {officialPartyLabel} from '@/domain/localizedElection'
-defineProps<{candidate?:CouncilCandidate;district?:number;liveOnly?:boolean;compact?:boolean}>()
+const props=defineProps<{candidate?:CouncilCandidate;district?:number;liveOnly?:boolean;compact?:boolean}>()
+const allowEntrance=useRosterEntrance()
+const enterProgress=!props.compact&&!props.liveOnly&&allowEntrance()
+const entered=ref(!enterProgress)
+const markEntered=()=>{entered.value=true}
 </script>
 
 <template>
@@ -21,11 +27,11 @@ defineProps<{candidate?:CouncilCandidate;district?:number;liveOnly?:boolean;comp
         <small class="mt-1 flex items-center gap-1.5 text-xs leading-relaxed text-muted-foreground"><i v-if="candidate" class="size-2 shrink-0 rounded-full" :style="{background:PARTY_COLORS[candidate.party]}" aria-hidden="true" /><span data-loading-part class="min-w-0 break-words">{{ candidate?officialPartyLabel(candidate.party,candidate.partyLabel):'——————' }}</span></small>
       </div>
       <div class="atlas-live-candidate-values shrink-0 text-right">
-        <b class="block text-lg leading-tight tabular-nums"><span data-loading-part><CountUp v-if="candidate" :value="candidate.rate" :entrance="false" suffix="%" /><template v-else>———</template></span></b>
-        <small class="text-xs text-muted-foreground"><span data-loading-part><CountUp v-if="candidate" :value="candidate.votes" :entrance="false" /><template v-else>—————</template> {{ t('unit.vote') }}</span></small>
+        <b class="block text-lg leading-tight tabular-nums"><span data-loading-part><CountUp v-if="candidate" :value="candidate.rate" :entrance="enterProgress" :ready="entered" suffix="%" /><template v-else>———</template></span></b>
+        <small class="text-xs text-muted-foreground"><span data-loading-part><CountUp v-if="candidate" :value="candidate.votes" :entrance="enterProgress" :ready="entered" /><template v-else>—————</template> {{ t('unit.vote') }}</span></small>
       </div>
     </div>
-    <div v-if="!compact" v-data-reveal v-live-geometry data-loading-part class="atlas-vote-track" aria-hidden="true"><span v-if="candidate" :style="{width:candidate.rate+'%',background:PARTY_COLORS[candidate.party]}"/></div>
+    <div v-if="!compact" v-data-reveal="enterProgress ? markEntered : false" v-live-geometry data-loading-part class="atlas-vote-track" aria-hidden="true"><span v-if="candidate" :style="{width:candidate.rate+'%',background:PARTY_COLORS[candidate.party]}"/></div>
     <span v-if="candidate&&candidate.status!=='elected'" class="flex items-center gap-1 text-xs" :class="isElected(candidate)?'font-medium text-primary':'text-muted-foreground'">{{ t('people.officialStatus.'+candidate.status) }}</span>
   </div>
 </template>

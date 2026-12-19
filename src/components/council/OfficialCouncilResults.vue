@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {provideRosterEntrance} from '@/lib/rosterEntrance'
 import RefreshButton from '@/components/common/RefreshButton.vue'
 import RefreshFeedback from '@/components/common/RefreshFeedback.vue'
 import {I18nT} from 'vue-i18n'
@@ -43,6 +44,7 @@ async function openDistrict(key:string,event:MouseEvent){
  if(open){await nextTick();reveal(details?.querySelector<HTMLElement>('[data-testid="council-candidate-row"]')??null,false)}
 }
 const elected=(d:typeof results.value[number])=>d.result.people.filter(p=>p.status==='elected'||p.status==='reserved').length
+provideRosterEntrance()
 </script>
 <template>
   <section ref="section" class="atlas-section grid min-w-0 gap-3 pt-4">

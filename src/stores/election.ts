@@ -1,6 +1,6 @@
 // The only layer that calls services: owns the snapshot, refresh scheduling and status reporting.
 import {defineStore} from 'pinia'
-import {computed,ref,shallowRef,markRaw,onScopeDispose} from 'vue'
+import {computed,ref,shallowRef,markRaw,onScopeDispose,nextTick} from 'vue'
 import initial from '@/snapshot.json'
 import {hasMayorCandidates,validInterval,shouldAutoRefresh,type Lens,type Mode,type Snapshot} from '@/domain/model'
 import type {MapPath} from '@/domain/geo'
@@ -27,6 +27,9 @@ export const useElectionStore=defineStore('election',()=>{
  const baselineData=structuredClone(initial) as unknown as Snapshot
  baselineData.people=markRaw(baselineData.people)
  const data=ref<Snapshot>(baselineData),dataRevision=ref(0)
+ // New rows inserted by a refresh should begin with exact values, not zero.
+ let presentingRefresh=false,presentedSnapshot=false
+ const isPresentingRefresh=()=>presentingRefresh
  const manualFeedback=shallowRef<RefreshFeedback|{state:'checking'}|null>(null),manualScope=ref<number|null>(null)
  const mode=ref<Mode>(2),selected=ref(3)
  const interval=ref(defaultRefreshSeconds()),resumeInterval=ref(defaultRefreshSeconds()),next=ref(0),clock=ref(Date.now()),busy=ref(false)
@@ -164,7 +167,14 @@ export const useElectionStore=defineStore('election',()=>{
    }
    if(directoryChanged)data.value.people=markRaw(counties.value.flatMap(county=>peopleByCounty.get(county)??[]))
   }
-  if(!initial&&(mayorChanged||changed.size))dataRevision.value++
+  if(!initial&&(mayorChanged||changed.size)){
+   const revision=++dataRevision.value
+   if(presentedSnapshot){
+    presentingRefresh=true
+    void nextTick(()=>{if(dataRevision.value===revision)presentingRefresh=false})
+   }
+  }
+  if(mayorCount||Object.keys(snapshot.council).length)presentedSnapshot=true
   const failures=new Set(snapshot.failedKeys)
   for(const [index] of counties.value.entries()){
    councilErrors.value[index]=districtsByCounty[index].filter(d=>failures.has(councilKey(d))).length
@@ -241,5 +251,5 @@ export const useElectionStore=defineStore('election',()=>{
  const baseline=initialCecSnapshot()
  if(baseline)applySnapshot({snapshot:baseline,source:'snapshot'},true)
 
- return {data,csvObservation,councilHasData,observationSummary,dataRevision,manualFeedback,manualScope,refreshManually,mode,selected,lens,councilResults,councilLoading,councilErrors,councilLast,councilRefreshing,councilReceived,councilInitialLoading,mayorInitialLoading,mayorLoading,councilFailures,councilComplete,districtCount,liveMode,defaultInterval,loadCouncilCounty,ensureCouncilCounty,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,ensureMap,refresh,start}
+ return {data,csvObservation,councilHasData,observationSummary,dataRevision,isPresentingRefresh,manualFeedback,manualScope,refreshManually,mode,selected,lens,councilResults,councilLoading,councilErrors,councilLast,councilRefreshing,councilReceived,councilInitialLoading,mayorInitialLoading,mayorLoading,councilFailures,councilComplete,districtCount,liveMode,defaultInterval,loadCouncilCounty,ensureCouncilCounty,interval,resumeInterval,busy,mayorLast,mayorLastAt,mayorOk,mayorFail,lastAttempt,liveState,message,mapStatus,paths,history,counties,countdown,setIntervalSeconds,loadMap,ensureMap,refresh,start}
 })

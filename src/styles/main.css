@@ -263,7 +263,8 @@ html[data-data-motion="off"] :is(.atlas-toggle-item,.atlas-nav-link,.atlas-nav-i
   to { clip-path: inset(0 0 0 0); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-data-motion="on"] [data-reveal="entered"] :is(.atlas-bar-fill, .atlas-vote-track > span) {
+  html[data-data-motion="on"] [data-reveal="entered"] > .atlas-bar-fill,
+  html[data-data-motion="on"] .atlas-vote-track[data-reveal="entered"] > span {
     animation: atlas-bar-grow 650ms var(--ease) backwards;
   }
   html[data-data-motion="on"] .atlas-columns[data-reveal="waiting"] .atlas-column-fill { clip-path: inset(100% 0 0 0); }
@@ -408,7 +409,8 @@ html[data-data-motion="off"] .atlas-column-control { transition: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
- html[data-data-motion="on"] [data-reveal="waiting"] :is(.atlas-bar-fill,.atlas-vote-track > span) { clip-path:inset(0 100% 0 0); }
+ html[data-data-motion="on"] [data-reveal="waiting"] > .atlas-bar-fill,
+ html[data-data-motion="on"] .atlas-vote-track[data-reveal="waiting"] > span { clip-path:inset(0 100% 0 0); }
 }
 
 /* Shared party disclosure: natural content height, no fixed-height clipping. */

@@ -42,9 +42,10 @@ e2e: node_modules ## `make e2e`: Playwright browser tests (installs Chromium, We
 	$(NPM) run test:e2e
 
 # Same steps as .github/workflows/ci.yml, so a green `make verify` predicts a green CI run.
-verify: node_modules ## `make verify`: unit tests, production build and browser tests (the CI gate)
+verify: node_modules ## `make verify`: unit tests, production build, output audit and browser tests
 	$(NPM) test
 	$(NPM) run build
+	$(NPM) run verify:public-build
 	$(MAKE) e2e
 
 # Requires an authenticated GitHub CLI and Pages source set to GitHub Actions; CI verifies before deploying.

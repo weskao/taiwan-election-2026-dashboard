@@ -34,10 +34,10 @@ const roster=computed(()=>leaders.value.map(p=>p.number).join(','))
   <span v-else-if="!compact" class="text-xs text-muted-foreground">{{ t('people.officialDistrict',{n:district}) }}</span>
   <div v-live-cue="{scope:index+'|'+district,value:roster,revision:store.dataRevision,kind:'roster'}" class="min-w-0 rounded-md">
    <TransitionGroup @leave="finishRosterLeave" name="atlas-live-roster" tag="div" v-live-geometry class="grid min-w-0 gap-2">
-     <CouncilCandidateRow v-for="p in leaders" :key="index+'|'+district+'|'+p.number" :candidate="p" :compact="compact" live-only />
+     <CouncilCandidateRow v-for="p in leaders" :key="index+'|'+district+'|'+p.number" :candidate="p" :compact="compact" :live-only="compact" />
    </TransitionGroup>
   </div>
-  <VoteGap :scope="index+'|'+district" :candidates="leaders" />
+  <VoteGap :scope="index+'|'+district" :candidates="leaders" :entrance="!compact" />
   <small class="text-xs text-muted-foreground">{{ t('section.districtLeadersHint') }}</small>
  </section>
  <section v-else-if="pending" v-data-reveal class="atlas-loading-group grid min-w-0 gap-1.5 border-t pt-2" :aria-busy="true">

@@ -5,6 +5,7 @@ import {animationFrames} from '@/lib/performance'
 import {observeDataMotion} from '@/lib/motion'
 import {canAnimateUpdate,interpolateNumber} from '@/lib/liveNumber'
 import {numberFormatter} from '@/domain/numberFormat'
+defineOptions({inheritAttrs:false})
 const props=withDefaults(defineProps<{value:number;decimals?:number;suffix?:string;replayKey?:string|number|null;identityKey?:string|number|null;ready?:boolean;entrance?:boolean;loading?:boolean}>(),{suffix:'',ready:true,entrance:true})
 const display=ref(props.value)
 const phase=ref<'waiting'|'running'|'settled'>('settled'),kind=ref<'entry'|'live'>('entry')
@@ -57,4 +58,4 @@ watch([()=>props.value,()=>props.replayKey,()=>props.ready,()=>props.identityKey
 })
 onBeforeUnmount(()=>{cancelFrame?.();scope?.dispose()})
 </script>
-<template><span ref="element" class="count" :class="{'atlas-loading-shape':loading}" :aria-label="loading?t('map.status.loading'):accessibleValue" :data-value="loading?undefined:value" :data-count-phase="phase" :data-count-kind="kind" aria-live="off">{{ loading?'———':formatted }}</span></template>
+<template><span v-bind="$attrs" ref="element" class="count" :class="{'atlas-loading-shape':loading}" :aria-label="loading?t('map.status.loading'):accessibleValue" :data-value="loading?undefined:value" :data-count-phase="phase" :data-count-kind="kind" aria-hidden="true">{{ loading?'———':formatted }}</span><span class="sr-only" aria-live="off">{{ loading?t('map.status.loading'):accessibleValue }}</span></template>
