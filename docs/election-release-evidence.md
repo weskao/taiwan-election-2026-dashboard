@@ -16,7 +16,7 @@
 - 兩筆特殊註記都在雲林縣第 1 選舉區（[中選會繁中](https://vote.cec.gov.tw/2026-local/zh-TW/T1/10009010000000000.html)／[英文](https://vote.cec.gov.tw/2026-local/en/T1/10009010000000000.html)）：15 號 4,513 票為婦女應當選；5 號 4,788 票為排擠。這核對的是候選人列的註記，不是全國婦女名額總數。該頁投票所欄位顯示 0/128，未用於驗證覆蓋率、更新新鮮度或取代歷史快照。
 - [2026-12-07 排程收集紀錄](https://github.com/weskao/taiwan-election-2026-dashboard/actions/runs/47737101870/job/146359597547)記錄上游回傳較不完整時保留最後有效資料。後台排定每小時第 23 分執行；成功執行不表示取得較新資料，也不應更新保留資料的觀測時間。
 
-重跑議員核對：從上方中選會公告下載「中選務字第 1153150417 號公告」文字版 PDF。以獨立 Python 環境安裝 `pdfplumber==0.11.9`，執行 `python scripts/audit-cec-certification.py /path/to/notice.pdf`。腳本核對 PDF 雜湊並輸出總數，不下載或匯出候選人個資；原快照 SHA-256 為 `16c29fc04e021ae96513df8422d81f4911858354d057dfb6ac8886b14300bf0a`。
+重跑議員核對：從上方中選會公告下載「中選務字第 1153150417 號公告」文字版 PDF。以獨立 Python 環境安裝 `pdfplumber==0.11.9`，執行 `git show 650fce7:public/data/cec.json > /tmp/cec-dec04-snapshot.json`，再執行 `python scripts/audit-cec-certification.py /path/to/notice.pdf --snapshot /tmp/cec-dec04-snapshot.json`。這是歷史核對，勿用重行審定後的快照和舊公告比較。腳本核對 PDF 雜湊並輸出總數，不下載或匯出候選人個資；原快照 SHA-256 為 `16c29fc04e021ae96513df8422d81f4911858354d057dfb6ac8886b14300bf0a`。
 
 ## 重跑產物查核
 

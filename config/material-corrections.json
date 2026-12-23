@@ -1,1 +1,13 @@
-[]
+[
+  {
+    "id": "cec-2026-12-18-recount",
+    "correctedAt": "2026-12-23T10:56:54+08:00",
+    "election": "2026 local elections",
+    "dataset": "CEC mayor and council results",
+    "source": "https://web.cec.gov.tw/central/article/66717",
+    "summary": {
+      "zh-TW": "依中選會 2026 年 12 月 18 日重行審定結果，更正雲林縣長、花蓮縣長及臺中市議員第 4 選舉區的得票數與得票率。雲林縣長票差由 173 票更正為 150 票，花蓮縣長由 357 票更正為 238 票；當選人不變。",
+      "en": "Updated vote totals and shares for the Yunlin and Hualien magistrate races and Taichung City Council District 4 following the CEC’s December 18, 2026 reassessment. The Yunlin margin changed from 173 to 150 votes and the Hualien margin from 357 to 238 votes. Elected candidates did not change."
+    }
+  }
+]

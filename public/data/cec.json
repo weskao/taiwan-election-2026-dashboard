@@ -78,15 +78,15 @@
       ]
     },
     "10009": {
-      "collectedAt": "2026-12-01T06:59:48.473Z",
+      "collectedAt": "2026-12-23T02:56:54.000Z",
       "result": [
         "劉建國",
         0,
-        178357,
-        49.21,
+        178338,
+        49.2,
         "張嘉郡",
         1,
-        178184,
+        178188,
         49.16,
         1,
         1
@@ -138,16 +138,16 @@
       ]
     },
     "10015": {
-      "collectedAt": "2026-12-01T06:59:48.473Z",
+      "collectedAt": "2026-12-23T02:56:54.000Z",
       "result": [
         "游淑貞",
         1,
-        63013,
-        37.66,
+        62786,
+        37.61,
         "張峻",
         3,
-        62656,
-        37.45,
+        62548,
+        37.46,
         1,
         1
       ]
@@ -4230,7 +4230,7 @@
       }
     },
     "66000-4": {
-      "collectedAt": "2026-12-01T06:59:48.473Z",
+      "collectedAt": "2026-12-23T02:56:54.000Z",
       "result": {
         "seats": 5,
         "sent": 160,
@@ -4241,7 +4241,7 @@
             "name": "謝志忠",
             "party": 0,
             "partyLabel": "民主進步黨",
-            "votes": 24643,
+            "votes": 24644,
             "rate": 21.09,
             "status": "elected"
           },
@@ -4250,8 +4250,8 @@
             "name": "蔡怡萱",
             "party": 0,
             "partyLabel": "民主進步黨",
-            "votes": 22826,
-            "rate": 19.54,
+            "votes": 22816,
+            "rate": 19.53,
             "status": "elected"
           },
           {
@@ -4259,7 +4259,7 @@
             "name": "邱愛珊",
             "party": 1,
             "partyLabel": "中國國民黨",
-            "votes": 18427,
+            "votes": 18428,
             "rate": 15.77,
             "status": "elected"
           },
@@ -4268,8 +4268,8 @@
             "name": "連小華",
             "party": 2,
             "partyLabel": "台灣民眾黨",
-            "votes": 13352,
-            "rate": 11.43,
+            "votes": 13348,
+            "rate": 11.42,
             "status": "elected"
           },
           {
@@ -4277,8 +4277,8 @@
             "name": "陳本添",
             "party": 1,
             "partyLabel": "中國國民黨",
-            "votes": 11368,
-            "rate": 9.73,
+            "votes": 11383,
+            "rate": 9.74,
             "status": "elected"
           },
           {
@@ -4286,7 +4286,7 @@
             "name": "王朝坤",
             "party": 3,
             "partyLabel": "無黨籍及未經政黨推薦",
-            "votes": 11070,
+            "votes": 11068,
             "rate": 9.47,
             "status": "pending"
           },
@@ -4295,7 +4295,7 @@
             "name": "連佳振",
             "party": 1,
             "partyLabel": "中國國民黨",
-            "votes": 9789,
+            "votes": 9791,
             "rate": 8.38,
             "status": "pending"
           },
@@ -4304,7 +4304,7 @@
             "name": "黃朝淵",
             "party": 3,
             "partyLabel": "親民黨",
-            "votes": 5144,
+            "votes": 5139,
             "rate": 4.4,
             "status": "pending"
           },
@@ -4313,7 +4313,7 @@
             "name": "劉和豐",
             "party": 3,
             "partyLabel": "無黨籍及未經政黨推薦",
-            "votes": 215,
+            "votes": 216,
             "rate": 0.18,
             "status": "pending"
           }
