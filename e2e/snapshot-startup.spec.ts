@@ -124,3 +124,42 @@ test('newer observations written by another tab during refresh survive pagehide 
   expect(Object.keys(saved.council).length).toBe(Object.keys(published.council).length)
  }finally{release()}
 })
+
+test('CEC recount appears in the published build with or without an older cache',async({page})=>{
+ await servePublishedBuild(page,true)
+ const oldTime='2026-12-01T06:59:48.473Z'
+ const saved=structuredClone(published)
+ saved.mayors['10009']={collectedAt:oldTime,result:['劉建國',0,178357,49.21,'張嘉郡',1,178184,49.16,1,1]}
+ saved.mayors['10015']={collectedAt:oldTime,result:['游淑貞',1,63013,37.66,'張峻',3,62656,37.45,1,1]}
+ saved.council['66000-4'].collectedAt=oldTime
+ saved.council['66000-4'].result.people.find(p=>p.number===6)!.votes=13352
+
+ async function assertMayors(){
+  for(const [name,votes,margin] of [['劉建國','178,338','150'],['游淑貞','62,786','238']]){
+   const race=page.getByTestId('race').filter({hasText:name})
+   await expect(race.getByTestId('mayor-leader')).toContainText(votes)
+   await expect(race.getByTestId('vote-gap').locator('strong .count')).toHaveText(margin)
+  }
+ }
+ await page.goto(site+'#/mayor')
+ await assertMayors()
+ await page.evaluate(snapshot=>localStorage.setItem('election-last-valid-snapshot-v1',JSON.stringify(snapshot)),saved)
+ await page.reload()
+ await assertMayors()
+
+ const [file]=await Promise.all([
+  page.waitForEvent('download'),
+  page.getByRole('button',{name:'匯出 CSV',exact:true}).click(),
+ ])
+ const csv=readFileSync(await file.path(),'utf8')
+ expect(csv).toMatch(/劉建國[^\r\n]*"178338"[^\r\n]*"178188"/)
+ expect(csv).toMatch(/游淑貞[^\r\n]*"62786"[^\r\n]*"62548"/)
+
+ await page.goto(site+'#/people?county=臺中市')
+ const district=page.getByTestId('official-district-3-4')
+ await district.getByRole('button',{name:'第4選舉區',exact:true}).click()
+ const candidate=district.getByTestId('council-candidate-row').filter({hasText:'連小華'})
+ await expect(candidate).toContainText('13,348')
+ await expect(candidate.getByTestId('elected-badge')).toHaveText('當選')
+ await page.unrouteAll({behavior:'wait'})
+})
