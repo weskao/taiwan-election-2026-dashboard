@@ -165,6 +165,9 @@
     "neverUpdated": "No successful update",
     "neverAttempted": "Not yet checked",
     "failedShort": "Update failed",
+    "checked": "Checked",
+    "checkedAt": "Latest {time}",
+    "latestObservation": "Latest data observation: {time}",
     "updatedAt": "Updated {time}",
     "message": {
       "snapshot": "Bundled mayoral data has not been independently verified; council results await CEC data. Official results take precedence.",

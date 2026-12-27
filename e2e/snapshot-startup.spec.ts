@@ -78,7 +78,7 @@ test('a newer cached observation and bundled districts survive a partial publica
   json:{...saved,collectedAt:new Date(Date.parse(collectedAt)+60_000).toISOString(),mayors:{}}
  }))
  await page.goto(site+'#/mayor',{waitUntil:'domcontentloaded'})
- await expect(page.getByTestId('live-status')).toContainText('已更新')
+ await expect(page.getByTestId('live-status')).toHaveAttribute('data-refresh-state','status.checked')
  await expect(page.getByTestId('race').first()).toContainText('測試快照候選人')
  await page.getByRole('navigation',{name:'分析分類'}).getByRole('link',{name:'議員',exact:true}).click()
  await expectCoverage(page.getByRole('note'),coverage)
@@ -162,4 +162,46 @@ test('CEC recount appears in the published build with or without an older cache'
  await expect(candidate).toContainText('13,348')
  await expect(candidate.getByTestId('elected-badge')).toHaveText('當選')
  await page.unrouteAll({behavior:'wait'})
+})
+
+for(const locale of ['zh-TW','en'] as const)test('identical checks keep the dated snapshot distinct from the last check '+locale,async({page,hasTouch})=>{
+ await servePublishedBuild(page,true)
+ await page.clock.setFixedTime(new Date('2026-12-27T03:00:00Z'))
+ await page.addInitScript(locale=>localStorage.setItem('election-ui-locale',locale),locale)
+ const en=locale==='en'
+ let remote=published,failed=false
+ await page.route(config.publication.snapshotUrl,route=>route.fulfill(failed?{status:503,headers:{'access-control-allow-origin':'*'},body:'unavailable'}:{headers:{'access-control-allow-origin':'*'},json:remote}))
+ await page.goto(site+'#/mayor')
+ const status=page.getByTestId('live-status')
+ const open=async()=>{if(hasTouch)await status.tap();else await status.click()}
+ const dialog=page.getByRole('dialog',{name:en?'Update information':'更新資訊'})
+ const refresh=async()=>{
+  if(!(await dialog.isVisible()))await open()
+  const button=dialog.getByRole('button',{name:en?'Refresh now':'立即更新',exact:true})
+  if(hasTouch)await button.tap();else await button.click()
+ }
+ await refresh()
+ await expect(status).toHaveText(en?'Latest Dec 23':'最新資料 12/23')
+ const check=dialog.locator('dl > div').nth(2)
+ await expect(check).toContainText('2026')
+ await expect(check).toContainText('11:00')
+ const mayor=dialog.locator('dl > div').first()
+ await expect(mayor).toContainText('23')
+ const code=config.cec.countyCodes[0],result=[...published.mayors[code].result]
+ result[0]='測試快照候選人'
+ const collectedAt='2026-12-27T03:30:00Z'
+ remote={...published,collectedAt,mayors:{...published.mayors,[code]:{collectedAt,result}}}
+ await page.clock.setFixedTime(new Date('2026-12-27T04:00:00Z'))
+ await refresh()
+ await expect(status).toHaveText(en?'Updated Dec 27':'已更新 12/27')
+ await expect(page.getByTestId('race').first()).toContainText('測試快照候選人')
+ await expect(check).toContainText('12:00')
+ failed=true
+ await page.clock.setFixedTime(new Date('2026-12-27T05:00:00Z'))
+ await refresh()
+ await expect(status).toHaveText(en?'Update failed':'更新失敗')
+ await expect(page.getByTestId('race').first()).toContainText('測試快照候選人')
+ await expect(check).toContainText('13:00')
+ await expect(mayor).toContainText('27')
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
 })

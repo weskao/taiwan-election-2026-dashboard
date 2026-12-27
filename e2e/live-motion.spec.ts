@@ -58,7 +58,7 @@ async function liveRefreshSetup(page:Page,body:(i:number)=>{status:number;body:s
  await page.addInitScript(()=>localStorage.setItem('election-refresh-seconds','60'))
  await mockMayorSnapshots(page,body)
  await page.reload()
- await expect(page.getByTestId('live-status')).toContainText(/^已更新/)
+ await expect(page.getByTestId('live-status')).toHaveAttribute('data-refresh-state',/^status\.(updated|checked)$/)
  await waitForRefreshIdle(page)
  // Finish the first-mount count-up (650 ms) before resuming the real clock.
  await page.clock.runFor(1000)
@@ -191,7 +191,7 @@ test('live motion: district preview replaces third-place candidate without cross
  // A hash-only goto does not run init scripts or restart the store.
  await page.clock.install()
  await page.reload()
- await expect(page.getByTestId('live-status')).toContainText('已更新')
+ await expect(page.getByTestId('live-status')).toHaveAttribute('data-refresh-state',/^status\.(updated|checked)$/)
  const county=page.getByTestId('map').getByRole('button',{name:/^臺中市/})
  if(hasTouch)await interactWithCounty(county,'tap');else await interactWithCounty(county,'hover')
  const panel=hasTouch?page.getByTestId('county-sheet'):page.getByTestId('county-card')
@@ -291,7 +291,7 @@ test('live motion: background suspends refresh and resumes once without a burst'
   page.waitForResponse(r=>r.url().includes('/data/cec.json')),
   page.reload()
  ])
- await expect(page.getByTestId('live-status')).toContainText('已更新')
+ await expect(page.getByTestId('live-status')).toHaveAttribute('data-refresh-state',/^status\.(updated|checked)$/)
  await waitForRefreshIdle(page)
  const before=requests
  expect(before).toBe(1)
@@ -388,7 +388,7 @@ test('live motion: whole snapshot refresh preserves chart and directory layout',
  const refresh=page.locator('#monitor').getByRole('button',{name:'立即更新',exact:true})
  const status=page.getByTestId('live-status')
  await refresh.evaluate((el:HTMLElement)=>el.click())
- await expect(status).toContainText('已更新')
+ await expect(status).toHaveAttribute('data-refresh-state',/^status\.(updated|checked)$/)
  await expect(page.getByTestId('seat-columns')).toBeVisible()
  const bar=page.getByTestId('county-seat-bar').first()
  await bar.scrollIntoViewIfNeeded()
@@ -409,7 +409,7 @@ test('live motion: whole snapshot refresh preserves chart and directory layout',
  const previous=await status.textContent()
  await refresh.evaluate((el:HTMLElement)=>el.click())
  await expect(status).not.toHaveText(previous??'')
- await expect(status).toContainText('已更新')
+ await expect(status).toHaveAttribute('data-refresh-state',/^status\.(updated|checked)$/)
  await expect.poll(()=>bar.evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a.playState==='running').length)).toBe(0)
  const after=await bar.boundingBox()
  expect(Math.abs(before!.width-after!.width)).toBeLessThanOrEqual(1)
@@ -423,7 +423,7 @@ test('live motion: whole snapshot refresh preserves chart and directory layout',
  const prev=await status.textContent()
  await refresh.evaluate((el:HTMLElement)=>el.click())
  await expect(status).not.toHaveText(prev??'')
- await expect(status).toContainText('已更新')
+ await expect(status).toHaveAttribute('data-refresh-state',/^status\.(updated|checked)$/)
  await expect(page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr')).toHaveCount(100)
  expect(await noOverflow(page)).toBe(true)
  expect(requests).toBe(3)

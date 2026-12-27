@@ -165,6 +165,9 @@
     "neverUpdated": "未成功更新",
     "neverAttempted": "尚未嘗試",
     "failedShort": "更新失敗",
+    "checked": "已檢查",
+    "checkedAt": "最新資料 {time}",
+    "latestObservation": "最近資料觀測時間：{time}",
     "updatedAt": "已更新 {time}",
     "message": {
       "snapshot": "縣市長內建快照尚未獨立核對；議員等待取得中選會資料。正式結果以公告為準。",

@@ -9,12 +9,14 @@ import {RefreshCw} from '@lucide/vue'
 import {Button} from '@/components/ui/button'
 import {Popover,PopoverContent,PopoverTrigger} from '@/components/ui/popover'
 import Countdown from '@/components/common/Countdown.vue'
-import {hhmm,intervalText} from '@/domain/format'
+import {fullDateTimeOf,intervalText,observationDateOf} from '@/domain/format'
 import {useElectionStore} from '@/stores/election'
 const store=useElectionStore()
 const failed=computed(()=>store.liveState==='status.failed')
-const label=computed(()=>store.busy?t('status.updating'):failed.value?t('status.failedShort'):store.liveState==='status.updated'&&store.mayorLastAt?t('status.updatedAt',{time:hhmm(store.mayorLastAt)}):t(store.liveState))
-const tone=computed(()=>failed.value?'bg-destructive':store.liveState==='status.updated'?'bg-[#8fce9b]':'bg-muted-foreground')
+const latest=computed(()=>Math.max(store.observationSummary.mayor.latest??0,store.observationSummary.council.latest??0))
+const label=computed(()=>store.busy?t('status.updating'):failed.value?t('status.failedShort'):latest.value&&(store.liveState==='status.updated'||store.liveState==='status.checked')?t(store.liveState==='status.updated'?'status.updatedAt':'status.checkedAt',{time:observationDateOf(latest.value)}):t(store.liveState))
+const observationTitle=computed(()=>latest.value?t('status.latestObservation',{time:fullDateTimeOf(latest.value)}):undefined)
+const tone=computed(()=>failed.value?'bg-destructive':(store.liveState==='status.updated'||store.liveState==='status.checked')?'bg-[#8fce9b]':'bg-muted-foreground')
 const schedule=computed(()=>store.interval?t('popover.schedule',{interval:intervalText(store.interval)}):t('popover.paused'))
 const unlabel=(e:Event)=>(e.target as HTMLElement).querySelector('[role=dialog]')?.removeAttribute('aria-labelledby')
 const toggle=()=>store.setIntervalSeconds(store.interval?0:store.resumeInterval)
@@ -23,7 +25,7 @@ const toggle=()=>store.setIntervalSeconds(store.interval?0:store.resumeInterval)
 <template>
   <Popover>
     <PopoverTrigger as-child>
-      <Button v-live-cue="{value:store.dataRevision,kind:'status'}" variant="outline" data-testid="live-status" class="h-11 min-w-11 gap-2 rounded-full px-3 text-xs tabular-nums">
+      <Button v-live-cue="{value:store.dataRevision,kind:'status'}" variant="outline" data-testid="live-status" :title="observationTitle" :data-refresh-state="store.busy?'status.updating':store.liveState" class="h-11 min-w-11 gap-2 rounded-full px-3 text-xs tabular-nums">
         <i class="size-2 shrink-0 rounded-full" :class="tone" aria-hidden="true" />
         <span class="truncate">{{ label }}</span>
         <!-- The only busy cue: space is always reserved, it spins only while busy (and never under reduced motion). -->

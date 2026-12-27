@@ -289,7 +289,7 @@ async function loadVisualMayorFixture(page:import('@playwright/test').Page){
  await page.getByTestId('live-status').click()
  await page.getByRole('dialog',{name:'更新資訊'}).getByRole('button',{name:'立即更新',exact:true}).click()
  await page.keyboard.press('Escape')
- await expect(page.getByTestId('live-status')).toContainText('已更新')
+ await expect(page.getByTestId('live-status')).toHaveAttribute('data-refresh-state',/^status\.(updated|checked)$/)
 }
 
 test('overview coloring exposes quantitative indicators and matching legend',async({page})=>{
@@ -477,7 +477,7 @@ test('overview keeps the county details below the map and national summary in it
  await page.route('**/data/cec.json',route=>route.fulfill({json:{schemaVersion:1,collectedAt,mayors:{},council:{},failedKeys:[],history:[]}}))
  await page.goto('/#/overview?lens=all')
  await page.getByRole('button',{name:'立即更新',exact:true}).click()
- await expect(page.getByTestId('live-status')).toContainText('已更新')
+ await expect(page.getByTestId('live-status')).toHaveAttribute('data-refresh-state',/^status\.(updated|checked)$/)
  await expect(page.locator('#monitor button[aria-busy]')).toHaveAttribute('aria-busy','false')
  await expect(page.getByTestId('map').locator('path.county')).toHaveCount(22)
  const map=page.locator('.atlas-overview > .atlas-map'),stats=page.locator('.atlas-overview > .atlas-overview-stats'),detail=page.locator('.atlas-overview > [data-county-detail]')
@@ -859,7 +859,7 @@ test('county party seat lists expand only counted official winners and animate d
  if(hasTouch)await status.tap();else await status.click()
  const refresh=page.getByRole('dialog',{name:'更新資訊'}).getByRole('button',{name:'立即更新',exact:true})
  if(hasTouch)await refresh.tap();else await refresh.click()
- await expect(status).toContainText('已更新')
+ await expect(status).toHaveAttribute('data-refresh-state',/^status\.(updated|checked)$/)
  await page.keyboard.press('Escape')
  const list=page.locator('[data-county-detail]').getByTestId('county-party-seats')
  const dpp=list.getByTestId('county-party-toggle-0'),kmt=list.getByTestId('county-party-toggle-1')
@@ -984,7 +984,7 @@ async function loadDirectoryFixture(page:import('@playwright/test').Page){
  await page.route('**/data/cec.json',route=>route.fulfill({json:snapshot}))
  await page.goto('/#/people')
  await page.locator('#monitor').getByRole('button',{name:'立即更新',exact:true}).click()
- await expect(page.getByTestId('live-status')).toContainText('已更新')
+ await expect(page.getByTestId('live-status')).toHaveAttribute('data-refresh-state',/^status\.(updated|checked)$/)
 }
 
 test('directory supports official status filtering and a responsive view preference',async({page,hasTouch})=>{
@@ -1156,7 +1156,7 @@ test('loaded UI keeps chart controls usable, search focus stable and collapsed c
  const activate=async(control:import('@playwright/test').Locator)=>{if(hasTouch)await control.tap();else await control.click()}
  await activate(nav.getByRole('link',{name:'名錄',exact:true}))
  await activate(page.locator('#monitor').getByRole('button',{name:'立即更新',exact:true}))
- await expect(page.getByTestId('live-status')).toContainText('已更新')
+ await expect(page.getByTestId('live-status')).toHaveAttribute('data-refresh-state',/^status\.(updated|checked)$/)
  const search=page.getByRole('textbox',{name:'姓名或選區搜尋'})
  await search.fill('不存在的姓名ABC')
  await activate(page.getByRole('button',{name:'清除搜尋',exact:true}))

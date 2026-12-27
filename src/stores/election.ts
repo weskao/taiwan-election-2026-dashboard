@@ -186,9 +186,10 @@ export const useElectionStore=defineStore('election',()=>{
   if(councilTime)councilLastAt.value=councilTime
   const historyChanged=!sameHistory(history.value,snapshot.history)
   if(historyChanged)history.value=snapshot.history
-  liveState.value=!snapshot.collectedAt?'status.snapshot':fallbackError||failures.size?'status.failed':initial?'status.cached':'status.updated'
+  const feedback=refreshFeedback({mayors:mayorChanged,districts:districtChanges,counties:affected.size,history:historyChanged},!!snapshot.collectedAt,!!fallbackError||failures.size>0)
+  liveState.value=!snapshot.collectedAt?'status.snapshot':fallbackError||failures.size?'status.failed':initial?'status.cached':feedback.state==='changed'?'status.updated':'status.checked'
   messageState.value=!snapshot.collectedAt?{key:'status.message.snapshot'}:fallbackError||failures.size?{key:'status.message.failed'}:{key:initial?'status.message.cached':source==='live'?'status.message.live':'status.message.ok'}
-  return refreshFeedback({mayors:mayorChanged,districts:districtChanges,counties:affected.size,history:historyChanged},!!snapshot.collectedAt,!!fallbackError||failures.size>0)
+  return feedback
  }
 
  // Fetch one published snapshot; never contact an upstream election site from the browser.

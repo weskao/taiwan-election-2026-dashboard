@@ -18,3 +18,6 @@ export function summarize(errors:{county:string;reason:string}[]){
 export const mayorStatus=(complete:number)=>t(complete?'mayor.status.done':'mayor.status.leading')
 
 export const fullDateTimeOf=(ms:number)=>new Date(ms).toLocaleString(currentLocale(),{timeZone:'Asia/Taipei',hour12:false})
+
+// Compact dates identify the newest observation, not the time the browser checked.
+export const observationDateOf=(ms:number)=>new Date(ms).toLocaleDateString(currentLocale(),{timeZone:'Asia/Taipei',month:currentLocale()==='zh-TW'?'2-digit':'short',day:currentLocale()==='zh-TW'?'2-digit':'numeric'})

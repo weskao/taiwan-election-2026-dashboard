@@ -57,7 +57,7 @@ test('production navigation and long-session performance sample',async({page,has
  await page.goto('/#/people')
  const refresh=page.getByRole('button',{name:'立即更新',exact:true})
  if(hasTouch)await refresh.tap();else await refresh.click()
- await expect(page.getByTestId('live-status')).toContainText('已更新')
+ await expect(page.getByTestId('live-status')).toHaveAttribute('data-refresh-state',/^status\.(updated|checked)$/)
  await expect(page.locator('[data-testid="directory-list"] > li, [data-testid="directory-table"] tbody tr')).toHaveCount(100)
  const coldDirectoryMs=Date.now()-start
  const phases:{name:string;start:number;end:number}[]=[{name:'cold',start:0,end:await page.evaluate(()=>performance.now())}]
@@ -169,7 +169,7 @@ test('live refresh performance sample',async({page},info)=>{
  const button=page.locator('#monitor').getByRole('button',{name:'立即更新',exact:true})
  const status=page.getByTestId('live-status')
  await button.evaluate((el:HTMLElement)=>el.click())
- await expect(status).toContainText('已更新')
+ await expect(status).toHaveAttribute('data-refresh-state',/^status\.(updated|checked)$/)
  await expect(page.getByTestId('map-inspector')).toBeVisible()
  const coldDirectoryMs=Date.now()-started
  const samples:{cycle:number;route:string;ms:number;domNodes:number;workers:number;heapBytes:number|null}[]=[]
@@ -206,7 +206,7 @@ test('live refresh performance sample',async({page},info)=>{
    round++
    await button.evaluate((el:HTMLElement)=>el.click())
    await expect(status).not.toHaveText(before??'')
-   await expect(status).toContainText('已更新')
+   await expect(status).toHaveAttribute('data-refresh-state',/^status\.(updated|checked)$/)
    const ms=Date.now()-begin
    // Fixed post-commit window includes the entire finite update transition on both revisions.
    await page.waitForTimeout(650)
