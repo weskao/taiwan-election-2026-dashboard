@@ -154,6 +154,8 @@
 - [x] Browser selects live or daily mode by Taiwan local date; merges valid records by observation timestamp and falls back to GitHub/local data.
 - [x] Implement optional anonymous traffic heartbeat, server-only Firestore counters, App Check enforcement, denied client writes and responsive metrics UI.
 - [ ] Deploy the new Worker with Wrangler >=4.36 after the compatible website rollout; verify cron, bindings, migration, CORS, quota and actual CEC live updates. Keep the existing Worker until rollout is coordinated; old /api/source endpoint is not exposed by the new deployment.
+- [x] 2026-12-28: The `workers.dev` name of the Cloudflare account changed, so the existing Worker now answers at `https://taiwan-election-2026-relay.weskao.workers.dev` and its former address stopped. No file here holds the address.
+- [ ] Before the next live window: set the repository variable `VITE_DATA_RELAY_URL` (Settings > Secrets and variables > Actions > Variables) to that address, without a trailing slash, and deploy Pages again. CI reads it at build time, so a published bundle keeps the former value. The daily mode reads the static snapshot and does not need the relay.
 - [ ] Load-test distributed cache, per-IP rate limits, free-plan request/duration budgets, full council rotation and live-to-daily rollover; adjust batch sizes only within verified platform and CEC limits.
 - [x] Install functions dependencies and commit `functions/package-lock.json`.
 - [ ] Verify full latest CI, physical devices and coordinated release/deployment.
